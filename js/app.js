@@ -290,7 +290,7 @@ const App = {
       const s = r.settings || {};
       Ed.load({
         html: r.html, header: r.header || '', footer: r.footer || '', page: r.page, props: r.props,
-        settings: { fontCss: s.fontCss, size: s.size, lineHeight: s.lineHeight, after: s.after, before: s.before, color: s.color, heading: '#0B5E4E', tableStyles: s.tableStyles || {}, normalDefs: s.normalDefs || TableStyles.PLUME_NORMAL_DEFS.slice() }
+        settings: { fontCss: s.fontCss, size: s.size, lineHeight: s.lineHeight, after: s.after, before: s.before, color: s.color, heading: '#2F5496', tableStyles: s.tableStyles || {}, normalDefs: s.normalDefs || TableStyles.PLUME_NORMAL_DEFS.slice() }
       });
       this.afterOpen();
       this.dirty = false;

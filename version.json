@@ -30,12 +30,12 @@
   {
    "path": "css/plume.css",
    "size": 74274,
-   "sha256": "48c634a26cec0bd9a740f7be4a415c54fe1da58a099164d54be3785a720b2213"
+   "sha256": "aca71dcdd3031cd3931b942b117c3a60a2cddcc4c197c34a4471aa3f164c6c05"
   },
   {
    "path": "js/app.js",
    "size": 69905,
-   "sha256": "0e992bbef67b2cb71883d84660affae08200c9fc05e5197e88f82dcbfd019ce7"
+   "sha256": "21e1f1b6dfe3ec81cf392cb98e08403e906ee4719603e3e0d4c713c420320491"
   },
   {
    "path": "js/backstage.js",
@@ -55,7 +55,7 @@
   {
    "path": "js/editor.js",
    "size": 89263,
-   "sha256": "806bc2a080128f69d50afe4ead5af5326ce3bf7a4b5e1c998dee44b9db8dd3f9"
+   "sha256": "b2f2be1ac6174f33de7241407d234957343536af81f3cc6d1a5998934733b297"
   },
   {
    "path": "js/embed-fonts.js",
@@ -140,7 +140,7 @@
   {
    "path": "js/ribbon.js",
    "size": 46457,
-   "sha256": "93320c3345b8a0e070b43b36af152b1db8a7a9bf653438352d52c6c6fe51d4bd"
+   "sha256": "59c6ebc152b8dcf368e0cd90489ce126882597db3e3d45fb3b6562958a92fb7f"
   },
   {
    "path": "js/rtf.js",

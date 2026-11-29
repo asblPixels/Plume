@@ -45,7 +45,7 @@ const Ed = {
     return { w: cm(21), h: cm(29.7), mt: cm(2.5), mr: cm(2.5), mb: cm(2.5), ml: cm(2.5), mh: cm(1.25), mf: cm(1.25) };
   },
   defaultSettings() {
-    return { fontCss: 'Calibri, Carlito, "Liberation Sans", Arial, sans-serif', size: 11, lineHeight: 1.15, after: 8, before: 0, color: '#000000', heading: '#0B5E4E', tableStyles: {}, normalDefs: TableStyles.PLUME_NORMAL_DEFS.slice() };
+    return { fontCss: 'Calibri, Carlito, "Liberation Sans", Arial, sans-serif', size: 11, lineHeight: 1.15, after: 8, before: 0, color: '#000000', heading: '#2F5496', tableStyles: {}, normalDefs: TableStyles.PLUME_NORMAL_DEFS.slice() };
   },
 
   init() {
@@ -104,7 +104,7 @@ const Ed = {
     st.setProperty('--doc-pafter', s.after + 'pt');
     st.setProperty('--doc-pbefore', s.before + 'pt');
     st.setProperty('--doc-color', s.color || '#000');
-    st.setProperty('--doc-heading', s.heading || '#0B5E4E');
+    st.setProperty('--doc-heading', s.heading || '#2F5496');
     st.setProperty('--doc-fr', fontRatio(s.fontCss));
     // les en-têtes/pieds héritent de la police du document
     this.pagesLayer.style.setProperty('--doc-font', s.fontCss);

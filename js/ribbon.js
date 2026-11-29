@@ -488,7 +488,7 @@ const Menus = {
         swatches(HIGHLIGHTS, c => { if (c) { Ribbon.lastHl = c; $('#hlBtn').style.setProperty('--swatch', c); } CMD.highlight.run(c); }, 'Aucune couleur');
         break;
       case 'shades': swatches(PALETTE, c => CMD.shade.run(c), 'Aucune couleur'); break;
-      case 'headingColors': swatches(PALETTE, c => CMD.docHeading.run(c || '#0B5E4E'), 'Couleur par défaut'); break;
+      case 'headingColors': swatches(PALETTE, c => CMD.docHeading.run(c || '#2F5496'), 'Couleur par défaut'); break;
       case 'bulletTypes':
         [['● Puce ronde', 'disc'], ['○ Puce cercle', 'circle'], ['■ Puce carrée', 'square'], ['– Tiret', '"– "']].forEach(([l, t]) => m.append(item(l, () => CMD.bullets.run(t))));
         break;

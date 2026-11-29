@@ -22,6 +22,13 @@
 
 [**🌐 Ouvrir Plume en ligne**](https://asblpixels.github.io/Plume/) · [**⬇️ Télécharger la dernière version**](https://github.com/asblPixels/Plume/releases/latest)
 
+
+<br>
+
+<img src="docs/captures/pdf-annoter.png" width="880" alt="Plume PDF : annotations, surlignage, tampon et caviardage sur un PDF">
+
+<sub>L'éditeur PDF de Plume : annotez, surlignez, tamponnez, caviardez et signez dans un seul espace.</sub>
+
 </div>
 
 ---
@@ -56,6 +63,14 @@ Ouvrez n'importe quel PDF et choisissez **« Modifier le PDF »** : tout se fait
 | 🧾 **Formulaires** | Remplir les formulaires existants, créer des champs (texte, cases, boutons radio, listes, signature…), détecter automatiquement les champs d'un PDF ordinaire, importer/exporter les données (JSON, CSV, FDF, XFDF), aplatir. |
 | 🧰 **Outils** | **OCR hors ligne** (français, anglais) pour rendre un scan recherchable, mot de passe, compression, export en images, texte ou Word, comparaison de deux PDF, propriétés. |
 
+<div align="center">
+
+| Organiser les pages | Remplir et créer des formulaires |
+|:---:|:---:|
+| <img src="docs/captures/pdf-pages.png" width="430" alt="Onglet Pages : réorganiser, fusionner, diviser"> | <img src="docs/captures/pdf-formulaires.png" width="430" alt="Onglet Formulaires : remplir et créer des champs"> |
+
+</div>
+
 > 💡 **À savoir** : le texte d'origine modifié reste présent sous le nouveau texte tant que vous n'utilisez pas « Masquer » ; les PDF protégés par mot de passe ne sont pas modifiables ; la signature est visuelle (pas de certificat numérique). Détails dans [docs/pdf-fidelite.md](docs/pdf-fidelite.md).
 
 ## 🎯 Fonctionnalités du traitement de texte
@@ -70,6 +85,14 @@ Ouvrez n'importe quel PDF et choisissez **« Modifier le PDF »** : tout se fait
 - 🎙️ **Dictée vocale**, outils de révision et guide intégré.
 - 🔄 **Mises à jour automatiques** — l'application vous prévient quand une nouvelle version est disponible.
 - 🎨 **Interface claire et moderne** — ruban inspiré d'Office, mode sombre, adaptée aux tablettes et téléphones.
+
+<div align="center">
+
+| Accueil | Éditeur de texte | Mode sombre | Mobile |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/plume-accueil.png" width="220" alt="Écran d'accueil"> | <img src="docs/captures/plume-editeur.png" width="220" alt="Éditeur de texte avec ruban"> | <img src="docs/captures/plume-sombre.png" width="220" alt="Mode sombre"> | <img src="docs/captures/plume-mobile.png" width="110" alt="Version mobile"> |
+
+</div>
 
 ## 📋 Compatibilité et formats
 
