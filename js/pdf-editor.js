@@ -814,7 +814,7 @@ const PdfEd = (() => {
   /** Impression : le PDF final est rendu page par page puis envoyé à l'imprimante du système */
   api.print = async () => {
     if (!S.open || S.busy) return;
-    if (window.Native && Native.on) { toast('Sur téléphone ou tablette : enregistrez le PDF puis utilisez « Partager » pour l’imprimer.', 6000); return api.save(true); }
+    if ((typeof Native !== 'undefined' && Native.on)) { toast('Sur téléphone ou tablette : enregistrez le PDF puis utilisez « Partager » pour l’imprimer.', 6000); return api.save(true); }
     api.busy(true, 'Préparation de l’impression…'); $('.pe-busy').dataset.keep = '1';
     let box;
     try {

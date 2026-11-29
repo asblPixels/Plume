@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '1.5.1',
+  VERSION: '1.5.2',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -23,7 +23,7 @@ const App = {
     this.initKeys();
     this.initRuler();
     Ed.onSelection = debounce(() => { Ribbon.refresh(); this.updateStatus(); }, 60);
-    Ed.onChange = () => { this.dirty = true; this.setSaveState('Modifié'); this.autosave(); this.navRefresh(); };
+    Ed.onChange = () => { this.pristine = false; this.dirty = true; this.setSaveState('Modifié'); this.autosave(); this.navRefresh(); };
     Ed.onHistory = () => Ribbon.refresh();
     Ed.onLayout = () => { this.fitWide(); Watermark.render(); Captions.renumber(); this.updateStatus(); Ed.placeHandle && Ed.placeHandle(); this.drawRuler(); Comments.highlight(); Revisions.colorize(); };
     Ed.onOpenFile = f => this.openFile(f);
@@ -34,25 +34,28 @@ const App = {
     $('#quitBtn').addEventListener('click', () => this.requestQuit());
 
     // Démarrage : toujours une page blanche, jamais le dernier document (ordinateurs partagés, écoles).
-    // L'écran d'accueil propose un document vierge ou l'ouverture d'un fichier (ordinateur, clé USB…).
+    // L'écran d'accueil (affiché tout de suite, sans clignotement) propose un document vierge ou l'ouverture d'un fichier.
     this.newDoc('blank', true);
-    // Ouverture depuis le système (application installée)
-    // Application de bureau (Electron) : fichiers ouverts depuis l'Explorateur / le Finder
+    this.pristine = true;
+    this.applyQuitAvailability();
+    // Ouverture depuis le système : le document s'affiche directement (voile « Ouverture… », jamais de page vierge visible)
     if (window.plumeDesktop) {
       document.documentElement.classList.add('desktop');
       window.plumeDesktop.onOpenFile(f => this.openFile(new File([f.data], f.name), null, f.path));
-      window.plumeDesktop.onQuitRequested(() => this.requestQuit());
+      if (window.plumeDesktop.onQuitRequested) window.plumeDesktop.onQuitRequested(() => this.requestQuit());
+      if (window.plumeDesktop.launchCount > 0) { this._launched = true; this.veil('Ouverture du document…'); }
     }
+    PdfEd.on('close', () => setTimeout(() => { if (this.pristine && !$('#openVeil') && !$('#backstage').classList.contains('open') && !PdfEd.isOpen()) Backstage.open('home'); }, 120));
     try { await Store.setKV('lastDoc', null); } catch { /* stockage indisponible */ }
     const quiet = new URLSearchParams(location.search).has('new') || navigator.webdriver;
-    if (!quiet) setTimeout(() => { if (!this._launched) Backstage.open('home'); }, 50);
+    if (!quiet && !this._launched) Backstage.open('home');
 
     if ('launchQueue' in window) {
-      launchQueue.setConsumer(async p => { if (p.files && p.files.length) { this._launched = true; const h = p.files[0]; this.openFile(await h.getFile(), h); } });
+      launchQueue.setConsumer(async p => { if (p.files && p.files.length) { this._launched = true; const h = p.files[0]; const f = await h.getFile(); this.openFile(f, h); } });
     }
-    if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !((typeof Native !== 'undefined' && Native.on))) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
-    window.addEventListener('beforeunload', e => { if (this._quitAllowed) return; if (window.PdfEd && PdfEd.isDirty()) { e.preventDefault(); e.returnValue = ''; return; } if (this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('beforeunload', e => { if (this._quitAllowed) return; if ((typeof PdfEd !== 'undefined') && PdfEd.isDirty()) { e.preventDefault(); e.returnValue = ''; return; } if (this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
     Ed.editor.focus();
     if (!localStorage.getItem('plume-guide-vu') && !navigator.webdriver) { localStorage.setItem('plume-guide-vu', '1'); setTimeout(() => Guide.open(), 600); }
     // petits écrans : la page s'adapte à la largeur
@@ -97,7 +100,7 @@ const App = {
       return;
     }
     // téléphone / tablette (APK, iPhone) : la version en ligne est toujours la plus récente
-    if (window.Native && Native.on) {
+    if ((typeof Native !== 'undefined' && Native.on)) {
       fetch(this.ONLINE + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
         if (v && newer(v.version, this.VERSION)) this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v.version)}</b> disponible.`, [['Télécharger', () => window.open(this.RELEASES, '_blank'), true]]);
       }).catch(() => { });
@@ -119,6 +122,37 @@ const App = {
   name() { return ($('#docTitle').value || 'Document').trim(); },
 
   /* ---------- Fermeture partagée : Windows, Linux, macOS et mobile ---------- */
+  /** Fermer l'application est-il possible ici ? (sinon les boutons « Quitter » sont retirés) */
+  canQuit() {
+    if (window.plumeDesktop) return !!window.plumeDesktop.quit;
+    if ((typeof Native !== 'undefined' && Native.on)) { const a = Native.plugin('App'); return window.Capacitor.getPlatform() === 'android' && !!(a && a.exitApp); }
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) return false;
+    const installed = window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)').matches;
+    return !!(installed || window.opener);
+  },
+  applyQuitAvailability() {
+    const ok = this.canQuit();
+    const b = $('#quitBtn'); if (b) b.hidden = !ok;
+    if (!ok) delete CMD.quit;
+  },
+  /** Bouton Retour matériel Android : ferme d'abord dialogue, Backstage, Plume PDF, menus, puis propose de quitter */
+  async backPressed() {
+    const d = $('.dlg-back'); if (d) { d.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return; }
+    if ($('#backstage.open')) { Backstage.close(); return; }
+    if ((typeof PdfEd !== 'undefined') && PdfEd.isOpen()) { const m = $('.pe-menu'); if (m) { m.remove(); return; } await PdfEd.requestClose(); return; }
+    if (Menus.el) { Menus.close(); return; }
+    if (this.dirty) return this.requestQuit();
+    const r = await dialog({ title: 'Quitter Plume', body: '<p>Voulez-vous quitter Plume ?</p>', buttons: [{ label: 'Non', value: false }, { label: 'Quitter', value: true, primary: true }] });
+    if (r) this.requestQuit();
+  },
+  /** Voile « Ouverture… » : masque tout changement d'écran jusqu'à ce que le fichier soit chargé */
+  veil(text) {
+    this.unveil();
+    const v = el('div', { id: 'openVeil', role: 'status', 'aria-live': 'polite' }, [el('div', { class: 'ov-spin' }), el('div', { class: 'ov-t' }, [text])]);
+    document.body.append(v); return v;
+  },
+  unveil() { const v = $('#openVeil'); if (v) v.remove(); },
   async requestQuit() {
     if (this._closing) return;
     this._closing = true;
@@ -150,17 +184,14 @@ const App = {
           this._quitAllowed = false;
           throw error;
         }
-      } else if (window.Native && Native.on) {
+      } else if ((typeof Native !== 'undefined' && Native.on)) {
         const appPlugin = Native.plugin('App');
         if (appPlugin && appPlugin.exitApp) await appPlugin.exitApp();
-        else if (appPlugin && appPlugin.minimizeApp) await appPlugin.minimizeApp();
-      } else {
-        // Les navigateurs interdisent généralement window.close() sur un
-        // onglet ouvert par l'utilisateur. Proposer une instruction fiable.
-        await dialog({ title: 'Fermer Plume',
-          body: '<p>Vous pouvez fermer cet onglet ou cette fenêtre dans votre navigateur.</p>',
-          buttons: [{ label: 'OK', primary: true }]
-        });
+      } else if (this.canQuit()) {
+        // application installée / fenêtre ouverte par script : window.close() fonctionne ; sinon retour à l'accueil
+        this._quitAllowed = true;
+        try { window.close(); } catch { /* refusé */ }
+        setTimeout(() => { this._quitAllowed = false; if (!window.closed) Backstage.open('home'); }, 400);
       }
     } finally {
       this._closing = false;
@@ -184,6 +215,7 @@ const App = {
     Ed.load({ html: t.html, props: { author: await this.user(), created: new Date().toISOString() } });
     this.afterOpen();
     this.dirty = false;
+    this.pristine = true;
     this.setSaveState('');
   },
   nextDocName() { this._n = (this._n || 0) + 1; return 'Document' + this._n; },
@@ -237,6 +269,10 @@ const App = {
     fi.click();
   },
   async openFile(file, handle = null, desktopPath = null, opts = {}) {
+    // Le Backstage reste affiché (sous un voile) tant que le fichier n'est pas chargé ; échec ou annulation : on reste sur l'accueil
+    try { return await this._openFile(file, handle, desktopPath, opts); } finally { this.unveil(); }
+  },
+  async _openFile(file, handle, desktopPath, opts) {
     if (await this.isPdf(file)) {
       let mode = opts.pdfMode;
       if (!mode) {
@@ -249,13 +285,15 @@ const App = {
       }
       if (mode === 'edit') {
         this._launched = true;
-        if ($('#backstage').classList.contains('open')) Backstage.close();
-        return PdfEd.open(file, { handle, path: desktopPath });
+        this.veil('Ouverture de ' + file.name + '…');
+        const okPdf = await PdfEd.open(file, { handle, path: desktopPath });
+        if (okPdf !== false) { this.pristine = this.pristine && !this.dirty; if ($('#backstage').classList.contains('open')) Backstage.close(); }
+        return okPdf;
       }
     }
-    if (window.PdfEd && PdfEd.isOpen() && !(await PdfEd.requestClose())) return;
+    if ((typeof PdfEd !== 'undefined') && PdfEd.isOpen() && !(await PdfEd.requestClose())) return;
     this._launched = true;
-    if ($('#backstage').classList.contains('open')) Backstage.close();
+    this.veil('Ouverture de ' + file.name + '…');
     const base = file.name.replace(/\.[^.]+$/, '');
     try {
       if (this.dirty && typeof PdfEditor !== 'undefined' && PdfEditor.active) {
@@ -269,6 +307,7 @@ const App = {
       const r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
       if (r.pdfBytes) {
         await PdfEditor.open(r.pdfBytes);
+        if ($('#backstage').classList.contains('open')) Backstage.close();
         this.docId = uid(); this.format = 'pdf'; Ed.source = null;
         this.fileHandle = handle; this.desktopPath = desktopPath;
         $('#docTitle').value = base;
@@ -293,7 +332,8 @@ const App = {
         settings: { fontCss: s.fontCss, size: s.size, lineHeight: s.lineHeight, after: s.after, before: s.before, color: s.color, heading: '#2F5496', tableStyles: s.tableStyles || {}, normalDefs: s.normalDefs || TableStyles.PLUME_NORMAL_DEFS.slice() }
       });
       this.afterOpen();
-      this.dirty = false;
+      this.dirty = false; this.pristine = false;
+      if ($('#backstage').classList.contains('open')) Backstage.close();
       await this.flushAutosave(true);
       toast(`<b>${htmlEsc(file.name)}</b> ouvert`);
       // bandeau d'information permanent (macros, contenu partiel d'un ancien .doc…)

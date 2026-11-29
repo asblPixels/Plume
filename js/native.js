@@ -52,13 +52,8 @@ const Native = {
     if (AppPlugin) {
       AppPlugin.addListener('appUrlOpen', e => this.openUrl(e.url));
       AppPlugin.getLaunchUrl().then(r => r && r.url && this.openUrl(r.url)).catch(() => { });
-      // bouton « retour » Android : ferme menus et dialogues avant de quitter
-      AppPlugin.addListener('backButton', () => {
-        const d = $('.dlg-back'); if (d) { d.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return; }
-        if ($('#backstage.open')) { Backstage.close(); return; }
-        if (Menus.el) { Menus.close(); return; }
-        App.requestQuit();
-      });
+      // bouton « retour » Android : ferme dialogue, accueil, Plume PDF, menus, puis propose de quitter
+      AppPlugin.addListener('backButton', () => { App.backPressed(); });
     }
   }
 };

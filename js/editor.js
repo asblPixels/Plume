@@ -57,10 +57,26 @@ const Ed = {
     this.page = this.defaultPage();
     this.settings = this.defaultSettings();
     document.execCommand('defaultParagraphSeparator', false, 'p');
+    // insertHTML : Chrome recopie en ligne le style hérité (taille, interlettrage) sur le contenu inséré ; on retire ces doublons
+    const nativeExec = document.execCommand.bind(document);
+    document.execCommand = (c, ui, v) => {
+      if (String(c).toLowerCase() !== 'insertHTML'.toLowerCase()) return nativeExec(c, ui, v);
+      const r0 = this.range(), a = r0 && this._blockOf(r0.startContainer);
+      const ok = nativeExec(c, ui, v);
+      try { const r1 = this.range(); this.dedupeInline(a, r1 && this._blockOf(r1.endContainer)); } catch { /* ignore */ }
+      return ok;
+    };
 
     const ed = this.editor;
     ed.classList.add('pl-wlh');
-    ed.addEventListener('input', () => this.changed(true));
+    // collage, coupe, glisser, remplacement, suppression d'une sélection : étape d'annulation à part entière
+    const BOUNDARY = /^(insertFromPaste|insertFromPasteAsQuotation|deleteByCut|insertFromDrop|deleteByDrag|insertReplacementText|insertFromYank|insertLink)$/;
+    ed.addEventListener('beforeinput', e => {
+      const r = this.range();
+      this._boundary = BOUNDARY.test(e.inputType) || (/^delete/.test(e.inputType) && !!r && !r.collapsed);
+      if (this._boundary && this._typingTimer) this.commit();
+    });
+    ed.addEventListener('input', () => { const b = this._boundary; this._boundary = false; this.changed(!b); });
     // saisie composée (IME) : pas de recalcul pendant la composition
     ed.addEventListener('compositionstart', () => { this._composing = true; });
     ed.addEventListener('compositionend', () => { this._composing = false; this.relayout(); });
@@ -85,6 +101,7 @@ const Ed = {
       const r = this.range();
       if (r && (this.editor.contains(r.commonAncestorContainer) || this.inHF(r.commonAncestorContainer))) {
         this.lastRange = r.cloneRange();
+        if (!this._typingTimer && this.editor.contains(r.commonAncestorContainer)) this._preSel = this.saveSel();
         this.onSelection && this.onSelection();
       }
     });
@@ -938,7 +955,7 @@ const Ed = {
      ===================================================================== */
   history: [], hIndex: -1,
   snapshot() {
-    return { html: this.cleanHTML(), header: this.headerHTML, footer: this.footerHTML, sel: this.saveSel() };
+    return { html: this.cleanHTML(), header: this.headerHTML, footer: this.footerHTML, sel: this.saveSel(), pre: this._preSel || null };
   },
   commit() {
     clearTimeout(this._typingTimer); this._typingTimer = null;
@@ -947,6 +964,7 @@ const Ed = {
     if (cur && cur.html === s.html && cur.header === s.header && cur.footer === s.footer) { cur.sel = s.sel; return; }
     this.history = this.history.slice(0, this.hIndex + 1);
     this.history.push(s);
+    this._preSel = s.sel;
     if (this.history.length > 300) this.history.shift();
     this.hIndex = this.history.length - 1;
     this.onHistory && this.onHistory();
@@ -962,17 +980,20 @@ const Ed = {
   undo() {
     if (this._typingTimer) this.commit();
     if (this.hIndex <= 0) return;
-    this.hIndex--; this.applySnap(this.history[this.hIndex]);
+    // annuler : on retrouve la sélection d'avant la modification (comme Word)
+    const undone = this.history[this.hIndex];
+    this.hIndex--; this.applySnap(this.history[this.hIndex], undone.pre || undefined);
   },
   redo() {
     if (this.hIndex >= this.history.length - 1) return;
     this.hIndex++; this.applySnap(this.history[this.hIndex]);
   },
-  applySnap(s) {
+  applySnap(s, sel) {
     this.editor.innerHTML = s.html;
     this.headerHTML = s.header; this.footerHTML = s.footer;
     Array.from(this.pagesLayer.children).forEach((c, i) => this.fillHF(c, i));
-    this.restoreSel(s.sel);
+    this.restoreSel(sel || s.sel);
+    this._preSel = sel || s.sel;
     this.relayout();
     this.onChange && this.onChange();
     this.onHistory && this.onHistory();
@@ -1041,6 +1062,7 @@ const Ed = {
     if (cur && (this.editor.contains(cur.commonAncestorContainer) || this.inHF(cur.commonAncestorContainer))) this.lastRange = cur.cloneRange();
   },
   focus() {
+    if (this._typingTimer) this.commit();   // la frappe précédente reste une étape d'annulation distincte
     this.syncSel();
     const r = this.lastRange;
     const target = r && this.inHF(r.commonAncestorContainer) ? (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).closest('.hf') : this.editor;
@@ -1105,6 +1127,15 @@ const Ed = {
     this.lastRange = nr;
     const clean = () => { if (s.firstChild && s.firstChild.nodeType === 3 && s.textContent.length > 1) s.firstChild.textContent = s.firstChild.textContent.replace('​', ''); this.editor.removeEventListener('input', clean); };
     this.editor.addEventListener('input', clean);
+    // curseur déplacé sans rien taper : on retire le span vide (pas de caractère invisible dans le document)
+    const away = () => {
+      if (!s.isConnected) { document.removeEventListener('selectionchange', away); return; }
+      const cur = this.range();
+      if (cur && s.contains(cur.startContainer)) return;
+      document.removeEventListener('selectionchange', away);
+      if (s.textContent === '​') s.remove();
+    };
+    document.addEventListener('selectionchange', away);
     this.onSelection && this.onSelection();
   },
   cleanupSpans(root = this.editor) {
@@ -1177,7 +1208,9 @@ const Ed = {
     const bl = this.selectedBlocks();
     const inList = bl.length && bl.every(b => b.tagName === 'LI');
     if (inList && tag === 'p') { this.afterCmd(); return; }
-    document.execCommand('formatBlock', false, tag);
+    // blocs ordinaires : on change la balise nous-mêmes (formatBlock fusionne parfois plusieurs paragraphes en un seul titre)
+    if (bl.length && bl.every(b => /^(P|H[1-6]|PRE)$/.test(b.tagName))) this._retag(bl, tag);
+    else document.execCommand('formatBlock', false, tag);
     for (const b of this.selectedBlocks()) {
       if (b.tagName.toLowerCase() !== tag) continue;
       b.classList.remove('title', 'subtitle');
@@ -1188,6 +1221,55 @@ const Ed = {
       if (b.getAttribute('style') === '') b.removeAttribute('style');
     }
     this.afterCmd();
+  },
+  _blockOf(n) {
+    n = n && (n.nodeType === 1 ? n : n.parentElement);
+    const b = n && n.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,td,th');
+    return b && this.editor.contains(b) ? b : null;
+  },
+  /** Retire des éléments insérés les déclarations de style en ligne identiques à celles du parent (recopies de Chrome) */
+  dedupeInline(a, b) {
+    let scope = this.editor, list;
+    if (a && b && a.isConnected && b.isConnected) {
+      const rg = document.createRange();
+      rg.setStartBefore(a); rg.setEndAfter(b);
+      scope = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement;
+      list = $$('[style]', scope).filter(e => rg.intersectsNode(e));
+    } else list = $$('[style]', scope);
+    let touched = false;
+    for (const e of list) {
+      if (!e.parentElement || /^(P|H[1-6]|LI|TD|TH|TABLE|IMG|HR|BLOCKQUOTE|PRE|UL|OL)$/.test(e.tagName)) continue;
+      const pc = getComputedStyle(e.parentElement);
+      let cc = null;
+      for (const [prop, key] of [['font-size', 'fontSize'], ['letter-spacing', 'letterSpacing'], ['font-family', 'fontFamily']]) {
+        if (!e.style.getPropertyValue(prop)) continue;
+        cc = cc || getComputedStyle(e);
+        if (cc[key] === pc[key]) { e.style.removeProperty(prop); touched = true; }
+      }
+      if (!e.getAttribute('style')) e.removeAttribute('style');
+    }
+    if (touched) this.cleanupSpans(scope);
+  },
+  /** Remplace la balise de chaque bloc en conservant contenu, attributs et sélection */
+  _retag(blocks, tag) {
+    const r = this.range();
+    const pts = r ? [[r.startContainer, r.startOffset], [r.endContainer, r.endOffset]] : null;
+    for (const b of blocks) {
+      if (b.tagName.toLowerCase() === tag) continue;
+      const n = document.createElement(tag);
+      for (const a of Array.from(b.attributes)) n.setAttribute(a.name, a.value);
+      n.append(...Array.from(b.childNodes));
+      if (!n.firstChild) n.append(document.createElement('br'));
+      b.replaceWith(n);
+      if (pts) for (const p of pts) if (p[0] === b) p[0] = n;
+    }
+    if (pts) {
+      try {
+        const nr = document.createRange();
+        nr.setStart(pts[0][0], pts[0][1]); nr.setEnd(pts[1][0], pts[1][1]);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(nr); this.lastRange = nr;
+      } catch { /* ignore */ }
+    }
   },
   currentStyleKey() {
     const b = this.selectedBlocks()[0];
@@ -1311,6 +1393,9 @@ const Ed = {
     const t = this.editor.querySelector(`table[data-new="${id}"]`);
     if (t) {
       t.removeAttribute('data-new');
+      // l'insertion et le placement du curseur ne forment qu'une seule étape d'annulation
+      const top = this.history[this.hIndex];
+      if (top && top.html.includes(`data-new="${id}"`) && this.hIndex > 0) { this.history.pop(); this.hIndex--; }
       const r = document.createRange(); r.selectNodeContents(t.querySelector('td p') || t.querySelector('td')); r.collapse(true);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); this.lastRange = r;
       this.commit();
@@ -1384,6 +1469,7 @@ const Ed = {
   tableOp(op) {
     const c = this.cellCtx();
     if (!c) return;
+    if (this._typingTimer) this.commit();
     const { td, tr, table, ci } = c;
     const newCell = () => el('td', { html: '<p><br></p>' });
     switch (op) {
@@ -1595,7 +1681,16 @@ const Ed = {
         let i = cells.indexOf(c.td) + (e.shiftKey ? -1 : 1);
         if (i >= cells.length) { this.tableOp('rowBelow'); i = cells.indexOf(c.td) + 1; }
         const t = $$('td,th', c.table)[Math.max(0, i)];
-        if (t) { const r = document.createRange(); r.selectNodeContents(t); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r; }
+        if (t) {
+          // comme Word : le contenu de la cellule est sélectionné (la frappe le remplace) ; cellule vide : curseur dans le bloc
+          const r = document.createRange();
+          const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: n => n.length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+          const first = w.nextNode(); let last = first, n; while ((n = w.nextNode())) last = n;
+          if (first) { r.setStart(first, 0); r.setEnd(last, last.length); }
+          else { const blk = t.querySelector('p,h1,h2,h3,h4,h5,h6,li') || t; r.selectNodeContents(blk); r.collapse(true); }
+          const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r;
+          this.onSelection && this.onSelection();
+        }
         return;
       }
       if (!e.shiftKey) { document.execCommand('insertHTML', false, '<span class="pl-tab">\t</span>&#8203;'); this.afterCmd(); }
@@ -1611,6 +1706,7 @@ const Ed = {
   onPaste(e) {
     const cd = e.clipboardData;
     if (!cd) return;
+    if (this._typingTimer) this.commit();
     const files = Array.from(cd.files || []).filter(f => f.type.startsWith('image/'));
     if (files.length) { e.preventDefault(); files.forEach(f => this.insertImageFile(f)); return; }
     const html = cd.getData('text/html');
@@ -1696,7 +1792,7 @@ const Ed = {
 
   /* ---------- Statistiques ---------- */
   stats() {
-    const text = this.editor.innerText || '';
+    const text = (this.editor.innerText || '').replace(/\u200b/g, '');
     const words = (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) || []).length;
     return {
       words, chars: text.replace(/\n/g, '').length, charsNoSpace: text.replace(/\s/g, '').length,
@@ -1718,10 +1814,47 @@ Ed.relayout = debounce(() => Ed._layout(), 40);
 const Sanitize = {
   TAGS: new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'COLGROUP', 'COL', 'A', 'IMG', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'SPAN', 'BR', 'BLOCKQUOTE', 'PRE', 'CODE', 'HR', 'DIV', 'FONT', 'MARK']),
   STYLES: ['font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line', 'color', 'background-color', 'text-align', 'margin-left', 'text-indent', 'line-height', 'vertical-align', 'width', 'height', 'list-style-type', 'text-transform', 'letter-spacing', 'font-variant'],
+  /** Paragraphes de liste de Word (mso-list) → vraies listes ul / ol, avec niveaux */
+  wordLists(body, doc) {
+    const isItem = p => p && /^(P|H[1-6])$/.test(p.tagName) && /mso-list\s*:\s*(?!none)/i.test(p.getAttribute('style') || '');
+    const done = new Set();
+    for (const first of Array.from(body.querySelectorAll('p,h1,h2,h3,h4,h5,h6'))) {
+      if (done.has(first) || !isItem(first) || !first.parentNode) continue;
+      const group = [];
+      for (let p = first; isItem(p); p = p.nextElementSibling) { group.push(p); done.add(p); }
+      const root = doc.createElement('div');
+      const stack = [];   // { level, list }
+      for (const p of group) {
+        const st = p.getAttribute('style') || '';
+        const level = +((st.match(/level(\d+)/i) || [])[1] || 1);
+        let marker = '';
+        for (const sp of Array.from(p.querySelectorAll('span'))) {
+          if (/mso-list\s*:\s*ignore/i.test(sp.getAttribute('style') || '')) { marker += sp.textContent; sp.remove(); }
+        }
+        if (!marker) { const m = p.textContent.match(/^\s*([•·o§\-–]|\d+[.)]|[a-zA-Z][.)])\s+/); if (m) { marker = m[0]; const t = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT).nextNode(); if (t) t.data = t.data.slice(m[0].length); } }
+        const ordered = /^\s*(\d+|[a-zA-Z]|[ivxlcIVXLC]+)[.)]/.test(marker);
+        const lid = (st.match(/mso-list\s*:\s*(l\d+)/i) || [])[1] || '';
+        if (stack.length && lid !== stack.lid) stack.length = 0;   // autre liste Word : nouvelle liste
+        stack.lid = lid;
+        const li = doc.createElement('li');
+        li.append(...Array.from(p.childNodes));
+        while (stack.length && stack[stack.length - 1].level > level) stack.pop();
+        if (!stack.length || stack[stack.length - 1].level < level) {
+          const list = doc.createElement(ordered ? 'ol' : 'ul');
+          if (stack.length) { const host = stack[stack.length - 1].list.lastElementChild; (host || stack[stack.length - 1].list).append(list); }
+          else root.append(list);
+          stack.push({ level, list });
+        }
+        stack[stack.length - 1].list.append(li);
+      }
+      first.before(...Array.from(root.childNodes));
+      group.forEach(p => p.remove());
+    }
+  },
   html(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const body = doc.body;
-    // Word met les listes dans des paragraphes "MsoListParagraph" : on les garde comme paragraphes
+    this.wordLists(body, doc);
     const walk = node => {
       for (const c of Array.from(node.childNodes)) {
         if (c.nodeType === 8) { c.remove(); continue; }
@@ -1739,7 +1872,13 @@ const Sanitize = {
           const n = a.name.toLowerCase();
           if (n === 'style') {
             const keep = [];
-            for (const prop of this.STYLES) { const v = c.style.getPropertyValue(prop); if (v && !/mso-|expression|url\(/i.test(v)) keep.push(`${prop}:${v}`); }
+            for (const prop of this.STYLES) {
+              const v = c.style.getPropertyValue(prop);
+              if (!v || /mso-|expression|url\(/i.test(v)) continue;
+              if (prop === 'font-family' && /wingdings|webdings|symbol|marlett/i.test(v)) continue;   // polices de puces : sans objet une fois collé
+              if ((prop === 'line-height' || prop === 'font-variant') && /^normal$/i.test(v.trim())) continue;
+              keep.push(`${prop}:${v}`);
+            }
             if (keep.length) c.setAttribute('style', keep.join(';')); else c.removeAttribute('style');
           } else if (n === 'href' && tag === 'A') {
             if (/^\s*javascript:/i.test(a.value)) c.removeAttribute('href');

@@ -15,7 +15,7 @@ ManifestDPIAware true
   !define SEP "\"
 !endif
 !ifndef VERSION
-  !define VERSION "1.5.1"
+  !define VERSION "1.5.2"
 !endif
 !define APPNAME "Plume"
 !define COMPANY "Pixel's ASBL"

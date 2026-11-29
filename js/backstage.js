@@ -45,7 +45,8 @@ const Backstage = {
     const side = el('div', { class: 'bs-side' });
     const main = el('div', { class: 'bs-main' });
     const nav = [['home', 'Accueil', 'feather'], ['learn', 'Découvrir Plume', 'book-open'], ['new', 'Nouveau', 'file-plus'], ['open', 'Ouvrir', 'folder-open'], ['info', 'Informations', 'info'],
-      ['save', 'Enregistrer', 'save'], ['export', 'Exporter / Télécharger', 'file-down'], ['print', 'Imprimer', 'printer'], ['quit', 'Quitter Plume', 'x']];
+      ['save', 'Enregistrer', 'save'], ['export', 'Exporter / Télécharger', 'file-down'], ['print', 'Imprimer', 'printer']];
+    if (App.canQuit()) nav.push(['quit', 'Quitter Plume', 'x']);
     side.append(el('button', { class: 'bs-back', onclick: () => this.close(), title: 'Retour au document (Échap)' }, [icon('arrow-left'), el('span', { class: 't' }, ['Retour'])]));
     for (const [id, l, ic] of nav) {
       if (id === 'save') side.append(el('div', { class: 'bs-sep' }));
@@ -79,7 +80,7 @@ const Backstage = {
     const docs = (await Store.listDocs().catch(() => [])).slice(0, limit);
     if (!docs.length) list.append(el('div', { class: 'np-empty' }, ['Aucun document récent sur cet appareil.']));
     for (const d of docs) {
-      const row = el('button', { class: 'rec', onclick: () => { this.close(); App.openStored(d.id); } }, [icon('file-text'), d.name || 'Sans titre', el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
+      const row = el('button', { class: 'rec', onclick: () => { App.openStored(d.id).then(ok => { if (ok) this.close(); }); } }, [icon('file-text'), d.name || 'Sans titre', el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
       const del = el('span', { class: 'del', title: 'Retirer de la liste', onclick: async e => { e.stopPropagation(); if (d.id === App.docId) { toast('Document ouvert : impossible de le retirer'); return; } await Store.delDoc(d.id); row.remove(); } }, [icon('trash-2')]);
       row.append(del);
       list.append(row);
@@ -102,7 +103,7 @@ const Backstage = {
       case 'home':
         main.append(el('h1', {}, ['Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
           el('div', { class: 'bs-actions bs-start' }, [
-            el('button', { class: 'bs-card bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [
+            el('button', { class: 'bs-card bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { App.openPdfPicker(); } }, [
               el('span', { class: 'bs-pdf-top' }, [el('span', { class: 'bs-ico' }, [icon('pe-stamp', 'lg')]), el('span', { class: 'bs-badge' }, ['Outil phare'])]),
               el('b', {}, ['Modifier un PDF']),
               el('span', { class: 'bs-desc' }, ['Tout le nécessaire pour travailler un PDF, sans quitter Plume.']),
@@ -110,7 +111,7 @@ const Backstage = {
               el('span', { class: 'bs-go' }, ['Ouvrir un PDF ', icon('arrow-right')])
             ]),
             el('button', { class: 'bs-card bs-card-new', onclick: () => { this.close(); App.newDoc('blank'); } }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Document vierge']), el('span', { class: 'bs-desc' }, ['Une page blanche, prête à écrire.'])]),
-            el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
+            el('button', { class: 'bs-card bs-card-open', onclick: () => { App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
           ]),
           el('h2', {}, ['Modèles']), this.tplGrid());
         const docs = await Store.listDocs().catch(() => []);
@@ -158,7 +159,7 @@ const Backstage = {
       case 'open':
         main.append(el('h1', {}, ['Ouvrir']),
           el('div', { class: 'bs-actions' }, [
-            el('button', { class: 'bs-card', onclick: () => { this.close(); App.openPicker(); } }, [icon('folder-open', 'lg'), el('b', {}, ['Parcourir…']), el('span', {}, ['Word (.docx, .doc), OpenDocument (.odt), RTF, PDF, Google Docs exportés, Markdown, HTML, texte…'])])
+            el('button', { class: 'bs-card', onclick: () => { App.openPicker(); } }, [icon('folder-open', 'lg'), el('b', {}, ['Parcourir…']), el('span', {}, ['Word (.docx, .doc), OpenDocument (.odt), RTF, PDF, Google Docs exportés, Markdown, HTML, texte…'])])
           ]), el('h2', {}, ['Documents récents (sur cet appareil)']), await this.recent());
         break;
       case 'info': {

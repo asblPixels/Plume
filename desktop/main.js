@@ -70,8 +70,10 @@ ipcMain.handle('plume:update-state', () => updateState);
 ipcMain.handle('plume:update-restart', () => { app.relaunch(); app.exit(0); });
 const OPENABLE = /\.(docx|docm|dotx|dotm|doc|dot|odt|ott|fodt|rtf|pdf|html?|xhtml|md|markdown|txt|csv|wpd|wps|pages|sxw|stw|abw|zabw|lwp|hwp|wri|xml|epub|cwk|sdw|uot|602|gdoc)$/i;
 
-let win = null;
+let win = null, quitOk = false;
 const pending = [];
+ipcMain.on('plume:launch-count', e => { e.returnValue = pending.length; });
+ipcMain.handle('plume:quit', () => { quitOk = true; setImmediate(() => app.quit()); return true; });
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'plume', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
@@ -98,6 +100,8 @@ function createWindow() {
   const langs = ['fr', 'fr-FR', 'fr-BE', 'nl', 'en-GB'].filter(l => ses.availableSpellCheckerLanguages.includes(l));
   if (langs.length) ses.setSpellCheckerLanguages(langs.slice(0, 3));
   win.loadURL('plume://app/index.html');
+  // croix de la fenêtre : Plume demande d'abord s'il faut enregistrer (sauf si la page ne répond plus)
+  win.on('close', e => { if (quitOk || win.webContents.isLoading() || win.webContents.isCrashed()) return; e.preventDefault(); win.webContents.send('plume:quit-requested'); });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.webContents.on('did-finish-load', () => { while (pending.length) win.webContents.send('plume:open-file', pending.shift()); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });

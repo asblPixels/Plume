@@ -171,6 +171,7 @@ Plume/
 | 1.4.1 | Contrôles de formulaire Word, consultation du code VBA, retouche PDF, téléchargements macOS et Android. |
 | 1.5.0 | **Éditeur PDF complet** : annotations, modification du texte, caviardage, signature, gestion des pages, formulaires, OCR hors ligne et outils. |
 | 1.5.1 | Nouveau design inspiré d'Office : interface claire, accueil mettant en avant l'éditeur PDF, mode sombre soigné. |
+| 1.5.2 | Ouverture directe des documents, bouton Quitter fonctionnel (Android, bureau), corrections d'édition et info-bulles sur chaque élément. |
 
 ## 🤝 Besoin d'un coup de main ?
 

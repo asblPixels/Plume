@@ -447,7 +447,8 @@ const Ribbon = {
 /* ---------- Menus déroulants ---------- */
 const Menus = {
   el: null,
-  close() { if (this.el) { this.el.remove(); this.el = null; } },
+  anchor: null,
+  close() { if (this.el) { this.el.remove(); this.el = null; this.anchor = null; } },
   open(name, anchor) {
     if (this.el && this.el.dataset.name === name) { this.close(); return; }
     this.close();
@@ -572,10 +573,10 @@ const Menus = {
     const mw = m.offsetWidth, mh = m.offsetHeight;
     m.style.left = Math.max(4, Math.min(innerWidth - mw - 4, r.left)) + 'px';
     m.style.top = (r.bottom + mh + 4 > innerHeight ? Math.max(4, r.top - mh - 4) : r.bottom + 4) + 'px';
-    this.el = m;
+    this.el = m; this.anchor = anchor;
   }
 };
-document.addEventListener('mousedown', e => { if (Menus.el && !Menus.el.contains(e.target) && !e.target.closest('.rbtn,.rsel')) Menus.close(); });
+document.addEventListener('mousedown', e => { if (Menus.el && !Menus.el.contains(e.target) && !(Menus.anchor && Menus.anchor.contains(e.target))) Menus.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') Menus.close(); });
 
 const PAGE_SIZES = { A4: [21, 29.7], A5: [14.8, 21], A3: [29.7, 42], Lettre: [21.59, 27.94], Légal: [21.59, 35.56], B5: [17.6, 25] };

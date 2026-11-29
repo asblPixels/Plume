@@ -3,6 +3,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plumeDesktop', {
   platform: process.platform,
+  launchCount: ipcRenderer.sendSync('plume:launch-count'),
+  quit: () => ipcRenderer.invoke('plume:quit'),
+  onQuitRequested: cb => ipcRenderer.on('plume:quit-requested', () => cb()),
   onOpenFile: cb => ipcRenderer.on('plume:open-file', (e, f) => cb(f)),
   writeFile: (path, data) => ipcRenderer.invoke('plume:write-file', { path, data }),
   saveDialog: (name, ext, label) => ipcRenderer.invoke('plume:save-dialog', { name, ext, label }),

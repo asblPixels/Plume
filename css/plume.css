@@ -327,6 +327,8 @@ html.page-dark .page-card { background: #1c1f22; }
   tab-size: 4;
 }
 html.page-dark #editor { color: #e8e8e8; caret-color: #fff; }
+/* le texte du document n'hérite pas de l'interlettrage de l'interface (sinon recopié en ligne à chaque collage) */
+#editor, .hf { letter-spacing: normal; }
 
 /* Contenu du document */
 #editor p, .hf p, .np-tpl p { margin: var(--doc-pbefore) 0 var(--doc-pafter); }
@@ -1119,3 +1121,10 @@ html[data-theme="dark"] .fld input, html[data-theme="dark"] .fld select, html[da
 input.rsel[type=number] { height: 28px; }
 @media (max-width: 900px), (pointer: coarse) { input.rsel[type=number] { height: 34px; } .rpanel .tlook { gap: 2px 12px; } }
 @media (max-width: 760px) { #saveState { display: none; } #docTitle { width: 130px; } #titlebar { gap: 4px; } .qat { padding-left: 4px; } }
+
+/* Bouton Quitter retiré quand la fermeture est impossible (iOS, navigateur classique) */
+.plume-quit-btn[hidden], #titlebar .plume-quit-btn[hidden] { display: none !important; }
+/* Voile d'ouverture : aucun écran intermédiaire visible pendant le chargement d'un fichier */
+#openVeil { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--ui-bg); color: var(--ui-fg); font-size: 15px; }
+#openVeil .ov-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ui-fg-2, #888); border-top-color: #26EFC5; animation: ovSpin .8s linear infinite; }
+@keyframes ovSpin { to { transform: rotate(360deg); } }
