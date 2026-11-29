@@ -68,6 +68,10 @@ Les fichiers sont traités sur l’appareil. La copie de secours locale est facu
 | Versions | [Notes de version](docs/notes-de-version) |
 | Licence et composants | [Licence et crédits](docs/licence-et-credits.md) |
 
+## Remerciements
+
+**Note de conception et remerciements** : les travaux d'amélioration graphique, de code et d'outils PDF de Plume n'auraient pas vu le jour sans la participation de **M. Stéphane Quain**, Administrateur Délégué de Pixel's ASBL. Nous le remercions chaleureusement.
+
 ## Contact
 
 **Pixel’s ASBL**, Rue Alfred Dendal 56, 7300 Boussu, Belgique

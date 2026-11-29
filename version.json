@@ -39,8 +39,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 32514,
-   "sha256": "0e563bec884fca582cb3bb2037a09b947f1702979ecd5e64920704601c25aee3"
+   "size": 32775,
+   "sha256": "debedffd0e0cd599005cd7cd1c50d84d98406ad280e9824c7e26bbd285cff06c"
   },
   {
    "path": "js/docx-export.js",
