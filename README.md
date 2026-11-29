@@ -1,6 +1,6 @@
 # Plume
 
-Plume est le traitement de texte de **Pixel’s ASBL**. Il permet de rédiger, modifier et partager des documents Word, OpenDocument et PDF. Il fonctionne sans compte ni abonnement. L’application de bureau fonctionne hors ligne.
+Plume est le traitement de texte de **Pixel’s ASBL**, avec un **éditeur PDF complet** comme outil phare. Il permet de rédiger, modifier et partager des documents Word, OpenDocument et PDF. Il fonctionne sans compte ni abonnement. L’application de bureau fonctionne hors ligne.
 
 [Ouvrir Plume en ligne](https://asblpixels.github.io/Plume/) · [Télécharger Plume 1.5.0](https://github.com/asblPixels/Plume/releases/tag/v1.5.0)
 
@@ -17,12 +17,27 @@ Plume est le traitement de texte de **Pixel’s ASBL**. Il permet de rédiger, m
 
 Les paquets Windows et macOS sont distribués sans signature de l’éditeur. L’APK porte une signature de débogage. La [page de version](https://github.com/asblPixels/Plume/releases/tag/v1.5.0) fournit les sommes SHA‑256.
 
+## L'éditeur PDF, l'outil phare de Plume
+
+Ouvrez n'importe quel PDF, choisissez **« Modifier le PDF »** : tout se fait dans un seul espace, en français, avec annuler/rétablir partout. Le fichier reste sur votre appareil.
+
+| Onglet | Ce que vous pouvez faire |
+| --- | --- |
+| **Annoter** | Texte libre, surligneur, souligné, barré, dessin à main levée, formes et flèches, images, notes, tampons, liens, cases à cocher, signature (dessinée, tapée ou image). |
+| **Modifier le texte** | Double-clic sur un texte du PDF pour le corriger en place. L'ancien texte est recouvert ; « Masquer » le supprime vraiment. |
+| **Caviarder** | Masquage définitif : le texte sous la zone disparaît du fichier. |
+| **Pages** | Réordonner par glisser-déposer, tourner, supprimer, dupliquer, insérer des pages blanches ou d'un autre PDF, fusionner, diviser, extraire, rogner, redimensionner, numéroter, en-têtes et pieds de page, filigrane, arrière-plan, signets, livret. |
+| **Formulaires** | Remplir les formulaires existants, créer des champs (texte, cases, boutons radio, listes, signature…), détecter automatiquement les champs d'un PDF ordinaire, importer/exporter les données (JSON, CSV, FDF, XFDF), aplatir. |
+| **Outils** | OCR hors ligne (français et anglais) pour rendre un scan recherchable, mot de passe, compression, export en images, texte ou Word, comparaison de deux PDF, propriétés. |
+
+À savoir : les PDF protégés par mot de passe ne sont pas modifiables, et la signature est visuelle (pas de certificat numérique).
+
 ## Ce que Plume permet de faire
 
 - **Rédiger et mettre en page** des lettres, rapports et formulaires avec styles, tableaux, images, sections et table des matières.
 - **Relire et réviser** avec les commentaires, les réponses et le suivi des modifications.
 - **Personnaliser des courriers** avec le publipostage à partir d’une liste CSV.
-- **Ouvrir, annoter et retoucher des PDF**, puis les réenregistrer ou exporter un document au format PDF.
+- **Créer, modifier et éditer des PDF** (annoter, corriger le texte, caviarder, signer, gérer les pages, remplir ou créer des formulaires, OCR) : voir l'éditeur PDF ci-dessus.
 
 ## Compatibilité et fichiers
 
