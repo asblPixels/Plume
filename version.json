@@ -5,7 +5,7 @@
   {
    "path": "index.html",
    "size": 6375,
-   "sha256": "be58f81139a7f56edec4c7e82d43c0198d54b4e450eb6adb5c93f0868e202a06"
+   "sha256": "f551862850d6261a19853475010dbb8f052345ac890c2bf53814f60201db0e20"
   },
   {
    "path": "manifest.webmanifest",
@@ -99,13 +99,18 @@
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 78294,
-   "sha256": "35a8d37e9614bec661389771046c7d246924edebc6f464d7679c7a8af2281d6d"
+   "size": 55732,
+   "sha256": "abcfbec65fd129574db1c4ad09b9c9eb0cf4268fbe8dd82b13fcbe434829b215"
   },
   {
    "path": "js/pdf-export.js",
    "size": 25092,
    "sha256": "8ceef5509017f71a3b3f341df1f1c8146c168239ab95f808f3268694540d8343"
+  },
+  {
+   "path": "js/pdf-fidele.js",
+   "size": 22419,
+   "sha256": "286bd9431d56ec605d092464f9738d7b79ac291c84dc5a841d85a60542d81ece"
   },
   {
    "path": "js/pdf-forms.js",
