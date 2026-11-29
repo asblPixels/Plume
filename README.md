@@ -250,6 +250,17 @@ Plume est **open source**, sous licence **MIT** — voir [LICENSE](LICENSE). Vou
 
 Le nom **Plume**, son logotype et son identité visuelle restent la propriété de Pixel's ASBL.
 
+## ✍️ Signature du code
+
+Signature de code gratuite fournie par [SignPath.io](https://about.signpath.io), certificat par la [SignPath Foundation](https://signpath.org).
+
+- **Auteurs et relecteurs** : Pixel's ASBL ([asblPixels](https://github.com/asblPixels)), avec M. Stéphane Quain
+- **Approbateurs** : Pixel's ASBL (Président-Directeur)
+- Seuls les fichiers compilés par GitHub Actions à partir de ce dépôt sont signés. Les composants tiers ne sont pas signés par Pixel's ASBL.
+- **Vie privée** : Plume ne transfère aucune information vers d'autres systèmes en réseau, sauf à la demande explicite de l'utilisateur ou pour la vérification des mises à jour (voir [Confidentialité](#-confidentialité)).
+
+Détails techniques : [docs/signature-windows.md](docs/signature-windows.md).
+
 ## ⚠️ Note légale
 
 - Plume est un logiciel indépendant. **Microsoft, Word et Office** sont des marques de Microsoft Corporation ; **PDF** est un format de la norme ISO 32000 initialement créé par Adobe. Plume n'est ni affilié ni approuvé par ces entreprises.
