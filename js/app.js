@@ -52,7 +52,11 @@ const App = {
     }
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
+<<<<<<< HEAD
     window.addEventListener('beforeunload', e => { if (!this._quitAllowed && this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
+=======
+    window.addEventListener('beforeunload', e => { if (window.PdfEd && PdfEd.isDirty()) { e.preventDefault(); e.returnValue = ''; return; } if (this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
+>>>>>>> 3f2d6d3 (Plume PDF : éditeur PDF complet (annotations, texte, caviardage, pages, formulaires, outils, OCR hors ligne))
     Ed.editor.focus();
     if (!localStorage.getItem('plume-guide-vu') && !navigator.webdriver) { localStorage.setItem('plume-guide-vu', '1'); setTimeout(() => Guide.open(), 600); }
     // petits écrans : la page s'adapte à la largeur
@@ -219,7 +223,41 @@ const App = {
     }
     fi.click();
   },
-  async openFile(file, handle = null, desktopPath = null) {
+  /** Le fichier est-il un PDF ? (extension ou signature %PDF) */
+  async isPdf(file) {
+    if (/\.pdf$/i.test(file.name)) return true;
+    try { return (await file.slice(0, 5).text()).startsWith('%PDF'); } catch { return false; }
+  },
+  /** Ouverture d'un PDF : modifier le PDF (éditeur Plume PDF) ou le convertir en document texte */
+  openPdfPicker() {
+    const fi = $('#fileInput');
+    fi.accept = '.pdf,application/pdf';
+    this.fileInputCb = f => this.openFile(f, null, null, { pdfMode: 'edit' });
+    if (window.showOpenFilePicker && !window.plumeDesktop) {
+      showOpenFilePicker({ types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] })
+        .then(async ([h]) => this.openFile(await h.getFile(), h, null, { pdfMode: 'edit' })).catch(e => { if (e.name !== 'AbortError') fi.click(); });
+      return;
+    }
+    fi.click();
+  },
+  async openFile(file, handle = null, desktopPath = null, opts = {}) {
+    if (await this.isPdf(file)) {
+      let mode = opts.pdfMode;
+      if (!mode) {
+        mode = await dialog({
+          title: 'Ouvrir le PDF', width: 560,
+          body: `<p style="line-height:1.55"><b>${htmlEsc(file.name)}</b></p><p style="line-height:1.55;color:var(--ui-fg-2)">Que voulez-vous faire ? <b>Modifier le PDF</b> garde la mise en page exacte : vous pouvez annoter, signer, remplir, masquer et corriger le texte. <b>Convertir en document texte</b> récupère seulement le texte pour le retravailler comme un document Plume.</p>`,
+          buttons: [{ label: 'Annuler', value: null }, { label: 'Convertir en document texte', value: 'convert' }, { label: 'Modifier le PDF', primary: true, value: 'edit' }]
+        });
+        if (!mode) return;
+      }
+      if (mode === 'edit') {
+        this._launched = true;
+        if ($('#backstage').classList.contains('open')) Backstage.close();
+        return PdfEd.open(file, { handle, path: desktopPath });
+      }
+    }
+    if (window.PdfEd && PdfEd.isOpen() && !(await PdfEd.requestClose())) return;
     this._launched = true;
     if ($('#backstage').classList.contains('open')) Backstage.close();
     const base = file.name.replace(/\.[^.]+$/, '');

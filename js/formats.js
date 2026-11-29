@@ -344,5 +344,5 @@ const Formats = (() => {
     return pdf.output('blob');
   }
 
-  return { rasterPdf, OPEN, CONVERT, EXPORT, SAVABLE, WORD_XML, ACCEPT, ALL_EXT, extOf, open, build, converterAvailable, importPdf };
+  return { rasterPdf, loadPdfJs, OPEN, CONVERT, EXPORT, SAVABLE, WORD_XML, ACCEPT, ALL_EXT, extOf, open, build, converterAvailable, importPdf };
 })();

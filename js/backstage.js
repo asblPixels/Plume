@@ -100,7 +100,8 @@ const Backstage = {
         main.append(el('h1', {}, ['Bonjour']),
           el('div', { class: 'bs-actions bs-start' }, [
             el('button', { class: 'bs-card', onclick: () => { this.close(); App.newDoc('blank'); } }, [icon('file-plus', 'lg'), el('b', {}, ['Document vierge']), el('span', {}, ['Une page blanche, prête à écrire.'])]),
-            el('button', { class: 'bs-card', onclick: () => { this.close(); App.openPicker(); } }, [icon('folder-open', 'lg'), el('b', {}, ['Ouvrir un fichier…']), el('span', {}, ['Depuis l’ordinateur, une clé USB ou un disque : Word, OpenDocument, PDF, texte…'])])
+            el('button', { class: 'bs-card', onclick: () => { this.close(); App.openPicker(); } }, [icon('folder-open', 'lg'), el('b', {}, ['Ouvrir un fichier…']), el('span', {}, ['Depuis l’ordinateur, une clé USB ou un disque : Word, OpenDocument, PDF, texte…'])]),
+            el('button', { class: 'bs-card', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [icon('pe-stamp', 'lg'), el('b', {}, ['Modifier un PDF']), el('span', {}, ['Annoter, signer, masquer, corriger le texte d’un PDF — sans quitter Plume.'])])
           ]),
           el('h2', {}, ['Modèles']), this.tplGrid());
         const docs = await Store.listDocs().catch(() => []);
