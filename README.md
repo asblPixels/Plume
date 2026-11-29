@@ -39,8 +39,8 @@ Les fichiers sont traités sur l’appareil. La copie de secours locale est facu
 | 1.2 | Ouverture et export dans davantage de formats, dont ODT et PDF. Publipostage CSV, dictée et outils de révision. |
 | 1.3 | Éditions mobiles et nouveaux paquets Linux, polices scolaires et export PDF sur mobile. |
 | 1.4.0 | Pagination à la ligne, sections et colonnes, édition de graphiques et d’équations, mises à jour intégrées. |
-| 1.5.0 | Éditeur PDF complet : annotations, modification du texte, caviardage, signature, pages (fusion, division, rotation, numéros, filigrane), formulaires, OCR hors ligne et outils. |
 | 1.4.1 | Contrôles de formulaire Word, consultation du code VBA, retouche PDF avec une couche texte reconstruite et téléchargements macOS et Android. |
+| 1.5.0 | Éditeur PDF complet : annotations, modification du texte, caviardage, signature, pages (fusion, division, rotation, numéros, filigrane), formulaires, OCR hors ligne et outils. |
 
 ## Documentation
 
