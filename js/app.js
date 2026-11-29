@@ -52,11 +52,7 @@ const App = {
     }
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
-<<<<<<< HEAD
-    window.addEventListener('beforeunload', e => { if (!this._quitAllowed && this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
-=======
-    window.addEventListener('beforeunload', e => { if (window.PdfEd && PdfEd.isDirty()) { e.preventDefault(); e.returnValue = ''; return; } if (this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
->>>>>>> 3f2d6d3 (Plume PDF : éditeur PDF complet (annotations, texte, caviardage, pages, formulaires, outils, OCR hors ligne))
+    window.addEventListener('beforeunload', e => { if (this._quitAllowed) return; if (window.PdfEd && PdfEd.isDirty()) { e.preventDefault(); e.returnValue = ''; return; } if (this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
     Ed.editor.focus();
     if (!localStorage.getItem('plume-guide-vu') && !navigator.webdriver) { localStorage.setItem('plume-guide-vu', '1'); setTimeout(() => Guide.open(), 600); }
     // petits écrans : la page s'adapte à la largeur
