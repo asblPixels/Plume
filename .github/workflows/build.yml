@@ -224,7 +224,7 @@ jobs:
           VERSION=$(node -p "require('./desktop/package.json').version")
           TAG="${{ inputs.tag }}"; [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
           test "$TAG" = "v$VERSION"
-          rm dist/plume-linux-x64.tar.gz
+          rm -f dist/plume-linux-x64.tar.gz
           test "$(find dist -maxdepth 1 -name '*.dmg' | wc -l)" -eq 2
           for extension in exe zip AppImage deb rpm snap flatpak apk ipa dmg; do
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
