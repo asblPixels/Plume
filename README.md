@@ -14,6 +14,8 @@
 [![PDF](https://img.shields.io/badge/%C3%A9diteur-PDF%20complet-d93025.svg)](#-léditeur-pdf-loutil-phare)
 [![Hors ligne](https://img.shields.io/badge/fonctionne-hors%20ligne-green.svg)](#-confidentialité)
 [![Sans compte](https://img.shields.io/badge/compte-aucun-lightgrey.svg)](#-confidentialité)
+[![Licence : MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
+[![Open source](https://img.shields.io/badge/open%20source-oui-brightgreen.svg)](https://github.com/asblPixels/Plume)
 [![CI](https://github.com/asblPixels/Plume/actions/workflows/build.yml/badge.svg)](https://github.com/asblPixels/Plume/actions/workflows/build.yml)
 
 <br>
@@ -212,9 +214,9 @@ Les contributions, rapports de bogues et demandes de fonctionnalités sont les b
 
 ## 📜 Licence
 
-© 2026 **Pixel's ASBL**. Tous droits réservés ; la licence de diffusion du code reste à définir. Les composants tiers conservent leurs propres licences (MIT, Apache 2.0, ISC, SIL OFL 1.1), détaillées dans [docs/licence-et-credits.md](docs/licence-et-credits.md).
+Plume est **open source**, sous licence **MIT** — voir [LICENSE](LICENSE). Vous pouvez l'utiliser, le modifier et le redistribuer librement. Les composants tiers conservent leurs propres licences (MIT, Apache 2.0, ISC, SIL OFL 1.1), détaillées dans [docs/licence-et-credits.md](docs/licence-et-credits.md).
 
-Le nom **Plume**, son logotype et son identité visuelle sont la propriété de Pixel's ASBL.
+Le nom **Plume**, son logotype et son identité visuelle restent la propriété de Pixel's ASBL.
 
 ## ⚠️ Note légale
 
