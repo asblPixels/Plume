@@ -12,3 +12,25 @@
 | Police du logotype : [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SemiBold, convertie en tracés) | The Outfit Project Authors | SIL OFL 1.1 |
 
 Le nom **Plume**, le logotype (P turquoise #26EFC5 + « lume », police Outfit), l'icône P et l'identité visuelle sont la propriété de Pixel's ASBL.
+
+## Composants ajoutés avec l'éditeur PDF (1.5)
+
+| Composant | Auteur | Licence | Emplacement |
+|---|---|---|---|
+| [pdf-lib](https://pdf-lib.js.org/) | Andrew Dillon et contributeurs | MIT | `vendor/pdf-lib.min.js`, `vendor/pdf-lib-LICENSE.md` |
+| [fontkit](https://github.com/foliojs/fontkit) (via `@pdf-lib/fontkit`) | Devon Govett et contributeurs | MIT | `vendor/fontkit.umd.min.js` |
+| [tesseract.js](https://github.com/naptha/tesseract.js) et tesseract.js-core | Jerome Wu, Kevin Kwok, Guillermo Webster et contributeurs | Apache 2.0 | `vendor/tesseract/` (`LICENSE`) |
+| [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) et données `tessdata_fast` (français, anglais) | Google, communauté Tesseract | Apache 2.0 | `vendor/tesseract/` |
+| Polices Marelle et Borel (via [Fontsource](https://fontsource.org)) | Leurs auteurs respectifs | SIL OFL 1.1 | `vendor/fonts/`, textes dans `vendor/fonts/licences/` |
+
+## Outils de compilation et de test (non distribués dans l'application)
+
+Electron et electron-builder (MIT), Capacitor (MIT), NSIS (zlib/libpng), Flatpak et Snapcraft, Playwright (Apache 2.0), LibreOffice (MPL 2.0), qpdf, Poppler (pdfinfo, pdftotext), pypdf, python-docx, reportlab.
+
+## Normes et spécifications consultées
+
+ECMA-376 / ISO/IEC 29500 (Office Open XML), OASIS ODF 1.3 / ISO/IEC 26300 (OpenDocument), ISO 32000-1 et 32000-2 (PDF), spécification RTF et formats binaires Word de Microsoft (MS-DOC, Open Specifications).
+
+## Remerciements
+
+Les travaux d'amélioration graphique, de code et d'outils PDF de Plume n'auraient pas vu le jour sans la participation de **M. Stéphane Quain**, Administrateur Délégué de Pixel's ASBL.
