@@ -242,7 +242,7 @@ const Ribbon = {
     const bar = $('#tabbar'), rib = $('#ribbon');
     bar.append(el('button', { class: 'tab file', onclick: () => App.openBackstage() }, ['Fichier']));
     for (const t of this.tabs) {
-      bar.append(el('button', { class: 'tab' + (t.contextual ? ' contextual' : ''), 'data-tab': t.id, role: 'tab', style: t.contextual ? 'display:none' : null, onclick: () => this.select(t.id) }, [t.label]));
+      bar.append(el('button', { class: 'tab' + (t.contextual ? ' contextual' : ''), 'data-tab': t.id, role: 'tab', style: t.contextual ? 'display:none' : null, onclick: () => this.select(t.id), ondblclick: () => document.body.classList.toggle('ribbon-collapsed') }, [t.label]));
       const panel = el('div', { class: 'rpanel', 'data-panel': t.id });
       for (const g of t.groups) {
         const body = el('div', { class: 'rgroup-body' }, g.items.map(it => this.item(it)));
@@ -365,7 +365,7 @@ const Ribbon = {
   },
 
   paraFields() {
-    const f = (label, id, unit) => el('label', { style: 'display:flex;align-items:center;gap:6px;justify-content:space-between;height:26px' }, [
+    const f = (label, id, unit) => el('label', { style: 'display:flex;align-items:center;gap:6px;justify-content:space-between;min-height:28px' }, [
       el('span', { style: 'color:var(--ui-fg-2);min-width:70px' }, [label]),
       el('input', { class: 'rsel', id, type: 'number', step: id.startsWith('pf-i') ? '0.1' : '1', min: '0', style: 'width:72px' }),
       el('span', { style: 'color:var(--ui-fg-2);width:18px' }, [unit])]);

@@ -1,16 +1,21 @@
 {
  "app": "Plume",
- "version": "1.5.0",
+ "version": "1.5.1",
  "files": [
   {
    "path": "index.html",
-   "size": 6375,
-   "sha256": "f551862850d6261a19853475010dbb8f052345ac890c2bf53814f60201db0e20"
+   "size": 6422,
+   "sha256": "32ca537614538c23d332de66524aefef98f9f9519b617a9ca7a20bb2960ef7e7"
   },
   {
    "path": "manifest.webmanifest",
    "size": 2973,
    "sha256": "8dc262386138d4dc4f19de740ec5e1eb0b98b99c8dcb76e0b36b79c3443b6ee2"
+  },
+  {
+   "path": "css/accueil.css",
+   "size": 23822,
+   "sha256": "cfc786ac08ea4fdb3010467e8f119d10501d664003a626c02e5363380849d93f"
   },
   {
    "path": "css/fonts.css",
@@ -24,18 +29,18 @@
   },
   {
    "path": "css/plume.css",
-   "size": 56848,
-   "sha256": "9a06487862b5e78cb5d73682a6b7d23f29b6f267e48f48375845b66923887fb2"
+   "size": 74274,
+   "sha256": "48c634a26cec0bd9a740f7be4a415c54fe1da58a099164d54be3785a720b2213"
   },
   {
    "path": "js/app.js",
    "size": 69905,
-   "sha256": "5d206149df1eb4f50c896f080a4112e38e4db9d3c2cc14eeb80cd61099edb514"
+   "sha256": "0e992bbef67b2cb71883d84660affae08200c9fc05e5197e88f82dcbfd019ce7"
   },
   {
    "path": "js/backstage.js",
-   "size": 31724,
-   "sha256": "d1d21c081cb481a84ded2c5da2606d70a0a10ad6412058ff9b6ac6a4c20138ce"
+   "size": 32514,
+   "sha256": "0e563bec884fca582cb3bb2037a09b947f1702979ecd5e64920704601c25aee3"
   },
   {
    "path": "js/docx-export.js",
@@ -99,8 +104,8 @@
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 55732,
-   "sha256": "abcfbec65fd129574db1c4ad09b9c9eb0cf4268fbe8dd82b13fcbe434829b215"
+   "size": 55733,
+   "sha256": "2c3b1904678e1ffefcd5ae0d317a444baac59da18a39c1aee3b8643acf48c2e7"
   },
   {
    "path": "js/pdf-export.js",
@@ -134,8 +139,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 46383,
-   "sha256": "b2c609cfe5b99873c3e56751a75ff42fd8c8732815a867a2dbef16598889220d"
+   "size": 46457,
+   "sha256": "93320c3345b8a0e070b43b36af152b1db8a7a9bf653438352d52c6c6fe51d4bd"
   },
   {
    "path": "js/rtf.js",

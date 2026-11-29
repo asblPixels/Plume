@@ -27,7 +27,7 @@ const TEMPLATES = {
     name: 'Rapport', html:
       '<h1 class="title">Titre du rapport</h1><p class="subtitle">Sous-titre ou service — ' + new Date().getFullYear() + '</p>' +
       '<h1>Introduction</h1><p>Présentez le contexte et l’objectif du rapport.</p><h1>Analyse</h1><h2>Premier point</h2><p>Développement.</p>' +
-      '<table data-borders="all" style="width:600px"><colgroup><col style="width:300px"><col style="width:300px"></colgroup><tbody><tr data-header="1"><td style="background-color:#C7F9EC"><p><b>Indicateur</b></p></td><td style="background-color:#C7F9EC"><p><b>Valeur</b></p></td></tr><tr><td><p>Exemple</p></td><td><p>42</p></td></tr></tbody></table>' +
+      '<table data-borders="all" style="width:600px"><colgroup><col style="width:300px"><col style="width:300px"></colgroup><tbody><tr data-header="1"><td style="background-color:#DCE8F8"><p><b>Indicateur</b></p></td><td style="background-color:#DCE8F8"><p><b>Valeur</b></p></td></tr><tr><td><p>Exemple</p></td><td><p>42</p></td></tr></tbody></table>' +
       '<h1>Conclusion</h1><p>Résumez les enseignements et les recommandations.</p>'
   },
   minutes: {
@@ -47,7 +47,10 @@ const Backstage = {
     const nav = [['home', 'Accueil', 'feather'], ['learn', 'Découvrir Plume', 'book-open'], ['new', 'Nouveau', 'file-plus'], ['open', 'Ouvrir', 'folder-open'], ['info', 'Informations', 'info'],
       ['save', 'Enregistrer', 'save'], ['export', 'Exporter / Télécharger', 'file-down'], ['print', 'Imprimer', 'printer'], ['quit', 'Quitter Plume', 'x']];
     side.append(el('button', { class: 'bs-back', onclick: () => this.close(), title: 'Retour au document (Échap)' }, [icon('arrow-left'), el('span', { class: 't' }, ['Retour'])]));
-    for (const [id, l, ic] of nav) side.append(el('button', { class: section === id ? 'on' : '', onclick: () => this.go(id) }, [icon(ic), el('span', { class: 't' }, [l])]));
+    for (const [id, l, ic] of nav) {
+      if (id === 'save') side.append(el('div', { class: 'bs-sep' }));
+      side.append(el('button', { class: section === id ? 'on' : '', onclick: () => this.go(id) }, [icon(ic), el('span', { class: 't' }, [l])]));
+    }
     side.append(el('div', { class: 'sp' }), el('button', { class: section === 'about' ? 'on' : '', onclick: () => this.go('about') }, [icon('sparkles'), el('span', { class: 't' }, ['À propos'])]));
     bs.append(side, main);
     bs.classList.add('open');
@@ -97,11 +100,17 @@ const Backstage = {
   async render(id, main) {
     switch (id) {
       case 'home':
-        main.append(el('h1', {}, ['Bonjour']),
+        main.append(el('h1', {}, ['Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
           el('div', { class: 'bs-actions bs-start' }, [
-            el('button', { class: 'bs-card', onclick: () => { this.close(); App.newDoc('blank'); } }, [icon('file-plus', 'lg'), el('b', {}, ['Document vierge']), el('span', {}, ['Une page blanche, prête à écrire.'])]),
-            el('button', { class: 'bs-card', onclick: () => { this.close(); App.openPicker(); } }, [icon('folder-open', 'lg'), el('b', {}, ['Ouvrir un fichier…']), el('span', {}, ['Depuis l’ordinateur, une clé USB ou un disque : Word, OpenDocument, PDF, texte…'])]),
-            el('button', { class: 'bs-card', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [icon('pe-stamp', 'lg'), el('b', {}, ['Modifier un PDF']), el('span', {}, ['Annoter, signer, masquer, corriger le texte d’un PDF — sans quitter Plume.'])])
+            el('button', { class: 'bs-card bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [
+              el('span', { class: 'bs-pdf-top' }, [el('span', { class: 'bs-ico' }, [icon('pe-stamp', 'lg')]), el('span', { class: 'bs-badge' }, ['Outil phare'])]),
+              el('b', {}, ['Modifier un PDF']),
+              el('span', { class: 'bs-desc' }, ['Tout le nécessaire pour travailler un PDF, sans quitter Plume.']),
+              el('span', { class: 'bs-caps' }, ['Annoter et surligner', 'Signer', 'Masquer définitivement', 'Corriger le texte', 'Organiser les pages', 'Remplir des formulaires'].map(c => el('span', {}, [icon('check'), c]))),
+              el('span', { class: 'bs-go' }, ['Ouvrir un PDF ', icon('arrow-right')])
+            ]),
+            el('button', { class: 'bs-card bs-card-new', onclick: () => { this.close(); App.newDoc('blank'); } }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Document vierge']), el('span', { class: 'bs-desc' }, ['Une page blanche, prête à écrire.'])]),
+            el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
           ]),
           el('h2', {}, ['Modèles']), this.tplGrid());
         const docs = await Store.listDocs().catch(() => []);

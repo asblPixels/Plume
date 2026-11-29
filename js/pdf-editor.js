@@ -215,7 +215,7 @@ const PdfEd = (() => {
         if (e.isIntersecting) activate(p); else p.visible = false;
       }
       cleanupFar();
-    }, { root: $('.pe-scroll'), rootMargin: '90% 0px' });
+    }, { root: $('.pe-scroll'), rootMargin: '150% 0px' });
     for (const p of S.pages) {
       p.el = el('div', { class: 'pe-page', 'data-i': p.index, 'data-id': p.id }, [el('span', { class: 'pe-pno' }, [String(p.index + 1)])]);
       p.visible = false; p.active = false;

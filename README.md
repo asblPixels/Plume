@@ -2,20 +2,20 @@
 
 Plume est le traitement de texte de **Pixel’s ASBL**, avec un **éditeur PDF complet** comme outil phare. Il permet de rédiger, modifier et partager des documents Word, OpenDocument et PDF. Il fonctionne sans compte ni abonnement. L’application de bureau fonctionne hors ligne.
 
-[Ouvrir Plume en ligne](https://asblpixels.github.io/Plume/) · [Télécharger Plume 1.5.0](https://github.com/asblPixels/Plume/releases/tag/v1.5.0)
+[Ouvrir Plume en ligne](https://asblpixels.github.io/Plume/) · [Télécharger Plume 1.5.1](https://github.com/asblPixels/Plume/releases/tag/v1.5.1)
 
 ## Choisir son édition
 
 | Appareil | Édition |
 | --- | --- |
 | Navigateur | [Ouvrir Plume en ligne](https://asblpixels.github.io/Plume/) |
-| Windows x64 | [Installateur EXE](https://github.com/asblPixels/Plume/releases/download/v1.5.0/Plume-Setup-1.5.0-x64.exe) · [Version portable ZIP](https://github.com/asblPixels/Plume/releases/download/v1.5.0/Plume-Portable-1.5.0-x64.zip) |
-| macOS | [Apple Silicon](https://github.com/asblPixels/Plume/releases/download/v1.5.0/Plume-1.5.0-mac-arm64.dmg) · [Intel](https://github.com/asblPixels/Plume/releases/download/v1.5.0/Plume-1.5.0-mac-x64.dmg) |
-| Linux x64 | [AppImage, DEB, RPM, Snap et Flatpak](https://github.com/asblPixels/Plume/releases/tag/v1.5.0) |
-| Android | [APK à installer directement](https://github.com/asblPixels/Plume/releases/download/v1.5.0/Plume-1.5.0-android-debug.apk) |
-| iPhone et iPad | [Ouvrir dans Safari](https://asblpixels.github.io/Plume/) · [IPA non signée](https://github.com/asblPixels/Plume/releases/download/v1.5.0/Plume-1.5.0-ios-non-signee.ipa) |
+| Windows x64 | [Installateur EXE](https://github.com/asblPixels/Plume/releases/download/v1.5.1/Plume-Setup-1.5.1-x64.exe) · [Version portable ZIP](https://github.com/asblPixels/Plume/releases/download/v1.5.1/Plume-Portable-1.5.1-x64.zip) |
+| macOS | [Apple Silicon](https://github.com/asblPixels/Plume/releases/download/v1.5.1/Plume-1.5.1-mac-arm64.dmg) · [Intel](https://github.com/asblPixels/Plume/releases/download/v1.5.1/Plume-1.5.1-mac-x64.dmg) |
+| Linux x64 | [AppImage, DEB, RPM, Snap et Flatpak](https://github.com/asblPixels/Plume/releases/tag/v1.5.1) |
+| Android | [APK à installer directement](https://github.com/asblPixels/Plume/releases/download/v1.5.1/Plume-1.5.1-android-debug.apk) |
+| iPhone et iPad | [Ouvrir dans Safari](https://asblpixels.github.io/Plume/) · [IPA non signée](https://github.com/asblPixels/Plume/releases/download/v1.5.1/Plume-1.5.1-ios-non-signee.ipa) |
 
-Les paquets Windows et macOS sont distribués sans signature de l’éditeur. L’APK porte une signature de débogage. La [page de version](https://github.com/asblPixels/Plume/releases/tag/v1.5.0) fournit les sommes SHA‑256.
+Les paquets Windows et macOS sont distribués sans signature de l’éditeur. L’APK porte une signature de débogage. La [page de version](https://github.com/asblPixels/Plume/releases/tag/v1.5.1) fournit les sommes SHA‑256.
 
 ## L'éditeur PDF, l'outil phare de Plume
 
@@ -56,6 +56,7 @@ Les fichiers sont traités sur l’appareil. La copie de secours locale est facu
 | 1.4.0 | Pagination à la ligne, sections et colonnes, édition de graphiques et d’équations, mises à jour intégrées. |
 | 1.4.1 | Contrôles de formulaire Word, consultation du code VBA, retouche PDF avec une couche texte reconstruite et téléchargements macOS et Android. |
 | 1.5.0 | Éditeur PDF complet : annotations, modification du texte, caviardage, signature, pages (fusion, division, rotation, numéros, filigrane), formulaires, OCR hors ligne et outils. |
+| 1.5.1 | Nouveau design inspiré d'Office : interface bleue claire, accueil mettant en avant l'éditeur PDF, mode sombre soigné. |
 
 ## Documentation
 
