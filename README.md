@@ -180,7 +180,7 @@ Une question, un bogue, une idée ? Ouvrez une [discussion ou un ticket](https:/
 
 ## 🙏 Remerciements
 
-> **Note de conception et remerciements** : les travaux d'amélioration graphique, de code et d'outils PDF de Plume n'auraient pas vu le jour sans la participation de **M. Stéphane Quain**, Administrateur Délégué de Pixel's ASBL. Nous le remercions chaleureusement.
+> **Note de conception et remerciements** : les travaux d'amélioration graphique, de code et d'outils PDF de Plume n'auraient pas vu le jour sans la participation de **M. Stéphane Quain**. Nous le remercions chaleureusement.
 
 Plume repose aussi sur le travail remarquable de projets libres :
 
@@ -202,19 +202,28 @@ Plume repose aussi sur le travail remarquable de projets libres :
 ## 📚 Sources et références
 
 **Formats et normes**
-- Office Open XML (DOCX) : ECMA-376 / ISO/IEC 29500 — https://ecma-international.org/publications-and-standards/standards/ecma-376/
-- OpenDocument (ODT) : OASIS ODF 1.3 / ISO/IEC 26300 — https://docs.oasis-open.org/office/OpenDocument/v1.3/
-- PDF : ISO 32000-1 / 32000-2 — https://www.iso.org/standard/75839.html
-- Rich Text Format : spécification Microsoft RTF 1.9.1 — https://learn.microsoft.com/fr-fr/openspecs/
-- Formats binaires Word 97-2003 (MS-DOC) : https://learn.microsoft.com/fr-fr/openspecs/office_file_formats/ms-doc/
-- Polices incorporées Word (obfuscation `.odttf`) : ECMA-376, partie 2 (Open Packaging Conventions)
+- Office Open XML (DOCX) : ECMA-376 / ISO/IEC 29500 — 
+https://ecma-international.org/publications-and-standards/standards/ecma-376/
+- OpenDocument (ODT) : OASIS ODF 1.3 / ISO/IEC 26300 — 
+https://docs.oasis-open.org/office/OpenDocument/v1.3/
+- PDF : ISO 32000-1 / 32000-2 — 
+https://www.iso.org/standard/75839.html
+- Rich Text Format : spécification Microsoft RTF 1.9.1 — 
+https://learn.microsoft.com/fr-fr/openspecs/
+- Formats binaires Word 97-2003 (MS-DOC) : 
+https://learn.microsoft.com/fr-fr/openspecs/office_file_formats/ms-doc/
+- Polices incorporées Word (obfuscation `.odttf`) : 
+ECMA-376, partie 2 (Open Packaging Conventions)
 
 **Documentation des bibliothèques**
 - PDF.js : https://mozilla.github.io/pdf.js/
 - pdf-lib : https://pdf-lib.js.org/
-- Tesseract : https://tesseract-ocr.github.io/ — données de langue `tessdata_fast` : https://github.com/tesseract-ocr/tessdata_fast
+- Tesseract : https://tesseract-ocr.github.io/ — 
+données de langue `tessdata_fast` : 
+https://github.com/tesseract-ocr/tessdata_fast
 - JSZip : https://stuk.github.io/jszip/
-- Electron : https://www.electronjs.org/docs/latest/ — Capacitor : https://capacitorjs.com/docs
+- Electron : https://www.electronjs.org/docs/latest/ — 
+Capacitor : https://capacitorjs.com/docs
 - Fontsource : https://fontsource.org
 
 **Licences complètes des composants** : [docs/licence-et-credits.md](docs/licence-et-credits.md) et dossiers `vendor/`.
@@ -231,7 +240,7 @@ Plume repose aussi sur le travail remarquable de projets libres :
 
 ## 👨‍💻 Créateurs
 
-**Plume** est créé et maintenu par **[Pixel's ASBL](https://github.com/asblPixels)**, avec la participation de **M. Stéphane Quain** (Administrateur Délégué).
+**Plume** est créé et maintenu par **[Pixel's ASBL](https://github.com/asblPixels)**, avec la participation de **M. Stéphane Quain**.
 
 Les contributions, rapports de bogues et demandes de fonctionnalités sont les bienvenus !
 
@@ -250,8 +259,11 @@ Le nom **Plume**, son logotype et son identité visuelle restent la propriété 
 
 ## ☎️ Contact
 
-**Pixel's ASBL**, Rue Alfred Dendal 56, 7300 Boussu, Belgique
-[info@asblpixels.be](mailto:info@asblpixels.be) · +32 456 96 03 28 · BCE BE 1013.334.947
+**Pixel's ASBL**, 
+Rue Alfred Dendal 56, 7300 Boussu, Belgique
+[info@asblpixels.be](mailto:info@asblpixels.be) · 
++32 456 96 03 28 · 
+BCE BE 1013.334.947
 
 ---
 
