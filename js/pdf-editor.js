@@ -578,7 +578,7 @@ const PdfEd = (() => {
   function ribbonButton(i) {
     if (i.render) { const n = i.render(); if (n) { n.dataset.peId = i.id; return n; } }
     const b = el('button', {
-      class: 'pe-rb', 'data-id': i.id, title: i.label + (i.kbd ? ` (${i.kbd})` : ''), onmousedown: e => e.preventDefault(),
+      class: 'pe-rb', 'data-id': i.id, title: i.label + (i.kbd ? ` (${i.kbd})` : ''), 'data-tip-desc': i.tip || i.desc || null, onmousedown: e => e.preventDefault(),
       onclick: e => {
         if (i.menu) { openMenu(b, i); return; }
         if (i.kind === 'tool') api.setTool(i.id); else api.run(i.id, e);
@@ -885,3 +885,5 @@ const PdfEd = (() => {
   window.addEventListener('DOMContentLoaded', () => { /* l'interface est construite à la première ouverture */ });
   return api;
 })();
+// accessible aussi par window.PdfEd (les tests « window.PdfEd && … » du reste de Plume en dépendent)
+window.PdfEd = PdfEd;
