@@ -327,6 +327,8 @@ html.page-dark .page-card { background: #1c1f22; }
   tab-size: 4;
 }
 html.page-dark #editor { color: #e8e8e8; caret-color: #fff; }
+/* le texte du document n'hérite pas de l'interlettrage de l'interface (sinon recopié en ligne à chaque collage) */
+#editor, .hf { letter-spacing: normal; }
 
 /* Contenu du document */
 #editor p, .hf p, .np-tpl p { margin: var(--doc-pbefore) 0 var(--doc-pafter); }

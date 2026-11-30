@@ -29,8 +29,8 @@
   },
   {
    "path": "css/plume.css",
-   "size": 75877,
-   "sha256": "2cb49453141cb5962bd985c5cfb4520175b0badb17f8be01b2dfd729ca3bf9db"
+   "size": 76037,
+   "sha256": "6b09145b0e070b3c76d20e7668c248062d9c0cc211545cdadb100d6e9601c844"
   },
   {
    "path": "js/app.js",
@@ -144,8 +144,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 48617,
-   "sha256": "7a92ed503a49ca96b2818335179c4b39979868d3dc515aabed31271f21dd0dd0"
+   "size": 48693,
+   "sha256": "5b08f92b76578ef795120bac9506ea93d22c321b0064ce3a87b1c74bddedc0cf"
   },
   {
    "path": "js/rtf.js",
