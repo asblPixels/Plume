@@ -35,6 +35,14 @@ const Native = {
     return false;
   },
 
+  /** Ouvre une adresse hors de Plume (navigateur du téléphone) : téléchargement de l'APK, pages web */
+  async openExternal(url) {
+    const B = this.plugin('Browser');
+    if (B) { try { await B.open({ url }); return; } catch (e) { console.warn(e); } }
+    // repli : Capacitor confie au système toute navigation vers un autre site
+    location.href = url;
+  },
+
   blobToBase64(blob) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
   },
