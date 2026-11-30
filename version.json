@@ -1,6 +1,6 @@
 {
  "app": "Plume",
- "version": "1.6.0",
+ "version": "1.6.1",
  "files": [
   {
    "path": "index.html",
@@ -34,8 +34,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 76033,
-   "sha256": "9a7eb0c724d978943b489417243b93b0240729d24fbf769342603c3cdeaf027d"
+   "size": 76633,
+   "sha256": "00c602e71fd3bf923b554db9faa9a6620703a3d8264bab06dd92bae736092abf"
   },
   {
    "path": "js/backstage.js",
@@ -94,8 +94,8 @@
   },
   {
    "path": "js/native.js",
-   "size": 7460,
-   "sha256": "94a91c0059c8090dbc901e141dae8c2cb8463bacc36b59345d39efd3b3a7418e"
+   "size": 7830,
+   "sha256": "eabeb771a74706a460e48cebc9b8ddb556b9f6619c3a33edd4af7c507be6121a"
   },
   {
    "path": "js/odt.js",

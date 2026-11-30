@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '1.6.0',
+  VERSION: '1.6.1',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -107,6 +107,7 @@ const App = {
   /* ---------- Mises à jour : toutes les versions de Plume restent à jour ---------- */
   RELEASES: 'https://github.com/asblPixels/Plume/releases/latest',
   ONLINE: 'https://asblpixels.github.io/Plume/',
+  API_LATEST: 'https://api.github.com/repos/asblPixels/Plume/releases/latest',
   updateBar(html, actions) {
     $('#updateBar') && $('#updateBar').remove();
     const bar = el('div', { id: 'updateBar', role: 'status' }, [el('span', { html })]);
@@ -124,9 +125,16 @@ const App = {
       return;
     }
     // téléphone / tablette (APK, iPhone) : la version en ligne est toujours la plus récente
+    // on se base sur la dernière release publiée : la mise à jour n'est proposée que si le fichier existe vraiment
     if (window.Native && Native.on) {
-      fetch(this.ONLINE + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
-        if (v && newer(v.version, this.VERSION)) this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v.version)}</b> disponible.`, [['Télécharger', () => window.open(this.RELEASES, '_blank'), true]]);
+      fetch(this.API_LATEST, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : null).then(rel => {
+        if (!rel || !rel.tag_name) return;
+        const v = String(rel.tag_name).replace(/^v/, '');
+        if (!newer(v, this.VERSION)) return;
+        const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+        const url = Native.platform === 'android' && apk ? apk.browser_download_url : (rel.html_url || this.RELEASES);
+        const label = Native.platform === 'android' && apk ? 'Mettre à jour' : 'Voir la nouvelle version';
+        this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v)}</b> disponible.`, [[label, () => Native.openExternal(url), true]]);
       }).catch(() => { });
       return;
     }

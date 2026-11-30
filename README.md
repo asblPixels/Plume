@@ -173,6 +173,7 @@ Plume/
 | 1.5.1 | Nouveau design inspiré d'Office : interface claire, accueil mettant en avant l'éditeur PDF, mode sombre soigné. |
 | 1.5.2 | Première version de l'ouverture directe, du bouton Quitter et des info-bulles. |
 | 1.6.0 | Ouverture directe des documents (double-clic, « Ouvrir avec », glisser-déposer), fermeture sur Android, info-bulles partout, corrections d'édition. |
+| 1.6.1 | Android : le bouton de mise à jour télécharge directement la nouvelle version. |
 
 ## 🤝 Besoin d'un coup de main ?
 
