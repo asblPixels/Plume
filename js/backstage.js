@@ -48,6 +48,7 @@ const Backstage = {
       ['save', 'Enregistrer', 'save'], ['export', 'Exporter / Télécharger', 'file-down'], ['print', 'Imprimer', 'printer'], ['quit', 'Quitter Plume', 'x']];
     side.append(el('button', { class: 'bs-back', onclick: () => this.close(), title: 'Retour au document (Échap)' }, [icon('arrow-left'), el('span', { class: 't' }, ['Retour'])]));
     for (const [id, l, ic] of nav) {
+      if (id === 'quit' && !App.canQuit()) continue;   // pas de bouton mort (onglet de navigateur, iPhone)
       if (id === 'save') side.append(el('div', { class: 'bs-sep' }));
       side.append(el('button', { class: section === id ? 'on' : '', onclick: () => this.go(id) }, [icon(ic), el('span', { class: 't' }, [l])]));
     }
@@ -384,7 +385,7 @@ const Dialogs = {
     await dialog({ title: 'Statistiques', body: t, buttons: [{ label: 'Fermer', primary: true }] });
   },
   async shortcuts() {
-    const list = Object.values(CMD).filter(c => c.kbd).map(c => el('tr', {}, [el('td', {}, [c.label]), el('td', { style: 'text-align:right;color:var(--ui-fg-2)' }, [c.kbd])]));
+    const list = Object.values(CMD).filter(c => c.kbd && !c.hidden).map(c => el('tr', {}, [el('td', {}, [c.label]), el('td', { style: 'text-align:right;color:var(--ui-fg-2)' }, [c.kbd])]));
     await dialog({ title: 'Raccourcis clavier', body: el('table', { class: 'stat-table', style: 'width:100%' }, list), buttons: [{ label: 'Fermer', primary: true }] });
   }
 };

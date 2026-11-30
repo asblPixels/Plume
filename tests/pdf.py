@@ -7,7 +7,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
         await pg.goto('http://localhost:8765/?new=1'); await pg.wait_for_timeout(700)
         data=base64.b64encode(open('/home/claude/test/fmt/complexe.docx','rb').read()).decode()
-        await pg.evaluate("""async d=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],'complexe.docx'));}""", data)
+        await pg.evaluate("""async d=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],'complexe.docx'));}""", data)
         await pg.wait_for_timeout(900)
         # une ligne en cursive, zoom différent et défilement pour vérifier la robustesse
         await pg.evaluate("""(()=>{const p=document.createElement('p');p.innerHTML='<span style="font-family:\\'Playwrite FR Moderne\\', cursive;font-size:18pt">Le petit chat écrit en cursive.</span>';Ed.editor.prepend(p);Ed.changed(false);App.setZoom(0.75);document.getElementById('canvas').scrollTop=400;})()""")

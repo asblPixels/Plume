@@ -10,7 +10,7 @@ async def main():
             errs=[]; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
             await pg.goto('http://localhost:8765/?new=1'); await pg.wait_for_timeout(600)
             data=base64.b64encode(open(D+f,'rb').read()).decode()
-            await pg.evaluate("""async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],n));}""", [data,f])
+            await pg.evaluate("""async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],n));}""", [data,f])
             await pg.wait_for_timeout(900)
             dlg = await pg.evaluate("document.querySelector('.dlg-back') ? document.querySelector('.dlg-back').innerText.slice(0,200) : ''")
             info = await pg.evaluate("({fmt:App.format, pages:Ed.pageCount, words:Ed.stats().words, text:Ed.editor.innerText.replace(/\\s+/g,' ').slice(0,90), tables:Ed.editor.querySelectorAll('table').length, imgs:Ed.editor.querySelectorAll('img').length, lists:Ed.editor.querySelectorAll('ul,ol').length, h:Ed.editor.querySelectorAll('h1,h2,h3').length})")

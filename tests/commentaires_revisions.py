@@ -21,7 +21,7 @@ def check(cond, msg):
     else: ko.append(msg); print('  ÉCHEC', msg)
 
 B64 = """async (fmt)=>{const bl=await Formats.build(fmt, App.exportCtx());const a=new Uint8Array(await bl.arrayBuffer());let s='';for(const x of a)s+=String.fromCharCode(x);return btoa(s);}"""
-OPEN = """async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],n));}"""
+OPEN = """async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],n));}"""
 THREADS = "Comments.list().map(c=>({a:c.author,t:c.text,done:c.done,r:c.replies.map(r=>[r.author,r.text])}))"
 REVS = "Revisions.items().map(i=>[i.kind,Revisions.authorOf(i),i.kind==='pins'||i.kind==='pdel'?'':i.el.textContent])"
 
