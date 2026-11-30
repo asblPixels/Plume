@@ -1,16 +1,16 @@
 {
  "app": "Plume",
- "version": "1.5.1",
+ "version": "1.6.0",
  "files": [
   {
    "path": "index.html",
-   "size": 6422,
-   "sha256": "32ca537614538c23d332de66524aefef98f9f9519b617a9ca7a20bb2960ef7e7"
+   "size": 6463,
+   "sha256": "8447f8746eea1c70d32aca01f8877d1e64a9822e44d62a617526722c15c268fd"
   },
   {
    "path": "manifest.webmanifest",
-   "size": 2973,
-   "sha256": "8dc262386138d4dc4f19de740ec5e1eb0b98b99c8dcb76e0b36b79c3443b6ee2"
+   "size": 3000,
+   "sha256": "faef0b5cc11b3e8850d45ca5bf34cefa8e622f9a5f09edfd99f7e72219ff778e"
   },
   {
    "path": "css/accueil.css",
@@ -29,18 +29,18 @@
   },
   {
    "path": "css/plume.css",
-   "size": 74274,
-   "sha256": "aca71dcdd3031cd3931b942b117c3a60a2cddcc4c197c34a4471aa3f164c6c05"
+   "size": 75877,
+   "sha256": "2cb49453141cb5962bd985c5cfb4520175b0badb17f8be01b2dfd729ca3bf9db"
   },
   {
    "path": "js/app.js",
-   "size": 69905,
-   "sha256": "21e1f1b6dfe3ec81cf392cb98e08403e906ee4719603e3e0d4c713c420320491"
+   "size": 76033,
+   "sha256": "9a7eb0c724d978943b489417243b93b0240729d24fbf769342603c3cdeaf027d"
   },
   {
    "path": "js/backstage.js",
-   "size": 32775,
-   "sha256": "debedffd0e0cd599005cd7cd1c50d84d98406ad280e9824c7e26bbd285cff06c"
+   "size": 32896,
+   "sha256": "69683b10c7b89e13847619cc06b51624878b68856f323e24baddc2bb6ddcdeaf"
   },
   {
    "path": "js/docx-export.js",
@@ -54,8 +54,8 @@
   },
   {
    "path": "js/editor.js",
-   "size": 89263,
-   "sha256": "b2f2be1ac6174f33de7241407d234957343536af81f3cc6d1a5998934733b297"
+   "size": 96165,
+   "sha256": "b5cf402eae51976a9b62f52453a6a01a007eddf040443248effcbbea01199731"
   },
   {
    "path": "js/embed-fonts.js",
@@ -78,6 +78,11 @@
    "sha256": "dd615d9342076a1ae672c5751f5750b1fa3b2ac4d2f024d486c3a33e0b85cf6a"
   },
   {
+   "path": "js/infobulles.js",
+   "size": 48836,
+   "sha256": "88987b59114a69959a3dcfe1970912efbbafb15befb745b9baa9eb0681e44e01"
+  },
+  {
    "path": "js/legacy.js",
    "size": 31285,
    "sha256": "d46e21da72eaa24e0bfd6817357cc3a446c7fc7be4c34dfec017fb131b1dc6d1"
@@ -89,8 +94,8 @@
   },
   {
    "path": "js/native.js",
-   "size": 3253,
-   "sha256": "2bfdf4e516a5c49c875177b6bc4f16155c3a55bc9cf7dc89a0609448ada68120"
+   "size": 7460,
+   "sha256": "94a91c0059c8090dbc901e141dae8c2cb8463bacc36b59345d39efd3b3a7418e"
   },
   {
    "path": "js/odt.js",
@@ -104,8 +109,8 @@
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 55733,
-   "sha256": "2c3b1904678e1ffefcd5ae0d317a444baac59da18a39c1aee3b8643acf48c2e7"
+   "size": 55904,
+   "sha256": "a630d662f98c676c823a7d580821523a853cc881c56b0fb88f9ebbb92917f996"
   },
   {
    "path": "js/pdf-export.js",
@@ -139,8 +144,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 46457,
-   "sha256": "59c6ebc152b8dcf368e0cd90489ce126882597db3e3d45fb3b6562958a92fb7f"
+   "size": 48617,
+   "sha256": "7a92ed503a49ca96b2818335179c4b39979868d3dc515aabed31271f21dd0dd0"
   },
   {
    "path": "js/rtf.js",
