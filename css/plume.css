@@ -1122,9 +1122,21 @@ input.rsel[type=number] { height: 28px; }
 @media (max-width: 900px), (pointer: coarse) { input.rsel[type=number] { height: 34px; } .rpanel .tlook { gap: 2px 12px; } }
 @media (max-width: 760px) { #saveState { display: none; } #docTitle { width: 130px; } #titlebar { gap: 4px; } .qat { padding-left: 4px; } }
 
-/* Bouton Quitter retiré quand la fermeture est impossible (iOS, navigateur classique) */
-.plume-quit-btn[hidden], #titlebar .plume-quit-btn[hidden] { display: none !important; }
-/* Voile d'ouverture : aucun écran intermédiaire visible pendant le chargement d'un fichier */
-#openVeil { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--ui-bg); color: var(--ui-fg); font-size: 15px; }
-#openVeil .ov-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ui-fg-2, #888); border-top-color: #26EFC5; animation: ovSpin .8s linear infinite; }
-@keyframes ovSpin { to { transform: rotate(360deg); } }
+/* ---------- Info-bulles (js/infobulles.js) ---------- */
+.pl-tip { position: fixed; z-index: 100000; left: 0; top: 0; max-width: min(300px, calc(100vw - 16px)); padding: 8px 11px 9px; border-radius: 6px;
+  background: #FFFFFF; color: #242424; border: 1px solid #D1D1D1; box-shadow: 0 6px 18px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.08);
+  font: 400 12px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; pointer-events: none;
+  opacity: 0; transform: translateY(2px); transition: opacity .12s ease, transform .12s ease; visibility: hidden; }
+.pl-tip.show { opacity: 1; transform: none; visibility: visible; }
+.pl-tip.touch { font-size: 13px; padding: 10px 12px; }
+.pl-tip-t { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 2px; }
+.pl-tip-t:only-child { margin-bottom: 0; }
+.pl-tip-d { color: #424242; }
+.pl-tip kbd { margin-left: auto; font: 600 11px/1 "Segoe UI", system-ui, sans-serif; color: #0F548C; background: #EBF3FC; border: 1px solid #B4D6FA; border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
+html[data-theme="dark"] .pl-tip { background: #2B2B2B; color: #F2F2F2; border-color: #4A4A4A; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+html[data-theme="dark"] .pl-tip-d { color: #D6D6D6; }
+html[data-theme="dark"] .pl-tip kbd { color: #9CCBFF; background: #1B2B40; border-color: #2E4C73; }
+@media (prefers-reduced-motion: reduce) { .pl-tip { transition: none; } }
+
+/* « Quitter » masqué là où Plume ne peut pas fermer sa fenêtre (onglet de navigateur, iPhone) */
+html.no-quit .plume-quit-btn, html.no-quit #quitBtn { display: none !important; }

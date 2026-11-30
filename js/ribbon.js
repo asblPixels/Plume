@@ -26,10 +26,7 @@ function registerCommands() {
   cmd('quit', 'Quitter Plume', 'x', () => App.requestQuit(), { kbd: 'Ctrl+Q' });
   cmd('print', 'Imprimer', 'printer', () => App.print(), { kbd: 'Ctrl+P' });
   cmd('exportPdf', 'Exporter en PDF', 'file-down', () => App.saveAs('pdf'), { kbd: 'Ctrl+Maj+P' });
-  cmd('paste', 'Coller', 'clipboard-paste', async () => {
-    try { const t = await navigator.clipboard.readText(); E.insertText(t); }
-    catch { toast('Utilisez <b>Ctrl+V</b> pour coller (le navigateur bloque l’accès au presse-papiers).'); }
-  }, { kbd: 'Ctrl+V' });
+  cmd('paste', 'Coller', 'clipboard-paste', () => E.pasteFromClipboard(), { kbd: 'Ctrl+V' });
   cmd('cut', 'Couper', 'scissors', () => { E.focus(); if (!document.execCommand('cut')) toast('Utilisez <b>Ctrl+X</b>'); E.afterCmd(); }, { kbd: 'Ctrl+X' });
   cmd('copy', 'Copier', 'copy', () => { E.focus(); if (!document.execCommand('copy')) toast('Utilisez <b>Ctrl+C</b>'); }, { kbd: 'Ctrl+C' });
   cmd('painter', 'Reproduire la mise en forme', 'paintbrush', () => Painter.start());
@@ -167,6 +164,7 @@ function registerCommands() {
 /* ---------- Construction du ruban ---------- */
 const Ribbon = {
   lastColor: '#C00000', lastHl: '#FFFF00',
+  TOGGLES: new Set(['marks', 'ruler', 'nav', 'spell', 'dark', 'pageDark', 'finalView', 'printMarkup', 'track', 'protect', 'autocorrect', 'dictate', 'mergePreview']),
   tabs: [],
 
   build() {
@@ -239,6 +237,22 @@ const Ribbon = {
       ], { contextual: true })
     ];
 
+    // Une commande « à menu » lancée sans choix (recherche Alt+Q, raccourci) ouvre son menu
+    // au lieu d'agir à l'aveugle (ex. « Marges » sans valeur, « Symbole » sans symbole).
+    const MENU_FIRST = new Set(['symbol', 'mergeField', 'revView', 'language', 'margins', 'orientation', 'size', 'docFont', 'docSpacing', 'docHeading', 'shade']);
+    for (const t of this.tabs) for (const g of t.groups) {
+      const walk = it => {
+        if (!it || typeof it !== 'object') return;
+        if (it.bigMenu && MENU_FIRST.has(it.bigMenu) && !CMD[it.bigMenu]._menu) {
+          const c = CMD[it.bigMenu], orig = c.run;
+          c._menu = { tab: t.id, menu: it.menu, contextual: !!t.contextual };
+          c.run = (...a) => a.length && a[0] !== undefined ? orig(...a) : this.openCmdMenu(c);
+        }
+        (it.col || it.row || []).forEach(walk);
+      };
+      g.items.forEach(walk);
+    }
+
     const bar = $('#tabbar'), rib = $('#ribbon');
     bar.append(el('button', { class: 'tab file', onclick: () => App.openBackstage() }, ['Fichier']));
     for (const t of this.tabs) {
@@ -247,7 +261,7 @@ const Ribbon = {
       for (const g of t.groups) {
         const body = el('div', { class: 'rgroup-body' }, g.items.map(it => this.item(it)));
         const grp = el('div', { class: 'rgroup' }, [body, el('div', { class: 'rgroup-label' }, [g.label])]);
-        if (g.launcher) grp.append(el('button', { class: 'launcher', title: CMD[g.launcher].label, onmousedown: e => e.preventDefault(), onclick: () => CMD[g.launcher].run() }, [icon('arrow-left', '')]));
+        if (g.launcher) grp.append(el('button', { class: 'launcher', 'data-cmd-launcher': g.launcher, title: CMD[g.launcher].label, onmousedown: e => e.preventDefault(), onclick: () => CMD[g.launcher].run() }, [icon('arrow-left', '')]));
         panel.append(grp);
       }
       rib.append(panel);
@@ -261,6 +275,15 @@ const Ribbon = {
     this.select('accueil');
     // Garder la sélection du document lors des clics dans le ruban
     rib.addEventListener('mousedown', e => { if (!e.target.closest('input,select')) e.preventDefault(); });
+  },
+
+  /** Ouvre le menu d'une commande depuis la recherche ou un raccourci */
+  openCmdMenu(c) {
+    const m = c._menu;
+    if (m.contextual && !Ed.cellCtx()) { toast('Placez d’abord le curseur dans un tableau.'); return; }
+    this.select(m.tab);
+    const b = $(`#ribbon .rpanel[data-panel="${m.tab}"] [data-cmd="${c.id}"]`);
+    if (b) setTimeout(() => { Menus.close(); Menus.open(m.menu, b); }, 0);
   },
 
   select(id) {
@@ -310,8 +333,18 @@ const Ribbon = {
       case 'fontSize': {
         const wrap = el('span', { style: 'display:inline-flex;position:relative' });
         const inp = el('input', { class: 'rsel', id: 'fontSize', value: '11', title: 'Taille de police', inputmode: 'decimal' });
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Ed.fontSize(inp.value.replace(',', '.')); } });
-        inp.addEventListener('change', () => Ed.fontSize(inp.value.replace(',', '.')));
+        const apply = () => {
+          const v = parseFloat(String(inp.value).replace(',', '.'));
+          if (!(v >= 1 && v <= 1638)) { toast('Taille de police : indiquez un nombre entre 1 et 1638.'); inp.value = String(Ed.currentFontPt()).replace('.', ','); return; }
+          inp.dataset.applied = inp.value;
+          Ed.fontSize(v);
+        };
+        inp.addEventListener('focus', () => { inp.dataset.applied = ''; inp.select(); });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); apply(); }
+          if (e.key === 'Escape') { e.preventDefault(); inp.value = String(Ed.currentFontPt()).replace('.', ','); Ed.focus(); }
+        });
+        inp.addEventListener('change', () => { if (inp.dataset.applied !== inp.value) apply(); });
         const arrow = el('button', { class: 'rbtn arrow', style: 'position:absolute;right:1px;top:0;min-width:16px', onclick: () => Menus.open('sizes', arrow) }, [el('span', { class: 'caret' }, ['▾'])]);
         wrap.append(inp, arrow);
         return wrap;
@@ -408,6 +441,7 @@ const Ribbon = {
       if (b.dataset.cmd === 'dictate') on = !!Dictation.rec;
       if (b.dataset.cmd === 'mergePreview') on = Merge.preview;
       b.classList.toggle('on', !!on);
+      if (c.state || c.align || Ribbon.TOGGLES.has(c.id)) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const a = Ed.anchorEl();
     if (a && (Ed.editor.contains(a) || Ed.inHF(a))) {
@@ -439,8 +473,8 @@ const Ribbon = {
       $('#pf-sb').value = Math.round(U.pxToPt(parseFloat(cs.marginTop) || 0));
       $('#pf-sa').value = Math.round(U.pxToPt(parseFloat(cs.marginBottom) || 0));
     }
-    $$('#qat [data-cmd="undo"]').forEach(b => b.style.opacity = Ed.canUndo() ? 1 : .45);
-    $$('#qat [data-cmd="redo"]').forEach(b => b.style.opacity = Ed.canRedo() ? 1 : .45);
+    $$('#qat [data-cmd="undo"]').forEach(b => { const ok = Ed.canUndo(); b.style.opacity = ok ? 1 : .45; b.setAttribute('aria-disabled', ok ? 'false' : 'true'); });
+    $$('#qat [data-cmd="redo"]').forEach(b => { const ok = Ed.canRedo(); b.style.opacity = ok ? 1 : .45; b.setAttribute('aria-disabled', ok ? 'false' : 'true'); });
   }
 };
 

@@ -57,26 +57,10 @@ const Ed = {
     this.page = this.defaultPage();
     this.settings = this.defaultSettings();
     document.execCommand('defaultParagraphSeparator', false, 'p');
-    // insertHTML : Chrome recopie en ligne le style hérité (taille, interlettrage) sur le contenu inséré ; on retire ces doublons
-    const nativeExec = document.execCommand.bind(document);
-    document.execCommand = (c, ui, v) => {
-      if (String(c).toLowerCase() !== 'insertHTML'.toLowerCase()) return nativeExec(c, ui, v);
-      const r0 = this.range(), a = r0 && this._blockOf(r0.startContainer);
-      const ok = nativeExec(c, ui, v);
-      try { const r1 = this.range(); this.dedupeInline(a, r1 && this._blockOf(r1.endContainer)); } catch { /* ignore */ }
-      return ok;
-    };
 
     const ed = this.editor;
     ed.classList.add('pl-wlh');
-    // collage, coupe, glisser, remplacement, suppression d'une sélection : étape d'annulation à part entière
-    const BOUNDARY = /^(insertFromPaste|insertFromPasteAsQuotation|deleteByCut|insertFromDrop|deleteByDrag|insertReplacementText|insertFromYank|insertLink)$/;
-    ed.addEventListener('beforeinput', e => {
-      const r = this.range();
-      this._boundary = BOUNDARY.test(e.inputType) || (/^delete/.test(e.inputType) && !!r && !r.collapsed);
-      if (this._boundary && this._typingTimer) this.commit();
-    });
-    ed.addEventListener('input', () => { const b = this._boundary; this._boundary = false; this.changed(!b); });
+    ed.addEventListener('input', () => this.changed(true));
     // saisie composée (IME) : pas de recalcul pendant la composition
     ed.addEventListener('compositionstart', () => { this._composing = true; });
     ed.addEventListener('compositionend', () => { this._composing = false; this.relayout(); });
@@ -101,7 +85,6 @@ const Ed = {
       const r = this.range();
       if (r && (this.editor.contains(r.commonAncestorContainer) || this.inHF(r.commonAncestorContainer))) {
         this.lastRange = r.cloneRange();
-        if (!this._typingTimer && this.editor.contains(r.commonAncestorContainer)) this._preSel = this.saveSel();
         this.onSelection && this.onSelection();
       }
     });
@@ -955,7 +938,7 @@ const Ed = {
      ===================================================================== */
   history: [], hIndex: -1,
   snapshot() {
-    return { html: this.cleanHTML(), header: this.headerHTML, footer: this.footerHTML, sel: this.saveSel(), pre: this._preSel || null };
+    return { html: this.cleanHTML(), header: this.headerHTML, footer: this.footerHTML, sel: this.saveSel() };
   },
   commit() {
     clearTimeout(this._typingTimer); this._typingTimer = null;
@@ -964,7 +947,6 @@ const Ed = {
     if (cur && cur.html === s.html && cur.header === s.header && cur.footer === s.footer) { cur.sel = s.sel; return; }
     this.history = this.history.slice(0, this.hIndex + 1);
     this.history.push(s);
-    this._preSel = s.sel;
     if (this.history.length > 300) this.history.shift();
     this.hIndex = this.history.length - 1;
     this.onHistory && this.onHistory();
@@ -980,20 +962,17 @@ const Ed = {
   undo() {
     if (this._typingTimer) this.commit();
     if (this.hIndex <= 0) return;
-    // annuler : on retrouve la sélection d'avant la modification (comme Word)
-    const undone = this.history[this.hIndex];
-    this.hIndex--; this.applySnap(this.history[this.hIndex], undone.pre || undefined);
+    this.hIndex--; this.applySnap(this.history[this.hIndex]);
   },
   redo() {
     if (this.hIndex >= this.history.length - 1) return;
     this.hIndex++; this.applySnap(this.history[this.hIndex]);
   },
-  applySnap(s, sel) {
+  applySnap(s) {
     this.editor.innerHTML = s.html;
     this.headerHTML = s.header; this.footerHTML = s.footer;
     Array.from(this.pagesLayer.children).forEach((c, i) => this.fillHF(c, i));
-    this.restoreSel(sel || s.sel);
-    this._preSel = sel || s.sel;
+    this.restoreSel(s.sel);
     this.relayout();
     this.onChange && this.onChange();
     this.onHistory && this.onHistory();
@@ -1062,7 +1041,6 @@ const Ed = {
     if (cur && (this.editor.contains(cur.commonAncestorContainer) || this.inHF(cur.commonAncestorContainer))) this.lastRange = cur.cloneRange();
   },
   focus() {
-    if (this._typingTimer) this.commit();   // la frappe précédente reste une étape d'annulation distincte
     this.syncSel();
     const r = this.lastRange;
     const target = r && this.inHF(r.commonAncestorContainer) ? (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).closest('.hf') : this.editor;
@@ -1127,15 +1105,6 @@ const Ed = {
     this.lastRange = nr;
     const clean = () => { if (s.firstChild && s.firstChild.nodeType === 3 && s.textContent.length > 1) s.firstChild.textContent = s.firstChild.textContent.replace('​', ''); this.editor.removeEventListener('input', clean); };
     this.editor.addEventListener('input', clean);
-    // curseur déplacé sans rien taper : on retire le span vide (pas de caractère invisible dans le document)
-    const away = () => {
-      if (!s.isConnected) { document.removeEventListener('selectionchange', away); return; }
-      const cur = this.range();
-      if (cur && s.contains(cur.startContainer)) return;
-      document.removeEventListener('selectionchange', away);
-      if (s.textContent === '​') s.remove();
-    };
-    document.addEventListener('selectionchange', away);
     this.onSelection && this.onSelection();
   },
   cleanupSpans(root = this.editor) {
@@ -1189,7 +1158,12 @@ const Ed = {
     this.afterCmd();
   },
   align(a) {
-    this.blockStyle(b => { b.style.textAlign = a === 'left' ? '' : a; if (!b.getAttribute('style')) b.removeAttribute('style'); });
+    this.blockStyle(b => {
+      b.style.textAlign = a === 'left' ? '' : a;
+      // « Aligner à gauche » sur un bloc centré par son style (titre…) : la gauche est imposée
+      if (a === 'left' && !/^(left|start)$/.test(getComputedStyle(b).textAlign)) b.style.textAlign = 'left';
+      if (!b.getAttribute('style')) b.removeAttribute('style');
+    });
   },
   lineSpacing(v) { this.blockStyle(b => { b.style.lineHeight = v; }); },
   paraSpace(which, pt) { this.blockStyle(b => { b.style[which === 'before' ? 'marginTop' : 'marginBottom'] = pt == null ? '' : pt + 'pt'; }); },
@@ -1207,10 +1181,12 @@ const Ed = {
     this.focus();
     const bl = this.selectedBlocks();
     const inList = bl.length && bl.every(b => b.tagName === 'LI');
-    if (inList && tag === 'p') { this.afterCmd(); return; }
-    // blocs ordinaires : on change la balise nous-mêmes (formatBlock fusionne parfois plusieurs paragraphes en un seul titre)
-    if (bl.length && bl.every(b => /^(P|H[1-6]|PRE)$/.test(b.tagName))) this._retag(bl, tag);
-    else document.execCommand('formatBlock', false, tag);
+    if (inList && tag === 'p') {
+      const L = bl[0].closest('ul,ol');
+      this.exec(L && L.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList');
+      return;
+    }
+    document.execCommand('formatBlock', false, tag);
     for (const b of this.selectedBlocks()) {
       if (b.tagName.toLowerCase() !== tag) continue;
       b.classList.remove('title', 'subtitle');
@@ -1221,55 +1197,6 @@ const Ed = {
       if (b.getAttribute('style') === '') b.removeAttribute('style');
     }
     this.afterCmd();
-  },
-  _blockOf(n) {
-    n = n && (n.nodeType === 1 ? n : n.parentElement);
-    const b = n && n.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,td,th');
-    return b && this.editor.contains(b) ? b : null;
-  },
-  /** Retire des éléments insérés les déclarations de style en ligne identiques à celles du parent (recopies de Chrome) */
-  dedupeInline(a, b) {
-    let scope = this.editor, list;
-    if (a && b && a.isConnected && b.isConnected) {
-      const rg = document.createRange();
-      rg.setStartBefore(a); rg.setEndAfter(b);
-      scope = rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement;
-      list = $$('[style]', scope).filter(e => rg.intersectsNode(e));
-    } else list = $$('[style]', scope);
-    let touched = false;
-    for (const e of list) {
-      if (!e.parentElement || /^(P|H[1-6]|LI|TD|TH|TABLE|IMG|HR|BLOCKQUOTE|PRE|UL|OL)$/.test(e.tagName)) continue;
-      const pc = getComputedStyle(e.parentElement);
-      let cc = null;
-      for (const [prop, key] of [['font-size', 'fontSize'], ['letter-spacing', 'letterSpacing'], ['font-family', 'fontFamily']]) {
-        if (!e.style.getPropertyValue(prop)) continue;
-        cc = cc || getComputedStyle(e);
-        if (cc[key] === pc[key]) { e.style.removeProperty(prop); touched = true; }
-      }
-      if (!e.getAttribute('style')) e.removeAttribute('style');
-    }
-    if (touched) this.cleanupSpans(scope);
-  },
-  /** Remplace la balise de chaque bloc en conservant contenu, attributs et sélection */
-  _retag(blocks, tag) {
-    const r = this.range();
-    const pts = r ? [[r.startContainer, r.startOffset], [r.endContainer, r.endOffset]] : null;
-    for (const b of blocks) {
-      if (b.tagName.toLowerCase() === tag) continue;
-      const n = document.createElement(tag);
-      for (const a of Array.from(b.attributes)) n.setAttribute(a.name, a.value);
-      n.append(...Array.from(b.childNodes));
-      if (!n.firstChild) n.append(document.createElement('br'));
-      b.replaceWith(n);
-      if (pts) for (const p of pts) if (p[0] === b) p[0] = n;
-    }
-    if (pts) {
-      try {
-        const nr = document.createRange();
-        nr.setStart(pts[0][0], pts[0][1]); nr.setEnd(pts[1][0], pts[1][1]);
-        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(nr); this.lastRange = nr;
-      } catch { /* ignore */ }
-    }
   },
   currentStyleKey() {
     const b = this.selectedBlocks()[0];
@@ -1393,9 +1320,6 @@ const Ed = {
     const t = this.editor.querySelector(`table[data-new="${id}"]`);
     if (t) {
       t.removeAttribute('data-new');
-      // l'insertion et le placement du curseur ne forment qu'une seule étape d'annulation
-      const top = this.history[this.hIndex];
-      if (top && top.html.includes(`data-new="${id}"`) && this.hIndex > 0) { this.history.pop(); this.hIndex--; }
       const r = document.createRange(); r.selectNodeContents(t.querySelector('td p') || t.querySelector('td')); r.collapse(true);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); this.lastRange = r;
       this.commit();
@@ -1468,8 +1392,7 @@ const Ed = {
   },
   tableOp(op) {
     const c = this.cellCtx();
-    if (!c) return;
-    if (this._typingTimer) this.commit();
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     const { td, tr, table, ci } = c;
     const newCell = () => el('td', { html: '<p><br></p>' });
     switch (op) {
@@ -1489,12 +1412,19 @@ const Ed = {
         this.redistribute(table);
         break;
       }
-      case 'delRow': tr.remove(); if (!table.rows.length) table.remove(); break;
+      case 'delRow': {
+        const near = tr.nextElementSibling || tr.previousElementSibling;
+        tr.remove();
+        if (!table.rows.length) { this._caretAfter(table); table.remove(); }
+        else if (near && near.cells[0]) this._caretIn(near.cells[Math.min(ci, near.cells.length - 1)]);
+        break;
+      }
       case 'delCol':
         for (const row of Array.from(table.rows)) { const cell = row.cells[Math.min(ci, row.cells.length - 1)]; if (cell) cell.remove(); if (!row.cells.length) row.remove(); }
-        if (!table.rows.length) table.remove(); else this.redistribute(table);
+        if (!table.rows.length) { this._caretAfter(table); table.remove(); }
+        else { this.redistribute(table); const row = table.rows[Math.min(c.ri, table.rows.length - 1)]; if (row && row.cells.length) this._caretIn(row.cells[Math.min(ci, row.cells.length - 1)]); }
         break;
-      case 'delTable': table.remove(); break;
+      case 'delTable': this._caretAfter(table); table.remove(); break;
       case 'mergeRight': {
         const next = tr.cells[ci + 1];
         if (next) { td.colSpan = (td.colSpan || 1) + (next.colSpan || 1); td.append(...next.childNodes); next.remove(); }
@@ -1513,6 +1443,19 @@ const Ed = {
     this.changed(false);
     this.onSelection && this.onSelection();
   },
+  /** Curseur au début d'une cellule */
+  _caretIn(cell) {
+    if (!cell) return;
+    const r = document.createRange(); r.selectNodeContents(cell.querySelector('p') || cell); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r;
+  },
+  /** Curseur juste après un élément qui va disparaître (tableau supprimé) */
+  _caretAfter(node) {
+    let next = node.nextElementSibling;
+    if (!next || !/^(P|H[1-6]|LI|BLOCKQUOTE|PRE|DIV)$/.test(next.tagName)) { next = el('p', { html: '<br>' }); node.after(next); }
+    const r = document.createRange(); r.selectNodeContents(next); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r;
+  },
   redistribute(table) {
     let cols = 0; for (const cell of table.rows[0].cells) cols += cell.colSpan || 1;
     const total = Math.min(this.contentWidth(), table.getBoundingClientRect().width / this.zoom || this.contentWidth());
@@ -1525,7 +1468,7 @@ const Ed = {
   /** Applique un style de tableau de la galerie ('' : aucun style) */
   setTableStyle(id) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     const T = c.table;
     if (id) {
       T.dataset.tblstyle = id;
@@ -1544,7 +1487,7 @@ const Ed = {
   /** Coche / décoche une option de style (ligne d'en-tête, bandes…) */
   setTableLook(key, on) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     const T = c.table;
     const look = TableStyles.parseLook(T.dataset.look);
     look[key] = on === undefined ? !look[key] : !!on;
@@ -1555,7 +1498,7 @@ const Ed = {
   },
   cellShade(color) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     c.td.style.backgroundColor = color || '';
     this.changed(false);
   },
@@ -1681,16 +1624,7 @@ const Ed = {
         let i = cells.indexOf(c.td) + (e.shiftKey ? -1 : 1);
         if (i >= cells.length) { this.tableOp('rowBelow'); i = cells.indexOf(c.td) + 1; }
         const t = $$('td,th', c.table)[Math.max(0, i)];
-        if (t) {
-          // comme Word : le contenu de la cellule est sélectionné (la frappe le remplace) ; cellule vide : curseur dans le bloc
-          const r = document.createRange();
-          const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: n => n.length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
-          const first = w.nextNode(); let last = first, n; while ((n = w.nextNode())) last = n;
-          if (first) { r.setStart(first, 0); r.setEnd(last, last.length); }
-          else { const blk = t.querySelector('p,h1,h2,h3,h4,h5,h6,li') || t; r.selectNodeContents(blk); r.collapse(true); }
-          const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r;
-          this.onSelection && this.onSelection();
-        }
+        if (t) { const r = document.createRange(); r.selectNodeContents(t); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r; }
         return;
       }
       if (!e.shiftKey) { document.execCommand('insertHTML', false, '<span class="pl-tab">\t</span>&#8203;'); this.afterCmd(); }
@@ -1706,17 +1640,49 @@ const Ed = {
   onPaste(e) {
     const cd = e.clipboardData;
     if (!cd) return;
-    if (this._typingTimer) this.commit();
     const files = Array.from(cd.files || []).filter(f => f.type.startsWith('image/'));
-    if (files.length) { e.preventDefault(); files.forEach(f => this.insertImageFile(f)); return; }
     const html = cd.getData('text/html');
-    if (html) {
-      e.preventDefault();
-      const clean = Sanitize.html(html);
-      document.execCommand('insertHTML', false, clean);
-      if (/data-tblstyle/.test(clean)) TableStyles.applyAll(this.editor);
-      this.afterCmd();
-    }
+    // Word et Excel joignent une image de la sélection au texte : le texte (HTML) passe en premier,
+    // l'image seule n'est collée que si le presse-papiers ne contient rien d'autre.
+    if (files.length && !Sanitize.hasText(html)) { e.preventDefault(); files.forEach(f => this.insertImageFile(f)); return; }
+    if (html) { e.preventDefault(); this.insertCleanHTML(html); return; }
+    // texte brut : une ligne = un paragraphe (en suivi des modifications, Track s'en charge)
+    const text = cd.getData('text/plain');
+    if (text && !(typeof Track !== 'undefined' && Track.on)) { e.preventDefault(); this.insertPlainText(text); }
+  },
+  /** Insère du HTML collé, nettoyé (Word, Google Docs, pages web) */
+  insertCleanHTML(html) {
+    const clean = Sanitize.html(html);
+    if (!clean.trim()) return;
+    this.focus();
+    document.execCommand('insertHTML', false, clean);
+    if (/data-tblstyle/.test(clean)) TableStyles.applyAll(this.editor);
+    this.afterCmd();
+  },
+  /** Texte brut : une ligne = un paragraphe */
+  insertPlainText(t) {
+    t = String(t || '').replace(/\r\n?/g, '\n');
+    if (!t) return;
+    if (!t.includes('\n')) { this.insertText(t); return; }
+    this.insertHTML(t.split('\n').map(l => `<p>${htmlEsc(l).replace(/\t/g, '<span class="pl-tab">\t</span>') || '<br>'}</p>`).join(''));
+  },
+  /** Bouton « Coller » du ruban : texte mis en forme si le navigateur le permet, sinon texte brut */
+  async pasteFromClipboard() {
+    const cb = navigator.clipboard;
+    try {
+      if (cb && cb.read) {
+        const items = await cb.read();
+        for (const it of items) if (it.types.includes('text/html')) {
+          const h = await (await it.getType('text/html')).text();
+          if (Sanitize.hasText(h)) { this.insertCleanHTML(h); return; }
+        }
+        for (const it of items) { const t = it.types.find(x => x.startsWith('image/')); if (t) { const b = await it.getType(t); await this.insertImageFile(new File([b], 'image.' + t.split('/')[1], { type: t })); return; } }
+        for (const it of items) if (it.types.includes('text/plain')) { this.insertPlainText(await (await it.getType('text/plain')).text()); return; }
+        toast('Le presse-papiers est vide.');
+        return;
+      }
+      this.insertPlainText(await cb.readText());
+    } catch { toast('Utilisez <b>Ctrl+V</b> pour coller (le navigateur bloque l’accès au presse-papiers).'); }
   },
   onDrop(e) {
     const files = Array.from(e.dataTransfer.files || []);
@@ -1792,7 +1758,7 @@ const Ed = {
 
   /* ---------- Statistiques ---------- */
   stats() {
-    const text = (this.editor.innerText || '').replace(/\u200b/g, '');
+    const text = this.editor.innerText || '';
     const words = (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) || []).length;
     return {
       words, chars: text.replace(/\n/g, '').length, charsNoSpace: text.replace(/\s/g, '').length,
@@ -1814,47 +1780,48 @@ Ed.relayout = debounce(() => Ed._layout(), 40);
 const Sanitize = {
   TAGS: new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'COLGROUP', 'COL', 'A', 'IMG', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'SPAN', 'BR', 'BLOCKQUOTE', 'PRE', 'CODE', 'HR', 'DIV', 'FONT', 'MARK']),
   STYLES: ['font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line', 'color', 'background-color', 'text-align', 'margin-left', 'text-indent', 'line-height', 'vertical-align', 'width', 'height', 'list-style-type', 'text-transform', 'letter-spacing', 'font-variant'],
-  /** Paragraphes de liste de Word (mso-list) → vraies listes ul / ol, avec niveaux */
-  wordLists(body, doc) {
-    const isItem = p => p && /^(P|H[1-6])$/.test(p.tagName) && /mso-list\s*:\s*(?!none)/i.test(p.getAttribute('style') || '');
-    const done = new Set();
-    for (const first of Array.from(body.querySelectorAll('p,h1,h2,h3,h4,h5,h6'))) {
-      if (done.has(first) || !isItem(first) || !first.parentNode) continue;
-      const group = [];
-      for (let p = first; isItem(p); p = p.nextElementSibling) { group.push(p); done.add(p); }
-      const root = doc.createElement('div');
-      const stack = [];   // { level, list }
-      for (const p of group) {
-        const st = p.getAttribute('style') || '';
+  /** Le HTML contient-il du texte (et pas seulement une image) ? */
+  hasText(html) {
+    if (!html) return false;
+    try { return !!new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/[\s\u00A0\u200B]/g, ''); } catch { return false; }
+  },
+  /** Listes de Word (paragraphes « MsoListParagraph » + puce dessinée) → vraies listes */
+  wordLists(doc) {
+    const isItem = p => p.nodeType === 1 && p.tagName === 'P' && /mso-list:\s*l\d+/i.test(p.getAttribute('style') || '');
+    for (const p of Array.from(doc.querySelectorAll('p'))) {
+      if (!p.isConnected || !isItem(p) || isItem(p.previousElementSibling || {})) continue;
+      // suite de paragraphes de liste consécutifs
+      const run = [];
+      for (let x = p; x && isItem(x); x = x.nextElementSibling) run.push(x);
+      const stack = [];
+      for (const q of run) {
+        const st = q.getAttribute('style') || '';
         const level = +((st.match(/level(\d+)/i) || [])[1] || 1);
-        let marker = '';
-        for (const sp of Array.from(p.querySelectorAll('span'))) {
-          if (/mso-list\s*:\s*ignore/i.test(sp.getAttribute('style') || '')) { marker += sp.textContent; sp.remove(); }
-        }
-        if (!marker) { const m = p.textContent.match(/^\s*([•·o§\-–]|\d+[.)]|[a-zA-Z][.)])\s+/); if (m) { marker = m[0]; const t = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT).nextNode(); if (t) t.data = t.data.slice(m[0].length); } }
-        const ordered = /^\s*(\d+|[a-zA-Z]|[ivxlcIVXLC]+)[.)]/.test(marker);
-        const lid = (st.match(/mso-list\s*:\s*(l\d+)/i) || [])[1] || '';
-        if (stack.length && lid !== stack.lid) stack.length = 0;   // autre liste Word : nouvelle liste
-        stack.lid = lid;
-        const li = doc.createElement('li');
-        li.append(...Array.from(p.childNodes));
+        const marks = Array.from(q.querySelectorAll('[style*="mso-list"]')).filter(m => /mso-list:\s*ignore/i.test(m.getAttribute('style')));
+        const marker = marks.map(m => m.textContent).join('').trim();
+        marks.forEach(m => m.remove());
+        const tag = /^[(\[]?([0-9]+|[a-z]{1,3}|[ivxlc]+)[.)\]]/i.test(marker) ? 'OL' : 'UL';
         while (stack.length && stack[stack.length - 1].level > level) stack.pop();
-        if (!stack.length || stack[stack.length - 1].level < level) {
-          const list = doc.createElement(ordered ? 'ol' : 'ul');
-          if (stack.length) { const host = stack[stack.length - 1].list.lastElementChild; (host || stack[stack.length - 1].list).append(list); }
-          else root.append(list);
-          stack.push({ level, list });
+        let cur = stack[stack.length - 1];
+        if (!cur || cur.level < level || cur.el.tagName !== tag) {
+          if (cur && cur.level === level) stack.pop();
+          const L = doc.createElement(tag);
+          const parent = stack[stack.length - 1];
+          if (parent && parent.el.lastElementChild) parent.el.lastElementChild.append(L); else q.before(L);
+          cur = { el: L, level }; stack.push(cur);
         }
-        stack[stack.length - 1].list.append(li);
+        const li = doc.createElement('li');
+        li.append(...q.childNodes);
+        cur.el.append(li);
+        q.remove();
       }
-      first.before(...Array.from(root.childNodes));
-      group.forEach(p => p.remove());
     }
   },
   html(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const body = doc.body;
-    this.wordLists(body, doc);
+    try { this.wordLists(doc); } catch (e) { console.warn('Listes Word non converties', e); }
+    // Word met les listes dans des paragraphes "MsoListParagraph" : on les garde comme paragraphes
     const walk = node => {
       for (const c of Array.from(node.childNodes)) {
         if (c.nodeType === 8) { c.remove(); continue; }
@@ -1867,18 +1834,23 @@ const Sanitize = {
         }
         walk(c);
         if (!this.TAGS.has(tag)) { c.replaceWith(...c.childNodes); continue; }
+        // <font color face> : lu AVANT le tri des attributs (sinon la couleur collée était perdue)
+        const fontAttrs = tag === 'FONT' ? { color: c.getAttribute('color'), face: c.getAttribute('face') } : null;
+        // Google Docs enveloppe tout dans <b style="font-weight:normal"> : ce n'est pas du gras
+        if ((tag === 'B' || tag === 'STRONG') && /^(normal|[1-5]00)$/.test((c.style.fontWeight || '').trim())) {
+          const sp = doc.createElement('span'); sp.setAttribute('style', c.getAttribute('style') || ''); sp.style.fontWeight = '';
+          sp.append(...c.childNodes); c.replaceWith(sp);
+          const keep = [];
+          for (const prop of this.STYLES) { const v = sp.style.getPropertyValue(prop); if (v && !/mso-|expression|url\(/i.test(v)) keep.push(`${prop}:${v}`); }
+          if (keep.length) sp.setAttribute('style', keep.join(';')); else sp.removeAttribute('style');
+          continue;
+        }
         // attributs
         for (const a of Array.from(c.attributes)) {
           const n = a.name.toLowerCase();
           if (n === 'style') {
             const keep = [];
-            for (const prop of this.STYLES) {
-              const v = c.style.getPropertyValue(prop);
-              if (!v || /mso-|expression|url\(/i.test(v)) continue;
-              if (prop === 'font-family' && /wingdings|webdings|symbol|marlett/i.test(v)) continue;   // polices de puces : sans objet une fois collé
-              if ((prop === 'line-height' || prop === 'font-variant') && /^normal$/i.test(v.trim())) continue;
-              keep.push(`${prop}:${v}`);
-            }
+            for (const prop of this.STYLES) { const v = c.style.getPropertyValue(prop); if (v && !/mso-|expression|url\(/i.test(v)) keep.push(`${prop}:${v}`); }
             if (keep.length) c.setAttribute('style', keep.join(';')); else c.removeAttribute('style');
           } else if (n === 'href' && tag === 'A') {
             if (/^\s*javascript:/i.test(a.value)) c.removeAttribute('href');
@@ -1891,8 +1863,9 @@ const Sanitize = {
         }
         if (tag === 'FONT') {
           const s = doc.createElement('span');
-          if (c.getAttribute('color')) s.style.color = c.getAttribute('color');
-          if (c.getAttribute('face')) s.style.fontFamily = c.getAttribute('face');
+          if (c.getAttribute('style')) s.setAttribute('style', c.getAttribute('style'));
+          if (fontAttrs.color) s.style.color = fontAttrs.color;
+          if (fontAttrs.face) s.style.fontFamily = fontAttrs.face;
           s.append(...c.childNodes); c.replaceWith(s);
         }
         if (tag === 'TABLE' && !c.dataset.borders) c.dataset.borders = 'all';

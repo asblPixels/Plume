@@ -1,669 +1,671 @@
 /* =====================================================================
-   Plume — info-bulles : explique chaque élément de l'interface
-   au survol, au focus clavier et à l'appui long (tactile).
-   Aucune dépendance : lit le DOM et le registre de commandes (CMD / PdfEd).
+   Plume — info-bulles
+   Une seule info-bulle pour toute l'interface : au survol de la souris
+   (≈ 400 ms), au focus clavier et par appui long sur écran tactile.
+   Elle explique l'action en une phrase, avec le raccourci clavier.
+   Les textes sont centralisés ici (par commande, par identifiant…) ;
+   les éléments créés plus tard (menus, éditeur PDF, dialogues) sont
+   couverts automatiquement : le texte est cherché au moment du survol.
+   Le « title » natif est retiré au premier survol (pas de doublon).
    ===================================================================== */
 'use strict';
 
-const Infobulles = (() => {
-  const norm = s => (s || '').replace(/\s+/g, ' ').replace(/[▾▼›]/g, '').replace(/…|\.\.\./g, '').trim().toLowerCase();
-  /* ---------- Descriptions : « libellé normalisé » ou identifiant -> [phrase, raccourci?] ---------- */
-  const T = {};
-  const RX = []; // [expression, phrase] pour les libellés dynamiques
-  const add = (o) => { for (const k of Object.keys(o)) T[norm(k)] = Array.isArray(o[k]) ? o[k] : [o[k]]; };
-  /* ===== Barre de titre, accès rapide, recherche de commande ===== */
-  add({
-    'save': 'Enregistre le document sous son nom actuel, sur votre appareil.',
-    'saveAs': 'Enregistre une copie sous un autre nom ou dans un autre format.',
-    'new': 'Crée un nouveau document vierge.',
-    'open': 'Ouvre un fichier Word, OpenDocument, PDF, texte ou Markdown.',
-    'quit': 'Ferme Plume (une confirmation est demandée si des changements ne sont pas enregistrés).',
-    'quitter plume': 'Ferme Plume (une confirmation est demandée si des changements ne sont pas enregistrés).',
-    'print': 'Imprime le document ou l’enregistre en PDF via la boîte d’impression.',
-    'exportPdf': 'Crée un fichier PDF fidèle au document, prêt à envoyer.',
-    'undo': 'Annule la dernière action.',
-    'redo': 'Refait l’action que vous venez d’annuler.',
-    'docTitle': 'Nom du document : cliquez pour le renommer.',
-    'cmdSearch': 'Tapez ce que vous voulez faire : Plume trouve la commande et vous montre où elle se trouve.',
-    'themeBtn': 'Bascule entre l’affichage clair et l’affichage sombre de l’interface.',
-    'ribbonToggle': 'Réduit ou déploie le ruban pour gagner de la place à l’écran.',
-    'quitBtn': 'Ferme Plume.',
-    'logo': 'Plume, le traitement de texte libre de Pixel’s ASBL.',
-  });
-  /* ===== Onglets du ruban ===== */
-  add({
-    'tab:fichier': 'Ouvre l’accueil : nouveau document, ouvrir, enregistrer, exporter, imprimer.',
-    'tab:accueil': 'Mise en forme du texte, presse-papiers, styles et recherche.',
-    'tab:insertion': 'Ajoute des pages, tableaux, images, liens, en-têtes, graphiques et équations.',
-    'tab:création': 'Choisit l’apparence générale du document : thèmes, polices, couleurs, filigrane.',
-    'tab:mise en page': 'Marges, orientation, taille du papier, colonnes et sauts de page.',
-    'tab:références': 'Table des matières, notes de bas de page, légendes et signets.',
-    'tab:publipostage': 'Envoie un même document personnalisé à plusieurs destinataires.',
-    'tab:révision': 'Orthographe, commentaires, suivi des modifications et protection.',
-    'tab:affichage': 'Modes d’affichage, règle, zoom et volet de navigation.',
-    'tab:aide': 'Guide de démarrage, raccourcis clavier et informations sur Plume.',
-    'tab:conception du tableau': 'Style, trames et bordures du tableau sélectionné.',
-    'tab:création du tableau': 'Style, trames et bordures du tableau sélectionné.',
-    'tab:disposition': 'Lignes, colonnes et cellules du tableau sélectionné.',
-    'tab:tableau': 'Lignes, colonnes et cellules du tableau sélectionné.',
-    'tab:annoter': 'Surligner, dessiner, commenter, signer et masquer dans le PDF.',
-    'tab:pages': 'Pivoter, supprimer, réorganiser, fusionner et extraire des pages.',
-    'tab:formulaires': 'Remplir un formulaire ou créer des champs à remplir.',
-    'pdf:tab:accueil': 'Enregistrer, annuler, rechercher, zoomer et choisir l’outil de base.',
-    'tab:outils': 'Texte reconnu (OCR), protection, compression, export et impression avancée.',
-  });
-  /* ===== Accueil : presse-papiers, police, paragraphe, styles ===== */
-  add({
-    'paste': 'Colle le contenu copié à l’endroit du curseur.',
-    'cut': 'Retire la sélection et la garde en mémoire pour la coller ailleurs.',
-    'copy': 'Copie la sélection pour la coller ailleurs.',
-    'painter': 'Copie la mise en forme d’un texte pour l’appliquer à un autre : cliquez, puis sélectionnez la cible.',
-    'fontFamily': 'Change la police (le dessin des lettres) du texte sélectionné.',
-    'fontSize': 'Change la taille des caractères, en points.',
-    'grow': 'Agrandit d’un cran la taille du texte sélectionné.',
-    'shrink': 'Réduit d’un cran la taille du texte sélectionné.',
-    'modifier la casse': 'Passe le texte en MAJUSCULES, minuscules ou Majuscule Initiale.',
-    'clear': 'Retire gras, couleurs, tailles et autres mises en forme du texte sélectionné.',
-    'bold': 'Met le texte en gras.',
-    'italic': 'Met le texte en italique.',
-    'underline': 'Souligne le texte sélectionné.',
-    'strike': 'Barre le texte d’un trait horizontal.',
-    'sub': 'Place le texte en petit sous la ligne, comme dans H₂O.',
-    'sup': 'Place le texte en petit au-dessus de la ligne, comme dans 1er.',
-    'colorBtn': 'Applique la dernière couleur de texte choisie.',
-    'color': 'Change la couleur du texte sélectionné.',
-    'couleur de police — options': 'Choisit une autre couleur pour le texte.',
-    'hlBtn': 'Surligne le texte avec la dernière couleur choisie, comme au marqueur.',
-    'highlight': 'Surligne le texte avec une couleur de fond.',
-    'couleur de surlignage — options': 'Choisit une autre couleur de surlignage.',
-    'police…': 'Ouvre toutes les options de police : taille, couleur, soulignement, effets.',
-    'fontDlg': 'Ouvre toutes les options de police : taille, couleur, soulignement, effets.',
-    'bullets': 'Transforme les paragraphes en liste à puces.',
-    'puces — options': 'Choisit le style des puces.',
-    'numbers': 'Transforme les paragraphes en liste numérotée.',
-    'numérotation — options': 'Choisit le style de numérotation.',
-    'indent': 'Décale le paragraphe vers la droite.',
-    'outdent': 'Ramène le paragraphe vers la gauche.',
-    'marks': 'Montre les espaces, retours à la ligne et sauts de page cachés.',
-    'left': 'Aligne le paragraphe contre la marge gauche.',
-    'center': 'Centre le paragraphe entre les marges.',
-    'right': 'Aligne le paragraphe contre la marge droite.',
-    'justify': 'Étire les lignes pour que le texte touche les deux marges.',
-    'interligne et espacement': 'Règle l’espace entre les lignes et entre les paragraphes.',
-    'paragraphe…': 'Ouvre les options de paragraphe : retraits, espacement, interligne.',
-    'paraDlg': 'Ouvre les options de paragraphe : retraits, espacement, interligne.',
-    'style:p': 'Applique le style de texte courant.',
-    'style:h1': 'Applique le style de titre principal ; il apparaît dans la table des matières.',
-    'style:h2': 'Applique le style de sous-titre de niveau 2.',
-    'style:h3': 'Applique le style de sous-titre de niveau 3.',
-    'style:h1.title': 'Applique le style de grand titre de document.',
-    'style:p.subtitle': 'Applique le style de sous-titre du document.',
-    'style:blockquote': 'Met en forme le paragraphe comme une citation.',
-    'style:pre': 'Met en forme le paragraphe comme du code, en police à chasse fixe.',
-    'find': 'Cherche un mot ou une phrase dans le document.',
-    'replace': 'Remplace un mot ou une phrase par un autre, partout ou un par un.',
-    'selectAll': 'Sélectionne tout le contenu du document.',
-  });
-  /* ===== Insertion ===== */
-  add({
-    'cover': 'Ajoute une page de garde prête à remplir au début du document.',
-    'blankPage': 'Insère une page vide à l’endroit du curseur.',
-    'pageBreak': 'Force la suite du texte à commencer sur une nouvelle page.',
-    'table': 'Insère un tableau : choisissez le nombre de lignes et de colonnes.',
-    'image': 'Insère une image depuis votre appareil.',
-    'insImage': 'Place une image sur la page du PDF.',
-    'link': 'Transforme le texte sélectionné en lien vers un site, un e-mail ou un endroit du document.',
-    'bookmark': 'Pose un repère nommé auquel un lien pourra renvoyer.',
-    'textbox': 'Insère un cadre de texte libre.',
-    'hr': 'Insère un trait horizontal de séparation.',
-    'header': 'Modifie le texte répété en haut de chaque page.',
-    'footer': 'Modifie le texte répété en bas de chaque page.',
-    'pageNum': 'Insère le numéro de page, qui se met à jour tout seul.',
-    'date': 'Insère la date et l’heure du jour.',
-    'symbol': 'Insère un caractère spécial : flèche, lettre grecque, symbole monétaire…',
-    'chart': 'Insère un graphique à partir de vos données.',
-    'equation': 'Insère une formule mathématique.',
-  });
-  /* ===== Création, Mise en page ===== */
-  add({
-    'docFont': 'Change la police de tout le document en une fois.',
-    'docSpacing': 'Règle l’espacement des paragraphes pour tout le document.',
-    'docHeading': 'Change la couleur de tous les titres du document.',
-    'pageDark': 'Affiche la page en sombre à l’écran ; l’impression reste inchangée.',
-    'watermark': 'Ajoute un texte en filigrane en diagonale derrière chaque page, comme « CONFIDENTIEL ».',
-    'margins': 'Règle la distance entre le texte et le bord de la page.',
-    'orientation': 'Passe la page en portrait (debout) ou en paysage (couchée).',
-    'size': 'Choisit le format du papier : A4, A5, Lettre…',
-    'pageSetup': 'Ouvre tous les réglages de page : marges, papier, orientation.',
-    'mise en page…': 'Ouvre tous les réglages de page : marges, papier, orientation.',
-    'columns': 'Répartit le texte en plusieurs colonnes, comme dans un journal.',
-    'breaks': 'Insère un saut de page, de colonne ou de section.',
-    'colBreak': 'Envoie la suite du texte en haut de la colonne suivante.',
-    'sectNext': 'Commence une nouvelle section sur la page suivante.',
-    'sectCont': 'Commence une nouvelle section sur la même page.',
-    'sectEven': 'Commence une nouvelle section sur la prochaine page paire.',
-    'sectOdd': 'Commence une nouvelle section sur la prochaine page impaire.',
-    'pf-sa': ['Espace laissé après le paragraphe, en points.', '', 'Espacement après'],
-    'pf-sb': ['Espace laissé avant le paragraphe, en points.', '', 'Espacement avant'],
-    'pf-il': ['Décalage du paragraphe par rapport à la marge gauche.', '', 'Retrait à gauche'],
-    'pf-ir': ['Décalage du paragraphe par rapport à la marge droite.', '', 'Retrait à droite'],
-  });
-  /* ===== Références, Révision, Publipostage ===== */
-  add({
-    'toc': 'Crée une table des matières à partir de vos titres.',
-    'footnote': 'Ajoute une note en bas de la page, avec son numéro.',
-    'caption': 'Ajoute une légende numérotée sous une image ou un tableau.',
-    'spell': 'Vérifie l’orthographe et propose des corrections.',
-    'language': 'Choisit la langue utilisée pour la vérification du texte.',
-    'wordCount': 'Compte les mots, caractères, paragraphes et pages.',
-    'speak': 'Lit le document à voix haute.',
-    'dictate': 'Écrit ce que vous dites au micro.',
-    'comment': 'Ajoute une remarque dans la marge sur le texte sélectionné.',
-    'showComments': 'Affiche ou masque les commentaires dans la marge.',
-    'delComments': 'Supprime tous les commentaires du document.',
-    'prevComment': 'Va au commentaire précédent.',
-    'nextComment': 'Va au commentaire suivant.',
-    'printMarkup': 'Inclut commentaires et corrections dans l’impression.',
-    'acceptCur': 'Valide la modification en cours puis passe à la suivante.',
-    'rejectCur': 'Annule la modification en cours puis passe à la suivante.',
-    'acceptBtn': 'Valide la modification sélectionnée.',
-    'rejectBtn': 'Annule la modification sélectionnée.',
-    'acceptAll': 'Valide toutes les modifications d’un coup.',
-    'rejectAll': 'Annule toutes les modifications d’un coup.',
-    'prevRev': 'Va à la modification précédente.',
-    'nextRev': 'Va à la modification suivante.',
-    'revView': 'Choisit comment afficher les modifications : toutes les marques ou le texte final.',
-    'finalView': 'Montre le document final, sans les marques de modification.',
-    'userName': 'Change le nom qui signe vos commentaires et modifications.',
-    'track': 'Garde la trace de chaque changement pour que d’autres puissent les valider ou les refuser.',
-    'protect': 'Limite ce qui peut être modifié dans le document.',
-    'autocorrect': 'Règle les corrections automatiques pendant la frappe.',
-    'addFont': 'Ajoute une police depuis un fichier de votre appareil.',
-    'myFonts': 'Gère les polices que vous avez ajoutées.',
-    'mergeRecipients': 'Choisit ou saisit la liste des destinataires.',
-    'mergeField': 'Insère un champ qui sera remplacé par les données de chaque destinataire.',
-    'mergePreview': 'Montre le document tel qu’il sera pour un destinataire.',
-    'mergePrev': 'Montre le destinataire précédent.',
-    'mergeNext': 'Montre le destinataire suivant.',
-    'mergeFinish': 'Crée un document personnalisé pour chaque destinataire.',
-    'toWord': 'Convertit ce PDF en document texte modifiable.',
-    'document → word': 'Convertit ce PDF en document texte modifiable.',
-  });
-  /* ===== Affichage, Aide ===== */
-  add({
-    'reading': 'Affiche le document en mode lecture, sans les outils.',
-    'ruler': 'Affiche ou masque la règle des marges et des retraits.',
-    'nav': 'Ouvre le volet de navigation : titres, résultats de recherche, commentaires.',
-    'zoom100': 'Remet le zoom à 100 %.',
-    'onePage': 'Ajuste le zoom pour voir une page entière.',
-    'pageWidth': 'Ajuste le zoom à la largeur de la page.',
-    'dark': 'Bascule entre l’affichage clair et sombre.',
-    'fullscreen': 'Passe en plein écran ; appuyez de nouveau pour quitter.',
-    'guide': 'Relance le guide de démarrage pas à pas.',
-    'shortcuts': 'Liste tous les raccourcis clavier de Plume.',
-    'about': 'Version de Plume, licence et informations sur Pixel’s ASBL.',
-  });
-  /* ===== Tableaux ===== */
-  add({
-    'rowAbove': 'Ajoute une ligne au-dessus de celle du curseur.',
-    'rowBelow': 'Ajoute une ligne sous celle du curseur.',
-    'colLeft': 'Ajoute une colonne à gauche de celle du curseur.',
-    'colRight': 'Ajoute une colonne à droite de celle du curseur.',
-    'delRow': 'Supprime la ligne du curseur.',
-    'delCol': 'Supprime la colonne du curseur.',
-    'delTable': 'Supprime tout le tableau.',
-    'merge': 'Fusionne la cellule avec celle de droite.',
-    'split': 'Sépare la cellule en deux.',
-    'tBorders': 'Choisit les bordures visibles du tableau.',
-    'tHeader': 'Répète la première ligne en haut de chaque page.',
-    'distribute': 'Donne la même largeur à toutes les colonnes.',
-    'shade': 'Colore le fond des cellules sélectionnées.',
-  });
-  /* ===== Barre d'état, volet de navigation ===== */
-  add({
-    'sbPage': 'Page actuelle : cliquez pour aller à une page ou à un titre.',
-    'sbWords': 'Nombre de mots : cliquez pour voir toutes les statistiques.',
-    'sbLang': 'Langue de vérification : cliquez pour la changer.',
-    'sbRead': 'Affiche le document en mode lecture.',
-    'sbPrint': 'Affiche le document comme sur une feuille de papier.',
-    'zoomOut': 'Réduit l’affichage.',
-    'zoomIn': 'Agrandit l’affichage.',
-    'zoomPct': 'Zoom actuel : cliquez pour choisir une valeur ou revenir à 100 %.',
-    'zoomRange': 'Glissez pour régler le zoom de la page.',
-    'npClose': 'Ferme le volet de navigation.',
-    'npFind': 'Tapez un mot pour le chercher dans tout le document.',
-    'titres': 'Liste les titres du document ; cliquez pour y aller.',
-    'résultats': 'Liste les résultats de la recherche.',
-    'commentaires': 'Liste les commentaires du document.',
-    'ruler-handle': 'Glissez pour régler les marges et retraits.',
-  });
-  /* ===== Accueil (Backstage) ===== */
-  add({
-    'bs:accueil': 'Retour à l’écran d’accueil : documents récents et nouveautés.',
-    'bs:découvrir plume': 'Parcours guidé pour trouver chaque fonction.',
-    'bs:nouveau': 'Crée un document vierge ou à partir d’un modèle.',
-    'bs:ouvrir': 'Ouvre un fichier de votre appareil ou un document récent.',
-    'bs:informations': 'Titre, auteur, statistiques et confidentialité du document.',
-    'bs:enregistrer': 'Enregistre le document actuel.',
-    'bs:exporter / télécharger': 'Enregistre le document dans un autre format : Word, PDF, texte, HTML…',
-    'bs:imprimer': 'Imprime le document.',
-    'bs:quitter plume': 'Ferme Plume.',
-    'bs:à propos': 'Version de Plume et informations sur Pixel’s ASBL.',
-    'retour': 'Revient au document en cours.',
-    'retour au document': 'Revient au document en cours.',
-    'document vierge': 'Une page blanche, prête à écrire.',
-    'ouvrir un fichier': 'Ouvre un fichier Word, OpenDocument, PDF, texte… de votre appareil.',
-    'modifier un pdf': 'Ouvre Plume PDF : annoter, signer, masquer, corriger le texte, organiser les pages.',
-    'parcourir': 'Choisit un fichier sur votre appareil.',
-    'lettre': 'Nouveau document à partir du modèle de lettre.',
-    'curriculum vitae': 'Nouveau document à partir du modèle de CV.',
-    'rapport': 'Nouveau document à partir du modèle de rapport.',
-    'compte rendu de réunion': 'Nouveau document à partir du modèle de compte rendu.',
-    'effacer la liste': 'Vide la liste des documents récents.',
-    'voir où se trouve cette fonction': 'Ouvre l’onglet du ruban qui contient cette fonction.',
-    'facebook.com/asblpixels': 'Ouvre la page Facebook de Pixel’s ASBL.',
-    'info@asblpixels.be': 'Écrit un e-mail à Pixel’s ASBL.',
-    'document word (.docx)': 'Format Word : Microsoft 365, Google Docs, LibreOffice.',
-    'modèle word (.dotx)': 'Modèle réutilisable : Word crée un nouveau document à chaque ouverture.',
-    'opendocument (.odt)': 'Format libre : LibreOffice, OpenOffice, Google Docs, Word.',
-    'pdf (.pdf)': 'Fichier PDF prêt à envoyer ou à imprimer.',
-    'texte brut (.txt)': 'Uniquement le texte, sans mise en forme.',
-    'texte enrichi (.rtf)': 'Lisible partout, même par WordPad et TextEdit.',
-    'markdown (.md)': 'Texte structuré pour le web et les wikis.',
-    'page web (.html)': 'Un fichier unique, images incluses.',
-  });
-  /* ===== Boîtes de dialogue courantes ===== */
-  add({
-    'afficher les champs': 'Montre ou cache les champs du formulaire.',
-    'champs de formulaire': 'Ouvre le panneau des champs du formulaire.',
-    'pages': 'Ouvre le panneau des pages : miniatures et organisation.',
-    'commencer un document': 'Ferme ce guide et commence à écrire.',
-    'dupliquer': 'Crée une copie de l’élément sélectionné.',
-    'zoom arrière': 'Réduit l’affichage.',
-    'zoom avant': 'Agrandit l’affichage.',
-    'taille de police — options': 'Choisit une taille de police dans la liste.',
-    'fileInput': ['Choisit un fichier sur votre appareil.', '', 'Choisir un fichier'],
-    'pf': 'Décale la première ligne ; une valeur négative crée un retrait suspendu.',
-    'pa': 'Aligne le texte : gauche, centré, droite ou justifié.',
-    'pa2': 'Espace laissé après le paragraphe, en points.',
-    'pb': 'Espace laissé avant le paragraphe, en points.',
-    'pl': 'Décalage du paragraphe par rapport à la marge gauche.',
-    'pr': 'Décalage du paragraphe par rapport à la marge droite.',
-    'plh': 'Hauteur des lignes : 1 = simple, 1,5 = une ligne et demie, 2 = double.',
-    'db': 'Met le texte en gras.', 'di': 'Met le texte en italique.', 'du': 'Souligne le texte.', 'dst': 'Barre le texte d’un trait.',
-    'dsup': 'Place le texte en petit au-dessus de la ligne.', 'dsub': 'Place le texte en petit sous la ligne.',
-    'dcaps': 'Met toutes les lettres en majuscules.', 'dsc': 'Affiche les minuscules en petites majuscules.',
-    'dc': 'Choisit la couleur du texte.', 'ds': 'Taille des caractères, en points.',
-    'rr': 'Texte qui prendra la place du texte trouvé.', 'rc': 'Distingue majuscules et minuscules dans la recherche.', 'rw': 'Ne trouve que le mot complet, pas ses fragments.',
-    'tr': 'Nombre de lignes du tableau.', 'tc': 'Nombre de colonnes du tableau.',
-    'lkText': 'Texte visible du lien dans le document.', 'lkUrl': 'Adresse du site, adresse e-mail ou nom de signet vers lequel le lien mène.',
-    'remplacer': 'Remplace l’occurrence trouvée par le texte de remplacement.',
-    'ok': 'Valide et ferme la fenêtre.',
-    'annuler': 'Ferme la fenêtre sans rien changer.',
-    'fermer': 'Ferme cette fenêtre ou ce volet.',
-    'appliquer': 'Applique les réglages sans fermer la fenêtre.',
-    'insérer': 'Insère l’élément dans le document.',
-    'supprimer': 'Supprime l’élément sélectionné.',
-    'oui': 'Confirme.', 'non': 'Refuse.', 'continuer': 'Poursuit l’opération.', 'enregistrer': 'Enregistre le document.',
-    'suivant': 'Va au résultat ou à l’élément suivant.', 'précédent': 'Va au résultat ou à l’élément précédent.',
-    'remplacer tout': 'Remplace toutes les occurrences d’un coup.',
-    'rechercher': 'Cherche un mot ou une phrase.',
-  });
-  /* ===== Plume PDF : barre de titre, état, miniatures ===== */
-  add({
-    'pe-find': 'Cherche un mot dans le PDF ; Entrée passe au résultat suivant.',
-    'rechercher dans le pdf': 'Cherche un mot dans le PDF ; Entrée passe au résultat suivant.',
-    'pdf:rechercher': 'Cherche un mot dans le PDF ; Entrée passe au résultat suivant.',
-    'précédent': 'Va au résultat précédent.',
-    'fermer la recherche': 'Ferme la recherche et efface les surlignages.',
-    'peThumbsBtn': 'Affiche ou masque la colonne des miniatures de pages.',
-    'pePage': 'Page affichée : cliquez pour aller à une autre page.',
-    'peZoomRange': 'Glissez pour régler le zoom du PDF.',
-    'peZoomPct': 'Zoom actuel : cliquez pour revenir à 100 %.',
-    'ajuster à la largeur': 'Adapte le zoom à la largeur de la fenêtre.',
-    'page entière': 'Adapte le zoom pour voir toute la page.',
-    'pdf:zoomOut': 'Réduit l’affichage du PDF.',
-    'pdf:zoomIn': 'Agrandit l’affichage du PDF.',
-    'pdf:fitW': 'Adapte le zoom à la largeur de la fenêtre.',
-    'pdf:fitP': 'Adapte le zoom pour voir toute la page.',
-    'pdf:thumbs': 'Affiche ou masque la colonne des miniatures.',
-    'pdf:save': 'Enregistre le PDF avec vos modifications.',
-    'pdf:saveAs': 'Enregistre une copie du PDF sous un autre nom.',
-    'pdf:print': 'Imprime le PDF.',
-    'pdf:undo': 'Annule la dernière modification du PDF.',
-    'pdf:redo': 'Refait la modification annulée.',
-    'pdf:find': 'Cherche un mot dans le PDF.',
-    'pdf:copy': 'Copie les annotations sélectionnées.',
-    'pdf:paste': 'Colle les annotations copiées sur la page.',
-    'pdf:delete': 'Supprime les annotations sélectionnées.',
-    'pdf:props': 'Ouvre le panneau des propriétés (couleur, épaisseur, police) de l’élément sélectionné.',
-    'pdf:select': 'Sélectionne, déplace et redimensionne les annotations.',
-    'pdf:edittext': 'Cliquez sur un texte du PDF pour le corriger directement.',
-    'pdf:selecta': 'Sélectionne, déplace et redimensionne les annotations.',
-    'pdf:edittexta': 'Cliquez sur un texte du PDF pour le corriger directement.',
-    'pdf:link': 'Trace une zone cliquable qui ouvre un site ou va à une page.',
-    'pdf:strike': 'Barre le texte sélectionné d’un trait.',
-    'pdf:underline': 'Souligne le texte sélectionné.',
-    'pdf:text': 'Ajoute une zone de texte libre sur la page.',
-    'pdf:delete': 'Supprime les annotations sélectionnées.',
-    'fermer le panneau': 'Ferme le panneau latéral.',
-    'close': 'Ferme le panneau latéral.',
-    'propriétés': 'Ouvre ou ferme le panneau des propriétés de l’élément sélectionné.',
-    'signets': 'Affiche la liste des signets du PDF.',
-    'miniatures': 'Affiche ou masque les miniatures des pages.',
-    'commentaires et annotations': 'Liste toutes les annotations du PDF.',
-    'ctrl+z': 'Annule.',
-  });
-  /* ===== Plume PDF : Accueil / Annoter ===== */
-  add({
-    'toWord': 'Convertit ce PDF en document texte modifiable.',
-    'select': 'Sélectionne, déplace et redimensionne les annotations.',
-    'edittext': 'Cliquez sur un texte du PDF pour le corriger directement.',
-    'selectA': 'Sélectionne, déplace et redimensionne les annotations.',
-    'editTextA': 'Cliquez sur un texte du PDF pour le corriger directement.',
-    'insSign': 'Dessine, tape ou importe votre signature et place-la sur la page.',
-    'insStamp': 'Place un tampon : Approuvé, Confidentiel, À revoir…',
-    'redactGo': 'Efface définitivement le texte et les images sous les zones masquées.',
-    'toFront': 'Place l’élément devant les autres.',
-    'toBack': 'Place l’élément derrière les autres.',
-    'dup': 'Crée une copie de l’élément sélectionné.',
-    'del': 'Supprime l’élément sélectionné.',
-    'delete': 'Supprime les annotations sélectionnées.',
-    'props': 'Ouvre le panneau des propriétés (couleur, épaisseur, police) de l’élément sélectionné.',
-    'fitW': 'Adapte le zoom à la largeur de la fenêtre.',
-    'fitP': 'Adapte le zoom pour voir toute la page.',
-    'thumbs': 'Affiche ou masque la colonne des miniatures.',
-    'text': 'Ajoute une zone de texte libre sur la page.',
-    'rect': 'Dessine un rectangle.',
-    'ellipse': 'Dessine une ellipse ou un cercle.',
-    'cloud': 'Entoure une zone d’un contour en nuage, pour attirer l’attention.',
-    'line': 'Trace une ligne droite.',
-    'arrow': 'Trace une flèche pour pointer un élément.',
-    'polygon': 'Dessine une forme à plusieurs côtés : cliquez chaque coin, double-clic pour finir.',
-    'curve': 'Dessine une courbe lisse.',
-    'pen': 'Dessine à main levée.',
-    'marker': 'Surligne à main levée, comme un marqueur fluo.',
-    'eraser': 'Efface des traits dessinés au stylo ou au marqueur.',
-    'hilite': 'Surligne le texte sélectionné en couleur.',
-    'note': 'Pose une note repliable sur la page.',
-    'markCheck': 'Place une coche ✓.',
-    'markCross': 'Place une croix ✗.',
-    'markCircle': 'Place un rond ○.',
-    'markDot': 'Place un point ●.',
-    'redact': 'Marque une zone à masquer ; elle sera effacée pour de bon à l’application.',
-    'whiteout': 'Recouvre une zone d’un aplat blanc pour la cacher à l’affichage.',
-    'squiggly': 'Souligne le texte d’un trait ondulé.',
-    'insImage-pdf': 'Place une image sur la page du PDF.',
-    'barrer': 'Barre le texte sélectionné d’un trait.',
-    'souligner': 'Souligne le texte sélectionné.',
-    'surligner': 'Surligne le texte sélectionné en couleur.',
-  });
-  /* ===== Plume PDF : Pages ===== */
-  add({
-    'pages.panel': 'Affiche ou masque la colonne des miniatures.',
-    'pages.rotate': 'Fait pivoter les pages sélectionnées de 90 degrés.',
-    'pages.delete': 'Retire les pages sélectionnées du PDF.',
-    'pages.duplicate': 'Crée une copie des pages sélectionnées.',
-    'pages.reverse': 'Inverse l’ordre des pages.',
-    'pages.select': 'Choisit les pages à traiter : toutes, paires, impaires…',
-    'pages.blank': 'Insère une page vide.',
-    'pages.insertpdf': 'Ajoute les pages d’un autre PDF à cet endroit.',
-    'pages.merge': 'Colle plusieurs PDF à la suite de celui-ci.',
-    'pages.extract': 'Crée un nouveau PDF avec les pages sélectionnées.',
-    'pages.split': 'Découpe le PDF en plusieurs fichiers.',
-    'pages.crop': 'Rogne les marges des pages.',
-    'pages.resize': 'Change le format du papier des pages.',
-    'pages.background': 'Colore le fond des pages.',
-    'pages.numbers': 'Ajoute des numéros de page sur le PDF.',
-    'pages.headfoot': 'Ajoute un texte répété en haut ou en bas de chaque page.',
-    'pages.watermark': 'Ajoute un texte en filigrane sur chaque page.',
-    'pages.bookmarks': 'Crée et organise les signets, pour naviguer dans le PDF.',
-    'pages.layout': 'Prépare un livret ou regroupe plusieurs pages par feuille.',
-    'pages.flatten': 'Transforme chaque page en image : le texte n’est plus modifiable.',
-    'à partir des titres': 'Crée des signets automatiquement à partir des titres du PDF.',
-    'tout supprimer': 'Supprime tous les signets.',
-    '+ signet ici': 'Ajoute un signet vers la page affichée.',
-    'pivoter à droite': 'Fait pivoter la page de 90 degrés vers la droite.',
-    'pivoter à gauche': 'Fait pivoter la page de 90 degrés vers la gauche.',
-    'tout sélectionner': 'Sélectionne toutes les pages.',
-    'désélectionner': 'Désélectionne toutes les pages.',
-    'tout': 'Sélectionne toutes les pages.',
-    'rien': 'Désélectionne toutes les pages.',
-  });
-  /* ===== Plume PDF : Formulaires ===== */
-  add({
-    'forms.show': 'Montre ou cache les champs du formulaire.',
-    'forms.hl': 'Colore les champs pour les repérer facilement.',
-    'forms.list': 'Liste tous les champs du formulaire.',
-    'forms.dup': 'Crée une copie du champ sélectionné.',
-    'forms.del': 'Supprime le champ sélectionné.',
-    'forms.detect': 'Repère automatiquement les cases et lignes à remplir.',
-    'forms.import': 'Remplit le formulaire depuis un fichier de données.',
-    'forms.export': 'Enregistre les réponses du formulaire dans un fichier.',
-    'forms.clear': 'Efface toutes les réponses du formulaire.',
-    'forms.flatten': 'Fige les réponses dans le PDF : elles ne seront plus modifiables.',
-    'forms.printnf': 'Imprime le PDF sans dessiner les champs.',
-    'form-text': 'Ajoute un champ où l’on tape du texte.',
-    'form-check': 'Ajoute une case à cocher.',
-    'form-radio': 'Ajoute un bouton rond : un seul choix possible dans le groupe.',
-    'form-list': 'Ajoute une liste de choix visible.',
-    'form-dropdown': 'Ajoute un menu déroulant.',
-    'form-button': 'Ajoute un bouton cliquable.',
-    'form-sig': 'Ajoute une zone de signature.',
-    'form-date': 'Ajoute un champ de date.',
-    'form-edit': 'Sélectionne un champ pour changer ses propriétés.',
-  });
-  /* ===== Plume PDF : Outils ===== */
-  add({
-    'po.ocr': 'Reconnaît le texte d’un PDF scanné pour pouvoir le chercher et le copier.',
-    'po.speak': 'Lit le texte du PDF à voix haute.',
-    'po.read': 'Affiche le PDF en mode lecture, sans les outils.',
-    'po.protect': 'Chiffre le PDF : un mot de passe sera demandé pour l’ouvrir.',
-    'po.unprotect': 'Enlève le mot de passe du PDF.',
-    'po.sanitize': 'Retire les informations cachées : métadonnées, commentaires, pièces jointes.',
-    'po.sign': 'Signe le PDF avec un certificat pour prouver qu’il n’a pas été modifié.',
-    'po.compress': 'Réduit le poids du fichier PDF.',
-    'po.meta': 'Modifie le titre, l’auteur et les mots-clés du PDF.',
-    'po.props': 'Affiche les informations du PDF : taille, pages, version, chiffrement.',
-    'po.pdfa': 'Enregistre en PDF/A, adapté à l’archivage.',
-    'po.export': 'Exporte le PDF en image, texte ou autre format.',
-    'po.img2pdf': 'Crée un PDF à partir de plusieurs images.',
-    'po.attach': 'Joint des fichiers au PDF ou en retire.',
-    'po.flatten': 'Fige les annotations dans la page : elles ne seront plus modifiables.',
-    'po.compare': 'Compare ce PDF à un autre et montre les différences.',
-    'po.print': 'Imprime avec des options : pages, échelle, livret, noir et blanc.',
-    'po.share': 'Envoie le PDF par e-mail ou via les applications de votre appareil.',
-  });
-  RX.push([/^page \d+$/i, 'Affiche cette page ; glissez la miniature pour la déplacer.']);
-  RX.push([/^annuler\s*:/i, 'Annule la dernière modification.']);
-  RX.push([/^rétablir\s*:/i, 'Refait la modification annulée.']);
-  RX.push([/^zoom \d+/i, 'Zoom actuel : cliquez pour revenir à 100 %.']);
-  RX.push([/^style /i, 'Applique ce style de texte au paragraphe.']);
+/* ---------- Textes : commandes du ruban (CMD) ---------- */
+const TIPS_CMD = {
+  undo: 'Annule la dernière modification.',
+  redo: 'Refait la modification que vous venez d’annuler.',
+  save: 'Enregistre le document sur votre appareil (même fichier s’il a déjà été enregistré).',
+  saveAs: 'Enregistre une copie du document sous un autre nom ou un autre format.',
+  new: 'Crée un nouveau document vierge.',
+  open: 'Ouvre un document de votre ordinateur, d’une clé USB ou du téléphone.',
+  quit: 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.',
+  print: 'Imprime le document.',
+  exportPdf: 'Crée un fichier PDF du document, prêt à envoyer ou à imprimer.',
+  paste: 'Colle le contenu copié à l’endroit du curseur.',
+  cut: 'Retire le texte sélectionné et le garde pour le coller ailleurs.',
+  copy: 'Copie le texte sélectionné pour le coller ailleurs.',
+  painter: 'Copie la mise en forme du texte sélectionné, puis l’applique au texte que vous sélectionnez ensuite.',
+  bold: 'Met le texte sélectionné en gras.',
+  italic: 'Met le texte sélectionné en italique.',
+  underline: 'Souligne le texte sélectionné.',
+  strike: 'Barre le texte sélectionné d’un trait.',
+  sub: 'Écrit le texte en petit, sous la ligne (ex. : H₂O).',
+  sup: 'Écrit le texte en petit, au-dessus de la ligne (ex. : 1ᵉʳ).',
+  grow: 'Agrandit un peu le texte sélectionné.',
+  shrink: 'Réduit un peu le texte sélectionné.',
+  clear: 'Retire gras, couleurs, tailles… et remet le texte sélectionné en style normal.',
+  color: 'Change la couleur du texte sélectionné (dernière couleur utilisée).',
+  highlight: 'Surligne le texte sélectionné, comme avec un fluo.',
+  bullets: 'Transforme les paragraphes en liste à puces.',
+  numbers: 'Transforme les paragraphes en liste numérotée (1, 2, 3…).',
+  indent: 'Décale le paragraphe vers la droite.',
+  outdent: 'Rapproche le paragraphe de la marge de gauche.',
+  left: 'Aligne le paragraphe sur la marge de gauche.',
+  center: 'Centre le paragraphe sur la page.',
+  right: 'Aligne le paragraphe sur la marge de droite.',
+  justify: 'Aligne le texte sur les deux marges, pour des bords bien droits.',
+  marks: 'Affiche ou masque les marques invisibles : fins de paragraphe, espaces, tabulations.',
+  find: 'Cherche un mot ou une phrase dans le document.',
+  replace: 'Cherche un mot et le remplace par un autre.',
+  selectAll: 'Sélectionne tout le texte du document.',
+  fontDlg: 'Ouvre toutes les options de police : couleur, attributs, aperçu.',
+  paraDlg: 'Ouvre toutes les options de paragraphe : retraits, espacements, interligne.',
+  cover: 'Ajoute une page de garde au début du document.',
+  blankPage: 'Ajoute une page blanche à l’endroit du curseur.',
+  pageBreak: 'Continue le texte au début de la page suivante.',
+  table: 'Insère un tableau : choisissez le nombre de lignes et de colonnes.',
+  image: 'Insère une image de votre appareil dans le document.',
+  link: 'Crée un lien vers une page web, une adresse e-mail ou un signet.',
+  bookmark: 'Marque cet endroit du document pour pouvoir y faire un lien.',
+  textbox: 'Insère un cadre dans lequel vous pouvez écrire.',
+  hr: 'Insère une ligne horizontale de séparation.',
+  header: 'Écrit un texte répété en haut de chaque page.',
+  footer: 'Écrit un texte répété en bas de chaque page.',
+  pageNum: 'Numérote automatiquement les pages.',
+  date: 'Insère la date ou l’heure du jour.',
+  symbol: 'Insère un symbole qui n’est pas sur le clavier (€, ©, →…).',
+  chart: 'Insère un graphique à partir d’un petit tableau de données.',
+  equation: 'Insère une formule mathématique.',
+  docFont: 'Change la police de tout le document.',
+  docSpacing: 'Change l’espacement entre les lignes et les paragraphes de tout le document.',
+  docHeading: 'Change la couleur de tous les titres du document.',
+  pageDark: 'Affiche la page en sombre pour reposer les yeux (l’impression ne change pas).',
+  margins: 'Choisit la largeur des marges autour du texte.',
+  orientation: 'Met la page en hauteur (portrait) ou en largeur (paysage).',
+  size: 'Choisit le format du papier (A4, A5, Lettre…).',
+  pageSetup: 'Ouvre toutes les options de mise en page : marges, papier, colonnes.',
+  columns: 'Répartit le texte sur plusieurs colonnes, comme un journal.',
+  breaks: 'Insère un saut de page, de colonne ou de section.',
+  colBreak: 'Continue le texte en haut de la colonne suivante.',
+  sectNext: 'Commence une nouvelle section sur une nouvelle page.',
+  sectCont: 'Commence une nouvelle section sur la même page.',
+  sectEven: 'Commence une nouvelle section sur la prochaine page paire.',
+  sectOdd: 'Commence une nouvelle section sur la prochaine page impaire.',
+  toc: 'Crée la table des matières à partir des titres du document.',
+  footnote: 'Ajoute une note numérotée en bas de la page.',
+  spell: 'Active ou désactive le soulignement des fautes d’orthographe.',
+  language: 'Choisit la langue utilisée pour vérifier l’orthographe.',
+  wordCount: 'Compte les mots, les caractères et les pages.',
+  speak: 'Lit le texte à voix haute (cliquez à nouveau pour arrêter).',
+  comment: 'Ajoute un commentaire sur le texte sélectionné.',
+  showComments: 'Affiche la liste des commentaires sur le côté.',
+  delComments: 'Supprime tous les commentaires du document.',
+  prevComment: 'Va au commentaire précédent.',
+  nextComment: 'Va au commentaire suivant.',
+  printMarkup: 'Choisit d’imprimer, ou non, les commentaires et les modifications suivies.',
+  acceptCur: 'Garde la modification sélectionnée et passe à la suivante.',
+  rejectCur: 'Annule la modification sélectionnée et passe à la suivante.',
+  prevRev: 'Va à la modification suivie précédente.',
+  nextRev: 'Va à la modification suivie suivante.',
+  revView: 'Choisit comment afficher les modifications suivies.',
+  acceptBtn: 'Garde la modification suivie (ou toutes, depuis la liste).',
+  rejectBtn: 'Annule la modification suivie (ou toutes, depuis la liste).',
+  userName: 'Indique votre nom, affiché sur vos commentaires et vos modifications.',
+  acceptAll: 'Garde toutes les modifications suivies du document.',
+  rejectAll: 'Annule toutes les modifications suivies du document.',
+  track: 'Garde une trace de chaque modification, pour la relire ensuite.',
+  protect: 'Passe le document en lecture seule pour éviter les modifications.',
+  autocorrect: 'Corrige en tapant : guillemets « », apostrophe ’ et espaces avant : ; ! ?.',
+  dictate: 'Écrit ce que vous dites au micro.',
+  addFont: 'Ajoute une police (.ttf, .otf, .woff) depuis votre appareil.',
+  myFonts: 'Affiche et gère les polices que vous avez ajoutées.',
+  caption: 'Ajoute une légende numérotée sous une image ou un tableau.',
+  watermark: 'Écrit un texte en transparence sur chaque page (ex. : BROUILLON).',
+  mergeRecipients: 'Choisit la liste des destinataires (fichier CSV) pour un courrier en série.',
+  mergeField: 'Insère un champ (nom, adresse…) remplacé pour chaque destinataire.',
+  mergePreview: 'Affiche le courrier avec les données d’un vrai destinataire.',
+  mergePrev: 'Affiche le destinataire précédent.',
+  mergeNext: 'Affiche le destinataire suivant.',
+  mergeFinish: 'Crée un courrier pour chaque destinataire, dans un seul document.',
+  finalView: 'Masque les marques de révision pour voir le document final.',
+  reading: 'Affiche le document en plein écran, pour lire sans être dérangé.',
+  ruler: 'Affiche ou masque la règle au-dessus de la page.',
+  nav: 'Affiche le plan du document, la recherche et les commentaires.',
+  zoom100: 'Affiche la page à sa taille réelle.',
+  onePage: 'Ajuste le zoom pour voir une page entière.',
+  pageWidth: 'Ajuste le zoom à la largeur de la page.',
+  dark: 'Passe l’interface en sombre ou en clair.',
+  fullscreen: 'Utilise tout l’écran pour Plume (F11 pour revenir).',
+  rowAbove: 'Ajoute une ligne au-dessus de la cellule actuelle.',
+  rowBelow: 'Ajoute une ligne en dessous de la cellule actuelle.',
+  colLeft: 'Ajoute une colonne à gauche de la cellule actuelle.',
+  colRight: 'Ajoute une colonne à droite de la cellule actuelle.',
+  delRow: 'Supprime la ligne du tableau où se trouve le curseur.',
+  delCol: 'Supprime la colonne du tableau où se trouve le curseur.',
+  delTable: 'Supprime tout le tableau.',
+  merge: 'Réunit la cellule actuelle et celle de droite en une seule.',
+  split: 'Sépare une cellule fusionnée en plusieurs cellules.',
+  tBorders: 'Affiche ou masque les bordures du tableau.',
+  tHeader: 'Répète cette ligne en haut du tableau sur chaque page.',
+  distribute: 'Donne la même largeur à toutes les colonnes.',
+  shade: 'Colore le fond de la cellule actuelle.',
+  guide: 'Montre en quelques étapes comment utiliser Plume.',
+  shortcuts: 'Affiche la liste des raccourcis clavier.',
+  about: 'Affiche la version de Plume, ses auteurs et ses licences.',
+  'style:p': 'Remet le paragraphe en texte normal.',
+  'style:h1': 'Fait de ce paragraphe un titre principal (il apparaît dans la table des matières).',
+  'style:h2': 'Fait de ce paragraphe un sous-titre de niveau 2.',
+  'style:h3': 'Fait de ce paragraphe un sous-titre de niveau 3.',
+  'style:h1.title': 'Met ce paragraphe en grand titre du document.',
+  'style:p.subtitle': 'Met ce paragraphe en sous-titre, sous le titre du document.',
+  'style:blockquote': 'Présente ce paragraphe comme une citation.',
+  'style:pre': 'Présente ce paragraphe comme du code informatique.'
+};
 
-  /* ---------- Outils ---------- */
-  const SEL = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=menuitem], [role=option], [data-cmd], [data-pe], [title]';
-  const EXCLU = '#sheet, #editor, .pe-page, #plTip, [contenteditable=true], .pe-pages-layer, canvas';
-  const KBD_RE = /\s*\(([^()]*(?:Ctrl|Alt|Maj|Shift|F\d+|Échap|Entrée|Suppr|Tab|Espace)[^()]*)\)\s*$/;
+/* ---------- Textes : éléments fixes (par identifiant) ---------- */
+const TIPS_ID = {
+  docTitle: ['Nom du document', 'Cliquez pour renommer le document ; ce nom sert aussi de nom de fichier.'],
+  cmdSearch: ['Rechercher une commande', 'Tapez ce que vous voulez faire (ex. : « tableau », « marge ») pour trouver la commande.', 'Alt+Q'],
+  themeBtn: ['Thème clair / sombre', 'Passe l’interface en sombre ou en clair.'],
+  quitBtn: ['Quitter Plume', 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.', 'Ctrl+Q'],
+  ribbonToggle: ['Réduire le ruban', 'Masque ou affiche le ruban pour gagner de la place.', 'Ctrl+F1'],
+  fontFamily: ['Police', 'Choisit la police du texte sélectionné.'],
+  fontSize: ['Taille de police', 'Tapez une taille en points (ex. : 12) puis Entrée, ou choisissez dans la liste.'],
+  sbPage: ['Atteindre une page', 'Indique la page du curseur ; cliquez pour aller à une autre page.'],
+  sbWords: ['Statistiques', 'Nombre de mots du document ; cliquez pour plus de détails.'],
+  sbLang: ['Langue de vérification', 'Choisit la langue utilisée pour vérifier l’orthographe.'],
+  sbRead: ['Mode Lecture', 'Affiche le document en plein écran, pour lire sans être dérangé.'],
+  sbPrint: ['Page', 'Revient à l’affichage normal des pages, pour écrire.'],
+  zoomOut: ['Zoom arrière', 'Réduit l’affichage de la page.', 'Ctrl+molette'],
+  zoomIn: ['Zoom avant', 'Agrandit l’affichage de la page.', 'Ctrl+molette'],
+  zoomRange: ['Zoom', 'Faites glisser pour agrandir ou réduire l’affichage.'],
+  zoomPct: ['Zoom 100 %', 'Remet l’affichage à la taille réelle.'],
+  npClose: ['Fermer le volet', 'Ferme le volet de navigation.'],
+  npFind: ['Rechercher dans le document', 'Tapez un mot : les résultats s’affichent ; Entrée passe au suivant.', 'Ctrl+F'],
+  exitReading: ['Quitter le mode Lecture', 'Revient à l’affichage normal pour écrire.', 'Échap'],
+  'pf-il': ['Retrait à gauche', 'Décale le paragraphe depuis la marge de gauche (en centimètres).'],
+  'pf-ir': ['Retrait à droite', 'Décale le paragraphe depuis la marge de droite (en centimètres).'],
+  'pf-sb': ['Espacement avant', 'Ajoute de l’espace au-dessus du paragraphe (en points).'],
+  'pf-sa': ['Espacement après', 'Ajoute de l’espace sous le paragraphe (en points).'],
+  colorBtn: null, hlBtn: null,
+  peThumbsBtn: ['Miniatures', 'Affiche ou masque les miniatures des pages.'],
+  pePage: ['Aller à la page', 'Indique la page affichée ; cliquez pour aller à une autre page.'],
+  peZoomPct: ['Zoom 100 %', 'Affiche le PDF à sa taille réelle.']
+};
 
-  function labelOf(el) {
-    let t = el.getAttribute('data-tip-title') || el.getAttribute('title') || el.getAttribute('aria-label');
-    if (!t && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) {
-      t = el.getAttribute('placeholder');
-      if (!t && el.id) { const l = document.querySelector('label[for="' + CSS.escape(el.id) + '"]'); if (l) t = l.textContent; }
-      if (!t && el.closest('label')) t = el.closest('label').textContent;
-      if (!t) { const p = el.closest('.fld, .row, .grp, div'); const l = p && p.querySelector('label'); if (l) t = l.textContent; }
-      if (!t && el.type === 'range') t = 'Curseur';
-      if (!t && el.type === 'checkbox') t = 'Option';
-    }
-    if (!t) { const b = el.querySelector && el.querySelector(':scope > b, :scope > strong, :scope > h3, :scope > h4, :scope > .bs-title'); if (b && (b.textContent || '').trim()) t = b.textContent; }
-    if (!t && el.childNodes.length > 1) { t = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').trim(); }
-    if (!t) t = el.textContent;
-    if (t && norm(t) === '' && el.previousElementSibling) { const pl = labelOf(el.previousElementSibling); if (pl) t = pl + ' — options'; }
-    if (!t && el.getAttribute('alt')) t = el.getAttribute('alt');
-    if (!t) { const i = el.querySelector && el.querySelector('[title],[aria-label]'); if (i) t = i.getAttribute('title') || i.getAttribute('aria-label'); }
-    return (t || '').replace(/\s+/g, ' ').trim();
-  }
-  function lookup(el, label) {
-    const n0 = norm(label), pdf = !!el.closest('#pdfEd'), bs = !!el.closest('.bs-side');
-    const role = el.getAttribute('role') === 'tab' || /\b(tab|pe-tab)\b/.test(el.className || '');
-    if (role && pdf && T['pdf:tab:' + n0]) return T['pdf:tab:' + n0];
-    if (role && T['tab:' + n0]) return T['tab:' + n0];
-    if (bs && T['bs:' + n0]) return T['bs:' + n0];
-    if (pdf) {
-      for (const i of [el.dataset.id, el.dataset.cmd, el.dataset.pe, el.id, el.dataset.peId]) if (i && T['pdf:' + String(i).toLowerCase()]) return T['pdf:' + String(i).toLowerCase()];
-      if (T['pdf:' + n0]) return T['pdf:' + n0];
-    }
-    const ids = [el.dataset && el.dataset.cmd, el.dataset && el.dataset.pe, el.dataset && el.dataset.id, el.dataset && el.dataset.peId, el.id];
-    for (const i of ids) { if (i && T[String(i).toLowerCase()]) return T[String(i).toLowerCase()]; }
-    const n = norm(label);
-    if (T[n]) return T[n];
-    const avant = n.split(' : ')[0].split(' — ')[0];
-    if (avant && T[avant]) return T[avant];
-    for (const [re, d] of RX) if (re.test(label)) return [d];
-    const menu = el.closest && el.closest('.menu[data-name]');
-    if (menu && el.classList.contains('mi')) {
-      if (menu.dataset.name === 'fonts') { const m = label.split(' · '); return [m[1] ? 'Applique cette police au texte sélectionné (' + m[1] + ').' : 'Applique cette police au texte sélectionné.', '', m[0]]; }
-      return ['Choisit l’option « ' + label + ' ».'];
-    }
-    return null;
-  }
-  function kbdOf(el, label) {
-    const m = KBD_RE.exec(label); if (m) return m[1];
-    const id = el.dataset && (el.dataset.cmd || el.dataset.id || el.dataset.pe);
-    if (id) {
-      if (typeof CMD !== 'undefined' && CMD[id] && CMD[id].kbd) return CMD[id].kbd;
-      if (typeof PdfEd !== 'undefined' && PdfEd.getCommand) { const c = PdfEd.getCommand(id); if (c && c.kbd) return c.kbd; }
-    }
+/* ---------- Onglets ---------- */
+const TIPS_TAB = {
+  accueil: 'Mise en forme du texte : police, gras, listes, alignement, styles.',
+  insertion: 'Ajoute des éléments : tableaux, images, liens, en-têtes, symboles.',
+  creation: 'Apparence de tout le document : police, espacements, filigrane.',
+  miseenpage: 'Marges, orientation, format du papier, colonnes et sauts.',
+  references: 'Table des matières, notes de bas de page et légendes.',
+  publipostage: 'Courriers en série : un document personnalisé par destinataire.',
+  revision: 'Orthographe, commentaires et suivi des modifications.',
+  affichage: 'Mode lecture, règle, zoom et thème.',
+  aide: 'Guide de démarrage, raccourcis et informations sur Plume.',
+  tcreation: 'Styles et couleurs du tableau où se trouve le curseur.',
+  tableau: 'Lignes, colonnes et cellules du tableau où se trouve le curseur.'
+};
+
+/* ---------- Menus déroulants : texte selon le menu et le choix ---------- */
+const TIPS_MENU = {
+  fonts: l => `Applique la police « ${l.split('  ·  ')[0]} » au texte sélectionné.`,
+  sizes: l => /—/.test(l) ? `Met la page au format ${l.split(' — ')[0]}.` : `Met le texte sélectionné en taille ${l} points.`,
+  case: l => `Change la casse du texte sélectionné : ${l}`,
+  colors: l => l === 'Automatique' ? 'Remet la couleur de texte par défaut (noir).' : 'Applique cette couleur au texte sélectionné.',
+  highlights: l => l === 'Aucune couleur' ? 'Retire le surlignage du texte sélectionné.' : 'Surligne le texte sélectionné avec cette couleur.',
+  shades: l => l === 'Aucune couleur' ? 'Retire la couleur de fond de la cellule.' : 'Colore le fond de la cellule avec cette couleur.',
+  headingColors: l => l === 'Couleur par défaut' ? 'Remet la couleur des titres par défaut.' : 'Applique cette couleur à tous les titres.',
+  bulletTypes: l => `Utilise des puces de type « ${l.replace(/^\S+\s/, '')} ».`,
+  numberTypes: l => `Numérote la liste ainsi : ${l}`,
+  lineSpacing: l => /^\d/.test(l) ? `Met un interligne de ${l} entre les lignes du paragraphe.` : l + '.',
+  tableGrid: l => /Insérer un tableau/.test(l) ? 'Ouvre une fenêtre pour choisir le nombre exact de lignes et de colonnes.' : l,
+  symbols: l => `Insère le symbole ${l} à l’endroit du curseur.`,
+  revViews: l => ({ 'Marques simples': 'Signale les modifications par un simple trait dans la marge.', 'Toutes les marques': 'Montre en couleur tout ce qui a été ajouté ou supprimé.', 'Aucune marque': 'Montre le document comme si les modifications étaient acceptées.', 'Original': 'Montre le document avant les modifications.' })[l] || l,
+  acceptMenu: l => /toutes/.test(l) ? 'Garde toutes les modifications suivies du document.' : 'Garde la modification sélectionnée et passe à la suivante.',
+  rejectMenu: l => /toutes/.test(l) ? 'Annule toutes les modifications suivies du document.' : 'Annule la modification sélectionnée et passe à la suivante.',
+  mergeFields: l => /CSV/.test(l) ? 'Choisit le fichier CSV qui contient la liste des destinataires.' : `Insère le champ ${l} : il sera remplacé pour chaque destinataire.`,
+  docFonts: l => `Utilise la police « ${l} » pour tout le document.`,
+  docSpacings: l => `Applique l’espacement « ${l} » à tout le document.`,
+  margins: l => /personnalisées/.test(l) ? 'Ouvre une fenêtre pour régler chaque marge au millimètre.' : `Applique les marges ${l}.`,
+  orient: l => l === 'Portrait' ? 'Met la page en hauteur.' : 'Met la page en largeur.',
+  columns: l => /Ligne séparatrice/.test(l) ? 'Trace une ligne verticale entre les colonnes.' : /Autres/.test(l) ? 'Ouvre une fenêtre pour régler le nombre et l’espacement des colonnes.' : `Répartit le texte en colonnes : ${l.toLowerCase()}.`,
+  breaks: l => ({ 'Page — Ctrl+Entrée': 'Continue le texte au début de la page suivante.', 'Colonne — Ctrl+Maj+Entrée': 'Continue le texte en haut de la colonne suivante.', 'Page suivante': 'Nouvelle section sur une nouvelle page (marges ou orientation différentes).', 'Continu': 'Nouvelle section sur la même page (ex. : passer en deux colonnes).', 'Page paire': 'Nouvelle section sur la prochaine page paire.', 'Page impaire': 'Nouvelle section sur la prochaine page impaire.' })[l] || l,
+  langs: l => `Vérifie l’orthographe en ${l.toLowerCase()}.`
+};
+
+/* ---------- Écran Fichier (backstage) et accueil, par texte affiché ---------- */
+const TIPS_LABEL = {
+  'Retour': 'Revient au document (Échap).',
+  'Accueil': 'Écran de départ : nouveau document, ouvrir un fichier, modèles.',
+  'Découvrir Plume': 'Six repères simples pour apprendre à utiliser Plume.',
+  'Nouveau': 'Crée un nouveau document, vierge ou à partir d’un modèle.',
+  'Ouvrir': 'Ouvre un document de votre appareil ou un document récent.',
+  'Informations': 'Titre, auteur et statistiques du document.',
+  'Enregistrer': 'Enregistre le document sur votre appareil.',
+  'Exporter / Télécharger': 'Enregistre le document dans un autre format : Word, PDF, OpenDocument…',
+  'Imprimer': 'Imprime le document.',
+  'Quitter Plume': 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.',
+  'À propos': 'Version de Plume, remerciements et licences.',
+  'Modifier un PDF': 'Ouvre un PDF pour l’annoter, le signer, le remplir ou corriger son texte.',
+  'Document vierge': 'Commence un nouveau document sur une page blanche.',
+  'Ouvrir un fichier…': 'Ouvre un document de votre ordinateur, d’une clé USB ou du téléphone.',
+  'Parcourir…': 'Choisit un document sur votre appareil pour l’ouvrir.',
+  'Commencer un document': 'Commence un nouveau document sur une page blanche.',
+  'Tout effacer de cet appareil': 'Supprime toutes les copies de documents gardées sur cet appareil.',
+  'Garder une copie de secours de mes documents sur cet appareil': 'Garde automatiquement une copie de vos documents dans Plume, sur cet appareil.',
+  // dialogues
+  'OK': 'Valide et ferme cette fenêtre.',
+  'Annuler': 'Ferme cette fenêtre sans rien changer.',
+  'Fermer': 'Ferme cette fenêtre.',
+  'Valider': 'Valide votre choix.',
+  'Insérer': 'Insère l’élément dans le document.',
+  'Publier': 'Ajoute le commentaire au document.',
+  'Enregistrer et quitter': 'Enregistre le document puis ferme Plume.',
+  'Ne pas enregistrer': 'Continue sans enregistrer : les modifications seront perdues.',
+  'Quitter sans enregistrer': 'Ferme Plume sans enregistrer : les modifications seront perdues.',
+  'Modifier le PDF': 'Ouvre le PDF tel quel pour l’annoter, le signer ou le corriger.',
+  'Convertir en document texte': 'Récupère le texte du PDF pour le retravailler comme un document Plume.',
+  'Suivant': 'Va au résultat suivant.',
+  'Précédent': 'Va au résultat précédent.',
+  'Remplacer': 'Remplace le résultat sélectionné.',
+  'Remplacer tout': 'Remplace tous les résultats du document.',
+  'Atteindre': 'Va à la page indiquée.',
+  'Aller': 'Va à la page indiquée.',
+  'Ajouter': 'Ajoute l’élément.',
+  'Supprimer': 'Supprime l’élément.',
+  'Modifier': 'Modifie l’élément.',
+  'Répondre': 'Répond à ce commentaire.',
+  'Résoudre': 'Marque ce commentaire comme traité.',
+  'Rouvrir': 'Rouvre ce commentaire.',
+  'Supprimer le fil': 'Supprime ce commentaire et ses réponses.',
+  'Titres': 'Affiche le plan du document (ses titres).',
+  'Résultats': 'Affiche les résultats de la recherche.',
+  'Commentaires': 'Affiche les commentaires du document.',
+  'Redémarrer': 'Redémarre Plume pour installer la nouvelle version.',
+  'Recharger': 'Recharge Plume pour utiliser la nouvelle version.',
+  'Télécharger': 'Ouvre la page de téléchargement de la nouvelle version.',
+  'Plus tard': 'Masque ce message.',
+  'info@asblpixels.be': 'Écrit un e-mail à Pixel’s ASBL, l’association qui crée Plume.',
+  'facebook.com/asblpixels': 'Ouvre la page Facebook de Pixel’s ASBL.',
+  'Haut de page': 'Place le numéro de page en haut, à droite.',
+  'Bas de page — centré': 'Place le numéro de page en bas, au centre.',
+  'Bas — « Page X sur Y »': 'Écrit « Page 1 sur 3 » en bas de chaque page.',
+  'Supprimer le filigrane': 'Retire le texte en transparence de toutes les pages.',
+  'C’est parti !': 'Ferme le guide et commence à écrire.',
+  'Ajouter…': 'Ajoute une police depuis votre appareil.',
+  'Titre': 'Titre du document, enregistré dans ses propriétés.',
+  'Auteur': 'Nom de l’auteur, enregistré dans le document et sur vos commentaires.',
+  'Date et heure': 'Choisissez la présentation de la date à insérer.',
+  'Nom d’utilisateur': 'Votre nom, affiché sur vos commentaires et vos modifications.',
+  'Votre commentaire': 'Écrivez votre commentaire ; il sera attaché au texte sélectionné.',
+  'Texte du filigrane': 'Texte écrit en transparence sur chaque page (ex. : BROUILLON).',
+  'Étiquette': 'Type de légende : figure, tableau, équation…',
+  'Texte de la légende': 'Texte écrit après le numéro de la légende.',
+  'Nom du signet (sans espaces)': 'Nom de ce repère ; utilisez-le ensuite dans un lien « #nom ».',
+  'Numéro de page': 'Numéro de la page à afficher.',
+  'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).'
+};
+
+/* ---------- Éditeur PDF : commandes principales ---------- */
+const TIPS_PDF = {
+  close: 'Ferme le PDF et revient à Plume (il propose d’enregistrer s’il a été modifié).',
+  save: 'Enregistre le PDF modifié.',
+  saveAs: 'Enregistre une copie du PDF sous un autre nom.',
+  print: 'Imprime le PDF.',
+  undo: 'Annule la dernière modification du PDF.',
+  redo: 'Refait la modification annulée.',
+  find: 'Cherche un mot dans le PDF.',
+  select: 'Sélectionne, déplace ou redimensionne les éléments ajoutés.',
+  copy: 'Copie l’élément sélectionné.',
+  paste: 'Colle l’élément copié sur la page.',
+  delete: 'Supprime l’élément sélectionné.',
+  props: 'Affiche les réglages de l’élément sélectionné (couleur, taille…).'
+};
+
+/* ---------- Éditeur PDF : outils des onglets (par identifiant) ---------- */
+Object.assign(TIPS_PDF, {
+  toWord: 'Convertit le PDF en document texte modifiable (la mise en page est simplifiée).',
+  zoomOut: 'Réduit l’affichage du PDF.', zoomIn: 'Agrandit l’affichage du PDF.',
+  fitW: 'Ajuste le zoom à la largeur de la page.', fitP: 'Ajuste le zoom pour voir une page entière.',
+  thumbs: 'Affiche ou masque les miniatures des pages à gauche.',
+  edittext: 'Double-cliquez sur un texte du PDF pour le corriger directement.', editTextA: 'Double-cliquez sur un texte du PDF pour le corriger directement.',
+  selectA: 'Sélectionne, déplace ou redimensionne les éléments ajoutés.',
+  text: 'Ajoute une zone de texte : cliquez sur la page puis écrivez.',
+  hilite: 'Surligne du texte du PDF : sélectionnez-le avec la souris.',
+  underline: 'Souligne du texte du PDF : sélectionnez-le avec la souris.',
+  strike: 'Barre du texte du PDF : sélectionnez-le avec la souris.',
+  squiggly: 'Souligne du texte d’une vague : sélectionnez-le avec la souris.',
+  rect: 'Dessine un rectangle : glissez sur la page.', ellipse: 'Dessine un cercle ou une ellipse : glissez sur la page.',
+  line: 'Trace un trait droit : glissez sur la page.', arrow: 'Trace une flèche : glissez sur la page.',
+  polygon: 'Dessine une forme point par point ; double-cliquez pour terminer.', cloud: 'Entoure une zone d’un nuage (pour signaler une remarque).',
+  curve: 'Trace une ligne courbe.', pen: 'Dessine à main levée.', marker: 'Surligne à main levée, comme un marqueur fluo.',
+  eraser: 'Efface les dessins à main levée que vous touchez.', note: 'Ajoute une petite note (pense-bête) sur la page.',
+  link: 'Crée une zone cliquable vers une page web ou une autre page du PDF.', insImage: 'Ajoute une image sur la page.',
+  insSign: 'Ajoute votre signature : dessinée, tapée au clavier ou en image.', insStamp: 'Ajoute un tampon (APPROUVÉ, CONFIDENTIEL, date…).',
+  markCheck: 'Ajoute une coche ✓ (pour remplir un formulaire papier).', markCross: 'Ajoute une croix ✗ (pour remplir un formulaire papier).',
+  markCircle: 'Entoure une réponse d’un rond.', redactGo: 'Applique les masquages : le texte caché est supprimé définitivement du fichier.',
+  whiteout: 'Recouvre une zone d’un rectangle blanc (pour effacer visuellement).', toFront: 'Place l’élément sélectionné au-dessus des autres.',
+  toBack: 'Place l’élément sélectionné sous les autres.', dup: 'Copie l’élément sélectionné.', markDot: 'Ajoute un point.', redact: 'Masque définitivement une zone : le texte dessous est supprimé du fichier.',
+  'pages.panel': 'Affiche les miniatures pour organiser les pages.', 'pages.rotate': 'Fait pivoter les pages sélectionnées d’un quart de tour.',
+  'pages.delete': 'Supprime les pages sélectionnées.', 'pages.duplicate': 'Copie les pages sélectionnées juste après elles.',
+  'pages.reverse': 'Inverse l’ordre des pages.', 'pages.blank': 'Insère une page blanche.', 'pages.insertpdf': 'Insère les pages d’un autre PDF.',
+  'pages.merge': 'Réunit plusieurs PDF en un seul.', 'pages.extract': 'Enregistre les pages sélectionnées dans un nouveau PDF.',
+  'pages.split': 'Découpe le PDF en plusieurs fichiers.', 'pages.crop': 'Rogne les bords des pages.', 'pages.resize': 'Change le format des pages (A4, Lettre…).',
+  'pages.background': 'Ajoute une couleur ou une image de fond aux pages.', 'pages.numbers': 'Numérote les pages du PDF.',
+  'pages.headfoot': 'Ajoute un en-tête ou un pied de page sur chaque page.', 'pages.watermark': 'Écrit un texte en transparence sur chaque page.',
+  'pages.bookmarks': 'Crée ou modifie les signets (le sommaire cliquable du PDF).', 'pages.layout': 'Imprime plusieurs pages par feuille ou en livret.',
+  'pages.flatten': 'Transforme chaque page en image (plus rien n’est modifiable).',
+  'forms.show': 'Affiche ou masque les champs du formulaire.', 'forms.hl': 'Colore les champs à remplir pour mieux les voir.',
+  'forms.list': 'Affiche la liste de tous les champs du formulaire.', 'form-edit': 'Permet de déplacer, redimensionner ou régler les champs.',
+  'form-text': 'Ajoute un champ où l’on peut écrire.', 'form-check': 'Ajoute une case à cocher.', 'form-radio': 'Ajoute un choix unique parmi plusieurs (bouton radio).',
+  'form-list': 'Ajoute une liste de choix.', 'form-dropdown': 'Ajoute un menu déroulant.', 'form-button': 'Ajoute un bouton (ex. : réinitialiser le formulaire).',
+  'form-sig': 'Ajoute un emplacement pour une signature.', 'form-date': 'Ajoute un champ de date.', 'forms.dup': 'Copie le champ sélectionné.',
+  'forms.detect': 'Trouve automatiquement les zones à remplir d’un PDF ordinaire.', 'forms.import': 'Remplit le formulaire depuis un fichier (JSON, CSV, FDF, XFDF).',
+  'forms.export': 'Enregistre les réponses du formulaire dans un fichier.', 'forms.clear': 'Vide toutes les réponses du formulaire.',
+  'forms.flatten': 'Fige les réponses dans la page : le formulaire n’est plus modifiable.', 'forms.printnf': 'Imprime le PDF sans afficher les champs.',
+  'po.ocr': 'Reconnaît le texte d’un document scanné pour pouvoir le rechercher et le copier.', 'po.speak': 'Lit le texte du PDF à voix haute.',
+  'po.read': 'Affiche le PDF en plein écran pour le lire.', 'po.protect': 'Protège le PDF par un mot de passe.', 'po.unprotect': 'Retire le mot de passe du PDF.',
+  'po.sanitize': 'Supprime les informations cachées (auteur, historique, scripts…).', 'po.sign': 'Ajoute une signature numérique avec certificat.',
+  'po.compress': 'Réduit la taille du fichier PDF.', 'po.meta': 'Modifie le titre, l’auteur et le sujet du PDF.', 'po.pdfa': 'Prépare le PDF pour l’archivage (PDF/A).',
+  'po.export': 'Enregistre le PDF en images, en texte ou en document Word.', 'po.img2pdf': 'Crée un PDF à partir de photos ou d’images.',
+  'po.attach': 'Ajoute ou récupère des fichiers joints au PDF.', 'po.flatten': 'Fige les annotations dans la page.',
+  'po.compare': 'Compare deux PDF et montre les différences.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.'
+});
+/* ---------- Éditeur PDF : boutons des panneaux et de la barre d'état (par libellé) ---------- */
+const TIPS_PDF_LABEL = {
+  'Propriétés': 'Affiche les réglages de l’élément sélectionné (couleur, épaisseur, police…).',
+  'Champs de formulaire': 'Affiche le panneau des champs du formulaire.',
+  'Signets': 'Affiche le sommaire cliquable (signets) du PDF.',
+  'Pages': 'Affiche le panneau d’organisation des pages.',
+  'Ajuster à la largeur': 'Ajuste le zoom à la largeur de la page.',
+  'Page entière': 'Ajuste le zoom pour voir une page entière.',
+  'Zoom arrière': 'Réduit l’affichage du PDF.', 'Zoom avant': 'Agrandit l’affichage du PDF.', 'Zoom': 'Faites glisser pour agrandir ou réduire l’affichage.',
+  'Surligner': 'Colore les champs à remplir pour mieux les voir.', 'Afficher les champs': 'Affiche ou masque les champs du formulaire.',
+  '+ Signet ici': 'Ajoute un signet qui mène à la page affichée.', 'À partir des titres': 'Crée les signets automatiquement à partir des titres du PDF.',
+  'Tout supprimer': 'Supprime tous les signets.', 'Pivoter à droite': 'Fait pivoter les pages sélectionnées vers la droite.',
+  'Pivoter à gauche': 'Fait pivoter les pages sélectionnées vers la gauche.', 'Dupliquer': 'Copie les pages sélectionnées.',
+  'Tout sélectionner': 'Sélectionne toutes les pages.', 'Désélectionner': 'Désélectionne toutes les pages.',
+  'Supprimer les pages': 'Supprime les pages sélectionnées.', 'Fermer la recherche': 'Ferme la barre de recherche.',
+  'Rechercher': 'Tapez un mot à chercher dans le PDF ; Entrée passe au résultat suivant.',
+  'Monter': 'Déplace l’élément vers le haut de la liste.', 'Descendre': 'Déplace l’élément vers le bas de la liste.'
+};
+/* ---------- Champs des boîtes de dialogue (par identifiant) ---------- */
+const TIPS_FIELD = {
+  df: 'Choisit la police du texte sélectionné.', ds: 'Taille du texte en points (11 ou 12 pour un texte courant).', dc: 'Couleur du texte sélectionné.',
+  db: 'Met le texte en gras.', di: 'Met le texte en italique.', du: 'Souligne le texte.', dst: 'Barre le texte d’un trait.', dsup: 'Écrit le texte en exposant (au-dessus de la ligne).',
+  dsub: 'Écrit le texte en indice (sous la ligne).', dcaps: 'Affiche le texte en MAJUSCULES.', dsc: 'Affiche le texte en petites majuscules.',
+  pa: 'Alignement du paragraphe : gauche, centré, droite ou justifié.', pl: 'Décalage du paragraphe depuis la marge de gauche, en centimètres.',
+  pr: 'Décalage du paragraphe depuis la marge de droite, en centimètres.', pf: 'Décalage de la première ligne ; une valeur négative crée un retrait suspendu.',
+  pb: 'Espace au-dessus du paragraphe, en points.', pa2: 'Espace sous le paragraphe, en points.', plh: 'Espace entre les lignes : 1 = simple, 1,5 = une ligne et demie, 2 = double.',
+  mt: 'Marge du haut de la page, en centimètres.', mb: 'Marge du bas de la page, en centimètres.', ml: 'Marge de gauche, en centimètres.', mr: 'Marge de droite, en centimètres.',
+  mh: 'Distance entre le haut de la feuille et l’en-tête.', mf: 'Distance entre le bas de la feuille et le pied de page.', pw: 'Largeur du papier, en centimètres.', ph: 'Hauteur du papier, en centimètres.',
+  ncol: 'Nombre de colonnes de texte sur la page.', scol: 'Espace entre les colonnes, en centimètres.', sepcol: 'Trace une ligne verticale entre les colonnes.',
+  applyTo: 'Applique les réglages à cette section seulement ou à tout le document.',
+  tc: 'Nombre de colonnes du tableau.', tr: 'Nombre de lignes du tableau.', lkText: 'Texte cliquable affiché dans le document.', lkUrl: 'Adresse du lien : site web, e-mail ou #signet.',
+  rf: 'Mot ou phrase à chercher.', rr: 'Texte qui remplacera chaque résultat.', rc: 'Ne trouve que les mots écrits avec les mêmes majuscules.', rw: 'Ne trouve que le mot entier (pas à l’intérieur d’un autre mot).'
+};
+
+/* ---------- Composant ---------- */
+const Tips = {
+  DELAY: 400,
+  LONG_PRESS: 500,
+  SEL: 'button, a[href], input:not([type=hidden]), select, textarea, summary, label.bs-privacy, [role=button], [role=tab], [role=checkbox], [role=menuitem], [role=option], [role=slider], [tabindex]:not([tabindex="-1"])',
+  // zones de contenu (le document, les pages PDF) : pas d'info-bulle sur le texte lui-même
+  SKIP: '#editor, .hf, #pagesLayer, .pe-pages, .pe-scroll, #fileInput, .np-tpl, #toast',
+  box: null, target: null, timer: null, warmUntil: 0,
+
+  init() {
+    if (this.box) return;
+    this.box = el('div', { id: 'plTip', class: 'pl-tip', role: 'tooltip', 'aria-hidden': 'true' });
+    document.body.append(this.box);
+    const d = document;
+    d.addEventListener('pointerover', e => this.onOver(e), true);
+    d.addEventListener('pointerout', e => this.onOut(e), true);
+    d.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') this.hide(); }, true);
+    d.addEventListener('focusin', e => this.onFocus(e), true);
+    d.addEventListener('focusout', () => this.hide(), true);
+    d.addEventListener('keydown', e => { if (e.key !== 'Tab' && e.key !== 'Shift') this.hide(); }, true);
+    d.addEventListener('scroll', () => this.hide(), true);
+    addEventListener('resize', () => this.hide());
+    addEventListener('blur', () => this.hide());
+    // écran tactile : appui long
+    d.addEventListener('touchstart', e => this.onTouchStart(e), { capture: true, passive: true });
+    d.addEventListener('touchmove', e => this.onTouchMove(e), { capture: true, passive: true });
+    d.addEventListener('touchend', e => this.onTouchEnd(e), { capture: true, passive: false });
+    d.addEventListener('touchcancel', () => clearTimeout(this._lp), true);
+    d.addEventListener('contextmenu', e => { if (this._lpShown && this.find(e.target)) e.preventDefault(); }, true);
+    d.addEventListener('click', e => {
+      // le clic qui suit un appui long n'exécute pas l'action (on voulait juste lire l'aide)
+      if (this._eatClick && Date.now() - this._eatClick < 800) { e.preventDefault(); e.stopPropagation(); this._eatClick = 0; }
+    }, true);
+  },
+
+  /** Élément interactif concerné par l'événement (ou null) */
+  find(node) {
+    const t = node && node.nodeType === 1 ? node : node && node.parentElement;
+    const e = t && t.closest ? t.closest(this.SEL) : null;
+    if (!e || e.closest(this.SKIP) || e.closest('#plTip')) return null;
+    if (e.matches('input[type=file]')) return null;
+    // case à cocher dans une étiquette cliquable : l'aide porte sur l'étiquette entière
+    const lab = e.matches('input') && e.parentElement && e.parentElement.closest('label');
+    if (lab && lab.matches(this.SEL)) return lab;
+    return e;
+  },
+  /** Retire le title natif (doublon) en gardant un nom accessible */
+  adopt(e) {
+    const t = e.getAttribute('title');
+    if (t == null) return;
+    if (!e.dataset.tipSrc) e.dataset.tipSrc = t;
+    e.removeAttribute('title');
+    if (!e.getAttribute('aria-label') && !this.visibleText(e)) e.setAttribute('aria-label', t);
+  },
+  visibleText(e) {
+    if (e.matches('input,select,textarea')) return '';
+    return (e.innerText || e.textContent || '').replace(/[▾▸×]/g, '').replace(/\s+/g, ' ').trim();
+  },
+  labelOf(e) {
+    if (e.getAttribute('aria-label')) return e.getAttribute('aria-label');
+    if (e.dataset.tipSrc) return e.dataset.tipSrc;
+    if (e.getAttribute('title')) return e.getAttribute('title');
+    if (e.id) { const l = document.querySelector(`label[for="${CSS.escape(e.id)}"]`); if (l) return l.textContent.trim(); }
+    const lab = e.closest('label'); if (lab && lab !== e) return lab.textContent.replace(/\s+/g, ' ').trim();
+    const fld = e.closest('.fld'); if (fld && fld.querySelector('label')) return fld.querySelector('label').textContent.trim();
+    if (e.placeholder) return e.placeholder;
+    const t = this.visibleText(e).slice(0, 80);
+    if (t) return t;
+    const row = e.closest('tr'); if (row && row.cells && row.cells[0] && !row.cells[0].contains(e)) return row.cells[0].textContent.trim();
+    const dlg = e.closest('.dlg'); if (dlg && dlg.querySelector('.dlg-h')) return dlg.querySelector('.dlg-h').firstChild.textContent.trim();
     return '';
-  }
-  function describe(el) {
-    let raw = labelOf(el);
-    const kbdInTitle = KBD_RE.exec(raw);
-    let label = raw.replace(KBD_RE, '').trim();
-    if (el.type === 'range' || el.type === 'checkbox' || el.tagName === 'INPUT' && !label) label = label || 'Champ';
-    if (!label) return null;
-    const hit = lookup(el, label);
-    const kbd = (hit && hit[1]) || kbdOf(el, raw);
-    let desc = hit ? hit[0] : '';
-    if (hit && hit[2]) label = hit[2];
-    if (!hit) { const sp = el.querySelector && el.querySelector('.bs-desc, small, .desc'); if (sp && sp.textContent.trim() && sp.textContent.trim().length < 140) { desc = sp.textContent.trim(); return { label, desc, kbd, auto: false }; } }
-    return { label, desc, kbd, auto: !hit };
-  }
-
-  const done = new WeakMap();
-  function equip(el) {
-    if (!el || el.nodeType !== 1 || el.closest(EXCLU)) return;
-    const hadTitle = el.hasAttribute('title');
-    if (el.hasAttribute('data-tip') && !hadTitle && done.has(el)) {
-      const sig0 = done.get(el); if (sig0 === (el.getAttribute('aria-label') || '') + '|' + el.textContent.length) return;
+  },
+  /** Texte de l'info-bulle : { title, desc, kbd, src } (src = origine du texte) */
+  resolve(e) {
+    const ds = e.dataset;
+    const cmdOf = id => (typeof CMD !== 'undefined' && CMD[id]) || null;
+    const out = (title, desc, kbd, src) => ({ title: title || '', desc: desc || '', kbd: kbd || '', src });
+    if (ds.tip) return out(ds.tipTitle || this.labelOf(e), ds.tip, ds.tipKbd, 'data-tip');
+    // commandes du ruban, de la barre d'accès rapide, de la mini barre
+    if (ds.cmd && cmdOf(ds.cmd)) {
+      const c = cmdOf(ds.cmd);
+      if (TIPS_CMD[c.id]) return out(c.label, TIPS_CMD[c.id], c.kbd, 'cmd');
     }
-    const d = describe(el);
-    if (!d) { if (hadTitle) el.removeAttribute('title'); return; }
-    el.setAttribute('data-tip-title', d.label);
-    el.setAttribute('data-tip', d.desc || d.label);
-    el.setAttribute('data-tip-src', d.auto ? 'auto' : 'table');
-    if (d.kbd) el.setAttribute('data-tip-kbd', d.kbd); else el.removeAttribute('data-tip-kbd');
-    if (hadTitle) el.removeAttribute('title');
-    if (!el.getAttribute('aria-label') && !(el.textContent || '').trim() && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', d.label);
-    done.set(el, (el.getAttribute('aria-label') || '') + '|' + el.textContent.length);
-  }
-  function scan(root) {
-    if (!root || root.nodeType !== 1) return;
-    if (root.matches && root.matches(SEL)) equip(root);
-    root.querySelectorAll && root.querySelectorAll(SEL).forEach(equip);
-  }
+    // flèche d'un bouton partagé (couleur, puces…)
+    if (e.matches('.split > .arrow')) {
+      const c = cmdOf(e.previousElementSibling && e.previousElementSibling.dataset.cmd);
+      if (c) return out(c.label + ' — options', `Ouvre la liste des choix pour « ${c.label.toLowerCase()} ».`, '', 'cmd');
+    }
+    if (e.matches('#fontSize + .arrow')) return out('Tailles de police', 'Choisit une taille dans la liste.', '', 'id');
+    if (e.matches('.launcher')) {
+      const c = cmdOf(e.dataset.cmdLauncher);
+      const lab = c ? c.label : this.labelOf(e);
+      return out(lab, TIPS_CMD[c && c.id] || `Ouvre toutes les options : ${lab}`, c && c.kbd, 'cmd');
+    }
+    if (e.id && TIPS_ID[e.id]) { const [t, d, k] = TIPS_ID[e.id]; return out(t, d, k, 'id'); }
+    if (e.matches('#tabbar .tab.file')) return out('Fichier', 'Nouveau, ouvrir, enregistrer, exporter, imprimer.', '', 'tab');
+    if (ds.tab && TIPS_TAB[ds.tab]) return out('Onglet ' + this.visibleText(e), TIPS_TAB[ds.tab], '', 'tab');
+    if (e.matches('#styleGallery .gitem')) {
+      const c = cmdOf('style:' + ds.style);
+      if (c && TIPS_CMD[c.id]) return out(c.label, TIPS_CMD[c.id], c.kbd, 'cmd');
+    }
+    if (e.matches('.tsitem')) return out(this.visibleText(e) || 'Style de tableau', ds.ts ? 'Applique ce style (couleurs, bordures, bandes) au tableau.' : 'Retire le style du tableau (simples bordures).', '', 'class');
+    if (e.matches('.rchk[data-look]')) return out(this.visibleText(e), 'Coche ou décoche cette mise en valeur dans le style du tableau.', '', 'class');
+    if (e.matches('.rpanel .rbtn') && e.closest('.rgroup')) {
+      const t = this.labelOf(e);
+      if (/casse/i.test(t)) return out('Modifier la casse', 'Passe le texte sélectionné en MAJUSCULES, minuscules…', '', 'class');
+      if (/Interligne/i.test(t)) return out('Interligne et espacement', 'Règle l’espace entre les lignes et entre les paragraphes.', '', 'class');
+    }
+    // menus déroulants
+    const menu = e.closest('.menu[data-name]');
+    if (menu) {
+      const f = TIPS_MENU[menu.dataset.name] || (menu.dataset.name === 'sizes' ? TIPS_MENU.sizes : null);
+      const lab = e.closest('.swatches') ? (e.dataset.tipSrc || e.getAttribute('title') || '') : this.visibleText(e).replace(/\s+\S*Ctrl\S*$/, '');
+      if (e.matches('input[type=color]')) return out('Autres couleurs', 'Choisit n’importe quelle couleur dans le nuancier.', '', 'menu');
+      if (f) return out(e.closest('.swatches') ? lab : '', f(lab), '', 'menu');
+      if (lab) return out('', lab.endsWith('.') ? lab : lab + '.', '', 'menu');
+    }
+    if (e.matches('.cmd-results button, #cmdResults button')) return out('', `Lance la commande « ${this.visibleText(e).replace(/(Ctrl|Alt|F\d).*$/, '').trim()} ».`, '', 'menu');
+    // éditeur PDF
+    if (e.matches('.pe-rb, .pe-tb')) {
+      const id = (ds.id || ds.pe || '').replace(/^.*\./, '');
+      const lab = this.labelOf(e);
+      if (TIPS_PDF[ds.id] || TIPS_PDF[id]) return out(lab, TIPS_PDF[ds.id] || TIPS_PDF[id], '', 'pdf');
+      if (ds.tipDesc) return out(lab, ds.tipDesc, '', 'pdf');
+    }
+    if (e.closest('#peRoot, .pe-root, .pe-dock, .pe-status, .pe-side, .pe-panel') || e.matches('.pe-dk, .pf-b')) {
+      const raw = this.labelOf(e), lab = raw.replace(/\s*\((Ctrl[^)]*)\)\s*$/, '');
+      if (TIPS_PDF_LABEL[lab]) return out(lab, TIPS_PDF_LABEL[lab], (raw.match(/\((Ctrl[^)]*)\)/) || [])[1], 'pdf');
+    }
+    if (e.id && TIPS_FIELD[e.id]) return out(this.labelOf(e), TIPS_FIELD[e.id], '', 'field');
+    if (e.matches('.pe-tab')) return out('Onglet ' + this.visibleText(e), `Affiche les outils « ${this.visibleText(e)} » de l’éditeur PDF.`, '', 'tab');
+    if (e.matches('.pe-th')) return out(this.labelOf(e), 'Affiche cette page ; glissez la miniature pour réorganiser les pages.', '', 'pdf');
+    // libellés connus (écran Fichier, dialogues…)
+    const vis = this.visibleText(e), lab = this.labelOf(e);
+    const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];
+    if (known) return out(lab || vis, known, '', 'label');
+    if (e.matches('.bs-card, .tpl')) return out(vis.split(/(?<=[a-zé])(?=[A-Z])/)[0], e.matches('.tpl') ? `Crée un nouveau document à partir du modèle « ${vis} ».` : vis, '', 'label');
+    if (e.matches('.rec')) return out(lab, 'Rouvre ce document gardé sur cet appareil.', '', 'label');
+    if (e.matches('.rec .del, .del')) return out('Retirer de la liste', 'Supprime ce document de la liste des documents récents.', '', 'label');
+    if (e.matches('.learn-step')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis, 'Montre où se trouve cette fonction dans Plume.', '', 'label');
+    if (e.matches('.np-item')) return out('', 'Va à cet endroit du document.', '', 'label');
+    // repli : le libellé existant (title, aria-label, texte) devient une phrase
+    if (!lab) return out('', '', '', 'none');
+    if (e.matches('input[type=checkbox], input[type=radio]')) return out(lab, `Coche ou décoche : ${lab.replace(/[.:]$/, '')}.`, '', 'generic');
+    if (e.matches('input[type=color]')) return out(lab, 'Choisit une couleur dans le nuancier.', '', 'generic');
+    if (e.matches('select')) return out(lab, `Choisissez une option dans la liste : ${lab.replace(/[.:]$/, '')}.`, '', 'generic');
+    if (e.matches('input, textarea')) return out(lab, `Saisissez une valeur : ${lab.replace(/[.:]$/, '')}.`, '', 'generic');
+    const kbd = (lab.match(/\(([^()]*(?:Ctrl|Alt|Maj|F\d+)[^()]*)\)\s*$/) || [])[1] || '';
+    const clean = lab.replace(/\s*\([^()]*(?:Ctrl|Alt|Maj|F\d+)[^()]*\)\s*$/, '').trim();
+    return out(clean, `Cliquez pour : ${clean.charAt(0).toLowerCase() + clean.slice(1)}${/[.!?…]$/.test(clean) ? '' : '.'}`, kbd, 'generic');
+  },
 
   /* ---------- Affichage ---------- */
-  let tip, tdesc, ttitle, tkbd, arrow, current = null, timer = null, hideT = null, suppressUntil = 0, longT = null, startXY = null;
-  const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function build() {
-    tip = document.createElement('div'); tip.id = 'plTip'; tip.setAttribute('role', 'tooltip');
-    const head = document.createElement('div'); head.className = 'tt-head';
-    ttitle = document.createElement('span'); ttitle.className = 'tt-title';
-    tkbd = document.createElement('kbd'); tkbd.className = 'tt-kbd';
-    head.append(ttitle, tkbd);
-    tdesc = document.createElement('div'); tdesc.className = 'tt-desc';
-    arrow = document.createElement('i'); arrow.className = 'tt-arrow';
-    tip.append(head, tdesc, arrow); document.body.append(tip);
-  }
-  function show(el) {
-    if (!el || !el.isConnected) return;
-    equip(el);
-    const t = el.getAttribute('data-tip'); if (!t) return;
-    if (!tip) build();
-    const title = el.getAttribute('data-tip-title') || '';
-    ttitle.textContent = title;
-    tdesc.textContent = t === title ? '' : t; tdesc.style.display = t === title ? 'none' : '';
-    const k = el.getAttribute('data-tip-kbd'); tkbd.textContent = k || ''; tkbd.style.display = k ? '' : 'none';
-    current = el; el.setAttribute('aria-describedby', 'plTip');
-    tip.classList.remove('on'); tip.style.left = '0px'; tip.style.top = '0px';
-    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, m = 8, gap = 10;
-    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    let side = 'bottom', y = r.bottom + gap;
-    if (y + h > vh - m && r.top - gap - h >= m) { side = 'top'; y = r.top - gap - h; }
-    y = Math.max(m, Math.min(y, vh - h - m));
-    let x = r.left + r.width / 2 - w / 2; x = Math.max(m, Math.min(x, vw - w - m));
-    const ax = Math.max(14, Math.min(w - 14, r.left + r.width / 2 - x));
-    tip.dataset.side = side; tip.style.setProperty('--ax', ax + 'px');
-    tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px';
-    if (reduit()) tip.classList.add('on'); else requestAnimationFrame(() => tip && current === el && tip.classList.add('on'));
-  }
-  function hide() {
-    clearTimeout(timer); timer = null; clearTimeout(hideT);
-    if (current) { current.removeAttribute('aria-describedby'); current = null; }
-    if (tip) tip.classList.remove('on');
-  }
-  const cible = e => { const t = e.target; return t && t.closest ? t.closest('[data-tip]') : null; };
+  render(info) {
+    const b = this.box;
+    b.innerHTML = '';
+    const head = info.title && info.title.toLowerCase().replace(/[.…]$/, '') !== info.desc.toLowerCase().replace(/[.…]$/, '') ? info.title : '';
+    if (head || info.kbd) b.append(el('div', { class: 'pl-tip-t' }, [head ? el('span', {}, [head]) : null, info.kbd ? el('kbd', {}, [info.kbd]) : null]));
+    if (info.desc) b.append(el('div', { class: 'pl-tip-d' }, [info.desc]));
+  },
+  show(e, how = 'mouse') {
+    if (!e || !e.isConnected) return;
+    this.adopt(e);
+    const info = this.resolve(e);
+    if (!info.desc && !info.title) return;
+    this.hide(true);
+    this.render(info);
+    this.target = e;
+    const prev = e.getAttribute('aria-describedby');
+    if (!prev || !prev.split(/\s+/).includes('plTip')) { e.dataset.tipPrevDesc = prev == null ? '\u0000' : prev; e.setAttribute('aria-describedby', prev ? prev + ' plTip' : 'plTip'); }
+    const b = this.box;
+    b.classList.toggle('touch', how === 'touch');
+    b.style.left = '0px'; b.style.top = '0px';
+    b.classList.add('show'); b.setAttribute('aria-hidden', 'false');
+    this.place(e);
+  },
+  place(e) {
+    const b = this.box, r = e.getBoundingClientRect(), m = 8;
+    const w = b.offsetWidth, h = b.offsetHeight, W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    let top = r.bottom + 8;
+    if (top + h > H - m) top = r.top - h - 8;          // pas de place dessous : au-dessus
+    if (top < m) top = Math.min(H - h - m, Math.max(m, r.bottom + 8));
+    let left = r.left + r.width / 2 - w / 2;
+    left = Math.max(m, Math.min(W - w - m, left));
+    b.style.left = Math.round(left) + 'px'; b.style.top = Math.round(Math.max(m, top)) + 'px';
+  },
+  hide(keepWarm) {
+    clearTimeout(this.timer); this.timer = null;
+    clearTimeout(this._auto);
+    if (!this.box) return;
+    const t = this.target;
+    if (t) {
+      const prev = t.dataset.tipPrevDesc;
+      if (prev === '\u0000') t.removeAttribute('aria-describedby'); else if (prev != null) t.setAttribute('aria-describedby', prev);
+      delete t.dataset.tipPrevDesc;
+      if (!keepWarm && this.box.classList.contains('show')) this.warmUntil = Date.now() + 300;
+    }
+    this.target = null; this._lpShown = false;
+    this.box.classList.remove('show'); this.box.setAttribute('aria-hidden', 'true');
+  },
+  schedule(e, how) {
+    clearTimeout(this.timer);
+    this.adopt(e);   // le title natif disparaît tout de suite : pas de double bulle
+    const delay = Date.now() < this.warmUntil || this.box.classList.contains('show') ? 0 : this.DELAY;
+    this.timer = setTimeout(() => this.show(e, how), delay);
+  },
 
-  function init() {
-    scan(document.body);
-    new MutationObserver(list => {
-      for (const m of list) {
-        if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); });
-        else if (m.type === 'attributes') {
-          const el = m.target;
-          if (m.attributeName === 'title') { if (el.hasAttribute('title')) equip(el); }
-          else if (m.attributeName === 'aria-label' && !el.closest('#plTip')) { if (el.matches && el.matches(SEL)) { if (done.get(el) !== undefined && done.get(el).split('|')[0] === (el.getAttribute('aria-label') || '')) continue; equip(el); } }
-        }
-      }
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title', 'aria-label'] });
+  /* ---------- Événements ---------- */
+  onOver(ev) {
+    if (ev.pointerType === 'touch') return;
+    const e = this.find(ev.target);
+    if (!e) { if (this.target || this.timer) this.hide(); return; }
+    if (e === this.target || e === this._pending) return;
+    this._pending = e;
+    this.schedule(e, 'mouse');
+  },
+  onOut(ev) {
+    if (ev.pointerType === 'touch') return;
+    const e = this._pending || this.target;
+    if (!e) return;
+    if (ev.relatedTarget && e.contains(ev.relatedTarget)) return;
+    this._pending = null;
+    this.hide();
+  },
+  onFocus(ev) {
+    const e = this.find(ev.target);
+    if (!e) return;
+    let kb = false; try { kb = e.matches(':focus-visible'); } catch { }
+    if (!kb) return;
+    this._pending = e;
+    this.schedule(e, 'focus');
+  },
+  onTouchStart(ev) {
+    clearTimeout(this._lp);
+    const e = this.find(ev.target);
+    if (!e || ev.touches.length > 1) return;
+    const t = ev.touches[0]; this._lpStart = [t.clientX, t.clientY];
+    this._lp = setTimeout(() => {
+      this.show(e, 'touch'); this._lpShown = true;
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch { }
+      this._auto = setTimeout(() => this.hide(), 3500);
+    }, this.LONG_PRESS);
+  },
+  onTouchMove(ev) {
+    if (!this._lpStart) return;
+    const t = ev.touches[0];
+    if (Math.hypot(t.clientX - this._lpStart[0], t.clientY - this._lpStart[1]) > 10) clearTimeout(this._lp);
+  },
+  onTouchEnd(ev) {
+    clearTimeout(this._lp);
+    if (this._lpShown) { ev.preventDefault(); this._eatClick = Date.now(); this._lpShown = false; }
+  },
 
-    document.addEventListener('pointerover', e => {
-      if (e.pointerType === 'touch') return;
-      const c = cible(e); if (!c || c === current) return;
-      hide(); timer = setTimeout(() => show(c), 400);
-    }, true);
-    document.addEventListener('pointerout', e => {
-      if (e.pointerType === 'touch') return;
-      const c = cible(e); if (!c) return;
-      if (e.relatedTarget && c.contains(e.relatedTarget)) return;
-      hide();
-    }, true);
-    document.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'touch') { hide(); return; }
-      hide(); clearTimeout(longT);
-      const c = cible(e); if (!c) return;
-      startXY = [e.clientX, e.clientY];
-      longT = setTimeout(() => { suppressUntil = Date.now() + 900; show(c); hideT = setTimeout(hide, 3500); }, 500);
-    }, true);
-    const annule = () => { clearTimeout(longT); };
-    document.addEventListener('pointermove', e => { if (startXY && Math.hypot(e.clientX - startXY[0], e.clientY - startXY[1]) > 10) annule(); }, true);
-    document.addEventListener('pointerup', annule, true);
-    document.addEventListener('pointercancel', annule, true);
-    document.addEventListener('contextmenu', e => { if (cible(e) && (e.pointerType === 'touch' || Date.now() < suppressUntil || longT)) e.preventDefault(); }, true);
-    document.addEventListener('click', e => { hide(); if (Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); suppressUntil = 0; } }, true);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); else if (current && e.key !== 'Shift' && e.key !== 'Tab') hide(); }, true);
-    document.addEventListener('focusin', e => {
-      const c = cible(e); if (!c) return;
-      let vis = false; try { vis = c.matches(':focus-visible'); } catch { vis = true; }
-      if (!vis) return;
-      hide(); timer = setTimeout(() => show(c), 400);
-    }, true);
-    document.addEventListener('focusout', hide, true);
-    const siAffiche = () => { if (tip && tip.classList.contains('on')) hide(); };
-    window.addEventListener('scroll', siAffiche, true); window.addEventListener('resize', siAffiche);
-    document.addEventListener('wheel', siAffiche, { passive: true, capture: true });
+  /* ---------- Contrôle (tests, audit) ---------- */
+  /** Éléments interactifs visibles sous root */
+  visible(root = document) {
+    return $$(this.SEL, root).filter(e => {
+      if (!this.find(e) || this.find(e) !== e) return false;
+      if (e.closest('[hidden], [aria-hidden="true"]') && !e.closest('#plTip')) return false;
+      const r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      const cs = getComputedStyle(e);
+      return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0';
+    });
+  },
+  /** Liste des éléments sans aide spécifique (src generic / none) */
+  audit(root = document) {
+    return this.visible(root).map(e => ({ e, i: this.resolve(e) })).filter(x => !x.i.desc || x.i.src === 'none' || x.i.src === 'generic')
+      .map(x => ({ html: x.e.outerHTML.slice(0, 160), src: x.i.src, title: x.i.title, desc: x.i.desc }));
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  return { SEL, EXCLU, scan, equip, show, hide, describe, table: T };
-})();
+};
+window.Tips = Tips;

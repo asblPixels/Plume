@@ -12,7 +12,7 @@ def check(name, cond, info=''):
     (OK if cond else KO).append(name)
     print(('  ok  ' if cond else '  ÉCHEC ') + name + (f'  [{info}]' if info and not cond else ''))
 
-OPEN = """async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],n));}"""
+OPEN = """async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],n));}"""
 BUILD = """async (fmt)=>{const bl=await Formats.build(fmt, App.exportCtx());const a=new Uint8Array(await bl.arrayBuffer());let s='';for(const x of a)s+=String.fromCharCode(x);return [btoa(s), bl.type];}"""
 CELL = """([t,r,c])=>{const td=Ed.editor.querySelectorAll('table')[t].rows[r].cells[c];const s=getComputedStyle(td);const p=td.querySelector('p span')||td.querySelector('p')||td;return {bg:s.backgroundColor,color:getComputedStyle(p).color,fw:getComputedStyle(p).fontWeight,fs:getComputedStyle(p).fontStyle,bt:s.borderTopStyle+' '+s.borderTopColor,bb:s.borderBottomStyle};}"""
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()

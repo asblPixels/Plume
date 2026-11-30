@@ -28,7 +28,7 @@ def pdf_pages(pdf):
 
 async def open_doc(pg, path):
     data = base64.b64encode(open(path, 'rb').read()).decode()
-    await pg.evaluate("""async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],n));}""", [data, os.path.basename(path)])
+    await pg.evaluate("""async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],n));}""", [data, os.path.basename(path)])
     await pg.wait_for_timeout(1200)
 
 async def export(pg, fmt, out):
