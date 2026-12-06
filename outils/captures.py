@@ -1,4 +1,4 @@
-"""Génère les captures d'écran du README (docs/captures/). Usage : python3 outils/captures.py (serveur http.server 8765 requis)"""
+"""Données entièrement fictives : aucun vrai document ne doit apparaître. Génère les captures d'écran du README (docs/captures/). Usage : python3 outils/captures.py (serveur http.server 8765 requis)"""
 import asyncio, base64, os, sys
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,24 +16,24 @@ def demo_pdf():
         c.setFillColor(colors.white); c.setFont('Helvetica-Bold', 22); c.drawString(50, 804, "Convention de partenariat")
         c.setFillColor(colors.black); c.setFont('Helvetica', 12)
         if n == 1:
-            c.drawString(50, 740, "Entre l'association Pixel's ASBL, Rue Alfred Dendal 56, 7300 Boussu,")
-            c.drawString(50, 722, "et l'école Saint-Charles, représentée par sa direction.")
+            c.drawString(50, 740, "Entre l'association Les Ateliers du Lac, 12 rue de l'Exemple, 1000 Ville,")
+            c.drawString(50, 722, "et l'école des Tilleuls, représentée par sa direction.")
             c.setFont('Helvetica-Bold', 14); c.drawString(50, 680, "Article 1 — Objet")
             c.setFont('Helvetica', 12)
             for i, t in enumerate(["La présente convention fixe les modalités d'un accompagnement numérique", "des élèves et de l'équipe éducative durant l'année scolaire 2026-2027.", "Il comprend des ateliers, un soutien technique et la mise à disposition d'outils libres."]):
                 c.drawString(50, 658 - i * 18, t)
             c.setFont('Helvetica-Bold', 14); c.drawString(50, 560, "Article 2 — Durée")
             c.setFont('Helvetica', 12); c.drawString(50, 538, "La convention est conclue pour douze mois à compter de sa signature.")
-            c.drawString(50, 440, "Numéro de dossier : BE-2026-0457")
-            c.drawString(50, 200, "Fait à Boussu, le 29 novembre 2026.")
+            c.drawString(50, 440, "Numéro de dossier : EX-0000-0000")
+            c.drawString(50, 200, "Fait à Ville, le 1er décembre 2026.")
             c.line(50, 150, 250, 150); c.line(330, 150, 530, 150)
-            c.setFont('Helvetica', 10); c.drawString(50, 136, "Pour Pixel's ASBL"); c.drawString(330, 136, "Pour l'école")
+            c.setFont('Helvetica', 10); c.drawString(50, 136, "Pour l'association"); c.drawString(330, 136, "Pour l'école")
         else:
             c.drawString(50, 740, f"Annexe {n-1} — Contenu de la page {n}."); c.drawString(50, 720, "Texte d'exemple pour illustrer la navigation entre les pages.")
         c.showPage()
     c.save(); return p
 
-RICH = """<h1>Rapport d'activité 2026</h1><p>Pixel's ASBL — accompagnement numérique de proximité à Boussu.</p>
+RICH = """<h1>Rapport d'activité 2026</h1><p>Les Ateliers du Lac — association d'exemple, données fictives.</p>
 <h2>Faits marquants</h2><p>Cette année, <b>plus de 120 personnes</b> ont été accompagnées à domicile et dans deux écoles. Les ateliers d'initiation, les permanences et le soutien aux familles ont permis de réduire la fracture numérique <i>tout en gardant la maîtrise des appareils</i>.</p>
 <ul><li>Ateliers d'initiation aux outils libres</li><li>Visites à domicile et dépannage accompagné</li><li>Formation des enseignants</li></ul>
 <h2>Chiffres clés</h2><table data-borders="all"><tbody><tr data-header="1"><td><p>Action</p></td><td><p>2025</p></td><td><p>2026</p></td></tr><tr><td><p>Visites à domicile</p></td><td><p>48</p></td><td><p>96</p></td></tr><tr><td><p>Ateliers en école</p></td><td><p>12</p></td><td><p>31</p></td></tr><tr><td><p>Élèves accompagnés</p></td><td><p>140</p></td><td><p>320</p></td></tr></tbody></table><p><br></p>"""
@@ -42,10 +42,10 @@ async def main():
     os.makedirs(TMP, exist_ok=True); pdf = demo_pdf()
     b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        br = await p.chromium.launch(**({'executable_path': '/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}))
         async def page(w=1440, h=900, dark=False, mobile=False):
             ctx = await br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if not mobile else 3, is_mobile=mobile, has_touch=mobile, color_scheme='dark' if dark else 'light')
-            await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); Object.defineProperty(navigator,'webdriver',{get:()=>false});")
+            await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); sessionStorage.setItem('plume-splash','1'); Object.defineProperty(navigator,'webdriver',{get:()=>false});")
             pg = await ctx.new_page(); await pg.goto(URL); await pg.wait_for_timeout(1500); return pg
         async def openpdf(pg, path, name='convention.pdf'):
             await pg.evaluate("async a=>{const b=Uint8Array.from(atob(a[0]),c=>c.charCodeAt(0));await PdfEd.open(new File([b],a[1],{type:'application/pdf'}));}", [b64(path), name]); await pg.wait_for_timeout(1800)
