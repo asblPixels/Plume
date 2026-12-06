@@ -1,6 +1,6 @@
 {
  "app": "Plume",
- "version": "1.6.2",
+ "version": "2.0.0",
  "files": [
   {
    "path": "index.html",
@@ -29,13 +29,13 @@
   },
   {
    "path": "css/plume.css",
-   "size": 76037,
-   "sha256": "6b09145b0e070b3c76d20e7668c248062d9c0cc211545cdadb100d6e9601c844"
+   "size": 76375,
+   "sha256": "86f635e7396e0fcee3b169aec88f290fcfce2e8bd6feb4ca2255da2fe20d6d75"
   },
   {
    "path": "js/app.js",
    "size": 76633,
-   "sha256": "49965d001ad1de2dfd89a9b82316e3a67c48db7d7c184d96965b91bf29e0365d"
+   "sha256": "2f364dc2c2c2cf7836a814af80d8ecf3d887600b8fc16a9c9731dc10d5d290af"
   },
   {
    "path": "js/backstage.js",
@@ -154,8 +154,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 6820,
-   "sha256": "373b7e9b484e98ab578c411e86ff436cbf220c357f7370a2a346b2262a000b3f"
+   "size": 7226,
+   "sha256": "dcf945436db0930cdedcfc19d2a3b8747ed0bc4979f904c6c91db33df78798df"
   },
   {
    "path": "js/table-styles.js",
