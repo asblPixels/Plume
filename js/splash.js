@@ -1,5 +1,5 @@
 /* Plume — écran d'ouverture.
-   Du 1er décembre au 6 janvier : « CHRISTMAS MODE ACTIVATED » (bonnet sur le logo, neige, confettis aux
+   Du 1er décembre au 6 janvier : mode fêtes (bonnet sur le logo, neige, confettis aux
    couleurs de Plume) et une guirlande sous la barre de titre. Le reste de l'année : apparition sobre du logo.
    Une fois par session, ~4 s ; un clic ou une touche le passe ; rien si « réduire les animations ». */
 (function () {
@@ -24,7 +24,7 @@
     + '#plumeSplash .ps-centre{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}'
     + '#plumeSplash .ps-boite{position:relative;width:132px;height:132px;animation:psPop .9s cubic-bezier(.2,1.6,.4,1) both}'
     + '#plumeSplash .ps-logo{width:100%;height:100%;filter:drop-shadow(0 0 28px rgba(38,239,197,.45)) drop-shadow(0 10px 30px rgba(24,90,189,.5))}'
-    + '#plumeSplash .ps-bonnet{position:absolute;width:86px;top:-44px;right:-30px;transform-origin:20% 90%;animation:psBonnet .8s .7s cubic-bezier(.3,1.5,.5,1) both}'
+    + '#plumeSplash .ps-bonnet{position:absolute;width:100px;top:-44px;right:-42px;transform-origin:45% 80%;animation:psBonnet .8s .7s cubic-bezier(.3,1.5,.5,1) both;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}'
     + '#plumeSplash .ps-nom{font-size:64px;font-weight:800;letter-spacing:-1px;color:#fff;margin-top:8px;animation:psMonte .7s .35s ease both;'
     + 'background:linear-gradient(90deg,#fff 0%,#fff 40%,' + TEAL + ' 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;'
     + 'animation:psMonte .7s .35s ease both,psReflet 2.2s 1.2s ease-in-out both}'
@@ -33,7 +33,7 @@
     + '#plumeSplash .ps-sous{font-size:15px;color:rgba(255,255,255,.72);animation:psMonte .6s 1.7s ease both}'
     + '#plumeSplash .ps-sous b{color:' + TEAL + ';font-weight:600}'
     + '@keyframes psPop{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}'
-    + '@keyframes psBonnet{from{opacity:0;transform:translate(30px,-70px) rotate(40deg)}to{opacity:1;transform:rotate(-12deg)}}'
+    + '@keyframes psBonnet{from{opacity:0;transform:translate(30px,-70px) rotate(40deg)}to{opacity:1;transform:rotate(42deg)}}'
     + '@keyframes psMonte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'
     + '@keyframes psReflet{from{background-position:100% 0}to{background-position:-50% 0}}'
     + '@keyframes psBadge{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}';
@@ -41,7 +41,6 @@
   document.body.insertAdjacentHTML('beforeend', '<div id="plumeSplash" aria-hidden="true"><style>' + css + '</style><canvas></canvas>'
     + '<div class="ps-centre"><div class="ps-boite">' + logo + (NOEL ? bonnet : '') + '</div>'
     + '<div class="ps-nom">Plume</div>'
-    + (NOEL ? '<div class="ps-badge">🎄 CHRISTMAS MODE ACTIVATED</div>' : '')
     + '<div class="ps-sous">' + (NOEL ? 'Joyeuses fêtes · ' : '') + '<b>Écrire, modifier, signer</b> — Word et PDF, gratuitement</div></div></div>');
   const el = document.getElementById('plumeSplash'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
 
@@ -64,7 +63,7 @@
     if (fini) return;
     if (!t0) t0 = now;
     const t = now - t0;
-    if (!boum && t > 1300) { boum = true; explosion(); }
+    if (!boum && t > 1000) { boum = true; explosion(); }
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
     for (const f of flocons) {
