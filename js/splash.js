@@ -30,6 +30,10 @@
     + 'animation:psMonte .7s .35s ease both,psReflet 2.2s 1.2s ease-in-out both}'
     + '#plumeSplash .ps-badge{font-size:13px;font-weight:800;letter-spacing:3px;color:' + OR + ';padding:9px 18px;border-radius:999px;'
     + 'border:1.5px solid rgba(245,197,66,.7);background:rgba(245,197,66,.08);box-shadow:0 0 24px rgba(245,197,66,.25);animation:psBadge .6s 1.3s cubic-bezier(.2,1.6,.4,1) both}'
+    + '#plumeSplash .ps-ruban{position:relative;margin-top:2px;padding:7px 34px;font-size:15px;font-weight:800;letter-spacing:2px;color:#FFF6D6;'
+    + 'background:linear-gradient(180deg,#E5383B,#A4161A);border-top:2px solid ' + OR + ';border-bottom:2px solid ' + OR + ';'
+    + 'clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);text-shadow:0 1px 0 rgba(0,0,0,.35);'
+    + 'box-shadow:0 6px 18px rgba(164,22,26,.45);animation:psBadge .6s 1s cubic-bezier(.2,1.6,.4,1) both}'
     + '#plumeSplash .ps-sous{font-size:15px;color:rgba(255,255,255,.72);animation:psMonte .6s 1.7s ease both}'
     + '#plumeSplash .ps-sous b{color:' + TEAL + ';font-weight:600}'
     + '@keyframes psPop{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}'
@@ -41,8 +45,14 @@
   document.body.insertAdjacentHTML('beforeend', '<div id="plumeSplash" aria-hidden="true"><style>' + css + '</style><canvas></canvas>'
     + '<div class="ps-centre"><div class="ps-boite">' + logo + (NOEL ? bonnet : '') + '</div>'
     + '<div class="ps-nom">Plume</div>'
+    + '<div class="ps-ruban" id="psVersion">V 2.0</div>'
     + '<div class="ps-sous">' + (NOEL ? 'Joyeuses fêtes · ' : '') + '<b>Écrire, modifier, signer</b> — Word et PDF, gratuitement</div></div></div>');
   const el = document.getElementById('plumeSplash'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
+  // Version réelle lue dans version.json (V majeure.mineure)
+  fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
+    const m = /^(\d+)\.(\d+)/.exec(v.version || ''); const r = document.getElementById('psVersion');
+    if (m && r) r.textContent = 'V ' + m[1] + '.' + m[2];
+  }).catch(() => {});
 
   // Neige continue + confettis aux couleurs de Plume qui jaillissent avec le badge
   const rnd = (a, b) => a + Math.random() * (b - a);
