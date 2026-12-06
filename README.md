@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/noel.svg" width="900" alt="Joyeuses fêtes">
+
 <img src="icons/icon-512.png" width="160" alt="Logo Plume">
 
 # 🪶 Plume
