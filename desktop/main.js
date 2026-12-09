@@ -71,7 +71,11 @@ ipcMain.handle('plume:update-restart', () => { app.relaunch(); app.exit(0); });
 const OPENABLE = /\.(docx|docm|dotx|dotm|doc|dot|odt|ott|fodt|rtf|pdf|html?|xhtml|md|markdown|txt|csv|wpd|wps|pages|sxw|stw|abw|zabw|lwp|hwp|wri|xml|epub|cwk|sdw|uot|602|gdoc)$/i;
 
 let win = null;
+// Fichiers reçus avant que la page soit prête : gardés jusqu'à ce qu'elle les réclame
+// (plume:launch-files). Ainsi le document demandé s'ouvre directement, sans document vierge.
 const pending = [];
+let rendererReady = false;
+let allowClose = false;
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'plume', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
@@ -81,7 +85,7 @@ function sendFile(p) {
   try {
     const data = fs.readFileSync(p);
     const payload = { name: path.basename(p), path: p, data: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) };
-    if (win && !win.webContents.isLoading()) win.webContents.send('plume:open-file', payload);
+    if (win && rendererReady && !win.webContents.isLoading()) win.webContents.send('plume:open-file', payload);
     else pending.push(payload);
   } catch (e) { console.error('Ouverture impossible :', p, e); }
 }
@@ -99,7 +103,15 @@ function createWindow() {
   if (langs.length) ses.setSpellCheckerLanguages(langs.slice(0, 3));
   win.loadURL('plume://app/index.html');
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
-  win.webContents.on('did-finish-load', () => { while (pending.length) win.webContents.send('plume:open-file', pending.shift()); });
+  // rechargement de la page : elle redemandera ses fichiers
+  win.webContents.on('did-start-loading', () => { rendererReady = false; });
+  // Fermeture (croix, Alt+F4) : Plume demande d'abord d'enregistrer les modifications
+  win.on('close', e => {
+    if (allowClose || !rendererReady || win.webContents.isCrashed() || win.webContents.isLoading()) return;
+    e.preventDefault();
+    win.webContents.send('plume:quit-requested');
+  });
+  win.webContents.on('render-process-gone', () => { allowClose = true; });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('plume://')) { e.preventDefault(); if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); } });
   // menu contextuel : suggestions orthographiques + copier/coller
@@ -133,6 +145,12 @@ else {
   });
   app.on('window-all-closed', () => app.quit());
 }
+
+/* ---------- Démarrage et fermeture ---------- */
+// La page est prête : elle reçoit d'un coup les fichiers demandés au lancement
+ipcMain.handle('plume:launch-files', () => { rendererReady = true; return pending.splice(0); });
+// La page a confirmé la fermeture (modifications enregistrées ou abandonnées)
+ipcMain.handle('plume:quit', () => { allowClose = true; setTimeout(() => app.quit(), 0); return true; });
 
 /* ---------- Fichiers ---------- */
 ipcMain.handle('plume:write-file', async (e, { path: p, data }) => { fs.writeFileSync(p, Buffer.from(data)); return true; });

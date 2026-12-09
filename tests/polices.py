@@ -14,7 +14,7 @@ async def main():
     o=await pg.evaluate("""async ()=>{const bl=await Formats.build('docx', App.exportCtx());const a=new Uint8Array(await bl.arrayBuffer());let s='';for(const x of a)s+=String.fromCharCode(x);return btoa(s);}""")
     open('/home/claude/test/polices/marelle.docx','wb').write(base64.b64decode(o))
     # réimport
-    await pg.evaluate("""async (d)=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],'marelle.docx'));}""", o)
+    await pg.evaluate("""async (d)=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],'marelle.docx'));}""", o)
     await pg.wait_for_timeout(800)
     print(await pg.evaluate("Ed.editor.innerHTML.slice(0,300)"))
     print('ERR', errs)

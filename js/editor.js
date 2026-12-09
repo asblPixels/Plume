@@ -45,7 +45,7 @@ const Ed = {
     return { w: cm(21), h: cm(29.7), mt: cm(2.5), mr: cm(2.5), mb: cm(2.5), ml: cm(2.5), mh: cm(1.25), mf: cm(1.25) };
   },
   defaultSettings() {
-    return { fontCss: 'Calibri, Carlito, "Liberation Sans", Arial, sans-serif', size: 11, lineHeight: 1.15, after: 8, before: 0, color: '#000000', heading: '#0B5E4E', tableStyles: {}, normalDefs: TableStyles.PLUME_NORMAL_DEFS.slice() };
+    return { fontCss: 'Calibri, Carlito, "Liberation Sans", Arial, sans-serif', size: 11, lineHeight: 1.15, after: 8, before: 0, color: '#000000', heading: '#2F5496', tableStyles: {}, normalDefs: TableStyles.PLUME_NORMAL_DEFS.slice() };
   },
 
   init() {
@@ -104,7 +104,7 @@ const Ed = {
     st.setProperty('--doc-pafter', s.after + 'pt');
     st.setProperty('--doc-pbefore', s.before + 'pt');
     st.setProperty('--doc-color', s.color || '#000');
-    st.setProperty('--doc-heading', s.heading || '#0B5E4E');
+    st.setProperty('--doc-heading', s.heading || '#2F5496');
     st.setProperty('--doc-fr', fontRatio(s.fontCss));
     // les en-têtes/pieds héritent de la police du document
     this.pagesLayer.style.setProperty('--doc-font', s.fontCss);
@@ -1158,7 +1158,12 @@ const Ed = {
     this.afterCmd();
   },
   align(a) {
-    this.blockStyle(b => { b.style.textAlign = a === 'left' ? '' : a; if (!b.getAttribute('style')) b.removeAttribute('style'); });
+    this.blockStyle(b => {
+      b.style.textAlign = a === 'left' ? '' : a;
+      // « Aligner à gauche » sur un bloc centré par son style (titre…) : la gauche est imposée
+      if (a === 'left' && !/^(left|start)$/.test(getComputedStyle(b).textAlign)) b.style.textAlign = 'left';
+      if (!b.getAttribute('style')) b.removeAttribute('style');
+    });
   },
   lineSpacing(v) { this.blockStyle(b => { b.style.lineHeight = v; }); },
   paraSpace(which, pt) { this.blockStyle(b => { b.style[which === 'before' ? 'marginTop' : 'marginBottom'] = pt == null ? '' : pt + 'pt'; }); },
@@ -1176,7 +1181,11 @@ const Ed = {
     this.focus();
     const bl = this.selectedBlocks();
     const inList = bl.length && bl.every(b => b.tagName === 'LI');
-    if (inList && tag === 'p') { this.afterCmd(); return; }
+    if (inList && tag === 'p') {
+      const L = bl[0].closest('ul,ol');
+      this.exec(L && L.tagName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList');
+      return;
+    }
     document.execCommand('formatBlock', false, tag);
     for (const b of this.selectedBlocks()) {
       if (b.tagName.toLowerCase() !== tag) continue;
@@ -1383,7 +1392,7 @@ const Ed = {
   },
   tableOp(op) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     const { td, tr, table, ci } = c;
     const newCell = () => el('td', { html: '<p><br></p>' });
     switch (op) {
@@ -1403,12 +1412,19 @@ const Ed = {
         this.redistribute(table);
         break;
       }
-      case 'delRow': tr.remove(); if (!table.rows.length) table.remove(); break;
+      case 'delRow': {
+        const near = tr.nextElementSibling || tr.previousElementSibling;
+        tr.remove();
+        if (!table.rows.length) { this._caretAfter(table); table.remove(); }
+        else if (near && near.cells[0]) this._caretIn(near.cells[Math.min(ci, near.cells.length - 1)]);
+        break;
+      }
       case 'delCol':
         for (const row of Array.from(table.rows)) { const cell = row.cells[Math.min(ci, row.cells.length - 1)]; if (cell) cell.remove(); if (!row.cells.length) row.remove(); }
-        if (!table.rows.length) table.remove(); else this.redistribute(table);
+        if (!table.rows.length) { this._caretAfter(table); table.remove(); }
+        else { this.redistribute(table); const row = table.rows[Math.min(c.ri, table.rows.length - 1)]; if (row && row.cells.length) this._caretIn(row.cells[Math.min(ci, row.cells.length - 1)]); }
         break;
-      case 'delTable': table.remove(); break;
+      case 'delTable': this._caretAfter(table); table.remove(); break;
       case 'mergeRight': {
         const next = tr.cells[ci + 1];
         if (next) { td.colSpan = (td.colSpan || 1) + (next.colSpan || 1); td.append(...next.childNodes); next.remove(); }
@@ -1427,6 +1443,19 @@ const Ed = {
     this.changed(false);
     this.onSelection && this.onSelection();
   },
+  /** Curseur au début d'une cellule */
+  _caretIn(cell) {
+    if (!cell) return;
+    const r = document.createRange(); r.selectNodeContents(cell.querySelector('p') || cell); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r;
+  },
+  /** Curseur juste après un élément qui va disparaître (tableau supprimé) */
+  _caretAfter(node) {
+    let next = node.nextElementSibling;
+    if (!next || !/^(P|H[1-6]|LI|BLOCKQUOTE|PRE|DIV)$/.test(next.tagName)) { next = el('p', { html: '<br>' }); node.after(next); }
+    const r = document.createRange(); r.selectNodeContents(next); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r;
+  },
   redistribute(table) {
     let cols = 0; for (const cell of table.rows[0].cells) cols += cell.colSpan || 1;
     const total = Math.min(this.contentWidth(), table.getBoundingClientRect().width / this.zoom || this.contentWidth());
@@ -1439,7 +1468,7 @@ const Ed = {
   /** Applique un style de tableau de la galerie ('' : aucun style) */
   setTableStyle(id) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     const T = c.table;
     if (id) {
       T.dataset.tblstyle = id;
@@ -1458,7 +1487,7 @@ const Ed = {
   /** Coche / décoche une option de style (ligne d'en-tête, bandes…) */
   setTableLook(key, on) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     const T = c.table;
     const look = TableStyles.parseLook(T.dataset.look);
     look[key] = on === undefined ? !look[key] : !!on;
@@ -1469,7 +1498,7 @@ const Ed = {
   },
   cellShade(color) {
     const c = this.cellCtx();
-    if (!c) return;
+    if (!c) { toast('Placez d’abord le curseur dans un tableau.'); return; }
     c.td.style.backgroundColor = color || '';
     this.changed(false);
   },
@@ -1506,7 +1535,42 @@ const Ed = {
     this.editor.addEventListener('keydown', () => this.selectImage(null));
   },
 
+  toggleWordCheckbox(checkbox) {
+    if (this.editor.contentEditable === 'false' || checkbox.getAttribute('aria-disabled') === 'true') return;
+    const checked = checkbox.getAttribute('aria-checked') !== 'true';
+    const code = checked ? checkbox.dataset.sdtCheckedCode : checkbox.dataset.sdtUncheckedCode;
+    const font = checked ? checkbox.dataset.sdtCheckedFont : checkbox.dataset.sdtUncheckedFont;
+    const glyph = /^[a-f0-9]{4}$/i.test(code || '') ? String.fromCharCode(parseInt(code, 16)) : (checked ? '☒' : '☐');
+    checkbox.setAttribute('aria-checked', String(checked));
+    const span = document.createElement('span');
+    if (font) span.style.fontFamily = JSON.stringify(font);
+    span.textContent = glyph;
+    checkbox.replaceChildren(span);
+    this.changed(false);
+  },
+  async chooseWordDropdown(control) {
+    if (control.getAttribute('aria-disabled') === 'true' || this.editor.contentEditable === 'false') return;
+    const docId = App.docId;
+    const choices = JSON.parse(control.dataset.sdtChoices || '[]');
+    const select = el('select', { 'aria-label': 'Valeur du champ Word' },
+      choices.map(({ value, label }, index) => el('option', { value: String(index) }, label ?? value)));
+    const current = choices.findIndex(({ value }) => value === control.dataset.sdtLastValue);
+    if (current >= 0) select.selectedIndex = current;
+    const confirmed = await dialog({ title: control.dataset.sdtAlias || 'Liste déroulante Word', body: select,
+      buttons: [{ label: 'Annuler', value: false }, { label: 'Valider', value: true, primary: true }] });
+    const choice = choices[select.selectedIndex];
+    if (!confirmed || !choice || docId !== App.docId || !this.editor.contains(control) ||
+        this.editor.contentEditable === 'false') return;
+    control.dataset.sdtLastValue = choice.value;
+    delete control.dataset.sdtPlaceholderText;
+    control.textContent = choice.label ?? choice.value;
+    this.changed(false);
+  },
   onClick(e) {
+    const dropdown = e.target.closest('.pl-sdt-dropdown');
+    if (dropdown) { e.preventDefault(); this.chooseWordDropdown(dropdown); return; }
+    const checkbox = e.target.closest('.pl-sdt-checkbox');
+    if (checkbox) { e.preventDefault(); this.toggleWordCheckbox(checkbox); return; }
     if (e.target.tagName === 'IMG') { this.selectImage(e.target); const r = document.createRange(); r.selectNode(e.target); const s = getSelection(); s.removeAllRanges(); s.addRange(r); this.lastRange = r; }
     else this.selectImage(null);
     const isl = e.target.closest('.pl-island');
@@ -1529,6 +1593,20 @@ const Ed = {
 
   /* ---------- Clavier ---------- */
   onKeyDown(e) {
+    const dropdown = e.target.closest('.pl-sdt-dropdown');
+    if (dropdown && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      this.chooseWordDropdown(dropdown);
+      return;
+    }
+    const checkbox = e.target.closest('.pl-sdt-checkbox');
+    if (checkbox) {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        this.toggleWordCheckbox(checkbox);
+      }
+      return;
+    }
     // Effacement près d'un saut de page en milieu de paragraphe : on retire d'abord les artefacts
     if ((e.key === 'Backspace' || e.key === 'Delete') && this.editor.querySelector('span[data-pl-artifact]')) {
       const r = this.range();
@@ -1563,15 +1641,48 @@ const Ed = {
     const cd = e.clipboardData;
     if (!cd) return;
     const files = Array.from(cd.files || []).filter(f => f.type.startsWith('image/'));
-    if (files.length) { e.preventDefault(); files.forEach(f => this.insertImageFile(f)); return; }
     const html = cd.getData('text/html');
-    if (html) {
-      e.preventDefault();
-      const clean = Sanitize.html(html);
-      document.execCommand('insertHTML', false, clean);
-      if (/data-tblstyle/.test(clean)) TableStyles.applyAll(this.editor);
-      this.afterCmd();
-    }
+    // Word et Excel joignent une image de la sélection au texte : le texte (HTML) passe en premier,
+    // l'image seule n'est collée que si le presse-papiers ne contient rien d'autre.
+    if (files.length && !Sanitize.hasText(html)) { e.preventDefault(); files.forEach(f => this.insertImageFile(f)); return; }
+    if (html) { e.preventDefault(); this.insertCleanHTML(html); return; }
+    // texte brut : une ligne = un paragraphe (en suivi des modifications, Track s'en charge)
+    const text = cd.getData('text/plain');
+    if (text && !(typeof Track !== 'undefined' && Track.on)) { e.preventDefault(); this.insertPlainText(text); }
+  },
+  /** Insère du HTML collé, nettoyé (Word, Google Docs, pages web) */
+  insertCleanHTML(html) {
+    const clean = Sanitize.html(html);
+    if (!clean.trim()) return;
+    this.focus();
+    document.execCommand('insertHTML', false, clean);
+    if (/data-tblstyle/.test(clean)) TableStyles.applyAll(this.editor);
+    this.afterCmd();
+  },
+  /** Texte brut : une ligne = un paragraphe */
+  insertPlainText(t) {
+    t = String(t || '').replace(/\r\n?/g, '\n');
+    if (!t) return;
+    if (!t.includes('\n')) { this.insertText(t); return; }
+    this.insertHTML(t.split('\n').map(l => `<p>${htmlEsc(l).replace(/\t/g, '<span class="pl-tab">\t</span>') || '<br>'}</p>`).join(''));
+  },
+  /** Bouton « Coller » du ruban : texte mis en forme si le navigateur le permet, sinon texte brut */
+  async pasteFromClipboard() {
+    const cb = navigator.clipboard;
+    try {
+      if (cb && cb.read) {
+        const items = await cb.read();
+        for (const it of items) if (it.types.includes('text/html')) {
+          const h = await (await it.getType('text/html')).text();
+          if (Sanitize.hasText(h)) { this.insertCleanHTML(h); return; }
+        }
+        for (const it of items) { const t = it.types.find(x => x.startsWith('image/')); if (t) { const b = await it.getType(t); await this.insertImageFile(new File([b], 'image.' + t.split('/')[1], { type: t })); return; } }
+        for (const it of items) if (it.types.includes('text/plain')) { this.insertPlainText(await (await it.getType('text/plain')).text()); return; }
+        toast('Le presse-papiers est vide.');
+        return;
+      }
+      this.insertPlainText(await cb.readText());
+    } catch { toast('Utilisez <b>Ctrl+V</b> pour coller (le navigateur bloque l’accès au presse-papiers).'); }
   },
   onDrop(e) {
     const files = Array.from(e.dataTransfer.files || []);
@@ -1669,9 +1780,47 @@ Ed.relayout = debounce(() => Ed._layout(), 40);
 const Sanitize = {
   TAGS: new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'COLGROUP', 'COL', 'A', 'IMG', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'SPAN', 'BR', 'BLOCKQUOTE', 'PRE', 'CODE', 'HR', 'DIV', 'FONT', 'MARK']),
   STYLES: ['font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line', 'color', 'background-color', 'text-align', 'margin-left', 'text-indent', 'line-height', 'vertical-align', 'width', 'height', 'list-style-type', 'text-transform', 'letter-spacing', 'font-variant'],
+  /** Le HTML contient-il du texte (et pas seulement une image) ? */
+  hasText(html) {
+    if (!html) return false;
+    try { return !!new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/[\s\u00A0\u200B]/g, ''); } catch { return false; }
+  },
+  /** Listes de Word (paragraphes « MsoListParagraph » + puce dessinée) → vraies listes */
+  wordLists(doc) {
+    const isItem = p => p.nodeType === 1 && p.tagName === 'P' && /mso-list:\s*l\d+/i.test(p.getAttribute('style') || '');
+    for (const p of Array.from(doc.querySelectorAll('p'))) {
+      if (!p.isConnected || !isItem(p) || isItem(p.previousElementSibling || {})) continue;
+      // suite de paragraphes de liste consécutifs
+      const run = [];
+      for (let x = p; x && isItem(x); x = x.nextElementSibling) run.push(x);
+      const stack = [];
+      for (const q of run) {
+        const st = q.getAttribute('style') || '';
+        const level = +((st.match(/level(\d+)/i) || [])[1] || 1);
+        const marks = Array.from(q.querySelectorAll('[style*="mso-list"]')).filter(m => /mso-list:\s*ignore/i.test(m.getAttribute('style')));
+        const marker = marks.map(m => m.textContent).join('').trim();
+        marks.forEach(m => m.remove());
+        const tag = /^[(\[]?([0-9]+|[a-z]{1,3}|[ivxlc]+)[.)\]]/i.test(marker) ? 'OL' : 'UL';
+        while (stack.length && stack[stack.length - 1].level > level) stack.pop();
+        let cur = stack[stack.length - 1];
+        if (!cur || cur.level < level || cur.el.tagName !== tag) {
+          if (cur && cur.level === level) stack.pop();
+          const L = doc.createElement(tag);
+          const parent = stack[stack.length - 1];
+          if (parent && parent.el.lastElementChild) parent.el.lastElementChild.append(L); else q.before(L);
+          cur = { el: L, level }; stack.push(cur);
+        }
+        const li = doc.createElement('li');
+        li.append(...q.childNodes);
+        cur.el.append(li);
+        q.remove();
+      }
+    }
+  },
   html(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const body = doc.body;
+    try { this.wordLists(doc); } catch (e) { console.warn('Listes Word non converties', e); }
     // Word met les listes dans des paragraphes "MsoListParagraph" : on les garde comme paragraphes
     const walk = node => {
       for (const c of Array.from(node.childNodes)) {
@@ -1685,6 +1834,17 @@ const Sanitize = {
         }
         walk(c);
         if (!this.TAGS.has(tag)) { c.replaceWith(...c.childNodes); continue; }
+        // <font color face> : lu AVANT le tri des attributs (sinon la couleur collée était perdue)
+        const fontAttrs = tag === 'FONT' ? { color: c.getAttribute('color'), face: c.getAttribute('face') } : null;
+        // Google Docs enveloppe tout dans <b style="font-weight:normal"> : ce n'est pas du gras
+        if ((tag === 'B' || tag === 'STRONG') && /^(normal|[1-5]00)$/.test((c.style.fontWeight || '').trim())) {
+          const sp = doc.createElement('span'); sp.setAttribute('style', c.getAttribute('style') || ''); sp.style.fontWeight = '';
+          sp.append(...c.childNodes); c.replaceWith(sp);
+          const keep = [];
+          for (const prop of this.STYLES) { const v = sp.style.getPropertyValue(prop); if (v && !/mso-|expression|url\(/i.test(v)) keep.push(`${prop}:${v}`); }
+          if (keep.length) sp.setAttribute('style', keep.join(';')); else sp.removeAttribute('style');
+          continue;
+        }
         // attributs
         for (const a of Array.from(c.attributes)) {
           const n = a.name.toLowerCase();
@@ -1703,8 +1863,9 @@ const Sanitize = {
         }
         if (tag === 'FONT') {
           const s = doc.createElement('span');
-          if (c.getAttribute('color')) s.style.color = c.getAttribute('color');
-          if (c.getAttribute('face')) s.style.fontFamily = c.getAttribute('face');
+          if (c.getAttribute('style')) s.setAttribute('style', c.getAttribute('style'));
+          if (fontAttrs.color) s.style.color = fontAttrs.color;
+          if (fontAttrs.face) s.style.fontFamily = fontAttrs.face;
           s.append(...c.childNodes); c.replaceWith(s);
         }
         if (tag === 'TABLE' && !c.dataset.borders) c.dataset.borders = 'all';

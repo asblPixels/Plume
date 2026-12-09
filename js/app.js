@@ -4,11 +4,12 @@
 'use strict';
 
 const App = {
-  VERSION: '1.4.0',
+  VERSION: '2.0.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
     hydrateIcons();
+    Tips.init();
     Ed.init();
     Ribbon.build();
     Mini.init();
@@ -23,34 +24,62 @@ const App = {
     this.initKeys();
     this.initRuler();
     Ed.onSelection = debounce(() => { Ribbon.refresh(); this.updateStatus(); }, 60);
-    Ed.onChange = () => { this.dirty = true; this.setSaveState('Modifié'); this.autosave(); this.navRefresh(); };
+    Ed.onChange = () => { this.dirty = true; this._pristine = false; this.setSaveState('Modifié'); this.autosave(); this.navRefresh(); };
     Ed.onHistory = () => Ribbon.refresh();
     Ed.onLayout = () => { this.fitWide(); Watermark.render(); Captions.renumber(); this.updateStatus(); Ed.placeHandle && Ed.placeHandle(); this.drawRuler(); Comments.highlight(); Revisions.colorize(); };
     Ed.onOpenFile = f => this.openFile(f);
-    $('#docTitle').addEventListener('change', () => { this.dirty = true; this.autosave(); document.title = this.name() + ' — Plume'; });
+    $('#docTitle').addEventListener('change', () => { this.dirty = true; this._pristine = false; this.setSaveState('Modifié'); this.autosave(); document.title = this.name() + ' — Plume'; });
     $('#fileInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.fileInputCb(f); });
     $('#exitReading').addEventListener('click', () => this.setReading(false));
     $('#themeBtn').addEventListener('click', () => this.toggleTheme());
+    $('#quitBtn').addEventListener('click', () => this.requestQuit());
 
-    // Démarrage : toujours une page blanche, jamais le dernier document (ordinateurs partagés, écoles).
-    // L'écran d'accueil propose un document vierge ou l'ouverture d'un fichier (ordinateur, clé USB…).
-    this.newDoc('blank', true);
-    try { await Store.setKV('lastDoc', null); } catch { /* stockage indisponible */ }
-    const quiet = new URLSearchParams(location.search).has('new') || navigator.webdriver;
-    if (!quiet) setTimeout(() => { if (!this._launched) Backstage.open('home'); }, 50);
-
-    // Ouverture depuis le système (application installée)
-    // Application de bureau (Electron) : fichiers ouverts depuis l'Explorateur / le Finder
-    if (window.plumeDesktop) {
+    // Sources d'ouverture externes : application de bureau, téléphone, application installée.
+    // Pendant le démarrage, les fichiers reçus sont mis en attente : le premier s'ouvre
+    // directement, sans document vierge intermédiaire ni écran d'accueil.
+    this._booting = true; this._bootQueue = [];
+    const desk = window.plumeDesktop;
+    if (desk) {
       document.documentElement.classList.add('desktop');
-      window.plumeDesktop.onOpenFile(f => this.openFile(new File([f.data], f.name), null, f.path));
+      desk.onOpenFile(f => this.openExternal({ file: new File([f.data], f.name), path: f.path }));
+      if (desk.onQuitRequested) desk.onQuitRequested(() => this.requestQuit());
     }
     if ('launchQueue' in window) {
-      launchQueue.setConsumer(async p => { if (p.files && p.files.length) { this._launched = true; const h = p.files[0]; this.openFile(await h.getFile(), h); } });
+      launchQueue.setConsumer(async p => {
+        if (!p.files || !p.files.length) return;
+        const h = p.files[0];
+        try { this.openExternal({ file: await h.getFile(), handle: h }); } catch (e) { console.error(e); }
+      });
     }
+    this.initQuit();
+    this.initDrop();
+    try { await Store.setKV('lastDoc', null); } catch { /* stockage indisponible */ }
+
+    // Démarrage : jamais le dernier document (ordinateurs partagés, écoles). Si un fichier a été
+    // demandé (double-clic, « Ouvrir avec », paramètre de lancement), il s'ouvre directement ;
+    // sinon page blanche et écran d'accueil (document vierge ou ouverture d'un fichier).
+    const first = await this.waitLaunch();
+    this._booting = false;
+    const rest = this._bootQueue.splice(0);
+    let opened = false;
+    if (first) opened = (await this.openFile(first.file, first.handle || null, first.path || null, first.opts || {})) === true;
+    if (!this.docId) await this.newDoc('blank', true);
+    if (rest.length) toast(`Un seul document à la fois : <b>${htmlEsc(first.file.name)}</b> est ouvert.`, 5000);
+    const quiet = new URLSearchParams(location.search).has('new') || navigator.webdriver;
+    if (!opened && !quiet && !(window.PdfEd && PdfEd.isOpen())) Backstage.open('home');
+
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
-    window.addEventListener('beforeunload', e => { if (this.dirty && !(this.savedLocally && this.keepLocal())) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('beforeunload', e => {
+      if (this._quitAllowed) return;
+      const pdfDirty = window.PdfEd && PdfEd.isDirty();
+      const dirty = pdfDirty || (this.dirty && !(this.savedLocally && this.keepLocal()));
+      if (!dirty) return;
+      e.preventDefault(); e.returnValue = '';
+      // ancienne application de bureau (sans fermeture pilotée) : la fenêtre refuse de se fermer
+      // sans rien dire ; Plume affiche alors sa propre question.
+      if (window.plumeDesktop && !window.plumeDesktop.quit) setTimeout(() => this.requestQuit(), 0);
+    });
     Ed.editor.focus();
     if (!localStorage.getItem('plume-guide-vu') && !navigator.webdriver) { localStorage.setItem('plume-guide-vu', '1'); setTimeout(() => Guide.open(), 600); }
     // petits écrans : la page s'adapte à la largeur
@@ -78,6 +107,7 @@ const App = {
   /* ---------- Mises à jour : toutes les versions de Plume restent à jour ---------- */
   RELEASES: 'https://github.com/asblPixels/Plume/releases/latest',
   ONLINE: 'https://asblpixels.github.io/Plume/',
+  API_LATEST: 'https://api.github.com/repos/asblPixels/Plume/releases/latest',
   updateBar(html, actions) {
     $('#updateBar') && $('#updateBar').remove();
     const bar = el('div', { id: 'updateBar', role: 'status' }, [el('span', { html })]);
@@ -95,9 +125,16 @@ const App = {
       return;
     }
     // téléphone / tablette (APK, iPhone) : la version en ligne est toujours la plus récente
+    // on se base sur la dernière release publiée : la mise à jour n'est proposée que si le fichier existe vraiment
     if (window.Native && Native.on) {
-      fetch(this.ONLINE + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
-        if (v && newer(v.version, this.VERSION)) this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v.version)}</b> disponible.`, [['Télécharger', () => window.open(this.RELEASES, '_blank'), true]]);
+      fetch(this.API_LATEST, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : null).then(rel => {
+        if (!rel || !rel.tag_name) return;
+        const v = String(rel.tag_name).replace(/^v/, '');
+        if (!newer(v, this.VERSION)) return;
+        const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+        const url = Native.platform === 'android' && apk ? apk.browser_download_url : (rel.html_url || this.RELEASES);
+        const label = Native.platform === 'android' && apk ? 'Mettre à jour' : 'Voir la nouvelle version';
+        this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v)}</b> disponible.`, [[label, () => Native.openExternal(url), true]]);
       }).catch(() => { });
       return;
     }
@@ -116,17 +153,143 @@ const App = {
 
   name() { return ($('#docTitle').value || 'Document').trim(); },
 
+  /* ---------- Démarrage : fichier demandé au lancement ---------- */
+  /** Attend le fichier éventuellement demandé au lancement (bureau, téléphone, application installée) */
+  async waitLaunch() {
+    const desk = window.plumeDesktop;
+    if (desk && desk.takeLaunchFiles) {
+      try {
+        const files = await desk.takeLaunchFiles();
+        for (const f of files || []) this._bootQueue.push({ file: new File([f.data], f.name), path: f.path });
+      } catch (e) { console.warn('Fichiers de lancement indisponibles', e); }
+    } else if (desk) {
+      // ancienne application de bureau : les fichiers arrivent à la fin du chargement de la page
+      await new Promise(r => { const go = () => setTimeout(r, 400); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); });
+    }
+    if (window.Native && Native.on) { const f = await Native.launchFile(); if (f) this._bootQueue.unshift(f); }
+    // application installée depuis le navigateur, ouverte par un double-clic (file_handlers → ?ouvrir)
+    const params = new URLSearchParams(location.search);
+    if ('launchQueue' in window && params.has('ouvrir')) {
+      const t0 = Date.now();
+      while (!this._bootQueue.length && Date.now() - t0 < 2000) await new Promise(r => setTimeout(r, 25));
+      params.delete('ouvrir');
+      try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { }
+    }
+    return this._bootQueue.shift() || null;
+  },
+  /** Ouverture demandée par le système (double-clic, « Ouvrir avec », glisser-déposer…) */
+  openExternal(item) {
+    if (!item || !item.file) return;
+    if (this._booting) { this._bootQueue.push(item); return; }
+    return this.openFile(item.file, item.handle || null, item.path || null, item.opts || {});
+  },
+  /** Glisser-déposer d'un fichier n'importe où dans la fenêtre (accueil, ruban, marges…) :
+      Plume l'ouvre lui-même au lieu de laisser le navigateur l'afficher dans un nouvel onglet */
+  initDrop() {
+    const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+    window.addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    window.addEventListener('drop', e => {
+      if (!hasFiles(e) || e.defaultPrevented) return;
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer.files || []);
+      const doc = files.find(f => !f.type.startsWith('image/'));
+      if (doc) { this.openExternal({ file: doc }); return; }
+      if (files.length && !(window.PdfEd && PdfEd.isOpen())) { files.forEach(f => Ed.insertImageFile(f)); }
+    });
+  },
+
+  /** Le document en cours contient-il des modifications qui seraient perdues ? */
+  hasUnsaved() {
+    if (window.PdfEd && PdfEd.isDirty()) return true;
+    return !!this.dirty;
+  },
+  /** Avant de remplacer ou fermer le document : propose d'enregistrer (comme Word).
+      Renvoie true si l'on peut continuer. */
+  async confirmDiscard(why = 'continuer') {
+    if (window.PdfEd && PdfEd.isOpen() && PdfEd.isDirty()) {
+      if (!(await PdfEd.requestClose())) return false;
+    }
+    if (!this.dirty) return true;
+    // copie de secours activée : rien n'est perdu, le document reste dans « Récents »
+    if (this.keepLocal() && why !== 'quitter') { await this.flushAutosave(); return true; }
+    const r = await dialog({
+      title: why === 'quitter' ? 'Quitter Plume' : 'Enregistrer les modifications ?',
+      body: `<p style="line-height:1.55">Voulez-vous enregistrer les modifications apportées à <b>${htmlEsc(this.name())}</b> ?</p><p style="color:var(--ui-fg-2);line-height:1.55">Sans enregistrement, elles seront perdues.</p>`,
+      buttons: [
+        { label: 'Annuler', value: 'cancel' },
+        { label: 'Ne pas enregistrer', value: 'discard' },
+        { label: why === 'quitter' ? 'Enregistrer et quitter' : 'Enregistrer', value: 'save', primary: true }
+      ]
+    });
+    if (!r || r === 'cancel') return false;
+    if (r === 'save') {
+      await this.save();
+      // enregistrement annulé ou en échec : on ne perd rien
+      if (this.dirty) return false;
+    }
+    if (r === 'discard') { this.dirty = false; this.setSaveState(''); }
+    return true;
+  },
+
+  /* ---------- Fermeture partagée : Windows, Linux, macOS et Android ---------- */
+  /** Plume peut-il fermer lui-même sa fenêtre sur cette plateforme ? */
+  canQuit() {
+    if (window.plumeDesktop) return true;
+    if (window.Native && Native.on) return Native.canExit();
+    // application installée depuis le navigateur (fenêtre autonome) : window.close() est autorisé
+    try { return matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)').matches; } catch { return false; }
+  },
+  /** Masque « Quitter » là où c'est impossible (onglet de navigateur, iPhone) : pas de bouton mort */
+  initQuit() {
+    const apply = () => {
+      const ok = this.canQuit();
+      document.documentElement.classList.toggle('no-quit', !ok);
+      const b = $('#quitBtn'); if (b) b.hidden = !ok;
+      if (CMD.quit) CMD.quit.hidden = !ok;
+    };
+    apply();
+    try { matchMedia('(display-mode: standalone)').addEventListener('change', apply); } catch { }
+  },
+  async requestQuit() {
+    if (this._closing || !this.canQuit()) return;
+    this._closing = true;
+    try {
+      if (!(await this.confirmDiscard('quitter'))) return;
+      this._quitAllowed = true;
+      const desk = window.plumeDesktop;
+      if (desk && desk.quit) {
+        if (!(await desk.quit().catch(() => false))) this._quitAllowed = false;
+      } else if (desk) {
+        window.close();   // ancienne application de bureau
+      } else if (window.Native && Native.on) {
+        if (!(await Native.exit())) { this._quitAllowed = false; toast('Fermez Plume avec le bouton d’accueil ou des applications récentes de votre téléphone.', 5000); }
+      } else {
+        window.close();
+        // si le navigateur refuse, on le dit simplement
+        setTimeout(() => { if (!window.closed) { this._quitAllowed = false; toast('Fermez cette fenêtre avec la croix de votre navigateur.', 5000); } }, 400);
+      }
+    } finally {
+      this._closing = false;
+    }
+  },
+
   /* ---------- Documents ---------- */
   async newDoc(tpl = 'blank', silent) {
-    if (!silent && this.dirty) await this.flushAutosave();
+    // la page blanche du démarrage, encore intacte, sert directement (pas de « Document2 » inutile)
+    if (!silent && tpl === 'blank' && this._pristine && !this.dirty && !(window.PdfEd && PdfEd.isOpen())) { Ed.focus(); return true; }
+    if (!silent && !(await this.confirmDiscard('nouveau'))) return false;
+    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
+    if (!silent && window.PdfEd && PdfEd.isOpen()) PdfEd.forceClose();
+    const author = await this.user();
     const t = TEMPLATES[tpl] || TEMPLATES.blank;
     this.docId = uid(); this.fileHandle = null; this.desktopPath = null; this.format = 'docx'; Ed.source = null;
     this.infoBar(null);
     $('#docTitle').value = tpl === 'blank' ? this.nextDocName() : t.name;
-    Ed.load({ html: t.html, props: { author: await this.user(), created: new Date().toISOString() } });
+    Ed.load({ html: t.html, props: { author, created: new Date().toISOString() } });
     this.afterOpen();
-    this.dirty = false;
+    this.dirty = false; this.savedLocally = false; this._pristine = tpl === 'blank';
     this.setSaveState('');
+    return true;
   },
   nextDocName() { this._n = (this._n || 0) + 1; return 'Document' + this._n; },
   afterOpen() {
@@ -135,8 +298,11 @@ const App = {
     this.navRefresh(); this.drawRuler(); Ribbon.refresh(); this.updateStatus();
   },
   async openStored(id, silent) {
+    if (id !== this.docId && !silent && !(await this.confirmDiscard('ouvrir'))) return false;
+    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
     const d = await Store.getDoc(id).catch(() => null);
     if (!d) return false;
+    this._pristine = false;
     this.docId = d.id; this.fileHandle = null; this.desktopPath = null; this.format = d.format || 'docx';
     Ed.source = d.source ? { zip: await JSZip.loadAsync(d.source), bytes: d.source } : null;
     this.macroBar();
@@ -160,14 +326,67 @@ const App = {
     }
     fi.click();
   },
-  async openFile(file, handle = null, desktopPath = null) {
-    this._launched = true;
+  /** Le fichier est-il un PDF ? (extension ou signature %PDF) */
+  async isPdf(file) {
+    if (/\.pdf$/i.test(file.name)) return true;
+    try { return (await file.slice(0, 5).text()).startsWith('%PDF'); } catch { return false; }
+  },
+  /** Ouverture d'un PDF : modifier le PDF (éditeur Plume PDF) ou le convertir en document texte */
+  openPdfPicker() {
+    const fi = $('#fileInput');
+    fi.accept = '.pdf,application/pdf';
+    this.fileInputCb = f => this.openFile(f, null, null, { pdfMode: 'edit' });
+    if (window.showOpenFilePicker && !window.plumeDesktop) {
+      showOpenFilePicker({ types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] })
+        .then(async ([h]) => this.openFile(await h.getFile(), h, null, { pdfMode: 'edit' })).catch(e => { if (e.name !== 'AbortError') fi.click(); });
+      return;
+    }
+    fi.click();
+  },
+  /** Ouvre un fichier ; renvoie true s'il a été ouvert */
+  async openFile(file, handle = null, desktopPath = null, opts = {}) {
+    if (this._opening) { toast('Ouverture déjà en cours…'); return false; }
+    this._opening = true;
+    try { return await this._openFile(file, handle, desktopPath, opts); }
+    finally { this._opening = false; }
+  },
+  async _openFile(file, handle, desktopPath, opts) {
+    if (await this.isPdf(file)) {
+      let mode = opts.pdfMode;
+      if (!mode) {
+        mode = await dialog({
+          title: 'Ouvrir le PDF', width: 560,
+          body: `<p style="line-height:1.55"><b>${htmlEsc(file.name)}</b></p><p style="line-height:1.55;color:var(--ui-fg-2)">Que voulez-vous faire ? <b>Modifier le PDF</b> garde la mise en page exacte : vous pouvez annoter, signer, remplir, masquer et corriger le texte. <b>Convertir en document texte</b> récupère seulement le texte pour le retravailler comme un document Plume.</p>`,
+          buttons: [{ label: 'Annuler', value: null }, { label: 'Convertir en document texte', value: 'convert' }, { label: 'Modifier le PDF', primary: true, value: 'edit' }]
+        });
+        if (!mode) return false;
+      }
+      if (mode === 'edit') {
+        // le document texte en cours reste derrière l'éditeur PDF : rien n'est perdu
+        if ($('#backstage').classList.contains('open')) Backstage.close();
+        return (await PdfEd.open(file, { handle, path: desktopPath })) !== false;
+      }
+    }
+    if (window.PdfEd && PdfEd.isOpen() && !(await PdfEd.requestClose())) return false;
+    if (!(await this.confirmDiscard('ouvrir'))) return false;
     if ($('#backstage').classList.contains('open')) Backstage.close();
     const base = file.name.replace(/\.[^.]+$/, '');
     try {
-      if (this.dirty) await this.flushAutosave();
       this.setSaveState('Ouverture…');
       const r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
+      if (r.pdfBytes) {
+        await PdfEditor.open(r.pdfBytes);
+        this.docId = uid(); this.format = 'pdf'; Ed.source = null;
+        this.fileHandle = handle; this.desktopPath = desktopPath;
+        $('#docTitle').value = base;
+        document.title = this.name() + ' — Plume PDF';
+        this.dirty = false; this.savedLocally = false;
+        this.setSaveState('PDF original');
+        this.infoBar({ icon: 'info', html: 'PDF affiché sans conversion. Les annotations conservent les pages originales. Modifier ou supprimer un texte aplatit uniquement sa page lors de l’export ; signatures numériques et éléments interactifs peuvent être affectés.' });
+        return true;
+      }
+      if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
+      this._pristine = false;
       Ed.source = r.source ? { zip: r.source, bytes: r.bytes || null } : null;
       this.docId = uid();
       this.format = r.format || 'docx';
@@ -179,19 +398,22 @@ const App = {
       const s = r.settings || {};
       Ed.load({
         html: r.html, header: r.header || '', footer: r.footer || '', page: r.page, props: r.props,
-        settings: { fontCss: s.fontCss, size: s.size, lineHeight: s.lineHeight, after: s.after, before: s.before, color: s.color, heading: '#0B5E4E', tableStyles: s.tableStyles || {}, normalDefs: s.normalDefs || TableStyles.PLUME_NORMAL_DEFS.slice() }
+        settings: { fontCss: s.fontCss, size: s.size, lineHeight: s.lineHeight, after: s.after, before: s.before, color: s.color, heading: '#2F5496', tableStyles: s.tableStyles || {}, normalDefs: s.normalDefs || TableStyles.PLUME_NORMAL_DEFS.slice() }
       });
       this.afterOpen();
-      this.dirty = false;
+      this.dirty = false; this.savedLocally = false;
+      this.setSaveState('');
       await this.flushAutosave(true);
       toast(`<b>${htmlEsc(file.name)}</b> ouvert`);
       // bandeau d'information permanent (macros, contenu partiel d'un ancien .doc…)
       if (!this.macroBar()) this.infoBar(r.partial ? { icon: 'info', html: r.notice } : null);
       if (r.notice && !r.partial) setTimeout(() => toast(r.notice, 7000), 2700);
+      return true;
     } catch (e) {
       console.error(e);
-      this.setSaveState('');
+      this.setSaveState(this.dirty ? 'Modifié' : '');
       dialog({ title: 'Impossible d’ouvrir le fichier', body: e.userMessage ? `<p style="line-height:1.55">${e.userMessage}</p>` : `<p>${htmlEsc(file.name)} n’a pas pu être lu.</p><p style="color:var(--ui-fg-2)">${htmlEsc(e.message || String(e))}</p>`, buttons: [{ label: 'OK', primary: true }] });
+      return false;
     }
   },
 
@@ -211,20 +433,81 @@ const App = {
     if (!info) { bar.hidden = true; bar.innerHTML = ''; return; }
     bar.innerHTML = '';
     bar.append(icon(info.icon || 'info'), el('span', { class: 'ib-text', html: info.html }), el('button', { class: 'ib-close', title: 'Fermer', onclick: () => this.infoBar(null) }, [icon('x')]));
+    if (info.action) bar.insertBefore(el('button', {
+      type: 'button', class: 'ib-action', onclick: info.action.run
+    }, info.action.label), bar.lastElementChild);
     bar.hidden = false;
+  },
+  async showMacros() {
+    const zip = Ed.source?.zip;
+    if (!zip || !this.hasMacros()) return;
+    const docId = this.docId;
+    const body = el('div');
+    try {
+      const project = zip.file(/(^|\/)vbaProject\.bin$/i)[0];
+      const bytes = await project.async('uint8array');
+      const stream = LegacyDoc.readCfb(bytes, new Set(['PROJECT'])).PROJECT;
+      if (!stream) throw new Error('Flux PROJECT absent.');
+      const projectText = new TextDecoder('windows-1252').decode(stream).split(/^\[/m)[0];
+      const modules = [...projectText.matchAll(/^(Module|Class|BaseClass|Document)=([^\r\n]+)/gm)];
+      if (modules.length) {
+        const types = { Module: 'Module', Class: 'Classe', BaseClass: 'Formulaire', Document: 'Objet Word' };
+        body.append(el('p', {}, 'Composants du projet VBA'), el('ul', {}, modules.map(([, type, name]) =>
+          el('li', {}, types[type] + ' · ' + name.split('/&H')[0]))));
+      } else body.append(el('p', {}, 'Le projet ne déclare aucun composant lisible.'));
+      try {
+        for (const module of VbaProject.readSources(bytes)) {
+          const code = module.source == null
+            ? el('p', {}, 'Source indisponible pour ce module.')
+            : el('pre', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto' }, module.source);
+          const procedures = module.procedures.length
+            ? el('p', {}, 'Procédures : ' + module.procedures.join(', ')) : null;
+          body.append(el('details', {}, [el('summary', {}, module.name), procedures, code]));
+        }
+      } catch {
+        body.append(el('p', {}, 'La source VBA de ce projet ne peut pas être lue dans Plume.'));
+      }
+    } catch (err) {
+      console.warn('Projet VBA illisible', err);
+      body.append(el('p', {}, 'La liste des composants VBA est indisponible pour ce fichier.'));
+    }
+    if (this.docId !== docId) return;
+    const bridge = window.plumeDesktop;
+    const wordAvailable = bridge?.platform === 'win32' && bridge.openInWord;
+    const filePath = this.desktopPath;
+    const canOpen = wordAvailable && /\.(docm|dotm)$/i.test(filePath || '') && !this.dirty;
+    body.append(el('p', {}, canOpen
+      ? 'Dans Word, Alt+F11 affiche le code VBA et Alt+F8 ouvre la liste des macros exécutables.'
+      : wordAvailable
+        ? 'Enregistrez le document sur le disque en .docm ou .dotm, puis rouvrez ce panneau.'
+        : 'Pour exécuter une macro, ouvrez le fichier dans Microsoft Word pour ordinateur.'));
+    const buttons = [{ label: 'Fermer', value: false }];
+    if (canOpen) buttons.push({ label: 'Ouvrir dans Word', value: true, primary: true });
+    const open = await dialog({ title: 'Macros VBA', body, buttons });
+    if (!open || this.docId !== docId || this.desktopPath !== filePath || this.dirty) return;
+    try {
+      await bridge.openInWord(filePath);
+    } catch (err) {
+      toast(htmlEsc(err.message || String(err)), 6500);
+    }
   },
   macroBar() {
     const on = this.hasMacros();
-    if (on) this.infoBar({ icon: 'lock', html: '<b>Macros</b> — Ce document contient des macros : elles sont conservées mais jamais exécutées. Enregistrez-le en <b>.docm</b> (ou <b>.dotm</b> pour un modèle) pour les garder.' });
+    if (on) this.infoBar({ icon: 'lock', html: '<b>Macros VBA</b> — Enregistrez en <b>.docm</b> ou <b>.dotm</b> pour conserver le projet.', action: { label: 'Consulter les macros', run: () => this.showMacros() } });
     else this.infoBar(null);
     return on;
   },
   /** Ctrl+S : même format que le fichier ouvert s'il est réinscriptible, sinon .docx */
   async save(asNew = false) {
-    const fmt = (!asNew && (Formats.SAVABLE.has(this.format) || (this.format === 'doc' && window.plumeDesktop))) ? this.format : 'docx';
+    const fmt = typeof PdfEditor !== 'undefined' && PdfEditor.active ? 'pdf' :
+      (!asNew && (Formats.SAVABLE.has(this.format) || (this.format === 'doc' && window.plumeDesktop))) ? this.format : 'docx';
     return this.saveAs(fmt, asNew);
   },
   async saveAs(fmt = 'docx', asNew = true) {
+    if (typeof PdfEditor !== 'undefined' && PdfEditor.active && fmt !== 'pdf') {
+      dialog({ title: 'Document PDF', body: '<p>Ce document PDF conserve sa structure originale. Seul l’enregistrement au format PDF est disponible dans ce mode.</p>', buttons: [{ label: 'OK', primary: true }] });
+      return;
+    }
     // macros : un .docx ou .dotx ne peut pas les contenir → avertissement et choix
     if ((fmt === 'docx' || fmt === 'dotx') && this.hasMacros()) {
       const keep = fmt === 'dotx' ? 'dotm' : 'docm';
@@ -241,9 +524,9 @@ const App = {
       this.setSaveState('Enregistrement…');
       if (fmt === 'pdf' && !(window.plumeDesktop && window.plumeDesktop.printToPdf)) this.setSaveState('Création du PDF…');
       // PDF vectoriel (application de bureau) : rendu d'impression ; PDF direct : pages affichées telles quelles
-      const vector = fmt === 'pdf' && window.plumeDesktop && window.plumeDesktop.printToPdf;
+      const vector = fmt === 'pdf' && !(typeof PdfEditor !== 'undefined' && PdfEditor.active) && window.plumeDesktop && window.plumeDesktop.printToPdf;
       if (vector) this.preparePrint();
-      const blob = await Formats.build(fmt, this.exportCtx());
+      const blob = typeof PdfEditor !== 'undefined' && PdfEditor.active ? await PdfEditor.exportPdf() : await Formats.build(fmt, this.exportCtx());
       if (vector) this.endPrint();
       const fname = this.fileName(fmt);
       if (this.desktopPath && window.plumeDesktop && !asNew) {
@@ -261,7 +544,7 @@ const App = {
           const w = await h.createWritable(); await w.write(blob); await w.close();
           if (Formats.SAVABLE.has(fmt)) { this.fileHandle = h; this.desktopPath = null; this.format = fmt; $('#docTitle').value = h.name.replace(/\.[^.]+$/, ''); }
         } catch (e) { if (e.name === 'AbortError') { this.setSaveState('Modifié'); return; } throw e; }
-      } else downloadBlob(blob, fname);
+      } else await downloadBlob(blob, fname);
       await this.flushAutosave(true);
       this.dirty = false;
       this.setSaveState('Enregistré');
@@ -277,6 +560,9 @@ const App = {
   autosave: debounce(function () { App.flushAutosave(); }, 1500),
   async flushAutosave(force) {
     if (!this.docId) return;
+    // En mode PDF, la source et ses modifications restent en mémoire : aucune
+    // copie de secours simplifiée susceptible de détruire la mise en page.
+    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) { this.savedLocally = false; return; }
     // mode confidentiel (par défaut) : rien n'est écrit sur l'appareil
     if (!this.keepLocal()) { this.savedLocally = false; return; }
     try {
@@ -336,6 +622,7 @@ const App = {
     Comments.highlight();
   },
   print() {
+    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) { window.print(); return; }
     if (Native.on) { dialog({ title: 'Imprimer', body: '<p style="line-height:1.55">Sur téléphone ou tablette, créez un <b>PDF</b> puis utilisez le bouton <b>Partager</b> pour l’envoyer à une imprimante ou à une autre application.</p>', buttons: [{ label: 'Créer le PDF', primary: true, onClick: () => { App.saveAs('pdf'); } }, { label: 'Fermer' }] }); return; }
     this.preparePrint();
     setTimeout(() => { window.print(); this.endPrint(); }, 50);
@@ -571,7 +858,7 @@ const App = {
     const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const render = () => {
       const q = norm(inp.value.trim());
-      items = Object.values(CMD).filter(c => c.icon && (!q || norm(c.label).includes(q))).slice(0, 12);
+      items = Object.values(CMD).filter(c => c.icon && !c.hidden && (!q || norm(c.label).includes(q))).slice(0, 12);
       res.innerHTML = '';
       items.forEach((c, i) => res.append(el('button', { class: i === sel ? 'sel' : '', onmousedown: e => e.preventDefault(), onclick: () => run(c) }, [icon(c.icon), c.label, c.kbd ? el('span', { class: 'kbd' }, [c.kbd]) : null])));
       res.classList.toggle('open', items.length > 0);
@@ -596,25 +883,36 @@ const App = {
       const inField = e.target.closest && e.target.closest('input,textarea,select') && !e.target.closest('#editor');
       const run = id => { e.preventDefault(); CMD[id].run(); };
       if (e.altKey && k === 'q') { e.preventDefault(); $('#cmdSearch').focus(); return; }
+      if (mod && !e.shiftKey && !e.altKey && k === 'q') { e.preventDefault(); this.requestQuit(); return; }
       if (e.key === 'F12') return run('saveAs');
       if (e.key === 'F11') return run('fullscreen');
       if (e.key === 'F7') return run('spell');
       if (mod && e.key === 'F1') { e.preventDefault(); document.body.classList.toggle('ribbon-collapsed'); return; }
       if (!mod) return;
+      // une fenêtre de dialogue est ouverte : ses champs gardent leurs raccourcis habituels
+      if (document.querySelector('.dlg-back')) return;
       if (k === 's') return run('save');
       if (k === 'o') return run('open');
-      if (k === 'n' && !e.shiftKey) return run('new');
+      if (k === 'n' && !e.shiftKey && !e.altKey) return run('new');
       if (k === 'p' && e.shiftKey) return run('exportPdf');
       if (k === 'p') return run('print');
       if (inField) return;
       if (k === 'z' && !e.shiftKey) return run('undo');
       if (k === 'y' || (k === 'z' && e.shiftKey)) return run('redo');
-      if (k === 'f' && !e.altKey) return run('find');
+      // variantes avec Maj / Alt d'abord : sinon Ctrl+Maj+E centrerait au lieu d'activer le suivi
+      if (e.altKey && k === 'f') return run('footnote');
+      if (e.altKey && k === 'm') return run('comment');
+      if (e.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) return run('style:h' + e.code.slice(-1));   // aussi en AZERTY
+      if (e.shiftKey && k === 'e') return run('track');
+      if (e.shiftKey && k === 'n') return run('style:p');
+      if (e.shiftKey && k === 'l') return run('bullets');
+      if (e.altKey) return;
+      if (k === 'f') return run('find');
       if (k === 'h') return run('replace');
       if (k === 'k') return run('link');
-      if (k === 'b') return run('bold');
-      if (k === 'i') return run('italic');
-      if (k === 'u') return run('underline');
+      if (k === 'b' && !e.shiftKey) return run('bold');
+      if (k === 'i' && !e.shiftKey) return run('italic');
+      if (k === 'u' && !e.shiftKey) return run('underline');
       if (k === 'e') return run('center');
       if (k === 'l') return run('left');
       if (k === 'r') return run('right');
@@ -626,12 +924,6 @@ const App = {
       if (e.key === '<' || (e.shiftKey && e.key === ',')) return run('shrink');
       if (e.key === '=' || e.key === '+') return run(e.shiftKey ? 'sup' : 'sub');
       if (e.key === '*') return run('marks');
-      if (e.altKey && k === 'f') return run('footnote');
-      if (e.altKey && k === 'm') return run('comment');
-      if (e.shiftKey && k === 'e') return run('track');
-      if (e.altKey && ['1', '2', '3'].includes(e.key)) return run('style:h' + e.key);
-      if (e.shiftKey && k === 'n') return run('style:p');
-      if (e.shiftKey && k === 'l') return run('bullets');
     });
   },
 

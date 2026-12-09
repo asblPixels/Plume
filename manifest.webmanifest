@@ -51,7 +51,7 @@
   ],
   "file_handlers": [
     {
-      "action": "./",
+      "action": "./?ouvrir=1",
       "accept": {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
           ".docx"
@@ -77,7 +77,7 @@
       "launch_type": "single-client"
     },
     {
-      "action": "./",
+      "action": "./?ouvrir=1",
       "accept": {
         "application/vnd.oasis.opendocument.text": [
           ".odt"
@@ -99,7 +99,7 @@
       "launch_type": "single-client"
     },
     {
-      "action": "./",
+      "action": "./?ouvrir=1",
       "accept": {
         "application/rtf": [
           ".rtf"

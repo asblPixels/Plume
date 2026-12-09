@@ -15,7 +15,7 @@ ManifestDPIAware true
   !define SEP "\"
 !endif
 !ifndef VERSION
-  !define VERSION "1.4.0"
+  !define VERSION "1.6.1"
 !endif
 !define APPNAME "Plume"
 !define COMPANY "Pixel's ASBL"
@@ -40,7 +40,12 @@ VIAddVersionKey "LegalCopyright" "© 2026 ${COMPANY}"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Bienvenue dans l'installation de Plume ${VERSION}"
+; Images de fêtes (bonnet sur le logo, ruban de version, neige)
+!define MUI_WELCOMEFINISHPAGE_BITMAP "noel-cote.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "noel-cote.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_BITMAP "noel-entete.bmp"
+!define MUI_WELCOMEPAGE_TITLE "Joyeuses fêtes ! Installation de Plume ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Plume est le traitement de texte libre de Pixel's ASBL. Il ouvre et enregistre les documents Word, OpenDocument, RTF et PDF.$\r$\n$\r$\nL'installation ne demande aucun droit administrateur.$\r$\n$\r$\nCliquez sur Suivant pour continuer."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Plume.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer Plume"

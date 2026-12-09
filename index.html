@@ -16,8 +16,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/plume.css">
+<link rel="stylesheet" href="css/pdf-editor.css">
+<link rel="stylesheet" href="css/accueil.css">
 </head>
 <body>
+<script src="js/splash.js"></script>
 
 <!-- Barre de titre : logo, accès rapide, nom du document, recherche de commandes -->
 <header id="titlebar">
@@ -34,6 +37,7 @@
     <div id="cmdResults" role="listbox"></div>
   </div>
   <button class="tb-btn" id="themeBtn" title="Thème clair / sombre"><span class="ic" data-icon="moon"></span></button>
+  <button class="tb-btn plume-quit-btn" id="quitBtn" type="button" title="Quitter Plume (Ctrl+Q)" aria-label="Quitter Plume"><span class="ic" data-icon="x"></span><span class="quit-label">Quitter</span></button>
 </header>
 
 <!-- Onglets + ruban (construits par js/ribbon.js) -->
@@ -103,13 +107,24 @@
 <script src="js/rtf.js"></script>
 <script src="js/markdown.js"></script>
 <script src="js/legacy.js"></script>
+<script src="js/vba.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="js/pdf-fidele.js"></script>
 <script src="js/formats.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/ribbon.js"></script>
 <script src="js/backstage.js"></script>
 <script src="js/tools.js"></script>
 <script src="js/ilots.js"></script>
+<script src="js/pdf-editor.js"></script>
+<script src="js/pdf-annots.js"></script>
+<script src="js/pdf-export.js"></script>
+<script src="js/pdf-forms.js"></script>
+<script src="js/pdf-ocr.js"></script>
+<script src="js/pdf-outils.js"></script>
+<script src="js/pdf-pages.js"></script>
 <script src="js/native.js"></script>
+<script src="js/infobulles.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
