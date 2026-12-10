@@ -3,11 +3,17 @@
 name: Compilation
 
 on:
+  schedule:
+    - cron: '0 6 1 * *'
   push:
     branches: [main, release/v1.4.1]
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      toutes_plateformes:
+        description: 'Construire aussi les éditions mensuelles'
+        type: boolean
+        default: false
       tag:
         description: 'Étiquette de la release où joindre les fichiers (ex. v1.5.1)'
         required: false
@@ -21,6 +27,7 @@ env:
 
 jobs:
   linux-base:
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: Linux (base pour Flatpak et Snap)
     runs-on: ubuntu-latest
     steps:
@@ -158,6 +165,7 @@ jobs:
         with: { name: windows, path: out/* }
 
   flatpak:
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: Flatpak
     needs: linux-base
     runs-on: ubuntu-latest
@@ -180,6 +188,7 @@ jobs:
         with: { name: flatpak, path: flatpak/Plume.flatpak, if-no-files-found: error }
 
   android:
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: Android (APK)
     runs-on: ubuntu-latest
     steps:
@@ -216,6 +225,7 @@ jobs:
         with: { name: android, path: out/*.apk }
 
   macos:
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: macOS (DMG)
     runs-on: macos-latest
     steps:
@@ -242,6 +252,7 @@ jobs:
         with: { name: macos, path: desktop/dist/*.dmg, if-no-files-found: error }
 
   ios:
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: iOS (IPA non signée)
     runs-on: macos-latest
     steps:
@@ -281,14 +292,14 @@ jobs:
   release:
     name: Publication dans la Release
     if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
-    needs: [linux-base, windows, flatpak, android, ios, macos]
+    needs: [windows]
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
-        with: { path: dist, merge-multiple: true }
+        with: { name: windows, path: dist }
       - name: Contrôler et publier les téléchargements
         env:
           GH_TOKEN: ${{ github.token }}
@@ -297,9 +308,7 @@ jobs:
           VERSION=$(node -p "require('./desktop/package.json').version")
           TAG="${{ inputs.tag }}"; [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
           case "v$VERSION" in "$TAG"|"$TAG".*) ;; *) echo "Étiquette $TAG ≠ v$VERSION"; exit 1;; esac   # v2.0 accepté pour 2.0.0
-          rm -f dist/plume-linux-x64.tar.gz
-          test "$(find dist -maxdepth 1 -name '*.dmg' | wc -l)" -eq 2
-          for extension in exe zip AppImage deb rpm snap flatpak apk ipa dmg; do
+          for extension in exe zip; do
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
           done
           (cd dist && sha256sum * > SHA256SUMS.txt)

@@ -643,6 +643,11 @@
    "sha256": "0068ded3fc157ebc0cf5682225840ec9956aee799b2c94b78a1130a89484eb48"
   },
   {
+   "path": "docs/notes-de-version/v4.0.0.md",
+   "size": 706,
+   "sha256": "ed4d48cfdddf42b67c814a8f9ba23f94dde16229ddac3d760630648b7dc18872"
+  },
+  {
    "path": "docs/pdf-api.md",
    "size": 13711,
    "sha256": "263ddd432fc7abe2058cc59cf8e94a1883bb68f9973c941e0cfecf59fc0ec1fd"
