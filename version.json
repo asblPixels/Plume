@@ -1,6 +1,6 @@
 {
  "app": "Plume",
- "version": "4.0.1",
+ "version": "4.0.2",
  "files": [
   {
    "path": "index.html",
@@ -35,7 +35,7 @@
   {
    "path": "js/app.js",
    "size": 76633,
-   "sha256": "1cdb7b62834e427091d908a879ed83d20b9a14f535e75e6bc8673beb3c7c7d1e"
+   "sha256": "2a97a3f991e10ba2022c0f8581e993dee8ea56d30c50e1369616b986bf9f0263"
   },
   {
    "path": "js/backstage.js",
@@ -139,8 +139,8 @@
   },
   {
    "path": "js/pdf-pages.js",
-   "size": 67629,
-   "sha256": "75c6731ced52c93d9f2ffcc666c2f0ea57457ebe144ba79c0951b220d3f50c7a"
+   "size": 72911,
+   "sha256": "1c481b0fbbf7ff25c749f503e9f0b4bc49f085e5c53cf7e90b4984ffc3cd9235"
   },
   {
    "path": "js/ribbon.js",
@@ -656,6 +656,11 @@
    "path": "docs/notes-de-version/v4.0.1.md",
    "size": 654,
    "sha256": "55d2f41b9e83134bfd65fcf290ba636e21bdabcbf9df75d999bb26923270b2bd"
+  },
+  {
+   "path": "docs/notes-de-version/v4.0.2.md",
+   "size": 1695,
+   "sha256": "292f7a3b557ad984902e9fbbdd5b1e05edbf33ceeeeb75fa3e1bdb881cbeb293"
   },
   {
    "path": "docs/pdf-api.md",
