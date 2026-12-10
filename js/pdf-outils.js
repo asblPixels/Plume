@@ -315,26 +315,44 @@
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Chargement impossible : ' + src)); document.head.append(s); });
   async function cmdOcr() {
     const n = S.pages.length, pages = pageInput(S.pages.length > 1 ? 'toutes' : '1'), lang = sel([['fra+eng', 'Français + anglais'], ['fra', 'Français'], ['eng', 'Anglais']], 'fra+eng');
+    const resolution = sel([['150', 'Rapide · 150 ppp'], ['200', 'Équilibré · 200 ppp'], ['300', 'Détaillé · 300 ppp']], '200');
+    const ignorerTexte = chk('Ignorer les pages qui contiennent déjà du texte');
     const body = el('div', {}, [
       note('Rend un PDF <b>scanné</b> recherchable et sélectionnable : le texte reconnu est ajouté en couche <b>invisible</b>, alignée sur chaque mot. L’image d’origine n’est pas modifiée. La reconnaissance se fait <b>sur votre appareil</b>, sans envoi.'),
-      fld('Pages', pages, `1 à ${n}`), fld('Langue du document', lang)]);
+      fld('Pages', pages, `1 à ${n}`), fld('Langue du document', lang), fld('Résolution', resolution, 'La résolution est ajustée sur les pages très grandes pour préserver la mémoire.'), ignorerTexte.row]);
     let idx;
     if (!(await ask('Reconnaissance de texte (OCR)', body, 'Lancer l’OCR', 520, () => { try { idx = parsePages(pages.value, n); } catch (e) { P.toast(esc(e.message), 4000); return false; } }))) return;
+    const documentOcr = S.doc;
     const pr = progress('Reconnaissance du texte…');
     try {
       if (!window.Tesseract) await loadScript('vendor/tesseract/tesseract.min.js');
       if (!window.PdfOcr) await loadScript('js/pdf-ocr.js');
       const results = [];
+      let ignorees = 0;
       for (let k = 0; k < idx.length; k++) {
         if (pr.cancelled) break;
-        const i = idx[k], sc = 200 / 72;
+        if (S.doc !== documentOcr) throw new Error('Le document a changé pendant la reconnaissance.');
+        const i = idx[k], pageOcr = S.pages[i];
+        if (ignorerTexte.i.checked) {
+          const texte = await pageOcr.pdf.getTextContent();
+          if (texte.items.some(item => item.str && item.str.trim())) { ignorees++; continue; }
+        }
+        const surface = Math.max(1, pageOcr.w * pageOcr.h);
+        const sc = Math.min(Number(resolution.value) / 72, Math.sqrt(16000000 / surface));
         pr.set(k / idx.length, `Page ${i + 1} (${k + 1} sur ${idx.length})…`);
         const cv = await P.renderPageToCanvas(i, sc, { unrotated: true, background: '#fff' });
-        const r = await PdfOcr.recognize(cv, { lang: lang.value, onProgress: p => pr.set((k + p) / idx.length) });
+        let r;
+        try {
+          r = await PdfOcr.recognize(cv, { lang: lang.value, onProgress: p => pr.set((k + p) / idx.length) });
+        } finally {
+          cv.width = 0; cv.height = 0;
+        }
         results.push({ i, k: sc, words: r.words.filter(w => w.text && w.text.trim() && w.conf > 10) });
         if (pr.cancelled) break;
       }
       if (pr.cancelled) { P.toast('OCR annulé : le fichier n’a pas été modifié.', 4000); return; }
+      if (S.doc !== documentOcr) throw new Error('Le document a changé pendant la reconnaissance.');
+      if (!results.length) { ok('Aucune page à reconnaître : les pages sélectionnées contiennent déjà du texte.'); return; }
       pr.set(1, 'Écriture de la couche de texte…');
       let total = 0;
       await P.exec('OCR', async doc => {
@@ -353,7 +371,7 @@
           }
         }
       });
-      ok(`OCR terminé : ${total} mot(s) reconnu(s) sur ${results.length} page(s). Le texte est maintenant recherchable (Ctrl+F).`);
+      ok(`OCR terminé : ${total} mot(s) reconnu(s) sur ${results.length} page(s), ${ignorees} page(s) déjà textuelle(s) ignorée(s). Le texte est maintenant recherchable (Ctrl+F).`);
     } catch (e) { fail(e, 'OCR impossible'); } finally { pr.close(); }
   }
 
@@ -863,6 +881,21 @@
      Enregistrement des commandes
      ===================================================================== */
   const C = (id, label, ic, group, run, o = {}) => P.registerCommand({ id, label, icon: ic, tab: 'tools', group, run: () => !run ? null : Promise.resolve(run()).catch(e => fail(e, label)), enabled: ready, ...o });
+  async function cmdQpdf() {
+    const moteur = window.plumeDesktop && window.plumeDesktop.qpdf;
+    if (!moteur || !await moteur.available()) {
+      P.toast('qpdf est requis dans l’application de bureau. Installez qpdf puis relancez Plume.', 6000);
+      return;
+    }
+    P.busy(true, 'Vérification du PDF avec qpdf…');
+    try {
+      const resultat = await moteur.check(await P.buildBytes());
+      await ask('Contrôle qpdf', el('pre', { style: 'white-space:pre-wrap;max-height:400px;overflow:auto' },
+        [resultat.rapport]), 'Fermer', 640);
+    } catch (e) { fail(e, 'Contrôle qpdf impossible'); }
+    finally { P.busy(false); }
+  }
+  C('po.qpdf', 'Vérifier la structure du PDF', 'po-shield', 'Document', cmdQpdf, { short: 'Vérifier PDF', order: 4 });
   C('po.ocr', 'OCR (texte invisible)', 'po-scan', 'Reconnaissance', cmdOcr, { short: 'OCR', order: 0 });
   C('po.speak', 'Lire à voix haute', 'volume-2', 'Reconnaissance', cmdSpeak, { short: 'Lire', order: 1, enabled: () => S.open, active: () => speaking });
   C('po.read', 'Mode lecture', 'sun', 'Affichage', null, { short: 'Lecture', order: 0, enabled: () => S.open, active: () => readMode !== 'normal', menu: () => [{ label: 'Normal', checked: readMode === 'normal', run: () => setRead('normal') }, { label: 'Sombre', icon: 'moon', checked: readMode === 'dark', run: () => setRead('dark') }, { label: 'Sépia', icon: 'sun', checked: readMode === 'sepia', run: () => setRead('sepia') }] });

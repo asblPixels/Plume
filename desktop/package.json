@@ -24,6 +24,7 @@
     },
     "files": [
       "main.js",
+      "qpdf.js",
       "preload.js",
       "app/**/*"
     ],

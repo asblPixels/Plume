@@ -3,7 +3,8 @@
 (function (global) {
   'use strict';
   var BASE = 'vendor/tesseract/';
-  var workers = {};   // une instance réutilisée par combinaison de langues
+  var workers = {};
+  var queue = Promise.resolve();   // une instance réutilisée par combinaison de langues
 
   function url(p) { return new URL(BASE + p, document.baseURI).href; }
 
@@ -25,12 +26,19 @@
     return w.promise;
   }
 
-  async function recognize(canvas, opts) {
+  async function recognizeNow(canvas, opts) {
     opts = opts || {};
     if (!global.Tesseract) throw new Error('Tesseract.js non chargé (vendor/tesseract/tesseract.min.js)');
     var lang = opts.lang || 'fra+eng';
+    if (!/^(fra|eng)(\+(fra|eng))?$/.test(lang)) throw new Error('Langue OCR indisponible : choisissez français, anglais ou les deux.');
+    if (!canvas || !canvas.width || !canvas.height) throw new Error('La page OCR est vide.');
     var worker = await getWorker(lang, opts.onProgress);
-    var res = await worker.recognize(canvas, {}, { text: true, blocks: true });
+    var res;
+    try {
+      res = await worker.recognize(canvas, {}, { text: true, blocks: true });
+    } finally {
+      if (workers[lang]) workers[lang].progress = null;
+    }
     var d = res.data, words = [];
     (d.words || []).forEach(push);
     if (!words.length && d.blocks) d.blocks.forEach(function (b) {
@@ -43,10 +51,24 @@
     return { text: d.text || '', words: words };
   }
 
-  async function terminate() {
+  function enqueue(action) {
+    var result = queue.then(action);
+    queue = result.catch(function () {});
+    return result;
+  }
+
+  function recognize(canvas, opts) {
+    return enqueue(function () { return recognizeNow(canvas, opts); });
+  }
+
+  async function terminateNow() {
     var ks = Object.keys(workers);
-    for (var i = 0; i < ks.length; i++) { try { (await workers[ks[i]].promise).terminate(); } catch (e) {} }
+    for (var i = 0; i < ks.length; i++) { try { await (await workers[ks[i]].promise).terminate(); } catch (e) {} }
     workers = {};
+  }
+
+  function terminate() {
+    return enqueue(terminateNow);
   }
 
   global.PdfOcr = { recognize: recognize, terminate: terminate };

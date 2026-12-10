@@ -3,6 +3,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plumeDesktop', {
   platform: process.platform,
+  qpdf: {
+    available: () => ipcRenderer.invoke('plume:qpdf-available'),
+    check: data => ipcRenderer.invoke('plume:qpdf-check', data)
+  },
   onOpenFile: cb => ipcRenderer.on('plume:open-file', (e, f) => cb(f)),
   takeLaunchFiles: () => ipcRenderer.invoke('plume:launch-files'),
   onQuitRequested: cb => ipcRenderer.on('plume:quit-requested', () => cb()),

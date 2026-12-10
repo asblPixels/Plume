@@ -1141,6 +1141,12 @@ html[data-theme="dark"] .pl-tip kbd { color: #9CCBFF; background: #1B2B40; borde
 /* « Quitter » masqué là où Plume ne peut pas fermer sa fenêtre (onglet de navigateur, iPhone) */
 html.no-quit .plume-quit-btn, html.no-quit #quitBtn { display: none !important; }
 
-/* Christmas mode (1er décembre – 6 janvier) : guirlande aux couleurs de Plume sous la barre de titre */
-html.noel #titlebar { box-shadow: inset 0 -3px 0 0 transparent; border-bottom: 3px solid transparent;
-  border-image: repeating-linear-gradient(90deg, #26EFC5 0 18px, #E5383B 18px 36px, #F5C542 36px 54px, #2BB673 54px 72px) 1; }
+
+/* Le mode de lecture sombre ne modifie pas la feuille exportée. */
+html.page-dark body.pdf-export .page-card { background: #fff; }
+html.page-dark body.pdf-export #editor { color: #000; }
+html.page-dark body.pdf-export .hf { color: #444; }
+@media print {
+  html.page-dark #editor { color: #000; }
+  html.page-dark .hf { color: #444; }
+}

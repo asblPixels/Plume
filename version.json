@@ -29,8 +29,8 @@
   },
   {
    "path": "css/plume.css",
-   "size": 76375,
-   "sha256": "86f635e7396e0fcee3b169aec88f290fcfce2e8bd6feb4ca2255da2fe20d6d75"
+   "size": 76377,
+   "sha256": "5877ca970428a74f1bb3df0271e0fb895aff9dd43d5fed1c3e342872cf9c081d"
   },
   {
    "path": "js/app.js",
@@ -109,8 +109,8 @@
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 55904,
-   "sha256": "a630d662f98c676c823a7d580821523a853cc881c56b0fb88f9ebbb92917f996"
+   "size": 56205,
+   "sha256": "7f4272a1f020f9963c6c59ced9c3d64bed9f848bcb0a5ab60f7e816321edd05f"
   },
   {
    "path": "js/pdf-export.js",
@@ -129,13 +129,13 @@
   },
   {
    "path": "js/pdf-ocr.js",
-   "size": 2238,
-   "sha256": "20e6a93651ff80176ddc38e171dcfb0c7849bb34836c24673fd91507e1bff5fa"
+   "size": 2924,
+   "sha256": "78465a2723ff7867dcf5c84af850e85e1c2e8573590827c6ca14f74d4afb7819"
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 79465,
-   "sha256": "6b8b3c3465b0a87457ce7e9c39fca088f26273ec60b13d5f93554b449de881bf"
+   "size": 81494,
+   "sha256": "b939b2a634944472c7f673b7421c6cb8b4737fd51a2c2f25e4ab5f1833f5b77c"
   },
   {
    "path": "js/pdf-pages.js",
