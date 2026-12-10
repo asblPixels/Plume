@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 4
+# Plume 5
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -30,10 +30,25 @@ Plume permet de rédiger un courrier, préparer un cours, reprendre un document 
 | Installer Plume sur Windows | Téléchargez l’installeur EXE depuis les [publications officielles](https://github.com/asblPixels/Plume/releases/latest). |
 | Créer un document | À l’accueil, choisissez **Document vierge**, puis utilisez le ruban pour rédiger et mettre en page. |
 | Modifier un document existant | Choisissez **Ouvrir un fichier**, sélectionnez votre document et enregistrez une copie après modification. |
+| Numériser un document | Choisissez **Scanner un document** : photo au smartphone, webcam ou import, puis recadrage et création du PDF. |
 | Travailler sur un PDF | Ouvrez le fichier, puis choisissez **Modifier le PDF**. Sélectionnez les outils d’annotation, de pages, de formulaires ou d’OCR. |
 | Enregistrer votre travail | Utilisez **Ctrl + S** ou le menu Fichier. Choisissez le format de sortie, puis vérifiez le fichier exporté. |
 
 Le **menu Aide** donne accès au guide intégré. Conservez votre original lors des conversions ou des modifications sensibles.
+
+## Scanner un document avec votre téléphone ou votre PC
+
+<img src="docs/captures/scanner-document.png" width="900" alt="Scanner Plume 5 : pages photographiées, aperçu, recadrage, rotations et création du PDF">
+
+1. Depuis l’accueil, choisissez **Scanner un document**.
+2. **Photo au smartphone** utilise l’appareil photo proposé par le système. Sur PC, utilisez **Activer la caméra / webcam**, ou **Importer des photos**.
+3. Recadrez chaque page, tournez-la de **90° horaire ou antihoraire**, ajustez les niveaux de gris ou le noir et blanc, et organisez les pages. **Annuler / Rétablir** et **Photo originale** permettent de revenir sur les retouches.
+4. Nommez le document et choisissez **Créer le PDF**.
+5. Ouvrez-le pour le **modifier dans Plume**, lancer la **reconnaissance du texte**, le **télécharger** ou le **partager** avec les applications de votre appareil.
+
+Le partage dépend du navigateur et du système. S’il n’est pas disponible, téléchargez le PDF et joignez-le à votre message. Plume ne transfère pas automatiquement les documents entre un téléphone et un ordinateur. Les photos sont traitées localement ; aucun serveur Plume ne les reçoit.
+
+[Guide du scanner et limites](docs/scanner-v5.md)
 
 ## Rédiger et mettre en page
 
@@ -151,8 +166,11 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
-## Nouveautés de Plume 4
+## Nouveautés de Plume 5
 
+- **Scanner documentaire local** : photos, webcam, cadrage, retouches annulables, PDF, accès OCR et partage système.
+- **Rotation PDF et déplacement des pages** : commandes horaire/antihoraire, portrait/paysage, souris, clavier et tactile.
+- **Installeur Windows actualisé** : nouvelle plume, texte français en UTF-8 et version non incrustée dans les images.
 - Priorité de publication à **Online et Windows** ; cycle mensuel pour les autres distributions.
 - OCR local fiabilisé : traitement séquentiel, résolution réglable et détection des pages déjà textuelles.
 - Protections mémoire pour les grandes pages et contrôles lors du changement de document.
@@ -162,7 +180,7 @@ Consultez les [mentions légales et informations de confidentialité](docs/menti
 
 La validation manuelle Word et LibreOffice reste à effectuer pour les évolutions concernées. Ces nouveautés ne constituent pas une certification générale de compatibilité.
 
-[Notes de Plume 4.0.2](docs/notes-de-version/v4.0.2.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 5.0.0](docs/notes-de-version/v5.0.0.md) · [Historique des versions](docs/notes-de-version)
 
 ## Aide, documentation et qualité
 

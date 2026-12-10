@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "4.0.2",
+ "version": "5.0.0",
  "files": [
   {
    "path": "index.html",
-   "size": 6754,
-   "sha256": "061bfc1f83b61f84bbb1981492822243adfb306e83d290d8a5bea3ce93a3d019"
+   "size": 6907,
+   "sha256": "2dc7ece65aa6ce3614a4fc5954e9ad746eb25163ab5d07a75d9c02a5b9441b61"
   },
   {
    "path": "manifest.webmanifest",
@@ -16,6 +16,11 @@
    "path": "css/accueil.css",
    "size": 23822,
    "sha256": "cfc786ac08ea4fdb3010467e8f119d10501d664003a626c02e5363380849d93f"
+  },
+  {
+   "path": "css/document-scanner.css",
+   "size": 3711,
+   "sha256": "8a1f868d99073394cca3290a3a203e59da274e842d7f5de14d532ab5be7bcc22"
   },
   {
    "path": "css/fonts.css",
@@ -34,13 +39,18 @@
   },
   {
    "path": "js/app.js",
-   "size": 76633,
-   "sha256": "2a97a3f991e10ba2022c0f8581e993dee8ea56d30c50e1369616b986bf9f0263"
+   "size": 76770,
+   "sha256": "581dc62b23eb393a1227b2fd708984ba24d498d6b390e8e3d2361fbbefb4c363"
   },
   {
    "path": "js/backstage.js",
-   "size": 34122,
-   "sha256": "a61979d476aaa35a7ee2f2a3c53366a9436d17b4437ad8f47551be8d47059b4a"
+   "size": 34534,
+   "sha256": "b6eeb7653a4735a24c4257bc78743c5980a1d738ea0d73eb474cd3ccb6f0b2db"
+  },
+  {
+   "path": "js/document-scanner.js",
+   "size": 20895,
+   "sha256": "245be81b67abe6ba6c0f2f72056dbadd63ffa0be993aec97fb738a6b326c36e9"
   },
   {
    "path": "js/docx-export.js",
@@ -94,8 +104,8 @@
   },
   {
    "path": "js/native.js",
-   "size": 7830,
-   "sha256": "eabeb771a74706a460e48cebc9b8ddb556b9f6619c3a33edd4af7c507be6121a"
+   "size": 7934,
+   "sha256": "8e2ed3cd8147e0ffd36e6c13205e2baf2685846082e936ea2f6250db67eee2f8"
   },
   {
    "path": "js/odt.js",
@@ -154,8 +164,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 5195,
-   "sha256": "dec40c13c8f23baf6c8a61554b207ba0db5a7c9debc818c6db88c40753dd265d"
+   "size": 5411,
+   "sha256": "747154f20c0e44c896493b4b06d30e55cb2a7987e6603b424108ba6af9dd7ca3"
   },
   {
    "path": "js/table-styles.js",
@@ -583,6 +593,11 @@
    "sha256": "9a31ade7bfc28adfe34360b44943ade177a41c26f0c8a939b53ff408fe5337a9"
   },
   {
+   "path": "docs/captures/scanner-document.png",
+   "size": 99373,
+   "sha256": "c3fd5307b54c216820f8b30470b8b9c55c4832e790697f6a4a9a0be96eca7acc"
+  },
+  {
    "path": "docs/compatibilite-word.md",
    "size": 6295,
    "sha256": "2cfb333dd78a6c6991e47124f9076f61e22e04f55812ce7007c3942b4496d644"
@@ -599,8 +614,8 @@
   },
   {
    "path": "docs/mentions-legales.html",
-   "size": 3891,
-   "sha256": "d67aef16db3ead266d8c2c9881a2964dcf9c08b161aab6d26d0bfbfb9ae861d2"
+   "size": 4456,
+   "sha256": "ae53103948365100b5f2fb76be9801111167f858daf53a80fd0b154597b334a4"
   },
   {
    "path": "docs/noel.png",
@@ -663,6 +678,11 @@
    "sha256": "292f7a3b557ad984902e9fbbdd5b1e05edbf33ceeeeb75fa3e1bdb881cbeb293"
   },
   {
+   "path": "docs/notes-de-version/v5.0.0.md",
+   "size": 2546,
+   "sha256": "b74a981c07f92e8110eaec1d2009b875243084bc06f87b827ac1e19b09403a75"
+  },
+  {
    "path": "docs/pdf-api.md",
    "size": 13711,
    "sha256": "263ddd432fc7abe2058cc59cf8e94a1883bb68f9973c941e0cfecf59fc0ec1fd"
@@ -671,6 +691,11 @@
    "path": "docs/pdf-fidelite.md",
    "size": 2631,
    "sha256": "bc3fb5c5e4c4d7bfec9b285057c0f959953d23ce143046f1e78b649cc80c4fbe"
+  },
+  {
+   "path": "docs/scanner-v5.md",
+   "size": 2832,
+   "sha256": "e6733f545877f1c9afeb111e8a2b2f39b5aacdf62d08ad59c42ccf8e79aa6346"
   },
   {
    "path": "docs/signature-windows.md",

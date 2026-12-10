@@ -11,6 +11,8 @@
   try { vu = sessionStorage.getItem('plume-splash') === '1'; sessionStorage.setItem('plume-splash', '1'); } catch (e) {}
   if (vu || !window.requestAnimationFrame || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+  const release = document.querySelector('meta[name=application-version]')?.content || '';
+  const versionLabel = /^\d+\.\d+\.\d+$/.test(release) ? 'V ' + release : 'Chargement…';
   const TEAL = '#26EFC5';
   const logo = '<img src="icons/favicon.svg" class="ps-logo" alt="" aria-hidden="true">';
   const css = '#plumeSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;cursor:pointer;overflow:hidden;'
@@ -34,13 +36,13 @@
   document.body.insertAdjacentHTML('beforeend', '<div id="plumeSplash" aria-hidden="true"><style>' + css + '</style><canvas></canvas>'
     + '<div class="ps-centre"><div class="ps-boite">' + logo + '</div>'
     + '<div class="ps-nom">Plume</div>'
-    + '<div class="ps-ruban" id="psVersion">Plume 4</div>'
+    + '<div class="ps-ruban" id="psVersion">' + versionLabel + '</div>'
     + '<div class="ps-sous">' + (NOEL ? 'Joyeuses fêtes · ' : '') + '<b>Écrire, modifier, signer</b> — Word et PDF, gratuitement</div></div></div>');
   const el = document.getElementById('plumeSplash'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
   // Version réelle lue dans version.json (V majeure.mineure)
   fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
-    const m = /^(\d+)\.(\d+)/.exec(v.version || ''); const r = document.getElementById('psVersion');
-    if (m && r) r.textContent = 'V ' + m[1] + '.' + m[2];
+    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v.version || ''); const r = document.getElementById('psVersion');
+    if (m && r) r.textContent = 'V ' + m[1] + '.' + m[2] + '.' + m[3];
   }).catch(() => {});
 
   // Particules légères ; aucun décor ne recouvre le logo.

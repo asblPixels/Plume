@@ -125,6 +125,7 @@ const Native = {
     const d = $$('.dlg-back').pop(); if (d) { d.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return; }
     if (Menus.el) { Menus.close(); return; }
     if ($('#cmdResults.open')) { $('#cmdSearch').blur(); return; }
+    if (window.DocumentScanner && DocumentScanner.isOpen()) { DocumentScanner.requestClose(); return; }
     if ($('#backstage.open')) { Backstage.close(); return; }
     if (window.PdfEd && PdfEd.isOpen()) { PdfEd.requestClose(); return; }
     if (document.body.classList.contains('reading')) { App.setReading(false); return; }

@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '4.0.2',
+  VERSION: '5.0.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -73,7 +73,7 @@ const App = {
     window.addEventListener('beforeunload', e => {
       if (this._quitAllowed) return;
       const pdfDirty = window.PdfEd && PdfEd.isDirty();
-      const dirty = pdfDirty || (this.dirty && !(this.savedLocally && this.keepLocal()));
+      const dirty = (window.DocumentScanner && DocumentScanner.hasUnsaved()) || pdfDirty || (this.dirty && !(this.savedLocally && this.keepLocal()));
       if (!dirty) return;
       e.preventDefault(); e.returnValue = '';
       // ancienne application de bureau (sans fermeture pilotée) : la fenêtre refuse de se fermer
@@ -254,6 +254,7 @@ const App = {
     if (this._closing || !this.canQuit()) return;
     this._closing = true;
     try {
+      if (window.DocumentScanner && !DocumentScanner.requestClose()) return;
       if (!(await this.confirmDiscard('quitter'))) return;
       this._quitAllowed = true;
       const desk = window.plumeDesktop;

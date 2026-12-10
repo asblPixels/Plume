@@ -13,6 +13,11 @@ function setVersion(version, root = path.join(__dirname, '..')) {
   pkg.version = version; lock.version = version; lock.packages[''].version = version;
   fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + '\n');
   fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
+  const indexPath=path.join(root,'index.html');
+  if (fs.existsSync(indexPath)) {
+    const html=fs.readFileSync(indexPath,'utf8');
+    fs.writeFileSync(indexPath,html.replace(/(<meta name="application-version" content=")[^"]+(">)/,(_,before,after)=>before+version+after));
+  }
   fs.writeFileSync(appPath, app.replace(/VERSION:\s*'[^']+'/, `VERSION: '${version}'`));
 }
 module.exports = setVersion;
