@@ -25,7 +25,7 @@ Le nom **Plume**, le logotype (P turquoise #26EFC5 + « lume », police Outfit),
 
 ## Outils de compilation et de test (non distribués dans l'application)
 
-Electron et electron-builder (MIT), Capacitor (MIT), NSIS (zlib/libpng), Flatpak et Snapcraft, Playwright (Apache 2.0), LibreOffice (MPL 2.0), qpdf, Poppler (pdfinfo, pdftotext), pypdf, python-docx, reportlab.
+Electron (MIT) et Chromium sont distribués avec l’application de bureau. Les avis de leurs dépendances doivent accompagner le paquet. Electron-builder (MIT), Capacitor (MIT), NSIS (zlib/libpng), Flatpak et Snapcraft, Playwright (Apache 2.0), LibreOffice (MPL 2.0), qpdf, Poppler (pdfinfo, pdftotext), pypdf, python-docx, reportlab.
 
 ## Normes et spécifications consultées
 
@@ -34,3 +34,8 @@ ECMA-376 / ISO/IEC 29500 (Office Open XML), OASIS ODF 1.3 / ISO/IEC 26300 (OpenD
 ## Remerciements
 
 Les travaux d'amélioration graphique, de code et d'outils PDF de Plume n'auraient pas vu le jour sans la participation de **M. Stéphane Quain**, Administrateur Délégué de Pixel's ASBL.
+
+
+## Contrôle PDF externe
+
+Le contrôle qpdf de l’application de bureau utilise un exécutable installé sur le poste ou fourni dans les ressources du paquet. Les versions modernes de qpdf sont sous Apache 2.0. Les composants LibreOffice, Poppler, veraPDF et Ghostscript envisagés pour l’installation personnalisée ne sont pas encore distribués ni intégrés par ce changement. Leurs licences et obligations devront être vérifiées sur les versions effectivement retenues.
