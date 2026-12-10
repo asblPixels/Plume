@@ -24,6 +24,7 @@
     },
     "files": [
       "main.js",
+      "release-update.js",
       "qpdf.js",
       "preload.js",
       "app/**/*"
@@ -193,8 +194,8 @@
     }
   },
   "devDependencies": {
-    "electron": "^45.3.3",
-    "electron-builder": "^26.0.0"
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0"
   },
   "repository": {
     "type": "git",
