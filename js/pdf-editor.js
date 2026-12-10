@@ -341,6 +341,10 @@ const PdfEd = (() => {
   api.renderPageToCanvas = async (i, sc = 1, opts = {}) => {
     const p = S.pages[i]; if (!p) throw new Error('Page inconnue');
     const vp = p.pdf.getViewport({ scale: sc, rotation: opts.unrotated ? 0 : p.rotate });
+    if (!Number.isFinite(vp.width) || !Number.isFinite(vp.height) || vp.width <= 0 || vp.height <= 0
+        || vp.width > 32767 || vp.height > 32767 || vp.width * vp.height > 64000000) {
+      throw new Error('La page est trop grande pour ce niveau de résolution. Réduisez la résolution.');
+    }
     const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
     await p.pdf.render({ canvasContext: cv.getContext('2d'), viewport: vp, background: opts.background || '#ffffff' }).promise;
     return cv;

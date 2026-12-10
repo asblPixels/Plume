@@ -13,6 +13,9 @@ const os = require('os');
 const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 
+const qpdfBinary = path.join(process.resourcesPath, 'qpdf', process.platform === 'win32' ? 'qpdf.exe' : 'qpdf');
+require('./qpdf').register(ipcMain, fs.existsSync(qpdfBinary) ? qpdfBinary : 'qpdf');
+
 const BUNDLED_DIR = path.join(__dirname, 'app');
 
 /* ---------- Mises à jour automatiques de l'application ----------
