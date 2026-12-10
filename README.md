@@ -4,9 +4,9 @@
 
 <img src="icons/icon-512.png" width="160" alt="Logo Plume">
 
-# 🪶 Plume
+# Plume
 
-### Écrivez, modifiez, signez — Word et PDF, sans abonnement.
+### Vos documents et vos PDF, dans un même espace.
 
 **Le traitement de texte et l'éditeur PDF gratuits de Pixel's ASBL — dans le navigateur, sur ordinateur, sur téléphone**
 
@@ -37,24 +37,34 @@
 
 ## 📖 À propos
 
-**Plume** est un traitement de texte gratuit, à l'interface familière (ruban, onglets, styles), qui ouvre et enregistre les documents **Word (.docx)**, OpenDocument, RTF et **PDF**. Il fonctionne **sans compte, sans abonnement et sans publicité**, dans un navigateur comme en application installée, y compris **hors ligne**.
+**Plume réunit la rédaction et le travail sur les PDF dans une même application.** Préparez un courrier, mettez en page un document scolaire, remplissez un formulaire, annotez un PDF ou rendez un scan recherchable avec l’OCR local.
 
-> **Origine** : Plume est créé et maintenu par **[Pixel's ASBL](https://github.com/asblPixels)** (Boussu, Belgique), dans le cadre de son initiative logicielle de proximité. Il est pensé pour les familles, les écoles et les associations.
+Édité par **Pixel’s ASBL**, à Boussu en Belgique, Plume est gratuit et libre, avec une interface à ruban et des éditions pour ordinateur, navigateur et mobile.
+
+### Choisissez votre tâche
+
+| Vous souhaitez… | Votre point de départ |
+|---|---|
+| Rédiger un courrier, un cours ou un rapport | **Document vierge**, puis styles, tableaux, images et mise en page |
+| Reprendre un document Word ou LibreOffice | **Ouvrir un fichier**, puis enregistrer une copie dans le format souhaité |
+| Annoter ou remplir un PDF | **Modifier le PDF**, puis **Annoter** ou **Formulaires** |
+| Réorganiser un dossier PDF | **Pages** pour déplacer, extraire, fusionner ou supprimer des pages |
+| Retrouver du texte dans un scan | **Outils → OCR**, choisir les pages et la langue, puis exporter |
+| Préparer un document à transmettre | Vérifier le résultat, enregistrer une copie et rouvrir le fichier exporté |
 
 ### ✨ Pourquoi Plume ?
 
-Les suites bureautiques sont soit payantes, soit en ligne uniquement, soit lourdes à installer. Plume vise à être **l'outil le plus simple possible qui marche partout** : ouvrez un document, écrivez, enregistrez — et si c'est un PDF, **modifiez-le directement**, sans passer par un autre logiciel.
+- **Rédaction et PDF dans le même espace.** Passez du document modifiable au dossier PDF avec des outils organisés par tâche.
+- **OCR français et anglais sur votre appareil.** Les moteurs et les langues fournis fonctionnent localement.
+- **Des outils adaptés à l’apprentissage.** Polices scolaires, cursives et lisibles, dont Marelle, Borel, Andika et OpenDyslexic.
+- **Un projet libre et accessible.** Code source consultable, licence MIT et utilisation sans abonnement.
+- **Plusieurs façons de travailler.** Application de bureau, version web installable et éditions mobiles, avec des capacités qui dépendent de la plateforme.
 
-- 💸 **Zéro abonnement** — gratuit, sans compte, sans publicité.
-- 🔒 **Vos fichiers restent chez vous** — aucun envoi, aucun serveur ; rien n'est conservé sur l'appareil sans votre accord.
-- 🌐 **Fonctionne sans internet** — l'OCR, les polices et tous les outils sont embarqués.
-- 📄 **Compatible Word** — vos .docx s'ouvrent, s'éditent et se réenregistrent en gardant leur mise en forme.
-- 🏫 **Pensé pour l'école** — polices cursives et lisibles (Marelle, Borel, Playwrite, OpenDyslexic…), démarrage simple sur une page blanche.
-- 🖥️📱 **Partout** — navigateur, Windows, macOS, Linux, Android, iPhone et iPad.
+L’édition et l’OCR embarqué traitent les documents sur l’appareil. Les mises à jour, les téléchargements et certaines fonctions connectées peuvent utiliser Internet. Les documents complexes demandent une vérification du rendu après conversion.
 
 ## 📕 L'éditeur PDF, l'outil phare
 
-Ouvrez n'importe quel PDF et choisissez **« Modifier le PDF »** : tout se fait dans un seul espace, en français, avec **annuler / rétablir partout**.
+Ouvrez votre PDF et choisissez **« Modifier le PDF »** : tout se fait dans un seul espace, en français, avec **annuler / rétablir partout**.
 
 | Onglet | Ce que vous pouvez faire |
 |---|---|
@@ -104,7 +114,7 @@ Ouvrez n'importe quel PDF et choisissez **« Modifier le PDF »** : tout se fait
 | Word 97-2003 `.doc` | ✅ (texte et mise en forme de base) | — |
 | OpenDocument `.odt`, `.ott`, `.fodt` | ✅ | ✅ (`.odt`) |
 | Texte enrichi `.rtf` | ✅ | ✅ |
-| `.pdf` | ✅ **édition complète** ou conversion en texte | ✅ |
+| `.pdf` | ✅ annotations, formulaires, modifications prises en charge ou conversion en texte | ✅ |
 | `.html`, `.md`, `.txt`, `.csv` | ✅ | ✅ |
 
 > Les documents très complexes peuvent présenter de légers écarts de rendu par rapport à Microsoft Word. Le périmètre et le protocole de test sont décrits dans [docs/compatibilite-word.md](docs/compatibilite-word.md).
@@ -122,6 +132,67 @@ Ouvrez n'importe quel PDF et choisissez **« Modifier le PDF »** : tout se fait
 
 > Les paquets Windows et macOS ne portent pas de signature d'éditeur ; l'APK porte une signature de débogage. Les sommes SHA-256 sont fournies avec chaque [version](https://github.com/asblPixels/Plume/releases).
 
+## Installer Plume sur votre appareil
+
+Les fichiers disponibles sont regroupés sur la [page de la dernière version](https://github.com/asblPixels/Plume/releases/latest). Dépliez **Assets** pour voir les téléchargements. Choisissez le paquet correspondant à votre système et à son architecture.
+
+### Windows
+
+1. Téléchargez l’installeur **EXE Windows x64** depuis la release.
+2. Ouvrez-le, vérifiez l’éditeur et la provenance du fichier, puis suivez l’assistant.
+3. Lancez **Plume** depuis le menu Démarrer ou le raccourci créé.
+4. Pour désinstaller, ouvrez **Paramètres → Applications → Applications installées**, puis choisissez Plume.
+
+Pour utiliser l’édition portable lorsqu’elle est proposée, téléchargez l’archive Windows, extrayez-la entièrement dans un dossier et lancez **Plume.exe**. Conservez les fichiers extraits ensemble. Les éventuels avertissements Windows dépendent de la signature de l’artefact publié ; vérifiez les informations de la release avant de poursuivre.
+
+### macOS
+
+1. Ouvrez **Menu Apple → À propos de ce Mac**. Choisissez **Apple Silicon** pour une puce Apple ou **Intel** pour un processeur Intel.
+2. Téléchargez le **DMG** correspondant.
+3. Ouvrez le DMG et glissez **Plume** dans **Applications**.
+4. Éjectez le disque d’installation, puis lancez Plume depuis Applications.
+
+Si macOS bloque une application dont vous avez vérifié la provenance, consultez **Réglages Système → Confidentialité et sécurité** et les indications de la release. Pour désinstaller, quittez Plume et retirez l’application du dossier Applications. Les données utilisateur peuvent subsister dans votre profil.
+
+### Linux
+
+Choisissez le format de votre distribution parmi les fichiers effectivement joints à la release.
+
+| Format | Installation et lancement |
+|---|---|
+| **AppImage x64** | Téléchargez le fichier, ouvrez ses propriétés et autorisez son exécution comme programme, puis lancez-le. Certaines distributions nécessitent les bibliothèques FUSE adaptées. |
+| **DEB** — Debian, Ubuntu et dérivées | Ouvrez le paquet dans le gestionnaire de logiciels ou utilisez `sudo apt install ./nom-du-paquet.deb` depuis son dossier. |
+| **RPM** — Fedora et distributions compatibles | Ouvrez le paquet dans le gestionnaire de logiciels ou utilisez `sudo dnf install ./nom-du-paquet.rpm` sur Fedora. |
+| **Flatpak** | Installez Flatpak si nécessaire, puis utilisez le paquet ou la référence fournie avec la release. Une référence `.flatpakref` s’installe avec `flatpak install ./nom.flatpakref`. |
+| **Snap** | Suivez les instructions du paquet publié. Un fichier `.snap` téléchargé localement peut nécessiter `sudo snap install ./nom.snap --dangerous` ; cette option correspond à l’absence de validation par le Snap Store. |
+
+Après installation, cherchez **Plume** dans le lanceur d’applications. Utilisez le gestionnaire de logiciels ou le gestionnaire de paquets employé pour désinstaller. Vérifiez la présence du format voulu dans la release avant de choisir cette méthode.
+
+### Android
+
+1. Téléchargez l’**APK** sur votre téléphone ou votre tablette.
+2. Ouvrez le fichier téléchargé et autorisez, si Android le demande, l’installation pour cette source.
+3. Confirmez l’installation, puis ouvrez **Plume**.
+4. Vous pouvez ensuite désactiver l’autorisation d’installation accordée au navigateur ou au gestionnaire de fichiers.
+
+Les mises à jour APK doivent provenir du même projet et conserver une signature compatible. La version web installable constitue aussi une possibilité depuis le navigateur.
+
+### iPhone et iPad
+
+1. Ouvrez [Plume](https://asblpixels.github.io/Plume/) dans **Safari**.
+2. Touchez **Partager → Sur l’écran d’accueil**, puis **Ajouter**.
+3. Lancez Plume depuis l’icône ajoutée.
+
+L’IPA non signée éventuellement fournie est destinée aux installations nécessitant une signature et un provisionnement Apple adaptés. Pour une utilisation immédiate, utilisez la version web installable.
+
+### Navigateur sur ordinateur
+
+Ouvrez [Plume en ligne](https://asblpixels.github.io/Plume/). Si votre navigateur propose **Installer l’application**, utilisez cette commande pour créer un accès indépendant. Effectuez une première ouverture connectée pour charger les ressources nécessaires au fonctionnement hors ligne. Le stockage disponible et les fonctions de bureau dépendent du navigateur.
+
+### Composants PDF supplémentaires
+
+L’OCR et ses langues fournies sont embarqués. Le contrôle **qpdf** ajouté dans la branche de développement nécessite actuellement qpdf dans l’application de bureau. L’assistant de sélection des composants externes est encore en développement. LibreOffice, Poppler, veraPDF et Ghostscript doivent être considérés comme des intégrations envisagées tant que leur disponibilité n’est pas confirmée dans les notes de version.
+
 ## 🚀 Premiers pas
 
 1. **Ouvrez Plume** : un écran d'accueil propose **Document vierge**, **Ouvrir un fichier** (disque, clé USB…) ou **Modifier un PDF**.
@@ -132,8 +203,8 @@ Un **guide intégré** (menu Aide) présente les gestes essentiels pas à pas.
 
 ## 🔒 Confidentialité
 
-- Tous les fichiers sont traités **sur votre appareil**. Aucun document n'est envoyé sur internet.
-- Par défaut, **rien n'est mémorisé** : à chaque démarrage, Plume repart d'une page blanche (idéal sur un ordinateur partagé ou avec une clé USB).
+- L’édition et l’OCR embarqué traitent les documents **sur votre appareil**. Les mises à jour, les téléchargements et certaines fonctions vocales peuvent contacter des services externes.
+- Les copies de secours et préférences sont conservées localement selon vos réglages. Vérifiez les options de récupération et de suppression sur un appareil partagé.
 - Une copie de secours locale est **facultative** et peut être effacée en un clic.
 - Aucun compte, aucun traceur, aucune publicité.
 
