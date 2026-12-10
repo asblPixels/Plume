@@ -12,8 +12,7 @@
   if (vu || !window.requestAnimationFrame || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const TEAL = '#26EFC5', BLEU = '#185ABD', OR = '#F5C542', ROUGE = '#E5383B', VERT = '#2BB673';
-  const logo = '<svg viewBox="0 0 512 512" class="ps-logo" aria-hidden="true"><rect x="16" y="16" width="480" height="480" rx="112" fill="#0D1013" stroke="rgba(38,239,197,.35)" stroke-width="6"/>'
-    + '<g transform="translate(256 256) scale(0.4 -0.4) translate(-328.5 -351.5)"><path fill="' + TEAL + '" d="M72 0V703H349Q416 703 469.5 676.0Q523 649 554.0 599.5Q585 550 585.0 482.0Q585 414 554.0 364.5Q523 315 469.5 288.0Q416 261 349 261H208V0ZM208 592V372H335Q367 372 393.0 385.0Q419 398 434.0 422.5Q449 447 449 482Q449 516 434.0 541.0Q419 566 393.0 579.0Q367 592 335 592Z"/></g></svg>';
+  const logo = '<img src="icons/favicon.svg" class="ps-logo" alt="" aria-hidden="true">';
   const bonnet = '<svg viewBox="0 0 120 100" class="ps-bonnet" aria-hidden="true"><path d="M12 78 C30 30 70 6 104 22 C92 34 86 52 84 72 Z" fill="' + ROUGE + '"/>'
     + '<path d="M104 22 C112 30 112 44 106 52" stroke="' + ROUGE + '" stroke-width="10" fill="none" stroke-linecap="round"/>'
     + '<circle cx="106" cy="56" r="11" fill="#fff"/><rect x="4" y="70" width="88" height="20" rx="10" fill="#fff"/></svg>';
@@ -45,7 +44,7 @@
   document.body.insertAdjacentHTML('beforeend', '<div id="plumeSplash" aria-hidden="true"><style>' + css + '</style><canvas></canvas>'
     + '<div class="ps-centre"><div class="ps-boite">' + logo + (NOEL ? bonnet : '') + '</div>'
     + '<div class="ps-nom">Plume</div>'
-    + '<div class="ps-ruban" id="psVersion">V 2.0</div>'
+    + '<div class="ps-ruban" id="psVersion">Plume 4</div>'
     + '<div class="ps-sous">' + (NOEL ? 'Joyeuses fêtes · ' : '') + '<b>Écrire, modifier, signer</b> — Word et PDF, gratuitement</div></div></div>');
   const el = document.getElementById('plumeSplash'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
   // Version réelle lue dans version.json (V majeure.mineure)
