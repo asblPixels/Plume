@@ -6,7 +6,7 @@ La signature est gratuite grâce au programme open source de la **SignPath Found
 
 ## Ce qui est signé
 
-1. `Plume.exe` (l'application), **avant** d'être placé dans l'installateur et dans la version portable.
+1. `Plume.exe` (l'application), **avant** d’être placé dans l’installeur.
 2. `Plume-Setup-x.y.z-x64.exe` (l'installateur).
 
 Après chaque signature, la compilation vérifie que la signature est valide. Sinon, elle s'arrête.

@@ -1,256 +1,176 @@
 <div align="center">
 
-<img src="docs/noel.png" width="900" alt="Plume V 2.0 — Joyeuses fêtes">
+<img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-<img src="icons/icon-512.png" width="160" alt="Logo Plume">
+# Plume 4
 
-# Plume
+### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
-### Vos documents et vos PDF, dans un même espace.
+Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
 
-**Le traitement de texte et l'éditeur PDF gratuits de Pixel's ASBL — dans le navigateur, sur ordinateur, sur téléphone**
+[**Ouvrir Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger pour Windows**](https://github.com/asblPixels/Plume/releases/latest) · [Aide et assistance](https://github.com/asblPixels/Plume/issues)
 
-[![Version](https://img.shields.io/github/v/release/asblPixels/Plume.svg?label=version)](https://github.com/asblPixels/Plume/releases)
-[![Plateformes](https://img.shields.io/badge/plateformes-Web%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20iOS-blue.svg)](#-choisir-son-édition)
-[![Formats](https://img.shields.io/badge/formats-DOCX%20%C2%B7%20ODT%20%C2%B7%20RTF%20%C2%B7%20PDF-1f6feb.svg)](#-compatibilité-et-formats)
-[![PDF](https://img.shields.io/badge/%C3%A9diteur-PDF%20complet-d93025.svg)](#-léditeur-pdf-loutil-phare)
-[![Hors ligne](https://img.shields.io/badge/fonctionne-hors%20ligne-green.svg)](#-confidentialité)
-[![Sans compte](https://img.shields.io/badge/compte-aucun-lightgrey.svg)](#-confidentialité)
-[![Licence : MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
-[![Open source](https://img.shields.io/badge/open%20source-oui-brightgreen.svg)](https://github.com/asblPixels/Plume)
-[![CI](https://github.com/asblPixels/Plume/actions/workflows/build.yml/badge.svg)](https://github.com/asblPixels/Plume/actions/workflows/build.yml)
+**Gratuit · Sans compte · Traitement local · Licence MIT**
 
-<br>
-
-[**🌐 Ouvrir Plume en ligne**](https://asblpixels.github.io/Plume/) · [**⬇️ Télécharger la dernière version**](https://github.com/asblPixels/Plume/releases/latest)
-
-
-<br>
-
-<img src="docs/captures/pdf-annoter.png" width="880" alt="Plume PDF : annotations, surlignage, tampon et caviardage sur un PDF">
-
-<sub>L'éditeur PDF de Plume : annotez, surlignez, tamponnez, caviardez et signez dans un seul espace.</sub>
+<img src="docs/captures/plume-editeur.png" width="900" alt="Interface de rédaction de Plume, avec ruban et document">
 
 </div>
 
----
+## Un espace pour vos documents et vos PDF
 
-## 📖 À propos
+Plume permet de rédiger un courrier, préparer un cours, reprendre un document Word, annoter un PDF, remplir un formulaire ou reconnaître le texte d’un document numérisé. Les polices scolaires et les outils de mise en page accompagnent aussi les usages pédagogiques.
 
-**Plume réunit la rédaction et le travail sur les PDF dans une même application.** Préparez un courrier, mettez en page un document scolaire, remplissez un formulaire, annotez un PDF ou rendez un scan recherchable avec l’OCR local.
+**Les éditions prioritaires sont Plume Online et Windows x64.** Les autres systèmes suivent un cycle de mises à jour majeures mensuel. Les fichiers réellement disponibles figurent dans chaque publication.
 
-Édité par **Pixel’s ASBL**, à Boussu en Belgique, Plume est gratuit et libre, avec une interface à ruban et des éditions pour ordinateur, navigateur et mobile.
+## Commencer maintenant
 
-### Choisissez votre tâche
-
-| Vous souhaitez… | Votre point de départ |
+| Votre besoin | Marche à suivre |
 |---|---|
-| Rédiger un courrier, un cours ou un rapport | **Document vierge**, puis styles, tableaux, images et mise en page |
-| Reprendre un document Word ou LibreOffice | **Ouvrir un fichier**, puis enregistrer une copie dans le format souhaité |
-| Annoter ou remplir un PDF | **Modifier le PDF**, puis **Annoter** ou **Formulaires** |
-| Réorganiser un dossier PDF | **Pages** pour déplacer, extraire, fusionner ou supprimer des pages |
-| Retrouver du texte dans un scan | **Outils → OCR**, choisir les pages et la langue, puis exporter |
-| Préparer un document à transmettre | Vérifier le résultat, enregistrer une copie et rouvrir le fichier exporté |
+| Utiliser Plume immédiatement | [Ouvrez Plume Online](https://asblpixels.github.io/Plume/) dans votre navigateur. |
+| Installer Plume sur Windows | Téléchargez l’installeur EXE depuis les [publications officielles](https://github.com/asblPixels/Plume/releases/latest). |
+| Créer un document | À l’accueil, choisissez **Document vierge**, puis utilisez le ruban pour rédiger et mettre en page. |
+| Modifier un document existant | Choisissez **Ouvrir un fichier**, sélectionnez votre document et enregistrez une copie après modification. |
+| Travailler sur un PDF | Ouvrez le fichier, puis choisissez **Modifier le PDF**. Sélectionnez les outils d’annotation, de pages, de formulaires ou d’OCR. |
+| Enregistrer votre travail | Utilisez **Ctrl + S** ou le menu Fichier. Choisissez le format de sortie, puis vérifiez le fichier exporté. |
 
-### ✨ Pourquoi Plume ?
+Le **menu Aide** donne accès au guide intégré. Conservez votre original lors des conversions ou des modifications sensibles.
 
-- **Rédaction et PDF dans le même espace.** Passez du document modifiable au dossier PDF avec des outils organisés par tâche.
-- **OCR français et anglais sur votre appareil.** Les moteurs et les langues fournis fonctionnent localement.
-- **Des outils adaptés à l’apprentissage.** Polices scolaires, cursives et lisibles, dont Marelle, Borel, Andika et OpenDyslexic.
-- **Un projet libre et accessible.** Code source consultable, licence MIT et utilisation sans abonnement.
-- **Plusieurs façons de travailler.** Application de bureau, version web installable et éditions mobiles, avec des capacités qui dépendent de la plateforme.
+## Rédiger et mettre en page
 
-L’édition et l’OCR embarqué traitent les documents sur l’appareil. Les mises à jour, les téléchargements et certaines fonctions connectées peuvent utiliser Internet. Les documents complexes demandent une vérification du rendu après conversion.
-
-## 📕 L'éditeur PDF, l'outil phare
-
-Ouvrez votre PDF et choisissez **« Modifier le PDF »** : tout se fait dans un seul espace, en français, avec **annuler / rétablir partout**.
-
-| Onglet | Ce que vous pouvez faire |
+| Domaine | Fonctions disponibles |
 |---|---|
-| ✍️ **Annoter** | Texte libre, surligneur, souligné, barré, dessin à main levée, formes et flèches, images, notes, tampons, liens, cases à cocher, **signature** (dessinée, tapée ou image). |
-| 📝 **Modifier le texte** | Double-clic sur un texte du PDF pour le corriger en place (police, taille et couleur repris du document). |
-| ⬛ **Caviarder** | Masquage **définitif** : le texte sous la zone disparaît réellement du fichier. |
-| 📑 **Pages** | Réordonner par glisser-déposer, tourner, supprimer, dupliquer, insérer des pages blanches ou d'un autre PDF, fusionner, diviser, extraire, rogner, redimensionner, numéroter, en-têtes et pieds de page, filigrane, arrière-plan, signets, livret. |
-| 🧾 **Formulaires** | Remplir les formulaires existants, créer des champs (texte, cases, boutons radio, listes, signature…), détecter automatiquement les champs d'un PDF ordinaire, importer/exporter les données (JSON, CSV, FDF, XFDF), aplatir. |
-| 🧰 **Outils** | **OCR hors ligne** (français, anglais) pour rendre un scan recherchable, mot de passe, compression, export en images, texte ou Word, comparaison de deux PDF, propriétés. |
+| Texte et présentation | Styles, polices, couleurs, listes, tableaux, images et formes. |
+| Documents structurés | Sections, colonnes, en-têtes et pieds de page, table des matières et notes de bas de page. |
+| Relecture | Commentaires, réponses, résolution et suivi des modifications dans le périmètre pris en charge. |
+| Courriers personnalisés | Publipostage à partir de données CSV. |
+| Objets de document | Prise en charge de graphiques, équations, champs et contrôles de formulaire ; fidélité variable selon la complexité. |
+| Apprentissage et lecture | Polices scolaires et de lisibilité, notamment Marelle, Borel, Andika, OpenDyslexic et Lexend. |
+| Confort d’utilisation | Mode sombre, interface adaptable, dictée selon les capacités et autorisations du navigateur. |
 
-<div align="center">
+## Un atelier pour vos PDF
 
-| Organiser les pages | Remplir et créer des formulaires |
-|:---:|:---:|
-| <img src="docs/captures/pdf-pages.png" width="430" alt="Onglet Pages : réorganiser, fusionner, diviser"> | <img src="docs/captures/pdf-formulaires.png" width="430" alt="Onglet Formulaires : remplir et créer des champs"> |
+<img src="docs/captures/pdf-annoter.png" width="900" alt="Atelier PDF de Plume : annotations, surlignage et outils de document">
 
-</div>
-
-> 💡 **À savoir** : le texte d'origine modifié reste présent sous le nouveau texte tant que vous n'utilisez pas « Masquer » ; les PDF protégés par mot de passe ne sont pas modifiables ; la signature est visuelle (pas de certificat numérique). Détails dans [docs/pdf-fidelite.md](docs/pdf-fidelite.md).
-
-## 🎯 Fonctionnalités du traitement de texte
-
-- 🪶 **Rédiger et mettre en page** — styles, listes, tableaux (styles conditionnels), images, formes, sections, colonnes, en-têtes et pieds de page, table des matières, notes de bas de page.
-- 💬 **Relire et réviser** — commentaires avec réponses et résolution, suivi des modifications.
-- ✉️ **Publipostage** — personnaliser des courriers à partir d'une liste CSV.
-- 📊 **Objets Word éditables** — graphiques, formes, SmartArt, équations.
-- 🧩 **Champs et contrôles de formulaire Word** — champs texte, cases à cocher, listes déroulantes conservés.
-- 🧪 **Macros .docm / .dotm** — le projet VBA est conservé et le code détecté est affiché (jamais exécuté).
-- 🔤 **Polices scolaires embarquées** — Marelle, Borel, Playwrite FR, Andika, Comic Neue, Atkinson Hyperlegible, Lexend, OpenDyslexic ; **incorporées dans les .docx** exportés.
-- 🎙️ **Dictée vocale**, outils de révision et guide intégré.
-- 🔄 **Mises à jour automatiques** — l'application vous prévient quand une nouvelle version est disponible.
-- 🎨 **Interface claire et moderne** — ruban inspiré d'Office, mode sombre, adaptée aux tablettes et téléphones.
-
-<div align="center">
-
-| Accueil | Éditeur de texte | Mode sombre | Mobile |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/captures/plume-accueil.png" width="220" alt="Écran d'accueil"> | <img src="docs/captures/plume-editeur.png" width="220" alt="Éditeur de texte avec ruban"> | <img src="docs/captures/plume-sombre.png" width="220" alt="Mode sombre"> | <img src="docs/captures/plume-mobile.png" width="110" alt="Version mobile"> |
-
-</div>
-
-## 📋 Compatibilité et formats
-
-| Format | Ouvrir | Enregistrer / exporter |
-|---|:---:|:---:|
-| Word `.docx`, `.docm`, `.dotx`, `.dotm` | ✅ | ✅ |
-| Word 97-2003 `.doc` | ✅ (texte et mise en forme de base) | — |
-| OpenDocument `.odt`, `.ott`, `.fodt` | ✅ | ✅ (`.odt`) |
-| Texte enrichi `.rtf` | ✅ | ✅ |
-| `.pdf` | ✅ annotations, formulaires, modifications prises en charge ou conversion en texte | ✅ |
-| `.html`, `.md`, `.txt`, `.csv` | ✅ | ✅ |
-
-> Les documents très complexes peuvent présenter de légers écarts de rendu par rapport à Microsoft Word. Le périmètre et le protocole de test sont décrits dans [docs/compatibilite-word.md](docs/compatibilite-word.md).
-
-## 🖥️ Choisir son édition
-
-| Appareil | Édition |
+| Tâche | Outils |
 |---|---|
-| 🌐 Navigateur | [Ouvrir Plume en ligne](https://asblpixels.github.io/Plume/) — installable comme application (PWA) |
-| 🪟 Windows x64 | [Installateur EXE](https://github.com/asblPixels/Plume/releases/latest) |
-| 🍎 macOS | [Apple Silicon et Intel (DMG)](https://github.com/asblPixels/Plume/releases/latest) |
-| 🐧 Linux x64 | [AppImage, DEB, RPM, Snap et Flatpak](https://github.com/asblPixels/Plume/releases/latest) |
-| 🤖 Android | [APK à installer directement](https://github.com/asblPixels/Plume/releases/latest) |
-| 📱 iPhone et iPad | [Ouvrir dans Safari](https://asblpixels.github.io/Plume/) · [IPA non signée](https://github.com/asblPixels/Plume/releases/latest) |
+| Lire et annoter | Texte, surlignage, soulignement, dessin, formes, flèches, notes, images, tampons et liens. |
+| Corriger le contenu | Retouche de texte dans les cas pris en charge. Voir les limites ci-dessous avant une modification sensible. |
+| Organiser les pages | Déplacer, tourner, supprimer, dupliquer, insérer, fusionner, diviser, extraire, rogner et redimensionner. |
+| Préparer la présentation | Numérotation, filigranes, arrière-plan, en-têtes, pieds de page, signets et livret. |
+| Utiliser des formulaires | Remplir ou créer des champs, importer ou exporter leurs données, puis aplatir si nécessaire. |
+| Ajouter une signature visuelle | Dessin, texte ou image de signature. Cette fonction ne signe pas avec un certificat numérique. |
+| Reconnaître un scan | OCR local français et anglais, choix des pages et de la résolution, détection des pages déjà textuelles. |
+| Exporter et examiner | Export en images ou texte, conversion vers un document modifiable, compression, comparaison et propriétés. |
+| Contrôler la structure | Vérification avec **qpdf** dans l’application de bureau lorsque cet outil est installé et détecté. |
 
-> Les paquets Windows et macOS ne portent pas de signature d'éditeur ; l'APK porte une signature de débogage. Les sommes SHA-256 sont fournies avec chaque [version](https://github.com/asblPixels/Plume/releases).
+### Bien utiliser l’OCR
 
-## Installer Plume sur votre appareil
+1. Ouvrez votre PDF et entrez dans **Modifier le PDF**.
+2. Dans **Outils → OCR**, choisissez la langue et les pages à traiter.
+3. Choisissez la résolution : une valeur plus élevée augmente le temps de calcul et la mémoire nécessaires.
+4. Lancez la reconnaissance, contrôlez le texte obtenu et exportez une copie.
 
-Les fichiers disponibles sont regroupés sur la [page de la dernière version](https://github.com/asblPixels/Plume/releases/latest). Dépliez **Assets** pour voir les téléchargements. Choisissez le paquet correspondant à votre système et à son architecture.
+La qualité dépend de la netteté, de l’orientation, de la langue et de la mise en page du scan. Relisez les noms, montants et références avant utilisation.
 
-### Windows
+### Limites à connaître
 
-1. Téléchargez l’installeur **EXE Windows x64** depuis la release.
-2. Ouvrez-le, vérifiez l’éditeur et la provenance du fichier, puis suivez l’assistant.
-3. Lancez **Plume** depuis le menu Démarrer ou le raccourci créé.
-4. Pour désinstaller, ouvrez **Paramètres → Applications → Applications installées**, puis choisissez Plume.
+- La retouche de texte peut superposer un nouveau texte tout en conservant l’ancien. Elle ne constitue pas un effacement confidentiel.
+- Pour un caviardage, utilisez la fonction dédiée et contrôlez le fichier exporté, y compris par recherche et copie de texte, avant diffusion.
+- La signature proposée est **visuelle**. La signature par certificat, sa validation et la signature électronique qualifiée ne sont pas annoncées comme disponibles.
+- Les PDF protégés et les documents complexes peuvent limiter l’édition. La conversion PDF vers un document modifiable ne garantit pas la conservation de la mise en page.
+- La conformité complète **PDF/A** ou **PDF/UA** n’est pas garantie. Les intégrations envisagées ne sont pas des fonctions livrées.
 
-### macOS
+Consultez le [fonctionnement et les limites PDF](docs/pdf-fidelite.md).
 
-1. Ouvrez **Menu Apple → À propos de ce Mac**. Choisissez **Apple Silicon** pour une puce Apple ou **Intel** pour un processeur Intel.
-2. Téléchargez le **DMG** correspondant.
-3. Ouvrez le DMG et glissez **Plume** dans **Applications**.
-4. Éjectez le disque d’installation, puis lancez Plume depuis Applications.
+## Compatibilité des fichiers
 
-Si macOS bloque une application dont vous avez vérifié la provenance, consultez **Réglages Système → Confidentialité et sécurité** et les indications de la release. Pour désinstaller, quittez Plume et retirez l’application du dossier Applications. Les données utilisateur peuvent subsister dans votre profil.
+| Format | Ouverture | Enregistrement ou export | Points d’attention |
+|---|---|---|---|
+| DOCX | Oui | Oui | Vérifier les documents complexes et les objets non pris en charge. |
+| DOCM, DOTX, DOTM | Prise en charge | Prise en charge | Les macros ne sont jamais exécutées. Voir le périmètre de conservation OOXML. |
+| DOC ancien format | Texte et mise en forme de base | Non | Conversion partielle ; privilégier DOCX pour poursuivre le travail. |
+| ODT, OTT, FODT | Oui | ODT | Des écarts peuvent apparaître lors des conversions. |
+| RTF | Oui | Oui | Contrôler les mises en page complexes. |
+| PDF | Lecture et outils d’édition dédiés | Oui | L’édition d’un PDF diffère de celle d’un document texte. |
+| HTML, Markdown, TXT, CSV | Oui | Oui | Les capacités de mise en forme dépendent du format. |
 
-### Linux
+La compatibilité avec Microsoft Word ne signifie pas une fidélité parfaite dans tous les cas. La conservation des données et les écarts de rendu doivent être évalués séparément. Consultez la [matrice et le protocole de compatibilité Word](docs/compatibilite-word.md).
 
-Choisissez le format de votre distribution parmi les fichiers effectivement joints à la release.
+## Installer et mettre à jour
 
-| Format | Installation et lancement |
+### Plume Online — accès immédiat
+
+1. Ouvrez **[asblpixels.github.io/Plume](https://asblpixels.github.io/Plume/)**.
+2. Si votre navigateur le propose, choisissez **Installer l’application** pour ajouter un accès indépendant.
+3. Pour travailler hors ligne, effectuez une première ouverture connectée et laissez charger les ressources. La disponibilité dépend du cache et du stockage du navigateur.
+
+Online reçoit les corrections prioritaires. Si une ancienne interface reste affichée, fermez puis rouvrez l’application avec une connexion disponible et consultez sa version dans **À propos**.
+
+### Windows x64 — installeur EXE
+
+1. Ouvrez la [page des téléchargements](https://github.com/asblPixels/Plume/releases/latest).
+2. Dans **Assets**, téléchargez **`Plume-Setup-<version>-x64.exe`**.
+3. Vérifiez la provenance du fichier et sa signature lorsqu’elle est présente, puis lancez l’assistant d’installation.
+4. Ouvrez **Plume** depuis le menu Démarrer.
+
+La distribution Windows utilise désormais **uniquement l’installeur**. Aucune nouvelle édition portable n’est prévue. Si Windows affiche un avertissement, vérifiez le fichier avant de poursuivre ; la présence d’une signature dépend de la configuration de publication.
+
+Pour mettre à jour, consultez la notification de l’application ou téléchargez le nouvel installeur officiel. Pour désinstaller : **Paramètres → Applications → Applications installées → Plume → Désinstaller**.
+
+### Autres systèmes — publications majeures mensuelles
+
+Les paquets dépendent de la publication : consultez les fichiers joints avant de télécharger. Une version native peut être moins récente que l’édition Online.
+
+| Système | Télécharger et installer |
 |---|---|
-| **AppImage x64** | Téléchargez le fichier, ouvrez ses propriétés et autorisez son exécution comme programme, puis lancez-le. Certaines distributions nécessitent les bibliothèques FUSE adaptées. |
-| **DEB** — Debian, Ubuntu et dérivées | Ouvrez le paquet dans le gestionnaire de logiciels ou utilisez `sudo apt install ./nom-du-paquet.deb` depuis son dossier. |
-| **RPM** — Fedora et distributions compatibles | Ouvrez le paquet dans le gestionnaire de logiciels ou utilisez `sudo dnf install ./nom-du-paquet.rpm` sur Fedora. |
-| **Flatpak** | Installez Flatpak si nécessaire, puis utilisez le paquet ou la référence fournie avec la release. Une référence `.flatpakref` s’installe avec `flatpak install ./nom.flatpakref`. |
-| **Snap** | Suivez les instructions du paquet publié. Un fichier `.snap` téléchargé localement peut nécessiter `sudo snap install ./nom.snap --dangerous` ; cette option correspond à l’absence de validation par le Snap Store. |
+| macOS | Choisissez le DMG **Apple Silicon** ou **Intel** correspondant à votre Mac. Ouvrez-le, glissez Plume dans **Applications**, puis lancez l’application. Les restrictions de signature ou de notarisation éventuelles sont à vérifier dans la publication. |
+| Debian / Ubuntu | Téléchargez le DEB, puis ouvrez-le avec le gestionnaire de logiciels ou utilisez `sudo apt install ./nom-du-paquet.deb`. |
+| Fedora / RPM | Téléchargez le RPM, puis utilisez le gestionnaire de logiciels ou `sudo dnf install ./nom-du-paquet.rpm`. |
+| Linux AppImage | Autorisez l’exécution dans les propriétés du fichier, puis lancez-le. Des bibliothèques FUSE peuvent être nécessaires. |
+| Flatpak / Snap | Suivez les instructions du paquet effectivement publié. La disponibilité dans un magasin n’est pas présumée. |
+| Android | Téléchargez l’APK officiel, autorisez l’installation pour cette source si nécessaire, puis installez-le. Désactivez ensuite cette autorisation si vous n’en avez plus besoin. Vérifiez les informations de signature de la publication. |
+| iPhone / iPad | Ouvrez Online dans Safari, puis **Partager → Sur l’écran d’accueil → Ajouter**. Une IPA non signée nécessite une signature et un provisionnement Apple adaptés. |
 
-Après installation, cherchez **Plume** dans le lanceur d’applications. Utilisez le gestionnaire de logiciels ou le gestionnaire de paquets employé pour désinstaller. Vérifiez la présence du format voulu dans la release avant de choisir cette méthode.
+### Composants externes
 
-### Android
+L’OCR et les langues fournies sont embarqués. **qpdf reste un composant externe facultatif** pour le contrôle de structure sur bureau. L’installation automatique avec sélection des composants n’est pas encore livrée. LibreOffice, Poppler, veraPDF et Ghostscript ne doivent pas être considérés comme intégrés sans confirmation dans les notes de version.
 
-1. Téléchargez l’**APK** sur votre téléphone ou votre tablette.
-2. Ouvrez le fichier téléchargé et autorisez, si Android le demande, l’installation pour cette source.
-3. Confirmez l’installation, puis ouvrez **Plume**.
-4. Vous pouvez ensuite désactiver l’autorisation d’installation accordée au navigateur ou au gestionnaire de fichiers.
+## Confidentialité et fonctionnement local
 
-Les mises à jour APK doivent provenir du même projet et conserver une signature compatible. La version web installable constitue aussi une possibilité depuis le navigateur.
+- L’édition et l’OCR embarqué traitent les documents sur votre appareil.
+- Les téléchargements, les vérifications de mises à jour et certaines fonctions vocales peuvent utiliser Internet ou des services externes.
+- Les préférences et éventuelles copies de secours sont conservées localement selon vos réglages. Contrôlez-les sur un appareil partagé.
+- L’utilisation ne nécessite pas de compte Plume.
+- Conservez une copie indépendante de vos documents importants : un cache navigateur ou une sauvegarde locale ne remplace pas une sauvegarde durable.
 
-### iPhone et iPad
+Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
-1. Ouvrez [Plume](https://asblpixels.github.io/Plume/) dans **Safari**.
-2. Touchez **Partager → Sur l’écran d’accueil**, puis **Ajouter**.
-3. Lancez Plume depuis l’icône ajoutée.
+## Nouveautés de Plume 4
 
-L’IPA non signée éventuellement fournie est destinée aux installations nécessitant une signature et un provisionnement Apple adaptés. Pour une utilisation immédiate, utilisez la version web installable.
+- Priorité de publication à **Online et Windows** ; cycle mensuel pour les autres distributions.
+- OCR local fiabilisé : traitement séquentiel, résolution réglable et détection des pages déjà textuelles.
+- Protections mémoire pour les grandes pages et contrôles lors du changement de document.
+- Vérification qpdf sur bureau lorsqu’il est installé.
+- Correction de l’export depuis le mode sombre et retrait de la bande multicolore.
+- Documentation d’installation et informations légales développées.
 
-### Navigateur sur ordinateur
+La validation manuelle Word et LibreOffice reste à effectuer pour les évolutions concernées. Ces nouveautés ne constituent pas une certification générale de compatibilité.
 
-Ouvrez [Plume en ligne](https://asblpixels.github.io/Plume/). Si votre navigateur propose **Installer l’application**, utilisez cette commande pour créer un accès indépendant. Effectuez une première ouverture connectée pour charger les ressources nécessaires au fonctionnement hors ligne. Le stockage disponible et les fonctions de bureau dépendent du navigateur.
+[Notes de Plume 4.0.0](docs/notes-de-version/v4.0.0.md) · [Historique des versions](docs/notes-de-version)
 
-### Composants PDF supplémentaires
+## Aide, documentation et qualité
 
-L’OCR et ses langues fournies sont embarqués. Le contrôle **qpdf** ajouté dans la branche de développement nécessite actuellement qpdf dans l’application de bureau. L’assistant de sélection des composants externes est encore en développement. LibreOffice, Poppler, veraPDF et Ghostscript doivent être considérés comme des intégrations envisagées tant que leur disponibilité n’est pas confirmée dans les notes de version.
-
-## 🚀 Premiers pas
-
-1. **Ouvrez Plume** : un écran d'accueil propose **Document vierge**, **Ouvrir un fichier** (disque, clé USB…) ou **Modifier un PDF**.
-2. **Écrivez ou modifiez** : le ruban regroupe les outils comme dans un traitement de texte classique.
-3. **Enregistrez** avec `Ctrl + S` — au format de votre choix (.docx, .odt, .pdf…).
-
-Un **guide intégré** (menu Aide) présente les gestes essentiels pas à pas.
-
-## 🔒 Confidentialité
-
-- L’édition et l’OCR embarqué traitent les documents **sur votre appareil**. Les mises à jour, les téléchargements et certaines fonctions vocales peuvent contacter des services externes.
-- Les copies de secours et préférences sont conservées localement selon vos réglages. Vérifiez les options de récupération et de suppression sur un appareil partagé.
-- Une copie de secours locale est **facultative** et peut être effacée en un clic.
-- Aucun compte, aucun traceur, aucune publicité.
-
-## 🔄 Mises à jour
-
-La version en ligne est toujours la plus récente. Les applications installées se mettent à jour d'elles-mêmes (bureau) ou signalent la nouvelle version (mobile). Chaque version publie ses [notes](docs/notes-de-version).
-
-## 🧪 Qualité et tests
-
-Plume est vérifié par des tests automatisés (Playwright, validation des fichiers produits avec LibreOffice, python-docx, qpdf, pdfinfo et pypdf) couvrant le démarrage, la mise en page, les formats Word/ODT/RTF, les commentaires et révisions, les objets Word, les polices, et l'ensemble de l'éditeur PDF. Le détail est dans [docs/developpement.md](docs/developpement.md).
-
-## 🗂️ Structure du projet
-
-```
-Plume/
-├── index.html          # application web (PWA)
-├── js/                 # éditeur, formats Word/ODT/RTF, éditeur PDF (pdf-*.js)
-├── css/                # styles (ruban, accueil, éditeur PDF)
-├── vendor/             # bibliothèques tierces, polices, OCR (voir « Sources »)
-├── desktop/            # application Electron (Windows, macOS, Linux)
-├── mobile/             # applications Android et iOS (Capacitor)
-├── flatpak/            # paquet Flatpak
-├── tests/              # tests et PDF/DOCX de recette
-├── outils/             # manifeste de version, préparation des paquets
-└── docs/               # documentation, notes de version
-```
-
-## 🗺️ Évolutions majeures
-
-| Version | Apport principal |
+| Sujet | Ressource |
 |---|---|
-| 1.0 | Édition DOCX, mise en page, modèles et fonctionnement hors ligne. |
-| 1.1 | Installateur Windows, commentaires et suivi des modifications, meilleure conservation des objets Word. |
-| 1.2 | Ouverture et export dans davantage de formats, dont ODT et PDF. Publipostage CSV, dictée et outils de révision. |
-| 1.3 | Éditions mobiles et nouveaux paquets Linux, polices scolaires et export PDF sur mobile. |
-| 1.4.0 | Pagination à la ligne, sections et colonnes, édition de graphiques et d'équations, mises à jour intégrées. |
-| 1.4.1 | Contrôles de formulaire Word, consultation du code VBA, retouche PDF, téléchargements macOS et Android. |
-| 1.5.0 | **Éditeur PDF complet** : annotations, modification du texte, caviardage, signature, gestion des pages, formulaires, OCR hors ligne et outils. |
-| 1.5.1 | Nouveau design inspiré d'Office : interface claire, accueil mettant en avant l'éditeur PDF, mode sombre soigné. |
-| 1.5.2 | Première version de l'ouverture directe, du bouton Quitter et des info-bulles. |
-| 1.6.0 | Ouverture directe des documents (double-clic, « Ouvrir avec », glisser-déposer), fermeture sur Android, info-bulles partout, corrections d'édition. |
-| 1.6.1 | Android : le bouton de mise à jour télécharge directement la nouvelle version. |
+| Signaler un problème | [Ouvrir un ticket](https://github.com/asblPixels/Plume/issues) avec version, système, étapes et résultat attendu. Évitez les documents confidentiels. |
+| Compatibilité Word | [Périmètre et protocole](docs/compatibilite-word.md) |
+| PDF | [Fonctionnement et limites](docs/pdf-fidelite.md) · [API d’extension](docs/pdf-api.md) |
+| Développement et tests | [Architecture, lancement et vérifications](docs/developpement.md) |
+| Versions | [Notes de version](docs/notes-de-version) |
+| Licences | [Licence et crédits des composants](docs/licence-et-credits.md) |
+| Publication Windows | [Configuration de signature](docs/signature-windows.md) |
 
-## 🤝 Besoin d'un coup de main ?
-
-Une question, un bogue, une idée ? Ouvrez une [discussion ou un ticket](https://github.com/asblPixels/Plume/issues), ou écrivez-nous à [info@asblpixels.be](mailto:info@asblpixels.be). Pour que le problème soit vite résolu, indiquez votre appareil, la version de Plume et, si possible, le type de fichier concerné.
-
-⭐ **Le projet vous plaît ? Mettez une étoile au dépôt** — c'est le moyen le plus simple d'aider d'autres personnes à le découvrir.
+Les tests automatisés couvrent différents scénarios d’édition et de conversion. Leur présence ne signifie pas que chaque configuration, chaque document et chaque plateforme ont été validés. Les résultats d’une publication doivent être lus avec les limites indiquées dans ses notes.
 
 ## 🙏 Remerciements
 
@@ -276,84 +196,40 @@ Plume repose aussi sur le travail remarquable de projets libres :
 ## 📚 Sources et références
 
 **Formats et normes**
-- Office Open XML (DOCX) : ECMA-376 / ISO/IEC 29500 — 
+- Office Open XML (DOCX) : ECMA-376 / ISO/IEC 29500 —
 https://ecma-international.org/publications-and-standards/standards/ecma-376/
-- OpenDocument (ODT) : OASIS ODF 1.3 / ISO/IEC 26300 — 
+- OpenDocument (ODT) : OASIS ODF 1.3 / ISO/IEC 26300 —
 https://docs.oasis-open.org/office/OpenDocument/v1.3/
-- PDF : ISO 32000-1 / 32000-2 — 
+- PDF : ISO 32000-1 / 32000-2 —
 https://www.iso.org/standard/75839.html
-- Rich Text Format : spécification Microsoft RTF 1.9.1 — 
+- Rich Text Format : spécification Microsoft RTF 1.9.1 —
 https://learn.microsoft.com/fr-fr/openspecs/
-- Formats binaires Word 97-2003 (MS-DOC) : 
+- Formats binaires Word 97-2003 (MS-DOC) :
 https://learn.microsoft.com/fr-fr/openspecs/office_file_formats/ms-doc/
-- Polices incorporées Word (obfuscation `.odttf`) : 
+- Polices incorporées Word (obfuscation `.odttf`) :
 ECMA-376, partie 2 (Open Packaging Conventions)
 
 **Documentation des bibliothèques**
 - PDF.js : https://mozilla.github.io/pdf.js/
 - pdf-lib : https://pdf-lib.js.org/
-- Tesseract : https://tesseract-ocr.github.io/ — 
-données de langue `tessdata_fast` : 
+- Tesseract : https://tesseract-ocr.github.io/ —
+données de langue `tessdata_fast` :
 https://github.com/tesseract-ocr/tessdata_fast
 - JSZip : https://stuk.github.io/jszip/
-- Electron : https://www.electronjs.org/docs/latest/ — 
+- Electron : https://www.electronjs.org/docs/latest/ —
 Capacitor : https://capacitorjs.com/docs
 - Fontsource : https://fontsource.org
 
 **Licences complètes des composants** : [docs/licence-et-credits.md](docs/licence-et-credits.md) et dossiers `vendor/`.
 
-## 📖 Documentation
+## Éditeur, licence et informations légales
 
-| Sujet | Ressource |
-|---|---|
-| Compatibilité Word | [Périmètre et protocole de test](docs/compatibilite-word.md) |
-| Éditeur PDF | [Fonctionnement et limites](docs/pdf-fidelite.md) · [API d'extension](docs/pdf-api.md) |
-| Développement | [Architecture, lancement et tests](docs/developpement.md) |
-| Versions | [Notes de version](docs/notes-de-version) |
-| Licence et composants | [Licence et crédits](docs/licence-et-credits.md) |
+**Pixel’s ASBL** — Rue Alfred Dendal 56, 7300 Boussu, Belgique.
+**BCE : 1013.334.947 · TVA : BE1013334947**
+Contact du projet : [info@asblpixels.be](mailto:info@asblpixels.be) · [Dépôt officiel](https://github.com/asblPixels/Plume)
 
-## 👨‍💻 Créateurs
+Plume est distribué sous [licence MIT](LICENSE). Les composants tiers conservent leurs licences propres, détaillées dans les [crédits](docs/licence-et-credits.md). Le logiciel est fourni selon les conditions de sa licence ; conservez vos originaux et vérifiez les exports avant diffusion.
 
-**Plume** est créé et maintenu par **[Pixel's ASBL](https://github.com/asblPixels)**, avec la participation de **M. Stéphane Quain**.
+Plume est un projet indépendant. Microsoft, Word et Office sont des marques de Microsoft Corporation. Leur mention décrit l’interopérabilité et n’implique aucune affiliation ou approbation. Les marques et ressources des autres éditeurs restent soumises à leurs droits respectifs.
 
-Les contributions, rapports de bogues et demandes de fonctionnalités sont les bienvenus !
-
-## 📜 Licence
-
-Plume est **open source**, sous licence **MIT** — voir [LICENSE](LICENSE). Vous pouvez l'utiliser, le modifier et le redistribuer librement. Les composants tiers conservent leurs propres licences (MIT, Apache 2.0, ISC, SIL OFL 1.1), détaillées dans [docs/licence-et-credits.md](docs/licence-et-credits.md).
-
-Le nom **Plume**, son logotype et son identité visuelle restent la propriété de Pixel's ASBL.
-
-## ✍️ Signature du code
-
-Signature de code gratuite fournie par [SignPath.io](https://about.signpath.io), certificat par la [SignPath Foundation](https://signpath.org).
-
-- **Auteurs et relecteurs** : Pixel's ASBL ([asblPixels](https://github.com/asblPixels)), avec M. Stéphane Quain
-- **Approbateurs** : Pixel's ASBL (Président-Directeur)
-- Seuls les fichiers compilés par GitHub Actions à partir de ce dépôt sont signés. Les composants tiers ne sont pas signés par Pixel's ASBL.
-- **Vie privée** : Plume ne transfère aucune information vers d'autres systèmes en réseau, sauf à la demande explicite de l'utilisateur ou pour la vérification des mises à jour (voir [Confidentialité](#-confidentialité)).
-
-Détails techniques : [docs/signature-windows.md](docs/signature-windows.md).
-
-## ⚠️ Note légale
-
-- Plume est un logiciel indépendant. **Microsoft, Word et Office** sont des marques de Microsoft Corporation ; **PDF** est un format de la norme ISO 32000 initialement créé par Adobe. Plume n'est ni affilié ni approuvé par ces entreprises.
-- Le **caviardage** de Plume supprime le contenu du fichier PDF, mais vérifiez toujours le résultat avant de diffuser un document sensible.
-- La **signature** insérée dans un PDF est une signature visuelle ; elle n'a pas la valeur d'une signature électronique qualifiée.
-- Plume est fourni « en l'état », sans garantie. Conservez une copie de vos documents importants.
-
-## ☎️ Contact
-
-**Pixel's ASBL**, 
-Rue Alfred Dendal 56, 7300 Boussu, Belgique
-[info@asblpixels.be](mailto:info@asblpixels.be) · 
-+32 456 96 03 28 · 
-BCE BE 1013.334.947
-
----
-
-<div align="center">
-
-Fait avec ❤️ par [Pixel's ASBL](https://github.com/asblPixels) · Boussu, Belgique
-
-</div>
+Les informations complètes de l’éditeur, les conditions d’utilisation et les limites des fonctions sensibles figurent dans les [mentions légales](docs/mentions-legales.html).
