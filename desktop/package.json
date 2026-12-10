@@ -10,7 +10,7 @@
   "scripts": {
     "prepare-app": "node prepare.js",
     "start": "node prepare.js && electron .",
-    "dist:win": "node prepare.js && electron-builder --win nsis portable --x64",
+    "dist:win": "node prepare.js && electron-builder --win nsis --x64",
     "dist:linux": "node prepare.js && electron-builder --linux AppImage rpm deb --x64",
     "dist:snap": "node prepare.js && electron-builder --linux snap --x64"
   },
@@ -132,8 +132,7 @@
       "icon": "build/icon.ico",
       "signExecutable": false,
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ]
     },
     "nsis": {
@@ -147,9 +146,6 @@
       "uninstallerIcon": "build/icon.ico",
       "artifactName": "Plume-Setup-${version}-x64.${ext}",
       "language": "1036"
-    },
-    "portable": {
-      "artifactName": "Plume-Portable-${version}-x64.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",
