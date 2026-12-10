@@ -1,6 +1,6 @@
 {
  "app": "Plume",
- "version": "2.0.0",
+ "version": "4.0.0",
  "files": [
   {
    "path": "index.html",
@@ -35,7 +35,7 @@
   {
    "path": "js/app.js",
    "size": 76633,
-   "sha256": "2f364dc2c2c2cf7836a814af80d8ecf3d887600b8fc16a9c9731dc10d5d290af"
+   "sha256": "4986995fb0991a370a6d840b95bcbb44d9d792ea34591d2f066921554553e0b3"
   },
   {
    "path": "js/backstage.js",
