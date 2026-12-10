@@ -1,0 +1,31 @@
+"""Régressions de l’installeur : encodage français et visuels NSIS permanents."""
+from pathlib import Path
+import struct
+import unittest
+ROOT = Path(__file__).resolve().parents[1]
+
+class InstallerTests(unittest.TestCase):
+    def test_explicit_utf8(self):
+        script = (ROOT / 'desktop/installer/plume.nsi').read_bytes()
+        self.assertTrue(script.startswith(b'\xef\xbb\xbf'))
+        text = script.decode('utf-8-sig')
+        self.assertIn('Modèle Word', text)
+        self.assertIn('/INPUTCHARSET UTF8', (ROOT / '.github/workflows/build.yml').read_text())
+
+    def test_no_obsolete_branding(self):
+        text = (ROOT / 'desktop/installer/plume.nsi').read_text(encoding='utf-8-sig')
+        self.assertNotIn('noel-', text)
+        self.assertNotIn('Joyeuses fêtes', text)
+        self.assertIn('Installation de Plume ${VERSION}', text)
+        self.assertNotIn('!define VERSION "', text)
+
+    def test_bitmaps_are_nsis_rgb24(self):
+        for name, dimensions in [('plume-sidebar.bmp', (164, 314)), ('plume-header.bmp', (150, 57))]:
+            with self.subTest(name=name):
+                raw = (ROOT / 'desktop/installer' / name).read_bytes()
+                self.assertEqual(raw[:2], b'BM')
+                self.assertEqual(struct.unpack_from('<ii', raw, 18), dimensions)
+                self.assertEqual(struct.unpack_from('<H', raw, 28)[0], 24)
+
+if __name__ == '__main__':
+    unittest.main()

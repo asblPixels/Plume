@@ -118,7 +118,7 @@ jobs:
           if (-not $nsis) { throw "makensis.exe introuvable" }
           $v = node -p "require('./package.json').version"
           $d = (Get-Location).Path
-          & $nsis "/DVERSION=$v" "/DSRC=$d\dist\win-unpacked" "/DOUT=$d\dist\Plume-Setup-$v-x64.exe" "/DICON=$d\build\icon.ico" installer\plume.nsi
+          & $nsis /INPUTCHARSET UTF8 "/DVERSION=$v" "/DSRC=$d\dist\win-unpacked" "/DOUT=$d\dist\Plume-Setup-$v-x64.exe" "/DICON=$d\build\icon.ico" installer\plume.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory -Force ..\out | Out-Null
           Copy-Item "dist\Plume-Setup-$v-x64.exe" ..\out\
