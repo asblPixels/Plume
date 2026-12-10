@@ -227,7 +227,7 @@ jobs:
   macos:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: macOS (DMG)
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -254,7 +254,7 @@ jobs:
   ios:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
     name: iOS (IPA non signée)
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
