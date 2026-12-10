@@ -39,8 +39,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 34109,
-   "sha256": "cf71372b74bced1970d225736a8ef3154651fe891396e31231ac51fdf964b8e8"
+   "size": 34122,
+   "sha256": "a61979d476aaa35a7ee2f2a3c53366a9436d17b4437ad8f47551be8d47059b4a"
   },
   {
    "path": "js/docx-export.js",
@@ -154,8 +154,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 8056,
-   "sha256": "b5b6ce9d0c9177462ede8fd1bb9e9d216c2b8cab7df608f267d5bf26e2ac09c1"
+   "size": 7559,
+   "sha256": "b87c90848c66b28ecec6a8086d32fa5b334a405aeba8512132b9086c25d288cd"
   },
   {
    "path": "js/table-styles.js",

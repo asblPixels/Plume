@@ -101,7 +101,7 @@ const Backstage = {
   async render(id, main) {
     switch (id) {
       case 'home':
-        main.append(el('h1', {}, ['Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
+        main.append(el('h1', {}, ['Plume ' + App.VERSION]), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
           el('div', { class: 'bs-actions bs-start' }, [
             el('button', { class: 'bs-card bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [
               el('span', { class: 'bs-pdf-top' }, [el('span', { class: 'bs-ico' }, [icon('pe-stamp', 'lg')]), el('span', { class: 'bs-badge' }, ['Outil phare'])]),
