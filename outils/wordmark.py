@@ -33,11 +33,7 @@ open('icons/plume-wordmark-light.svg','w').write(svg('#F2F5F4',14))
 open('icons/plume-wordmark-dark.svg','w').write(svg('#0D1013',6))
 print(total)
 
-n,w=glyph('P'); pen=SVGPathPen(gs); gs[n].draw(pen); d=pen.getCommands()
-bp=BoundsPen(gs); gs[n].draw(bp); x0,y0,x1,y1=bp.bounds
-def icon(full, scale):
-    cx,cy=(x0+x1)/2,(y0+y1)/2
-    bg='<rect width="512" height="512" fill="#0D1013"/>' if full else '<rect x="16" y="16" width="480" height="480" rx="112" fill="#0D1013"/>'
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><filter id="g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>{bg}<g transform="translate(256 256) scale({scale} -{scale}) translate({-cx} {-cy})"><path d="{d}" fill="#26EFC5" filter="url(#g)"/></g></svg>'''
-open('icons/favicon.svg','w').write(icon(False, 0.40))
-open('icons/maskable.svg','w').write(icon(True, 0.30))
+# L’icône est indépendante du logotype typographique.
+from app_icon import icon
+open('icons/favicon.svg','w').write(icon(False))
+open('icons/maskable.svg','w').write(icon(True))
