@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 6857,
-   "sha256": "1d6a2fab1186aceca54b00f440cd19f12bb711c6849e10619e428de37c30c156"
+   "size": 6907,
+   "sha256": "2dc7ece65aa6ce3614a4fc5954e9ad746eb25163ab5d07a75d9c02a5b9441b61"
   },
   {
    "path": "manifest.webmanifest",
@@ -49,8 +49,8 @@
   },
   {
    "path": "js/document-scanner.js",
-   "size": 20804,
-   "sha256": "493e17e1be552199cc2ab4527c8441f2e742a8fefdc0d39a39716caae27c0fda"
+   "size": 20895,
+   "sha256": "245be81b67abe6ba6c0f2f72056dbadd63ffa0be993aec97fb738a6b326c36e9"
   },
   {
    "path": "js/docx-export.js",
@@ -164,8 +164,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 5195,
-   "sha256": "dec40c13c8f23baf6c8a61554b207ba0db5a7c9debc818c6db88c40753dd265d"
+   "size": 5411,
+   "sha256": "747154f20c0e44c896493b4b06d30e55cb2a7987e6603b424108ba6af9dd7ca3"
   },
   {
    "path": "js/table-styles.js",

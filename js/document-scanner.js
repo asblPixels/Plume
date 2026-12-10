@@ -36,7 +36,7 @@ window.DocumentScanner = (() => {
   }
   const jpeg = canvas => new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Conversion de la photo impossible.')), 'image/jpeg', .88));
   async function normalize(file) {
-    const {w,h} = await dimensions(file);
+    await dimensions(file);
     // Garder le ratio après application de l’orientation EXIF du téléphone.
     const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
     const scale = Math.min(1, MAX_EDGE / Math.max(image.width,image.height));
@@ -134,7 +134,8 @@ window.DocumentScanner = (() => {
       const files = [...input.files]; input.value = '';
       await task(async () => {
         const errors = [];
-        for (const f of files) {
+        for (const [index,f] of files.entries()) {
+          status.textContent='Import de la photo '+(index+1)+' / '+files.length+'…';
           if (items.length >= MAX_PAGES) { errors.push('Limite de 25 pages atteinte.'); break; }
           try { const image = await normalize(f); if (closed) return; budget([...items,image]);remember();sources.set(image,image);items.push(image); selected = items.length-1; invalidate(); }
           catch (e) { errors.push(f.name + ' : ' + e.message); }
