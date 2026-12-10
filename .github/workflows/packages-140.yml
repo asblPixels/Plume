@@ -13,8 +13,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -36,7 +36,7 @@ jobs:
           New-Item -ItemType Directory -Force ..\out | Out-Null
           Copy-Item "dist\Plume-Setup-$v-x64.exe" ..\out\
           Compress-Archive -Path dist\win-unpacked -DestinationPath "..\out\Plume-Portable-$v-x64.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Plume-140-Windows
           path: out/*
@@ -45,8 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -62,7 +62,7 @@ jobs:
           mkdir -p ../out
           cp dist/*.AppImage dist/*.deb dist/*.rpm dist/*.snap ../out/
           tar czf ../out/Plume-Linux-1.4.0-x64.tar.gz -C dist/linux-unpacked .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Plume-140-Linux
           path: out/*
@@ -71,7 +71,7 @@ jobs:
     needs: [windows, linux]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: packages
           merge-multiple: true
