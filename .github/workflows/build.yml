@@ -24,8 +24,8 @@ jobs:
     name: Linux (base pour Flatpak et Snap)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Contrôle de version.json (mises à jour automatiques)
         run: node outils/version.js --check
@@ -39,9 +39,9 @@ jobs:
           npx electron-builder --linux dir snap AppImage deb rpm --x64 --publish never
           tar czf ../flatpak/plume-linux-x64.tar.gz -C dist/linux-unpacked .
           mkdir -p ../out && cp dist/*.snap dist/*.AppImage dist/*.deb dist/*.rpm ../out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: linux-tarball, path: flatpak/plume-linux-x64.tar.gz }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: linux-paquets, path: out/* }
 
   windows:
@@ -55,8 +55,8 @@ jobs:
       # secret SIGNPATH_API_TOKEN existe. Sans lui, la compilation reste non signée.
       SIGNER: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Application Windows
         working-directory: desktop
@@ -70,7 +70,7 @@ jobs:
       - name: Envoi de l'application à signer
         id: app-non-signee
         if: env.SIGNER == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: windows-app-non-signee, path: desktop/dist/win-unpacked/, if-no-files-found: error }
       - name: Signature de Plume.exe (SignPath)
         if: env.SIGNER == 'true'
@@ -122,7 +122,7 @@ jobs:
       - name: Envoi de l'installateur à signer
         id: setup-non-signe
         if: env.SIGNER == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: windows-setup-non-signe, path: out/Plume-Setup-*.exe, if-no-files-found: error }
       - name: Signature de l'installateur (SignPath)
         if: env.SIGNER == 'true'
@@ -154,7 +154,7 @@ jobs:
             windows-app-non-signee
             windows-setup-non-signe
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: windows, path: out/* }
 
   flatpak:
@@ -162,8 +162,8 @@ jobs:
     needs: linux-base
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with: { name: linux-tarball, path: flatpak }
       - name: Installer Flatpak
         run: |
@@ -176,17 +176,17 @@ jobs:
         run: |
           flatpak-builder --user --force-clean --repo=repo build be.asblpixels.Plume.yml
           flatpak build-bundle repo Plume.flatpak be.asblpixels.Plume master
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: flatpak, path: flatpak/Plume.flatpak, if-no-files-found: error }
 
   android:
     name: Android (APK)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - name: Projet Android
         working-directory: mobile
@@ -212,15 +212,15 @@ jobs:
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$BUILD_TOOLS/apksigner" verify "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep "package: name='be.asblpixels.plume'"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: android, path: out/*.apk }
 
   macos:
     name: macOS (DMG)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Construire les images disque Mac
         working-directory: desktop
@@ -238,15 +238,15 @@ jobs:
           iconutil -c icns "$ICONSET" -o build/icon.icns
           npx electron-builder --mac dmg --x64 --arm64 --publish never -c.artifactName='Plume-${version}-mac-${arch}.${ext}'
           for dmg in dist/*.dmg; do hdiutil verify "$dmg"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: macos, path: desktop/dist/*.dmg, if-no-files-found: error }
 
   ios:
     name: iOS (IPA non signée)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Projet iOS
         working-directory: mobile
@@ -275,7 +275,7 @@ jobs:
           VERSION=$(node -p "require('../../package.json').version")
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           mkdir -p ../../../out && zip -qry ../../../out/Plume-$VERSION-ios-non-signee.ipa Payload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: ios, path: out/*.ipa }
 
   release:
@@ -286,8 +286,8 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with: { path: dist, merge-multiple: true }
       - name: Contrôler et publier les téléchargements
         env:
