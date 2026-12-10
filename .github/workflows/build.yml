@@ -80,7 +80,7 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { name: linux-tarball, path: flatpak }
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
@@ -159,7 +159,7 @@ jobs:
     needs: [linux-base, windows, flatpak, android, ios]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { path: dist, merge-multiple: true }
       - run: ls -la dist
       - uses: actions/checkout@v5

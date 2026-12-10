@@ -74,7 +74,7 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { name: linux-1.4.0, path: flatpak }
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
@@ -91,11 +91,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { name: windows-1.4.0, path: publish }
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { name: linux-1.4.0, path: publish }
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { name: flatpak-1.4.0, path: publish }
       - name: Vérifier les fichiers
         run: |
