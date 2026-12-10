@@ -124,7 +124,7 @@ Ouvrez votre PDF et choisissez **« Modifier le PDF »** : tout se fait dans un 
 | Appareil | Édition |
 |---|---|
 | 🌐 Navigateur | [Ouvrir Plume en ligne](https://asblpixels.github.io/Plume/) — installable comme application (PWA) |
-| 🪟 Windows x64 | [Installateur EXE](https://github.com/asblPixels/Plume/releases/latest) · [Version portable ZIP](https://github.com/asblPixels/Plume/releases/latest) |
+| 🪟 Windows x64 | [Installateur EXE](https://github.com/asblPixels/Plume/releases/latest) |
 | 🍎 macOS | [Apple Silicon et Intel (DMG)](https://github.com/asblPixels/Plume/releases/latest) |
 | 🐧 Linux x64 | [AppImage, DEB, RPM, Snap et Flatpak](https://github.com/asblPixels/Plume/releases/latest) |
 | 🤖 Android | [APK à installer directement](https://github.com/asblPixels/Plume/releases/latest) |
@@ -142,8 +142,6 @@ Les fichiers disponibles sont regroupés sur la [page de la dernière version](h
 2. Ouvrez-le, vérifiez l’éditeur et la provenance du fichier, puis suivez l’assistant.
 3. Lancez **Plume** depuis le menu Démarrer ou le raccourci créé.
 4. Pour désinstaller, ouvrez **Paramètres → Applications → Applications installées**, puis choisissez Plume.
-
-Pour utiliser l’édition portable lorsqu’elle est proposée, téléchargez l’archive Windows, extrayez-la entièrement dans un dossier et lancez **Plume.exe**. Conservez les fichiers extraits ensemble. Les éventuels avertissements Windows dépendent de la signature de l’artefact publié ; vérifiez les informations de la release avant de poursuivre.
 
 ### macOS
 

@@ -52,7 +52,7 @@ jobs:
         with: { name: linux-paquets, path: out/* }
 
   windows:
-    name: Windows (installateur et portable)
+    name: Windows (installateur)
     runs-on: windows-latest
     permissions:
       contents: read
@@ -101,7 +101,7 @@ jobs:
           $sig = Get-AuthenticodeSignature win-unpacked\Plume.exe
           if ($sig.Status -ne 'Valid') { throw "Plume.exe n'est pas signé correctement : $($sig.Status)" }
 
-      - name: Installateur NSIS et version portable
+      - name: Installateur NSIS
         working-directory: desktop
         shell: pwsh
         run: |
@@ -121,8 +121,6 @@ jobs:
           & $nsis "/DVERSION=$v" "/DSRC=$d\dist\win-unpacked" "/DOUT=$d\dist\Plume-Setup-$v-x64.exe" "/DICON=$d\build\icon.ico" installer\plume.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory -Force ..\out | Out-Null
-          Copy-Item -Recurse dist\win-unpacked Plume
-          Compress-Archive -Path Plume -DestinationPath "..\out\Plume-Portable-$v-x64.zip"
           Copy-Item "dist\Plume-Setup-$v-x64.exe" ..\out\
 
       # --- Signature 2/2 : l'installateur Plume-Setup ---
@@ -308,7 +306,7 @@ jobs:
           VERSION=$(node -p "require('./desktop/package.json').version")
           TAG="${{ inputs.tag }}"; [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
           case "v$VERSION" in "$TAG"|"$TAG".*) ;; *) echo "Étiquette $TAG ≠ v$VERSION"; exit 1;; esac   # v2.0 accepté pour 2.0.0
-          for extension in exe zip; do
+          for extension in exe; do
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
           done
           (cd dist && sha256sum * > SHA256SUMS.txt)
