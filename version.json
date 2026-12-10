@@ -1,6 +1,6 @@
 {
  "app": "Plume",
- "version": "4.0.0",
+ "version": "4.0.1",
  "files": [
   {
    "path": "index.html",
@@ -35,7 +35,7 @@
   {
    "path": "js/app.js",
    "size": 76633,
-   "sha256": "4986995fb0991a370a6d840b95bcbb44d9d792ea34591d2f066921554553e0b3"
+   "sha256": "1cdb7b62834e427091d908a879ed83d20b9a14f535e75e6bc8673beb3c7c7d1e"
   },
   {
    "path": "js/backstage.js",
@@ -651,6 +651,11 @@
    "path": "docs/notes-de-version/v4.0.0.md",
    "size": 706,
    "sha256": "ed4d48cfdddf42b67c814a8f9ba23f94dde16229ddac3d760630648b7dc18872"
+  },
+  {
+   "path": "docs/notes-de-version/v4.0.1.md",
+   "size": 654,
+   "sha256": "55d2f41b9e83134bfd65fcf290ba636e21bdabcbf9df75d999bb26923270b2bd"
   },
   {
    "path": "docs/pdf-api.md",

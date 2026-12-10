@@ -118,7 +118,7 @@ jobs:
           if (-not $nsis) { throw "makensis.exe introuvable" }
           $v = node -p "require('./package.json').version"
           $d = (Get-Location).Path
-          & $nsis "/DVERSION=$v" "/DSRC=$d\dist\win-unpacked" "/DOUT=$d\dist\Plume-Setup-$v-x64.exe" "/DICON=$d\build\icon.ico" installer\plume.nsi
+          & $nsis /INPUTCHARSET UTF8 "/DVERSION=$v" "/DSRC=$d\dist\win-unpacked" "/DOUT=$d\dist\Plume-Setup-$v-x64.exe" "/DICON=$d\build\icon.ico" installer\plume.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory -Force ..\out | Out-Null
           Copy-Item "dist\Plume-Setup-$v-x64.exe" ..\out\
@@ -310,8 +310,16 @@ jobs:
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
           done
           (cd dist && sha256sum * > SHA256SUMS.txt)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-          else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Plume $VERSION" --notes-file "docs/notes-de-version/v$VERSION.md"
-          fi
+          publish_release() {
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" --verify-tag --draft --title "Plume $VERSION" --notes-file "docs/notes-de-version/v$VERSION.md" || return
+            fi
+            gh release upload "$TAG" dist/* --clobber || return
+            gh release edit "$TAG" --draft=false --latest --title "Plume $VERSION" --notes-file "docs/notes-de-version/v$VERSION.md"
+          }
+          for attempt in 1 2 3; do
+            if publish_release; then exit 0; fi
+            echo "Publication interrompue (tentative $attempt/3)."
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          exit 1
