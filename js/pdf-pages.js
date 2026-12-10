@@ -135,14 +135,55 @@
   const clearDrop = () => document.querySelectorAll('.pg-drop-b,.pg-drop-a').forEach(e => e.classList.remove('pg-drop-b', 'pg-drop-a'));
   function bindCard(e, id, horizontal) {
     e.draggable = true;
+    if (!e.hasAttribute('tabindex')) e.tabIndex = 0;
+    e.setAttribute('aria-label', 'Page ' + (S.pages.findIndex(p => p.id === id) + 1) + '. Glisser pour déplacer ; Alt + flèche pour réordonner.');
+    e.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight');
+    e.addEventListener('keydown', ev => {
+      if (!ev.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key) || S.busy) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const current = S.pages.findIndex(p => p.id === id), delta = ['ArrowUp', 'ArrowLeft'].includes(ev.key) ? -1 : 1;
+      const target = S.pages[current + delta];
+      if (target) { setSel([id]); guard(() => P.moveIds([id], target.id, delta > 0)).then(() => {
+        const cards = [...document.querySelectorAll(horizontal ? '.pg-card' : '.pe-th')];
+        cards.find(c => c.dataset.id === id)?.focus();
+      }); }
+    });
+    const grip = el('span', { class: 'pg-grip', title: 'Glisser pour déplacer cette page', 'aria-hidden': 'true' }, ['⠿']);
+    e.append(grip);
+    let touch = null;
+    grip.addEventListener('pointerdown', ev => {
+      if (ev.pointerType === 'mouse' || S.busy) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (!SEL.includes(id)) setSel([id]);
+      touch = { pointer: ev.pointerId, ids: SEL.slice(), target: null, after: false };
+      grip.setPointerCapture(ev.pointerId);
+    });
+    grip.addEventListener('pointermove', ev => {
+      if (!touch || touch.pointer !== ev.pointerId) return;
+      ev.preventDefault(); clearDrop();
+      const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.pg-card,.pe-th');
+      touch.target = target && S.pages.some(p => p.id === target.dataset.id) ? target.dataset.id : null;
+      if (touch.target) {
+        const r = target.getBoundingClientRect(), grid = target.classList.contains('pg-card');
+        touch.after = grid ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2;
+        target.classList.add(touch.after ? 'pg-drop-a' : 'pg-drop-b');
+      }
+    });
+    grip.addEventListener('pointerup', ev => {
+      if (!touch || touch.pointer !== ev.pointerId) return;
+      const drop = touch; touch = null; clearDrop();
+      if (drop.target && !S.busy) guard(() => P.moveIds(drop.ids, drop.target, drop.after));
+    });
+    grip.addEventListener('pointercancel', () => { touch = null; clearDrop(); });
+    grip.addEventListener('lostpointercapture', () => { touch = null; clearDrop(); });
     e.addEventListener('click', ev => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { ev.stopImmediatePropagation(); ev.preventDefault(); clickSel(id, ev); } }, true);
     e.addEventListener('click', ev => { if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) clickSel(id, ev); });
-    e.addEventListener('dragstart', ev => { if (!SEL.includes(id)) setSel([id]); dragIds = SEL.slice(); ev.dataTransfer.setData('text/plain', 'plume-pages'); ev.dataTransfer.effectAllowed = 'move'; });
+    e.addEventListener('dragstart', ev => { if (S.busy) { ev.preventDefault(); return; } if (!SEL.includes(id)) setSel([id]); dragIds = SEL.slice(); ev.dataTransfer.setData('text/plain', 'plume-pages'); ev.dataTransfer.effectAllowed = 'move'; });
     e.addEventListener('dragend', () => { dragIds = null; clearDrop(); });
     const after = ev => { const r = e.getBoundingClientRect(); return horizontal ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2; };
     e.addEventListener('dragover', ev => { if (!dragIds) return; ev.preventDefault(); clearDrop(); e.classList.add(after(ev) ? 'pg-drop-a' : 'pg-drop-b'); });
     e.addEventListener('dragleave', () => e.classList.remove('pg-drop-a', 'pg-drop-b'));
-    e.addEventListener('drop', ev => { if (!dragIds) return; ev.preventDefault(); const ids = dragIds, a = after(ev); dragIds = null; clearDrop(); P.moveIds(ids, id, a); });
+    e.addEventListener('drop', ev => { if (!dragIds) return; ev.preventDefault(); const ids = dragIds, a = after(ev); dragIds = null; clearDrop(); guard(() => P.moveIds(ids, id, a)); });
   }
   function bindCoreThumbs() { S.pages.forEach(p => { if (p.thumbEl && !p.thumbEl._pg) { p.thumbEl._pg = 1; bindCard(p.thumbEl, p.id, false); } }); paintSel(); }
 
@@ -212,11 +253,12 @@
     SEL: () => SEL.slice(), setSel, targets, parseRange,
 
     reorder(order) {
+      if (!Array.isArray(order) || order.length !== S.pages.length || new Set(order).size !== order.length || order.some(i => !Number.isInteger(i) || i < 0 || i >= S.pages.length)) return Promise.reject(new Error('Ordre des pages invalide.'));
       if (order.every((v, i) => v === i) && order.length === S.pages.length) return Promise.resolve();
       return exec('Réorganiser les pages', async doc => { await rebuild(doc, order); return { map: order }; });
     },
     moveIds(ids, targetId, after) {
-      const cur = S.pages.map(p => p.id); if (ids.includes(targetId)) return Promise.resolve();
+      const cur = S.pages.map(p => p.id); if (!cur.includes(targetId) || !ids.length || ids.some(id => !cur.includes(id)) || ids.includes(targetId)) return Promise.resolve();
       const mv = cur.filter(x => ids.includes(x)), rest = cur.filter(x => !ids.includes(x));
       const at = rest.indexOf(targetId) + (after ? 1 : 0);
       rest.splice(at, 0, ...mv);
@@ -228,9 +270,24 @@
       const at = [...Array(to).keys()].filter(i => !set.has(i)).length; rest.splice(at, 0, ...mv); return P.reorder(rest);
     },
     rotate(deg, idx) {
+      if (!Number.isFinite(deg) || deg % 90 !== 0) return Promise.reject(new Error('La rotation doit être un multiple de 90°.'));
       idx = idx || targets(); const set = new Set(idx); if (!idx.length) return Promise.resolve();
       return exec('Pivoter ' + (idx.length > 1 ? idx.length + ' pages' : 'la page ' + (idx[0] + 1)) + ' de ' + deg + '°', doc => {
         doc.getPages().forEach((p, i) => { if (set.has(i)) p.setRotation(L().degrees((((p.getRotation().angle + deg) % 360) + 360) % 360)); });
+      });
+    },
+    /** Orientation visuelle, sans déformation ni rasterisation du contenu. */
+    orientation(mode, idx) {
+      if (!['portrait', 'landscape', 'toggle'].includes(mode)) return Promise.reject(new Error('Orientation invalide.'));
+      idx = idx || targets();
+      const set = new Set(idx.filter(i => {
+        const p = S.pages[i]; if (!p) return false;
+        const w = p.rotate % 180 ? p.h : p.w, h = p.rotate % 180 ? p.w : p.h;
+        return mode === 'toggle' || (mode === 'portrait' ? w > h : h > w);
+      }));
+      if (!set.size) return Promise.resolve();
+      return exec(mode === 'toggle' ? 'Alterner portrait / paysage' : mode === 'portrait' ? 'Orientation verticale (portrait)' : 'Orientation horizontale (paysage)', doc => {
+        doc.getPages().forEach((p, i) => { if (set.has(i)) p.setRotation(L().degrees(((p.getRotation().angle + 90) % 360 + 360) % 360)); });
       });
     },
     remove(idx) {
@@ -628,9 +685,10 @@
     box.textContent = ''; box.style.cssText = '';
     const bar = el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px' });
     const b = (t, f, title) => bar.append(el('button', { class: 'btn', style: 'padding:2px 7px;font-size:12px', title: title || t, onclick: f }, [t]));
-    b('↻', () => P.rotate(90), 'Pivoter à droite'); b('↺', () => P.rotate(270), 'Pivoter à gauche'); b('⧉', () => P.duplicate(), 'Dupliquer'); b('🗑', () => P.remove(), 'Supprimer');
+    b('↻ 90° horaire', () => P.rotate(90), 'Tourner de 90° dans le sens horaire'); b('↺ 90° antihoraire', () => P.rotate(-90), 'Tourner de 90° dans le sens antihoraire');
+    b('Portrait ↔ Paysage', () => P.orientation('toggle'), 'Alterner l’orientation des pages sélectionnées'); b('⧉', () => P.duplicate(), 'Dupliquer'); b('🗑', () => P.remove(), 'Supprimer');
     b('Tout', () => setSel(S.pages.map(p => p.id)), 'Tout sélectionner'); b('Rien', () => setSel([]), 'Désélectionner');
-    box.append(bar, el('p', { style: 'font-size:12px;color:var(--ui-fg-2);margin:0 0 8px' }, ['Glissez pour réordonner. Ctrl / Maj : sélection multiple.']));
+    box.append(bar, el('p', { style: 'font-size:12px;color:var(--ui-fg-2);margin:0 0 8px' }, ['Glissez les miniatures pour changer l’ordre. Sur écran tactile : utilisez la poignée ⠿. Au clavier : Alt + flèche. Ctrl / Maj : sélection multiple.']));
     const grid = el('div', { class: 'pg-grid' }); box.append(grid);
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); paintCard(e.target); } }), { root: box.closest('.pe-side-b') || null });
     S.pages.forEach(p => {
@@ -650,6 +708,9 @@
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .pg-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:8px;cursor:grab;font-size:12px;color:var(--ui-fg-2);position:relative}
 .pg-th{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pg-grip{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;font-size:23px;cursor:grab;touch-action:none;user-select:none;border-radius:6px;color:var(--ui-fg-2)}
+.pg-grip:hover{background:var(--ui-hover)}
+.pg-card:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .pg-drop-b::before,.pg-drop-a::after{content:"";position:absolute;top:2px;bottom:2px;width:3px;background:var(--brand);border-radius:2px}
 .pg-drop-b::before{left:-3px}.pg-drop-a::after{right:-3px}
 .pe-th.pg-drop-b,.pe-th.pg-drop-a{position:relative}
@@ -677,10 +738,20 @@
   const C = (id, label, ic, group, run, o = {}) => PdfEd.registerCommand({ id: 'pages.' + id, label, icon: ic, tab: 'pages', group, run, enabled: ready, ...o });
   const G1 = 'Organiser', G2 = 'Insérer', G3 = 'Extraire', G4 = 'Page', G5 = 'Repères', G6 = 'Structure';
   C('panel', 'Miniatures', 'files', G1, () => PdfEd.showPanel(S.side === 'pagegrid' ? null : 'pagegrid'), { order: 0, active: () => S.side === 'pagegrid' });
-  C('rotate', 'Pivoter', 'pe-rotate', G1, () => P.rotate(90), {
+  C('rotate', '90° horaire', 'pe-rotate', G1, () => P.rotate(90), {
     order: 1, menu: () => [
-      { label: 'Page(s) 90° à droite', icon: 'pg-rot-r', run: () => P.rotate(90) }, { label: 'Page(s) 90° à gauche', icon: 'pg-rot-l', run: () => P.rotate(270) }, { label: 'Page(s) 180°', run: () => P.rotate(180) }, '-',
-      { label: 'Toutes les pages 90° à droite', run: () => P.rotate(90, S.pages.map(p => p.index)) }, { label: 'Toutes les pages 90° à gauche', run: () => P.rotate(270, S.pages.map(p => p.index)) }, { label: 'Toutes les pages 180°', run: () => P.rotate(180, S.pages.map(p => p.index)) }]
+      { label: 'Sélection : 90° horaire ↻', icon: 'pg-rot-r', run: () => P.rotate(90) }, { label: 'Sélection : 90° antihoraire ↺', icon: 'pg-rot-l', run: () => P.rotate(270) }, { label: 'Page(s) 180°', run: () => P.rotate(180) }, '-',
+      { label: 'Toutes les pages : 90° horaire ↻', run: () => P.rotate(90, S.pages.map(p => p.index)) }, { label: 'Toutes les pages : 90° antihoraire ↺', run: () => P.rotate(270, S.pages.map(p => p.index)) }, { label: 'Toutes les pages 180°', run: () => P.rotate(180, S.pages.map(p => p.index)) }]
+  });
+  C('rotateleft', '90° antihoraire', 'pg-rot-l', G1, () => P.rotate(-90), { order: 1.1 });
+  C('orientation', 'Portrait ↔ Paysage', 'pg-nup', G1, () => P.orientation('toggle'), {
+    order: 1.2, menu: () => [
+      { label: 'Alterner portrait / paysage', run: () => P.orientation('toggle') },
+      { label: 'Vertical : portrait', run: () => P.orientation('portrait') },
+      { label: 'Horizontal : paysage', run: () => P.orientation('landscape') }, '-',
+      { label: 'Toutes les pages : portrait', run: () => P.orientation('portrait', S.pages.map(p => p.index)) },
+      { label: 'Toutes les pages : paysage', run: () => P.orientation('landscape', S.pages.map(p => p.index)) }
+    ]
   });
   C('delete', 'Supprimer', 'trash-2', G1, () => P.remove(), {
     order: 2, menu: () => [{ label: 'Pages sélectionnées / courante', run: () => P.remove() }, { label: 'Pages paires', run: () => P.remove(S.pages.filter(p => p.index % 2 === 1).map(p => p.index)) }, { label: 'Pages impaires', run: () => P.remove(S.pages.filter(p => p.index % 2 === 0).map(p => p.index)) }, { label: 'Plage…', run: async () => { const r = await ask('Supprimer des pages', [{ k: 'range', label: 'Plage (ex. 2-4, 7)', t: 'text', v: '' }], 'Supprimer'); if (r) P.remove(parseRange(r.range, S.pages.length)); } }]

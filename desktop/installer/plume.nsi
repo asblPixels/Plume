@@ -1,4 +1,4 @@
-; =====================================================================
+﻿; =====================================================================
 ;  Plume — installateur Windows (NSIS, compilable sous Linux sans Wine)
 ;  Installation par utilisateur (aucun droit administrateur requis),
 ;  raccourcis, associations de fichiers, désinstallation propre.
@@ -15,7 +15,7 @@ ManifestDPIAware true
   !define SEP "\"
 !endif
 !ifndef VERSION
-  !define VERSION "1.6.1"
+  !error "VERSION doit être fournie par la construction."
 !endif
 !define APPNAME "Plume"
 !define COMPANY "Pixel's ASBL"
@@ -40,12 +40,12 @@ VIAddVersionKey "LegalCopyright" "© 2026 ${COMPANY}"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
-; Images de fêtes (bonnet sur le logo, ruban de version, neige)
-!define MUI_WELCOMEFINISHPAGE_BITMAP "noel-cote.bmp"
-!define MUI_UNWELCOMEFINISHPAGE_BITMAP "noel-cote.bmp"
+; Identité permanente : la version est affichée par NSIS, jamais incrustée dans les images.
+!define MUI_WELCOMEFINISHPAGE_BITMAP "plume-sidebar.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "plume-sidebar.bmp"
 !define MUI_HEADERIMAGE
-!define MUI_HEADERIMAGE_BITMAP "noel-entete.bmp"
-!define MUI_WELCOMEPAGE_TITLE "Joyeuses fêtes ! Installation de Plume ${VERSION}"
+!define MUI_HEADERIMAGE_BITMAP "plume-header.bmp"
+!define MUI_WELCOMEPAGE_TITLE "Installation de Plume ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Plume est le traitement de texte libre de Pixel's ASBL. Il ouvre et enregistre les documents Word, OpenDocument, RTF et PDF.$\r$\n$\r$\nL'installation ne demande aucun droit administrateur.$\r$\n$\r$\nCliquez sur Suivant pour continuer."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Plume.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer Plume"

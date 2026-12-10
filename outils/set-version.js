@@ -1,0 +1,19 @@
+/* Met à jour la version de Plume sans modifier les versions des dépendances.
+   Usage : node outils/set-version.js 4.0.2, puis node outils/version.js. */
+'use strict';
+const fs = require('fs'), path = require('path');
+function setVersion(version, root = path.join(__dirname, '..')) {
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Version attendue : majeure.mineure.correctif');
+  const appPath = path.join(root, 'js/app.js');
+  const app = fs.readFileSync(appPath, 'utf8');
+  if (!/VERSION:\s*'[^']+'/.test(app)) throw new Error('Version de l’application introuvable.');
+  const packagePath = path.join(root, 'desktop/package.json'), lockPath = path.join(root, 'desktop/package-lock.json');
+  const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8')), lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+  if (!lock.packages || !lock.packages['']) throw new Error('Métadonnées racine du verrouillage introuvables.');
+  pkg.version = version; lock.version = version; lock.packages[''].version = version;
+  fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + '\n');
+  fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
+  fs.writeFileSync(appPath, app.replace(/VERSION:\s*'[^']+'/, `VERSION: '${version}'`));
+}
+module.exports = setVersion;
+if (require.main === module) setVersion(process.argv[2]);
