@@ -69,9 +69,12 @@ jobs:
         working-directory: desktop
         shell: pwsh
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node prepare.js
-          npx electron-builder --win dir --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --no-install electron-builder --win dir --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # --- Signature 1/2 : Plume.exe (avant d'être emballé dans l'installateur) ---
       - name: Envoi de l'application à signer
