@@ -28,6 +28,9 @@ async def main():
         rotations = lambda: page.evaluate('PdfEd.state.pages.map(p=>p.rotate)')
         ids = await page.evaluate('PdfEd.state.pages.map(p=>p.id)')
         assert await rotations()==[0,90,180]
+        await page.evaluate("PdfPages.orientation('toggle',[0]);")
+        await page.evaluate("PdfPages.orientation('toggle',[0]);")
+        assert await rotations()==[0,90,180], 'Deux alternances doivent restaurer la rotation initiale'
         await page.evaluate("PdfPages.orientation('portrait',[0,1,2])")
         assert await rotations()==[0,90,180], 'Portrait doit respecter l’orientation déjà affichée'
         await page.evaluate("PdfPages.orientation('landscape',[0,1,2])")
@@ -35,11 +38,11 @@ async def main():
         await page.evaluate("PdfPages.orientation('landscape',[0,1,2])")
         assert await rotations()==[90,180,270], 'L’orientation demandée doit être idempotente'
         await page.evaluate("PdfPages.orientation('toggle',[0])")
-        assert await rotations()==[180,180,270]
-        await page.evaluate('PdfPages.rotate(90,[0])'); assert (await rotations())[0]==270
-        await page.evaluate('PdfPages.rotate(-90,[0])'); assert (await rotations())[0]==180
-        await page.evaluate('PdfEd.history.undo()'); assert (await rotations())[0]==270
-        await page.evaluate('PdfEd.history.redo()'); assert (await rotations())[0]==180
+        assert await rotations()==[0,180,270]
+        await page.evaluate('PdfPages.rotate(90,[0])'); assert (await rotations())[0]==90
+        await page.evaluate('PdfPages.rotate(-90,[0])'); assert (await rotations())[0]==0
+        await page.evaluate('PdfEd.history.undo()'); assert (await rotations())[0]==90
+        await page.evaluate('PdfEd.history.redo()'); assert (await rotations())[0]==0
         # Le clavier déplace la miniature sélectionnée, sans supprimer une page.
         await page.locator('.pe-th').first.focus()
         await page.keyboard.press('Alt+ArrowDown')
@@ -75,7 +78,7 @@ async def main():
         data=base64.b64decode(encoded); pdf=PdfReader(io.BytesIO(data),strict=True)
         assert len(pdf.pages)==3
         for i,n in enumerate([3,2,1]): assert 'Page '+str(n) in pdf.pages[i].extract_text()
-        assert [p.rotation for p in pdf.pages]==[270,180,180]
+        assert [p.rotation for p in pdf.pages]==[270,180,0]
         assert pdf.get_fields()['reference']['/V']=='REF-402'
         assert 'Note conservee' in pdf.pages[2].extract_text()
         assert not errors, errors

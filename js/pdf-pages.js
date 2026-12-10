@@ -287,7 +287,7 @@
       }));
       if (!set.size) return Promise.resolve();
       return exec(mode === 'toggle' ? 'Alterner portrait / paysage' : mode === 'portrait' ? 'Orientation verticale (portrait)' : 'Orientation horizontale (paysage)', doc => {
-        doc.getPages().forEach((p, i) => { if (set.has(i)) p.setRotation(L().degrees(((p.getRotation().angle + 90) % 360 + 360) % 360)); });
+        doc.getPages().forEach((p, i) => { if (set.has(i)) { const current=((p.getRotation().angle%360)+360)%360,delta=mode==='toggle'&&current%180!==0?-90:90;p.setRotation(L().degrees((current+delta+360)%360)); } });
       });
     },
     remove(idx) {

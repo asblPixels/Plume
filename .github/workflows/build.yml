@@ -46,6 +46,7 @@ jobs:
           set -euo pipefail
           node outils/version.js --check
           node tests/version_update.js
+          node tests/scanner_geometry.js
           python tests/installer.py
           python -m http.server 8767 --bind 127.0.0.1 > /tmp/plume-tests-server.log 2>&1 &
           plume_test_server=$!
@@ -57,6 +58,7 @@ jobs:
           export PLUME_URL=http://127.0.0.1:8767
           python tests/pdf_orientation.py
           python tests/document_scanner.py
+          python tests/scanner_55.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
