@@ -63,6 +63,12 @@ Le **menu Aide** donne accès au guide intégré. Conservez votre original lors 
 | Exporter et examiner | Export en images ou texte, conversion vers un document modifiable, compression, comparaison et propriétés. |
 | Contrôler la structure | Vérification avec **qpdf** dans l’application de bureau lorsque cet outil est installé et détecté. |
 
+### Tourner et déplacer les pages — 4.0.2
+
+Dans **Modifier le PDF → Pages**, utilisez **90° horaire ↻**, **90° antihoraire ↺** ou **Portrait ↔ Paysage**. Le menu d’orientation permet d’imposer le format vertical ou horizontal. Les commandes concernent la sélection ou, sans sélection, la page courante.
+
+Pour réordonner le PDF, glissez ses miniatures. Sur écran tactile, déplacez la poignée **⠿** ; au clavier, placez le focus sur une miniature et utilisez **Alt + flèche**. Les changements sont annulables avec **Annuler / Rétablir**. Enregistrez ensuite le PDF pour conserver le nouvel ordre et les rotations.
+
 ### Bien utiliser l’OCR
 
 1. Ouvrez votre PDF et entrez dans **Modifier le PDF**.
@@ -156,7 +162,7 @@ Consultez les [mentions légales et informations de confidentialité](docs/menti
 
 La validation manuelle Word et LibreOffice reste à effectuer pour les évolutions concernées. Ces nouveautés ne constituent pas une certification générale de compatibilité.
 
-[Notes de Plume 4.0.0](docs/notes-de-version/v4.0.0.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 4.0.2](docs/notes-de-version/v4.0.2.md) · [Historique des versions](docs/notes-de-version)
 
 ## Aide, documentation et qualité
 
