@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 6500,
-   "sha256": "1af2c2456ee4e0cbd8d94bc19337fbaa5d603ab8eb1fa6a16ebc78ce17ae9268"
+   "size": 6754,
+   "sha256": "061bfc1f83b61f84bbb1981492822243adfb306e83d290d8a5bea3ce93a3d019"
   },
   {
    "path": "manifest.webmanifest",
@@ -489,43 +489,43 @@
   },
   {
    "path": "icons/apple-touch-icon.png",
-   "size": 3152,
-   "sha256": "64cee72532eb8ec7979f4a869dc0a7f38b79b124e3e0e03a7f451767fc90de29"
+   "size": 10537,
+   "sha256": "48f6692e685491801650062045773a8c404c549103d32796c0c8fb7e46aad8f6"
   },
   {
    "path": "icons/favicon-32.png",
-   "size": 809,
-   "sha256": "433e5c20d522a3426acdbb084a3534b76297e00e435ff8422626614937551e2b"
+   "size": 1387,
+   "sha256": "cdf311a21b437d58ea1fe4a4d45b46c32745b7004be19686295e7a406f414a80"
   },
   {
    "path": "icons/favicon.svg",
-   "size": 727,
-   "sha256": "f0b890c1a347bb2ebd466a368565bb9cb14e7c4358d0057afb0c9d9ff26dae13"
+   "size": 827,
+   "sha256": "25fed22b8c9d3dff542b0a4b1f249f3753fafd7fa30d09f498f75b1f91cdca13"
   },
   {
    "path": "icons/icon-192.png",
-   "size": 6774,
-   "sha256": "1c230c70a45451a3f9b420ff46b4dd2ded8dda9a10fa43ae43f09fc6633f0126"
+   "size": 18453,
+   "sha256": "2e57449db8312506e98e660fb1edb67353db360384cd3a2f0b44d2daff7632dd"
   },
   {
    "path": "icons/icon-512.png",
-   "size": 27940,
-   "sha256": "99da98aa011f229949b85662fe430a1d62bab48fe158620a0effd7ab1fc3ea09"
+   "size": 129115,
+   "sha256": "136e1ba035e6c83bed774d4bbbf4a96103072b6d991ebfd05fe185cb1194a531"
   },
   {
    "path": "icons/maskable-192.png",
-   "size": 3356,
-   "sha256": "da15ba6f16035374f432c65e494f52c6dfb2f9d888c06ce899f21ef12c37c235"
+   "size": 11064,
+   "sha256": "165bf9c5548f5a323a9473d190f13508dd6f85ddf4fa627a4eb096bd4a7f74b9"
   },
   {
    "path": "icons/maskable-512.png",
-   "size": 15238,
-   "sha256": "96ed196ff0199c7a01d819950d747a244986b710db27c1faf00bb8e37263d37c"
+   "size": 106540,
+   "sha256": "3dd246af5fc2fa06c1d4ef080a90caea13c97fbbfe30971339991c83559397b5"
   },
   {
    "path": "icons/maskable.svg",
-   "size": 704,
-   "sha256": "a41a8de30fd85c5ba6da75c47f00882f371312f10d84bc8302e5f9c4de8806cb"
+   "size": 853,
+   "sha256": "6d318e872260626f837008324896de1404a484b35fbb1447a9a84c40ff42822f"
   },
   {
    "path": "icons/plume-wordmark-dark.svg",
@@ -539,43 +539,48 @@
   },
   {
    "path": "docs/captures/pdf-annoter.png",
-   "size": 611625,
-   "sha256": "da2d2ccf0f9b39b75f108b055f4681d105a2f169aad2542a008b951ebbe57f1b"
+   "size": 312290,
+   "sha256": "658f7bed31fb02bd9a7f4026c4ba1743363265fc37bd243bb6c09d241bc92df9"
+  },
+  {
+   "path": "docs/captures/pdf-formulaires-onglet.png",
+   "size": 319112,
+   "sha256": "4c0565abdf89268a3ff0448a944ef7182db9734ca3e9db34c9156dfa1e9b155d"
   },
   {
    "path": "docs/captures/pdf-formulaires.png",
-   "size": 445007,
-   "sha256": "5c00e4f7a91565f2b23cb4691ae5ba710683e37812e9a5e1015705d4bb67abf4"
+   "size": 184871,
+   "sha256": "9f225872a12503c77daf8f11c91c7e95a43e5df3faa533e6c6278b38ad6109b7"
   },
   {
    "path": "docs/captures/pdf-outils.png",
-   "size": 630351,
-   "sha256": "5a749276c78a5648daf5914a76b76b891066380eaa7cbd969c824a2460c24ac6"
+   "size": 346530,
+   "sha256": "c650179aab4734ea135f74f49b942471bc1ee171b9923f8900e18dbd3df224f8"
   },
   {
    "path": "docs/captures/pdf-pages.png",
-   "size": 626142,
-   "sha256": "420edeb0a265754ff7daa35e0b3bd9a8267e11d7f744f89067344692ca4cb8a5"
+   "size": 342825,
+   "sha256": "855b03d9a3da1a81de862231a3e9c548abf7a21f5c10927ef88b72b10abf25fa"
   },
   {
    "path": "docs/captures/plume-accueil.png",
-   "size": 1372719,
-   "sha256": "016b45dff93b40913d1800c4e75c5f2982236bf73f40f507227879c6088dbfdc"
+   "size": 829088,
+   "sha256": "62189a355cf5ee47c8456573e44e73486b50998343cf7859c2e9fb654b07a13b"
   },
   {
    "path": "docs/captures/plume-editeur.png",
-   "size": 356671,
-   "sha256": "11ef461a3fdf54a1131934bbd2580e3d8da21403c38bd7d04d624f0dd661b56d"
+   "size": 170384,
+   "sha256": "b97bd71e6673e92ab9ad796a36c18e1c9677351c495b798c09da2139d5b13c8a"
   },
   {
    "path": "docs/captures/plume-mobile.png",
-   "size": 1290353,
-   "sha256": "9c7ed9184be1c797a1e683cdde97870c49a91be462f785b2e5ee4d9fedc94144"
+   "size": 807192,
+   "sha256": "8a44e87cd97843ae7f52000d8227a7b848495faefeb4cc7ebed409e0ce5a3604"
   },
   {
    "path": "docs/captures/plume-sombre.png",
-   "size": 360260,
-   "sha256": "41fff6092ef4ef4d2c8a119915a187e4a21c1dc466d09a6484e6883bac780cf5"
+   "size": 171212,
+   "sha256": "9a31ade7bfc28adfe34360b44943ade177a41c26f0c8a939b53ff408fe5337a9"
   },
   {
    "path": "docs/compatibilite-word.md",
@@ -659,8 +664,8 @@
   },
   {
    "path": "docs/signature-windows.md",
-   "size": 2729,
-   "sha256": "91ce8ba1703c6562ee7c676263dd63b9d7be8b982522b3bb0aa7ff0b2f407d79"
+   "size": 2703,
+   "sha256": "40fe3fd1c0eaece016d2756f95c0f7e329663d57f773078918e0559aee180a8a"
   },
   {
    "path": "LICENSE",

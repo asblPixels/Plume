@@ -42,7 +42,7 @@ async def main():
     os.makedirs(TMP, exist_ok=True); pdf = demo_pdf()
     b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
     async with async_playwright() as p:
-        br = await p.chromium.launch(**({'executable_path': '/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}))
+        br = await p.chromium.launch(**({'executable_path': '/usr/bin/chromium'} if os.path.exists('/usr/bin/chromium') else {}))
         async def page(w=1440, h=900, dark=False, mobile=False):
             ctx = await br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if not mobile else 3, is_mobile=mobile, has_touch=mobile, color_scheme='dark' if dark else 'light')
             await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); sessionStorage.setItem('plume-splash','1'); Object.defineProperty(navigator,'webdriver',{get:()=>false});")
@@ -51,7 +51,21 @@ async def main():
             await pg.evaluate("async a=>{const b=Uint8Array.from(atob(a[0]),c=>c.charCodeAt(0));await PdfEd.open(new File([b],a[1],{type:'application/pdf'}));}", [b64(path), name]); await pg.wait_for_timeout(1800)
         async def tab(pg, name):
             await pg.click(f".pe-tab:has-text('{name}')"); await pg.wait_for_timeout(500)
-        async def shot(pg, n): await pg.screenshot(path=f'{OUT}/{n}.png'); print('ok', n)
+        async def shot(pg, n):
+            await pg.mouse.move(1435, 895)
+            await pg.wait_for_timeout(250)
+            # Cadrages de présentation : commandes utiles et contenu, sans fenêtre entière.
+            clips = {
+                'plume-editeur': dict(x=300, y=88, width=820, height=670),
+                'plume-sombre': dict(x=300, y=88, width=820, height=670),
+                'pdf-annoter': dict(x=0, y=46, width=1120, height=690),
+                'pdf-pages': dict(x=0, y=46, width=1120, height=690),
+                'pdf-outils': dict(x=0, y=46, width=1120, height=690),
+                'pdf-formulaires': dict(x=0, y=46, width=1120, height=690),
+                'pdf-formulaires-onglet': dict(x=0, y=46, width=1120, height=690),
+            }
+            await pg.screenshot(path=f'{OUT}/{n}.png', **({'clip': clips[n]} if n in clips else {}))
+            print('ok', n)
 
         pg = await page(); await shot(pg, 'plume-accueil')
         # éditeur de texte
@@ -70,7 +84,9 @@ async def main():
           A.add({type:'note',page:0,x:520,y:40,w:20,h:20,text:'Vérifier la durée',author:'Plume',color:'#FFD54F'});
           A.add({type:'redact',page:0,x:46,y:394,w:270,h:22});
           PdfEd.history.commit('démo');})()"""); await pg.wait_for_timeout(700)
-        await shot(pg, 'pdf-annoter')
+        await tab(pg, 'Annoter'); await shot(pg, 'pdf-annoter')
+        if '--readme-only' in sys.argv:
+            await br.close(); return
         await tab(pg, 'Pages'); await pg.wait_for_timeout(600); await shot(pg, 'pdf-pages')
         await tab(pg, 'Outils'); await shot(pg, 'pdf-outils')
         await tab(pg, 'Formulaires'); await shot(pg, 'pdf-formulaires-onglet')

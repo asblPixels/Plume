@@ -12,7 +12,7 @@ Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
 
 **Gratuit · Sans compte · Traitement local · Licence MIT**
 
-<img src="docs/captures/plume-editeur.png" width="900" alt="Interface de rédaction de Plume, avec ruban et document">
+<img src="docs/captures/plume-editeur.png" width="900" alt="Détail des commandes de mise en forme et du document dans Plume">
 
 </div>
 
@@ -49,7 +49,7 @@ Le **menu Aide** donne accès au guide intégré. Conservez votre original lors 
 
 ## Un atelier pour vos PDF
 
-<img src="docs/captures/pdf-annoter.png" width="900" alt="Atelier PDF de Plume : annotations, surlignage et outils de document">
+<img src="docs/captures/pdf-annoter.png" width="900" alt="Détail de l’onglet Annoter : commandes, surlignage et notes sur un document fictif">
 
 | Tâche | Outils |
 |---|---|
