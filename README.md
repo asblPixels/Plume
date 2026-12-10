@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 5
+# Plume 5.5
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -49,6 +49,15 @@ Le **menu Aide** donne accès au guide intégré. Conservez votre original lors 
 Le partage dépend du navigateur et du système. S’il n’est pas disponible, téléchargez le PDF et joignez-le à votre message. Plume ne transfère pas automatiquement les documents entre un téléphone et un ordinateur. Les photos sont traitées localement ; aucun serveur Plume ne les reçoit.
 
 [Guide du scanner et limites](docs/scanner-v5.md)
+
+### Nouveautés du scanner 5.5
+
+<img src="docs/captures/scanner-perspective.png" width="900" alt="Redressement manuel de perspective : quatre coins numérotés sur une photo de démonstration">
+
+- **Perspective** : placez les quatre coins sur le document, au toucher, à la souris ou avec les coordonnées en pourcentage, puis choisissez **Appliquer le redressement**.
+- **Luminosité et contraste** : ajustez l’aperçu puis choisissez **Appliquer les réglages**. Les modifications restent annulables.
+- **PDF A4 ou Lettre**, en mode équilibré ou compact. Le mode compact réduit les images à 1 600 pixels et peut diminuer les détails : contrôlez la lisibilité.
+- **Annuler le traitement** interrompt les traitements longs en conservant les pages de travail ; aucun PDF partiel n’est proposé.
 
 ## Rédiger et mettre en page
 
@@ -166,8 +175,10 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
-## Nouveautés de Plume 5
+## Nouveautés de Plume 5.5
 
+- **Perspective à quatre coins, luminosité et contraste**, formats A4/Lettre, PDF compact et annulation des traitements du scanner.
+- **Portrait ↔ Paysage** : deux alternances restaurent désormais la rotation initiale.
 - **Scanner documentaire local** : photos, webcam, cadrage, retouches annulables, PDF, accès OCR et partage système.
 - **Rotation PDF et déplacement des pages** : commandes horaire/antihoraire, portrait/paysage, souris, clavier et tactile.
 - **Installeur Windows actualisé** : nouvelle plume, texte français en UTF-8 et version non incrustée dans les images.
@@ -180,7 +191,7 @@ Consultez les [mentions légales et informations de confidentialité](docs/menti
 
 La validation manuelle Word et LibreOffice reste à effectuer pour les évolutions concernées. Ces nouveautés ne constituent pas une certification générale de compatibilité.
 
-[Notes de Plume 5.0.0](docs/notes-de-version/v5.0.0.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 5.5.0](docs/notes-de-version/v5.5.0.md) · [Historique des versions](docs/notes-de-version)
 
 ## Aide, documentation et qualité
 

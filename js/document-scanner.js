@@ -1,4 +1,4 @@
-/* Scanner documentaire local — préparation de Plume V5. Aucun téléversement. */
+/* Scanner documentaire local — Plume 5.5. Aucun téléversement. */
 'use strict';
 window.DocumentScanner = (() => {
   const MAX_PAGES = 25, MAX_BYTES = 20 * 1024 * 1024, MAX_EDGE = 2200;
@@ -34,7 +34,7 @@ window.DocumentScanner = (() => {
     if (!w || !h || w > 20000 || h > 20000 || w * h > 60000000) throw new Error('Image non prise en charge ou trop grande. Utilisez un JPEG ou PNG de 60 mégapixels maximum.');
     return { w, h };
   }
-  const jpeg = canvas => new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Conversion de la photo impossible.')), 'image/jpeg', .88));
+  const jpeg = (canvas, quality=.88) => new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Conversion de la photo impossible.')), 'image/jpeg', quality));
   async function normalize(file) {
     await dimensions(file);
     // Garder le ratio après application de l’orientation EXIF du téléphone.
@@ -63,7 +63,7 @@ window.DocumentScanner = (() => {
     const name = node('input', null, {value:'Document numérisé', maxLength:100, id:'scanner-name'});
     const label = node('label', 'Nom du PDF ', {htmlFor:'scanner-name'}); label.append(name);
     let undo = [], redo = [], urls = [], sources = new WeakMap();
-    let items = [], selected = 0, bitmap = null, stream = null, cameraPending = false, closed = false, busy = false, file = null, selection = null, dragging = null, generation = 0, cameraGeneration = 0;
+    let items = [], selected = 0, bitmap = null, stream = null, cameraPending = false, closed = false, busy = false, file = null, selection = null, dragging = null, generation = 0, cameraGeneration = 0, cancelled = false, perspective = false, corners = [];
     const buttons = [];
     function snapshot() { return { items: items.slice(), selected }; }
     function remember() { undo.push(snapshot()); if (undo.length > 8) undo.shift(); redo = []; }
@@ -87,23 +87,59 @@ window.DocumentScanner = (() => {
       };
     }
 
+    const perspectiveControls=node('fieldset',null,{className:'scanner-perspective',hidden:true});
+    perspectiveControls.append(node('legend','Perspective : placez les quatre coins du document'));
+    const cornerInputs=[];
+    for(const [i,label] of ['Haut gauche','Haut droit','Bas droit','Bas gauche'].entries()) {
+      const row=node('div',null,{className:'scanner-corner'});row.append(node('b',(i+1)+'. '+label));
+      const pair={};
+      for(const axis of ['x','y']) {
+        const input=node('input',null,{type:'number',min:0,max:100,step:.1,id:'scanner-corner-'+i+'-'+axis});
+        const lab=node('label',axis.toUpperCase()+' % ',{htmlFor:input.id});lab.append(input);row.append(lab);pair[axis]=input;
+        input.oninput=()=>{corners[i][axis]=Math.max(0,Math.min(100,+input.value||0));draw();};
+      }
+      cornerInputs.push(pair);perspectiveControls.append(row);
+    }
+    function syncCorners(){corners.forEach((p,i)=>{for(const axis of ['x','y'])cornerInputs[i][axis].value=Math.round(p[axis]*10)/10;});}
+    function resetPerspective(){perspective=false;perspectiveControls.hidden=true;perspectiveButton.setAttribute('aria-pressed','false');}
+    const toneControls=node('fieldset',null,{className:'scanner-tones'});toneControls.append(node('legend','Lisibilité de la photo'));
+    const tones={};
+    for(const [key,text,min,max,value] of [['brightness','Luminosité',-50,50,0],['contrast','Contraste',50,180,100]]) {
+      const id='scanner-'+key,input=node('input',null,{type:'range',min,max,value,id}),label=node('label',text+' ',{htmlFor:id}),valueNode=node('output',String(value));
+      valueNode.htmlFor=id;label.append(input,valueNode);toneControls.append(label);tones[key]=input;
+      input.oninput=()=>{valueNode.value=input.value;invalidate();draw();};
+    }
+    function drawSource(ctx,...args){
+      ctx.drawImage(bitmap,...args);
+      if(+tones.brightness.value!==0||+tones.contrast.value!==100){
+        const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height);
+        ScannerImage.adjust(pixels,+tones.brightness.value,+tones.contrast.value);ctx.putImageData(pixels,0,0);
+      }
+    }
+    function checkCancelled(){if(cancelled){const e=new Error('Traitement annulé. Les photos de travail sont conservées.');e.name='AbortError';throw e;}}
     function button(container, text, fn) { const b = node('button', text, {type:'button'}); b.onclick = () => Promise.resolve().then(fn).catch(e => {status.textContent = e.message || String(e);}); container.append(b); buttons.push(b); return b; }
     function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; }
     function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; }
-    function lock(value) { busy = value; buttons.forEach(b => b.disabled = value); name.disabled = value; for(const input of Object.values(cropInputs)) input.disabled=value||!items.length;
+    function lock(value) { busy = value; buttons.forEach(b => b.disabled = value); name.disabled = value;
+      cancelButton.hidden=!value;cancelButton.disabled=!value;
+      paper.disabled=quality.disabled=value;
+      for(const i of [...Object.values(tones),...cornerInputs.flatMap(p=>Object.values(p))])i.disabled=value||!items.length;
+      for(const input of Object.values(cropInputs)) input.disabled=value||!items.length;
       if (!value) {
         edits.querySelectorAll('button').forEach(b=>b.disabled=!items.length);
         undoButton.disabled=!undo.length;redoButton.disabled=!redo.length;
+        perspectiveApply.disabled=!perspective||!items.length;
         originalButton.disabled=!items.length||sources.get(items[selected])===items[selected];
         beforeButton.disabled=selected===0;afterButton.disabled=selected>=items.length-1;
         share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = !file;
       } }
-    async function task(fn) { if (busy || closed) return; lock(true); try { await fn(); } finally { if (!closed) lock(false); } }
+    async function task(fn) { if (busy || closed) return; cancelled=false;lock(true); try { await fn(); } catch(e){if(e.name!=='AbortError')throw e;await show();status.textContent=e.message;} finally { if (!closed) lock(false); } }
     function release() { closed = true; generation++; stopCamera(); bitmap?.close(); bitmap = null; items = []; undo=[];redo=[];revokePreviews();file = null; dlg.remove(); active = null; document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', stopCamera); }
     function visibility() { if (document.hidden) stopCamera(); }
-    function close() { if (busy) { status.textContent = 'Traitement en cours, veuillez patienter avant de fermer.'; return false; } if (items.length && !confirm('Fermer le scanner ? Les pages non enregistrées seront perdues.')) return false; dlg.close(); release(); return true; }
+    function close() { if (busy) { cancelled=true;status.textContent = 'Annulation demandée. Les photos seront conservées.'; return false; } if (items.length && !confirm('Fermer le scanner ? Les pages non enregistrées seront perdues.')) return false; dlg.close(); release(); return true; }
     button(tools, 'Importer des photos', () => gallery.click());
     button(tools, 'Photo au smartphone', () => cameraFile.click());
+    const cancelButton=button(tools,'Annuler le traitement',()=>{cancelled=true;status.textContent='Annulation demandée…';});cancelButton.hidden=true;
     const cameras=node('select',null,{hidden:true});cameras.setAttribute('aria-label','Choisir la caméra');tools.append(cameras);
     async function startCamera(deviceId) {
       if (stream && !deviceId) { stopCamera(); return; }
@@ -127,7 +163,7 @@ window.DocumentScanner = (() => {
       if (items.length >= MAX_PAGES) throw new Error('Limite de 25 pages atteinte.');
       const c = document.createElement('canvas'), scale = Math.min(1, MAX_EDGE / Math.max(video.videoWidth,video.videoHeight));
       c.width = Math.round(video.videoWidth * scale); c.height = Math.round(video.videoHeight * scale);
-      try { c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); const photo=await jpeg(c);budget([...items,photo]);remember();sources.set(photo,photo);items.push(photo); selected = items.length - 1; invalidate(); await show(); }
+      try { c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); const photo=await jpeg(c);checkCancelled();budget([...items,photo]);remember();sources.set(photo,photo);items.push(photo); selected = items.length - 1; invalidate(); await show(); }
       finally { c.width = c.height = 1; }
     })); capture.hidden = true;
     async function importFiles(input) {
@@ -135,10 +171,10 @@ window.DocumentScanner = (() => {
       await task(async () => {
         const errors = [];
         for (const [index,f] of files.entries()) {
-          status.textContent='Import de la photo '+(index+1)+' / '+files.length+'…';
+          checkCancelled();status.textContent='Import de la photo '+(index+1)+' / '+files.length+'…';
           if (items.length >= MAX_PAGES) { errors.push('Limite de 25 pages atteinte.'); break; }
-          try { const image = await normalize(f); if (closed) return; budget([...items,image]);remember();sources.set(image,image);items.push(image); selected = items.length-1; invalidate(); }
-          catch (e) { errors.push(f.name + ' : ' + e.message); }
+          try { const image = await normalize(f); if (closed) return;checkCancelled(); budget([...items,image]);remember();sources.set(image,image);items.push(image); selected = items.length-1; invalidate(); }
+          catch (e) { if(e.name==='AbortError')throw e;errors.push(f.name + ' : ' + e.message); }
         }
         await show(); status.textContent = errors.length ? errors.join(' — ') : items.length + ' page(s) importée(s). Sélectionnez une zone pour recadrer.';
       });
@@ -146,11 +182,16 @@ window.DocumentScanner = (() => {
     gallery.onchange = () => importFiles(gallery).catch(e => {status.textContent=e.message;}); cameraFile.onchange = () => importFiles(cameraFile).catch(e => {status.textContent=e.message;});
     function draw() {
       const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
-      if (bitmap) ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      if (selection) { ctx.strokeStyle = '#00856a'; ctx.lineWidth = 3; ctx.setLineDash([6,3]); ctx.strokeRect(selection.x,selection.y,selection.w,selection.h); ctx.setLineDash([]); }
+      if (bitmap) drawSource(ctx,0,0,canvas.width,canvas.height);
+      if(perspective&&corners.length===4){
+        const pts=corners.map(p=>({x:p.x*canvas.width/100,y:p.y*canvas.height/100}));ctx.strokeStyle='#087766';ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
+        for(const [i,p]of pts.entries()){ctx.fillStyle='#087766';ctx.beginPath();ctx.arc(p.x,p.y,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#FFFFFF';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),p.x,p.y);}
+      }
+      if (selection&&!perspective) { ctx.strokeStyle = '#00856a'; ctx.lineWidth = 3; ctx.setLineDash([6,3]); ctx.strokeRect(selection.x,selection.y,selection.w,selection.h); ctx.setLineDash([]); }
     }
     async function show() {
-      const token = ++generation; bitmap?.close(); bitmap = null; selection = null;
+      const token = ++generation; bitmap?.close(); bitmap = null; selection = null;resetPerspective();
+      tones.brightness.value=0;tones.contrast.value=100;toneControls.querySelectorAll('output').forEach((o,i)=>o.value=i?'100':'0');
       revokePreviews();pages.replaceChildren();
       cropInputs.x.value=cropInputs.y.value=0;cropInputs.w.value=cropInputs.h.value=100;
       items.forEach((blob,i) => {const b = node('button',null,{type:'button'}),url=URL.createObjectURL(blob);urls.push(url);b.append(node('img',null,{src:url,alt:'',loading:'lazy'}),node('span','Page '+(i+1))); b.setAttribute('aria-pressed',String(i===selected)); b.onclick=()=>task(async()=>{selected=i; await show();}); pages.append(b);});
@@ -160,18 +201,25 @@ window.DocumentScanner = (() => {
       bitmap=image; const scale=Math.min(1,1000/Math.max(image.width,image.height)); canvas.width=Math.round(image.width*scale); canvas.height=Math.round(image.height*scale); draw();
     }
     function point(e) {const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(canvas.width,(e.clientX-r.left)*canvas.width/r.width)),y:Math.max(0,Math.min(canvas.height,(e.clientY-r.top)*canvas.height/r.height))};}
-    canvas.onpointerdown=e=>{if(!bitmap||busy)return; dragging=point(e);canvas.setPointerCapture(e.pointerId);};
-    canvas.onpointermove=e=>{if(!dragging)return;const p=point(e);selection={x:Math.min(p.x,dragging.x),y:Math.min(p.y,dragging.y),w:Math.abs(p.x-dragging.x),h:Math.abs(p.y-dragging.y)};for(const k of ['x','y','w','h'])cropInputs[k].value=Math.round(100*selection[k]/(['x','w'].includes(k)?canvas.width:canvas.height));draw();};
+    canvas.onpointerdown=e=>{if(!bitmap||busy)return; if(perspective){const p=point(e);dragging={corner:corners.map((c,i)=>({i,d:Math.hypot(c.x*canvas.width/100-p.x,c.y*canvas.height/100-p.y)})).sort((a,b)=>a.d-b.d)[0].i};}else dragging=point(e);canvas.setPointerCapture(e.pointerId);};
+    canvas.onpointermove=e=>{if(!dragging)return;const p=point(e);if(perspective){corners[dragging.corner]={x:100*p.x/canvas.width,y:100*p.y/canvas.height};syncCorners();draw();return;}selection={x:Math.min(p.x,dragging.x),y:Math.min(p.y,dragging.y),w:Math.abs(p.x-dragging.x),h:Math.abs(p.y-dragging.y)};for(const k of ['x','y','w','h'])cropInputs[k].value=Math.round(100*selection[k]/(['x','w'].includes(k)?canvas.width:canvas.height));draw();};
     canvas.onpointerup=canvas.onpointercancel=()=>{dragging=null;};
     async function transform(kind) {
       if (!bitmap) throw new Error('Ajoutez une photo avant de modifier une page.');
       if (kind==='crop' && (!selection || selection.w<12 || selection.h<12)) throw new Error('Faites glisser sur l’image pour sélectionner une zone assez grande.');
       const c=document.createElement('canvas'), ctx=c.getContext('2d');
       try {
-        if(kind==='rotate'||kind==='rotateleft'){c.width=bitmap.height;c.height=bitmap.width;if(kind==='rotateleft'){ctx.translate(0,c.height);ctx.rotate(-Math.PI/2);}else{ctx.translate(c.width,0);ctx.rotate(Math.PI/2);}ctx.drawImage(bitmap,0,0);}
-        else if(kind==='crop'){const s=bitmap.width/canvas.width; c.width=Math.round(selection.w*s);c.height=Math.round(selection.h*s);ctx.drawImage(bitmap,selection.x*s,selection.y*s,selection.w*s,selection.h*s,0,0,c.width,c.height);}
-        else {c.width=bitmap.width;c.height=bitmap.height;ctx.drawImage(bitmap,0,0);const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){let v=Math.round(.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2]);if(kind==='bw')v=v>160?255:0;data.data[i]=data.data[i+1]=data.data[i+2]=v;}ctx.putImageData(data,0,0);}
-        const next=await jpeg(c);budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);items[selected]=next; invalidate(); await show();
+        if(kind==='perspective'){
+          c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);
+          const source=ctx.getImageData(0,0,c.width,c.height),points=corners.map(p=>({x:p.x*(bitmap.width-1)/100,y:p.y*(bitmap.height-1)/100}));
+          const corrected=await ScannerImage.rectify(source,points,{cancelled:()=>cancelled,progress:n=>{status.textContent='Redressement : '+Math.round(n*100)+' %';}});
+          c.width=corrected.width;c.height=corrected.height;ctx.putImageData(new ImageData(corrected.data,corrected.width,corrected.height),0,0);
+        }
+        else if(kind==='tone'){c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);}
+        else if(kind==='rotate'||kind==='rotateleft'){c.width=bitmap.height;c.height=bitmap.width;if(kind==='rotateleft'){ctx.translate(0,c.height);ctx.rotate(-Math.PI/2);}else{ctx.translate(c.width,0);ctx.rotate(Math.PI/2);}drawSource(ctx,0,0);}
+        else if(kind==='crop'){const s=bitmap.width/canvas.width; c.width=Math.round(selection.w*s);c.height=Math.round(selection.h*s);drawSource(ctx,selection.x*s,selection.y*s,selection.w*s,selection.h*s,0,0,c.width,c.height);}
+        else {c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){let v=Math.round(.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2]);if(kind==='bw')v=v>160?255:0;data.data[i]=data.data[i+1]=data.data[i+2]=v;}ctx.putImageData(data,0,0);}
+        const next=await jpeg(c);checkCancelled();budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);items[selected]=next; invalidate(); await show();
       } finally {c.width=c.height=1;}
     }
     button(edits,'90° horaire ↻',()=>task(()=>transform('rotate')));
@@ -179,6 +227,13 @@ window.DocumentScanner = (() => {
     const undoButton=button(edits,'Annuler la retouche',()=>task(async()=>{if(!undo.length){status.textContent='Aucune retouche à annuler.';return;}redo.push(snapshot());const previous=undo.pop();items=previous.items;selected=previous.selected;invalidate();await show();}));
     const redoButton=button(edits,'Rétablir la retouche',()=>task(async()=>{if(!redo.length)return;undo.push(snapshot());const next=redo.pop();items=next.items;selected=next.selected;invalidate();await show();}));
     const originalButton=button(edits,'Photo originale',()=>task(async()=>{if(!items.length)return;const original=sources.get(items[selected]);if(original&&original!==items[selected]){remember();items[selected]=original;invalidate();await show();}}));
+    const perspectiveButton=button(edits,'Régler la perspective',()=>{
+      perspective=!perspective;perspectiveControls.hidden=!perspective;perspectiveButton.setAttribute('aria-pressed',String(perspective));
+      if(perspective){corners=[{x:5,y:5},{x:95,y:5},{x:95,y:95},{x:5,y:95}];syncCorners();status.textContent='Placez les quatre coins sur le document, puis appliquez le redressement.';}
+      perspectiveApply.disabled=!perspective;draw();
+    });perspectiveButton.setAttribute('aria-pressed','false');
+    const perspectiveApply=button(edits,'Appliquer le redressement',()=>task(async()=>{if(!perspective)throw new Error('Choisissez d’abord Régler la perspective.');await transform('perspective');}));
+    button(edits,'Appliquer les réglages',()=>task(()=>transform('tone')));
     button(edits,'Recadrer la sélection',()=>task(()=>transform('crop')));
     button(edits,'Niveaux de gris',()=>task(()=>transform('gray')));
     button(edits,'Noir et blanc',()=>task(()=>transform('bw')));
@@ -186,12 +241,30 @@ window.DocumentScanner = (() => {
     const afterButton=button(edits,'Déplacer la page après',()=>task(async()=>{if(selected<items.length-1){remember();[items[selected+1],items[selected]]=[items[selected],items[selected+1]];selected++;invalidate();await show();}}));
     button(edits,'Supprimer la page',()=>task(async()=>{if(!items.length)return;remember();items.splice(selected,1);selected=Math.max(0,Math.min(selected,items.length-1));invalidate();await show();}));
     const output=node('div',null,{className:'scanner-toolbar'});
+    const pdfSettings=node('div',null,{className:'scanner-pdf-settings'}),paper=node('select',null,{id:'scanner-paper'}),quality=node('select',null,{id:'scanner-quality'});
+    paper.append(node('option','A4',{value:'a4'}),node('option','Lettre',{value:'letter'}));
+    quality.append(node('option','Équilibré — détails conservés',{value:'balanced'}),node('option','Compact — fichier allégé, moins de détails',{value:'compact'}));
+    for(const [text,input]of [['Format du PDF',paper],['Qualité du PDF',quality]]){const label=node('label',text+' ',{htmlFor:input.id});label.append(input);pdfSettings.append(label);input.onchange=()=>{invalidate();if(input===quality&&quality.value==='compact')status.textContent='Le mode Compact réduit les images à 1 600 pixels : vérifiez la lisibilité avant envoi.';};}
+    async function imageForPdf(blob){
+      if(quality.value!=='compact')return blob;
+      const image=await createImageBitmap(blob),c=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(image.width,image.height));
+      c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));
+      try{c.getContext('2d').drawImage(image,0,0,c.width,c.height);return await jpeg(c,.72);}finally{image.close();c.width=c.height=1;}
+    }
     button(output,'Créer le PDF',()=>task(async()=>{
       if(!items.length)throw new Error('Ajoutez au moins une photo.');
-      const doc=await PDFLib.PDFDocument.create();
-      for(let i=0;i<items.length;i++){status.textContent='Création du PDF : page '+(i+1)+' / '+items.length;const img=await doc.embedJpg(await items[i].arrayBuffer());const landscape=img.width>img.height;const size=landscape?[841.89,595.28]:[595.28,841.89];const p=doc.addPage(size);const scale=Math.min((size[0]-24)/img.width,(size[1]-24)/img.height);const w=img.width*scale,h=img.height*scale;p.drawImage(img,{x:(size[0]-w)/2,y:(size[1]-h)/2,width:w,height:h});}
+      if(perspective)throw new Error('Appliquez le redressement ou quittez le réglage de perspective avant de créer le PDF.');
+      if(+tones.brightness.value!==0||+tones.contrast.value!==100)await transform('tone');
+      checkCancelled();const doc=await PDFLib.PDFDocument.create();
+      for(let i=0;i<items.length;i++){
+        checkCancelled();status.textContent='Création du PDF : page '+(i+1)+' / '+items.length;
+        const blob=await imageForPdf(items[i]);checkCancelled();const img=await doc.embedJpg(await blob.arrayBuffer());
+        const landscape=img.width>img.height,portrait=paper.value==='letter'?[612,792]:[595.28,841.89],size=landscape?[portrait[1],portrait[0]]:portrait;
+        const p=doc.addPage(size),scale=Math.min((size[0]-24)/img.width,(size[1]-24)/img.height),w=img.width*scale,h=img.height*scale;
+        p.drawImage(img,{x:(size[0]-w)/2,y:(size[1]-h)/2,width:w,height:h});
+      }
       const clean=(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
-      file=new File([await doc.save()],clean+'.pdf',{type:'application/pdf'});status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
+      const bytes=await doc.save();checkCancelled();file=new File([bytes],clean+'.pdf',{type:'application/pdf'});status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
     }));
     const edit=button(output,'Modifier dans Plume',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();}catch(e){dlg.showModal();throw e;}});
     const ocrEdit=button(output,'Modifier et reconnaître le texte',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}});
@@ -205,7 +278,7 @@ window.DocumentScanner = (() => {
     button(output,'Fermer le scanner',close);
     dlg.oncancel=e=>{e.preventDefault();close();};
     const workspace=node('div',null,{className:'scanner-workspace'}),sheet=node('div',null,{className:'scanner-sheet'}),footer=node('div',null,{className:'scanner-footer'});
-    sheet.append(canvas,cropControls);workspace.append(pages,sheet,edits);footer.append(label,output,status);
+    sheet.append(canvas,cropControls,perspectiveControls,toneControls);workspace.append(pages,sheet,edits);footer.append(label,pdfSettings,output,status);
     dlg.append(heading,help,tools,gallery,cameraFile,video,workspace,footer);document.body.append(dlg);dlg.scannerRequestClose=close;dlg.scannerHasPages=()=>items.length>0;active=dlg;dlg.showModal();invalidate();lock(false);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',stopCamera);
   }
