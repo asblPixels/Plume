@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 6754,
-   "sha256": "061bfc1f83b61f84bbb1981492822243adfb306e83d290d8a5bea3ce93a3d019"
+   "size": 6857,
+   "sha256": "1d6a2fab1186aceca54b00f440cd19f12bb711c6849e10619e428de37c30c156"
   },
   {
    "path": "manifest.webmanifest",
@@ -16,6 +16,11 @@
    "path": "css/accueil.css",
    "size": 23822,
    "sha256": "cfc786ac08ea4fdb3010467e8f119d10501d664003a626c02e5363380849d93f"
+  },
+  {
+   "path": "css/document-scanner.css",
+   "size": 1547,
+   "sha256": "5b434fac8cfb1ba16aa3aa37b792cda691b3d518b06360703a68387266f8d36e"
   },
   {
    "path": "css/fonts.css",
@@ -39,8 +44,13 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 34122,
-   "sha256": "a61979d476aaa35a7ee2f2a3c53366a9436d17b4437ad8f47551be8d47059b4a"
+   "size": 34432,
+   "sha256": "b653ea6a4f5f15600a8faf287724ca2dc38a5a9ba08e89c1205c1f334b2f12e2"
+  },
+  {
+   "path": "js/document-scanner.js",
+   "size": 14640,
+   "sha256": "3e58a31f8fe5889ce9d66161a7bf8527faf791ec1c5cfa39083625fa5cbd6cc9"
   },
   {
    "path": "js/docx-export.js",
@@ -661,6 +671,11 @@
    "path": "docs/pdf-fidelite.md",
    "size": 2631,
    "sha256": "bc3fb5c5e4c4d7bfec9b285057c0f959953d23ce143046f1e78b649cc80c4fbe"
+  },
+  {
+   "path": "docs/scanner-v5.md",
+   "size": 2479,
+   "sha256": "616d7b477c7d0565c525141fc63c11eed4dcc75667e3371e79fe992fc526a344"
   },
   {
    "path": "docs/signature-windows.md",

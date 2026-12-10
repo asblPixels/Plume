@@ -110,6 +110,7 @@ const Backstage = {
               el('span', { class: 'bs-caps' }, ['Annoter et surligner', 'Signer', 'Masquer définitivement', 'Corriger le texte', 'Organiser les pages', 'Remplir des formulaires'].map(c => el('span', {}, [icon('check'), c]))),
               el('span', { class: 'bs-go' }, ['Ouvrir un PDF ', icon('arrow-right')])
             ]),
+            el('button', { class: 'bs-card', 'data-act': 'scan-document', onclick: () => DocumentScanner.open() }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Scanner un document']), el('span', { class: 'bs-desc' }, ['Photographier, recadrer, créer un PDF et le partager.'])]),
             el('button', { class: 'bs-card bs-card-new', onclick: () => { this.close(); App.newDoc('blank'); } }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Document vierge']), el('span', { class: 'bs-desc' }, ['Une page blanche, prête à écrire.'])]),
             el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
           ]),
