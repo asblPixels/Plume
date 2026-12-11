@@ -27,7 +27,7 @@ B64 = base64.b64encode(open(DOCX, 'rb').read()).decode()
 
 # Espion commun : compte les créations de documents vierges et les ouvertures, note les titres de fenêtre
 SPY = """
-localStorage.setItem('plume-guide-vu','1');
+localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');
 Object.defineProperty(navigator,'webdriver',{get:()=>false});
 window.__titles = []; window.__opens = 0; window.__blank = 0;
 new MutationObserver(() => window.__titles.push(document.title)).observe(document, { subtree: true, childList: true, characterData: true });
