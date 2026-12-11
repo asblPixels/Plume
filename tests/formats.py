@@ -1,6 +1,7 @@
 import asyncio, base64, os, sys, json
 from playwright.async_api import async_playwright
-D='/home/claude/test/fmt/'; OUT='/home/claude/test/fmt/out/'; os.makedirs(OUT, exist_ok=True)
+TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+D=TEST + '/fmt/'; OUT=TEST + '/fmt/out/'; os.makedirs(OUT, exist_ok=True)
 files=sys.argv[1:] or sorted(f for f in os.listdir(D) if os.path.isfile(D+f) and not f.endswith('.png'))
 async def main():
     async with async_playwright() as p:

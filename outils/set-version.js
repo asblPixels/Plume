@@ -18,6 +18,12 @@ function setVersion(version, root = path.join(__dirname, '..')) {
     const html=fs.readFileSync(indexPath,'utf8');
     fs.writeFileSync(indexPath,html.replace(/(<meta name="application-version" content=")[^"]+(">)/,(_,before,after)=>before+version+after));
   }
+  // fiche AppStream (Flatpak) : la nouvelle version en tête de l'historique, datée du jour
+  const metaPath = path.join(root, 'flatpak/be.asblpixels.Plume.metainfo.xml');
+  if (fs.existsSync(metaPath)) {
+    const meta = fs.readFileSync(metaPath, 'utf8');
+    if (!meta.includes(`<release version="${version}"`)) fs.writeFileSync(metaPath, meta.replace(/<releases>\n/, `<releases>\n    <release version="${version}" date="${new Date().toISOString().slice(0, 10)}"/>\n`));
+  }
   fs.writeFileSync(appPath, app.replace(/VERSION:\s*'[^']+'/, `VERSION: '${version}'`));
 }
 module.exports = setVersion;

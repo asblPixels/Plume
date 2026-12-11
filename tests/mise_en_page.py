@@ -10,7 +10,8 @@ from docx import Document
 from docx.enum.section import WD_ORIENT
 
 URL = os.environ.get('PLUME_URL', 'http://localhost:8765') + '/?new=1'
-D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/test/mep'
+TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+D = sys.argv[1] if len(sys.argv) > 1 else TEST + '/mep'
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(D, exist_ok=True)
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'

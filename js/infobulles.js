@@ -21,6 +21,8 @@ const TIPS_CMD = {
   quit: 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.',
   print: 'Imprime le document.',
   exportPdf: 'Crée un fichier PDF du document, prêt à envoyer ou à imprimer.',
+  send: 'Crée un PDF bien nommé (titre et date), prêt à joindre à un e-mail ou à partager.',
+  history: 'Montre les étapes de votre travail : choisissez un moment pour y revenir.',
   paste: 'Colle le contenu copié à l’endroit du curseur.',
   cut: 'Retire le texte sélectionné et le garde pour le coller ailleurs.',
   copy: 'Copie le texte sélectionné pour le coller ailleurs.',

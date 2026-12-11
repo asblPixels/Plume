@@ -10,7 +10,7 @@
     <p>Plume est le traitement de texte libre d'accès de Pixel's ASBL. Il ouvre et enregistre les documents Word, LibreOffice, Google Docs, RTF et PDF, fonctionne hors ligne et ne demande aucun compte.</p>
     <ul>
       <li>Interface à ruban familière</li>
-      <li>Conservation intégrale des documents Word (graphiques, équations, commentaires)</li>
+      <li>Import et export Word avec conservation des graphiques, équations et commentaires pris en charge</li>
       <li>Polices scolaires et cursives, publipostage, suivi des modifications</li>
     </ul>
   </description>
@@ -18,6 +18,11 @@
   <url type="homepage">https://github.com/asblPixels/Plume</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="5.5.0" date="2026-12-10"/>
+    <release version="5.0.0" date="2026-12-10"/>
+    <release version="4.0.2" date="2026-12-10"/>
+    <release version="4.0.0" date="2026-12-10"/>
+    <release version="2.0" date="2026-12-06"/>
     <release version="1.6.1" date="2026-11-30"/>
     <release version="1.6.0" date="2026-11-30"/>
     <release version="1.5.2" date="2026-11-29"/>

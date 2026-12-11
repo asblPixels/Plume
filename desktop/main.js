@@ -28,10 +28,17 @@ const crypto = require('crypto');
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 const readVer = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).version; } catch { return '0'; } };
 const BUNDLED_VERSION = readVer(BUNDLED_DIR);
+// une mise à jour altérée ou incomplète sur le disque n'est jamais servie : retour à l'installation
+const intact = dir => {
+  try {
+    const { files } = JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8'));
+    return Array.isArray(files) && files.every(f => !String(f.path).includes('..') && crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f.path))).digest('hex') === f.sha256);
+  } catch { return false; }
+};
 // dossier servi : la mise à jour téléchargée si elle est complète et plus récente que l'installation
 const APP_DIR = (() => {
   const live = path.join(UPDATE_DIR, 'actuelle');
-  if (fs.existsSync(path.join(live, 'index.html')) && cmpVer(readVer(live), BUNDLED_VERSION) > 0) return live;
+  if (fs.existsSync(path.join(live, 'index.html')) && cmpVer(readVer(live), BUNDLED_VERSION) > 0 && intact(live)) return live;
   return BUNDLED_DIR;
 })();
 let updateState = { current: readVer(APP_DIR), available: null, ready: false };

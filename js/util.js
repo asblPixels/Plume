@@ -172,7 +172,7 @@ const Store = {
   delDoc(id) { return this.tx('docs', 'readwrite', s => s.delete(id)); },
   async listDocs() {
     const all = await this.tx('docs', 'readonly', s => s.getAll());
-    return (all || []).map(d => ({ id: d.id, name: d.name, updated: d.updated })).sort((a, b) => b.updated - a.updated);
+    return (all || []).map(d => ({ id: d.id, name: d.name, updated: d.updated, unsaved: !!d.unsaved })).sort((a, b) => b.updated - a.updated);
   },
   setKV(k, v) { return this.tx('kv', 'readwrite', s => s.put(v, k)); },
   getKV(k) { return this.tx('kv', 'readonly', s => s.get(k)); }

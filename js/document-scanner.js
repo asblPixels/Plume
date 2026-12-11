@@ -118,7 +118,7 @@ window.DocumentScanner = (() => {
     }
     function checkCancelled(){if(cancelled){const e=new Error('Traitement annulé. Les photos de travail sont conservées.');e.name='AbortError';throw e;}}
     function button(container, text, fn) { const b = node('button', text, {type:'button'}); b.onclick = () => Promise.resolve().then(fn).catch(e => {status.textContent = e.message || String(e);}); container.append(b); buttons.push(b); return b; }
-    function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; }
+    function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof autoLabel !== 'undefined') { autoLabel.hidden = true; clearTimeout(autoTimer); } if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; }
     function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; }
     function lock(value) { busy = value; buttons.forEach(b => b.disabled = value); name.disabled = value;
       cancelButton.hidden=!value;cancelButton.disabled=!value;
@@ -149,7 +149,7 @@ window.DocumentScanner = (() => {
       try {
         const incoming=await navigator.mediaDevices.getUserMedia({video:{...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:'environment'}}),width:{ideal:1920},height:{ideal:1080}},audio:false});
         if(closed||document.hidden||token!==cameraGeneration){incoming.getTracks().forEach(t=>t.stop());return;}
-        stream=incoming;video.srcObject=stream;video.hidden=false;await video.play();capture.hidden=false;cameraButton.textContent='Arrêter la caméra';
+        stream=incoming;video.srcObject=stream;video.hidden=false;await video.play();capture.hidden=false;autoLabel.hidden=false;if(autoBox.checked)autoStart();cameraButton.textContent='Arrêter la caméra';
         const track=incoming.getVideoTracks()[0];track.onended=()=>{stopCamera();status.textContent='La caméra a été interrompue. Réactivez-la ou importez une photo.';};
         try{const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');cameras.replaceChildren(...devices.map((d,i)=>node('option',d.label||'Caméra '+(i+1),{value:d.deviceId})));cameras.value=track.getSettings().deviceId||'';cameras.hidden=devices.length<2;}catch{}
         status.textContent='Cadrez le document à plat, sous une lumière uniforme, puis prenez la photo.';
@@ -163,9 +163,34 @@ window.DocumentScanner = (() => {
       if (items.length >= MAX_PAGES) throw new Error('Limite de 25 pages atteinte.');
       const c = document.createElement('canvas'), scale = Math.min(1, MAX_EDGE / Math.max(video.videoWidth,video.videoHeight));
       c.width = Math.round(video.videoWidth * scale); c.height = Math.round(video.videoHeight * scale);
-      try { c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); const photo=await jpeg(c);checkCancelled();budget([...items,photo]);remember();sources.set(photo,photo);items.push(photo); selected = items.length - 1; invalidate(); await show(); }
+      try { c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); const photo=await jpeg(c);checkCancelled();budget([...items,photo]);remember();sources.set(photo,photo);items.push(photo); selected = items.length - 1; invalidate(); await show(); suggestPerspective(true); }
       finally { c.width = c.height = 1; }
     })); capture.hidden = true;
+    // Photo automatique (facultative) : déclenche quand l'image est immobile, nette et qu'une feuille est visible.
+    // Après une photo, il faut un mouvement (page tournée) avant la suivante : mode dossier.
+    // shortcut: seuils (mouvement 2,5 / 12, netteté 80 % du pic récent) choisis sans recette matérielle, à calibrer sur webcams et téléphones réels (V6-02).
+    const autoBox = node('input', null, {type:'checkbox', id:'scanner-auto'}), autoLabel = node('label', ' Photo automatique quand l’image est nette', {htmlFor:'scanner-auto', title:'Plume prend la photo tout seul quand le document est immobile et net. Tournez la page pour la suivante.'});
+    autoLabel.prepend(autoBox); autoLabel.className='scanner-auto'; autoLabel.hidden = true; tools.append(autoLabel);
+    let autoTimer = null, autoPrev = null, autoCalm = 0, autoPeak = 0, autoArmed = true;
+    function autoStart() { clearTimeout(autoTimer); autoPrev = null; autoCalm = 0; autoPeak = 0; autoArmed = true; autoTick(); }
+    function autoTick() {
+      if (!stream || !autoBox.checked || closed) return;
+      if (!busy && video.videoWidth) {
+        const c = document.createElement('canvas'), k = 160 / Math.max(video.videoWidth, video.videoHeight);
+        c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
+        const ctx = c.getContext('2d'); ctx.drawImage(video, 0, 0, c.width, c.height);
+        const img = ctx.getImageData(0, 0, c.width, c.height), g = ScannerImage.grayGrid(img), m = ScannerImage.motion(autoPrev, g), sh = ScannerImage.sharpness(g);
+        autoPrev = g; autoPeak = Math.max(autoPeak * .98, sh);
+        if (m > 12 && m !== Infinity) autoArmed = true;
+        autoCalm = m < 2.5 ? autoCalm + 1 : 0;
+        if (autoArmed && autoCalm >= 4 && sh >= autoPeak * .8 && ScannerImage.detectCorners(img)) {
+          autoArmed = false; autoCalm = 0;
+          capture.click(); status.textContent = 'Photo prise automatiquement. Tournez la page pour la suivante, ou décochez la photo automatique.';
+        }
+      }
+      autoTimer = setTimeout(autoTick, 250);
+    }
+    autoBox.onchange = () => { clearTimeout(autoTimer); if (autoBox.checked) { status.textContent = 'Photo automatique : posez le document à plat et tenez l’appareil immobile.'; autoStart(); } };
     async function importFiles(input) {
       const files = [...input.files]; input.value = '';
       await task(async () => {
@@ -229,9 +254,19 @@ window.DocumentScanner = (() => {
     const originalButton=button(edits,'Photo originale',()=>task(async()=>{if(!items.length)return;const original=sources.get(items[selected]);if(original&&original!==items[selected]){remember();items[selected]=original;invalidate();await show();}}));
     const perspectiveButton=button(edits,'Régler la perspective',()=>{
       perspective=!perspective;perspectiveControls.hidden=!perspective;perspectiveButton.setAttribute('aria-pressed',String(perspective));
-      if(perspective){corners=[{x:5,y:5},{x:95,y:5},{x:95,y:95},{x:5,y:95}];syncCorners();status.textContent='Placez les quatre coins sur le document, puis appliquez le redressement.';}
+      if(perspective){const auto=proposeCorners();corners=auto||[{x:5,y:5},{x:95,y:5},{x:95,y:95},{x:5,y:95}];syncCorners();status.textContent=auto?'Bords détectés automatiquement : vérifiez les quatre coins, puis appliquez le redressement.':'Bords non détectés : placez les quatre coins sur le document, puis appliquez le redressement.';}
       perspectiveApply.disabled=!perspective;draw();
     });perspectiveButton.setAttribute('aria-pressed','false');
+    // Coins proposés localement, en pourcentage de la photo ; null si la feuille n'est pas trouvée
+    function proposeCorners(){
+      if(!bitmap)return null;
+      const c=document.createElement('canvas'),k=Math.min(1,320/Math.max(bitmap.width,bitmap.height));
+      c.width=Math.max(2,Math.round(bitmap.width*k));c.height=Math.max(2,Math.round(bitmap.height*k));
+      try{const ctx=c.getContext('2d');ctx.drawImage(bitmap,0,0,c.width,c.height);const pts=ScannerImage.detectCorners(ctx.getImageData(0,0,c.width,c.height));return pts&&pts.map(p=>({x:100*p.x/(c.width-1),y:100*p.y/(c.height-1)}));}
+      finally{c.width=c.height=1;}
+    }
+    // après une photo : si une feuille est trouvée, les coins sont montrés ; rien n'est appliqué sans « Appliquer le redressement »
+    function suggestPerspective(quiet){const auto=proposeCorners();if(!auto)return;corners=auto;perspective=true;perspectiveControls.hidden=false;perspectiveButton.setAttribute('aria-pressed','true');perspectiveApply.disabled=false;syncCorners();draw();if(!quiet||!autoBox.checked)status.textContent='Bords détectés : vérifiez les coins, puis Appliquer le redressement.';}
     const perspectiveApply=button(edits,'Appliquer le redressement',()=>task(async()=>{if(!perspective)throw new Error('Choisissez d’abord Régler la perspective.');await transform('perspective');}));
     button(edits,'Appliquer les réglages',()=>task(()=>transform('tone')));
     button(edits,'Recadrer la sélection',()=>task(()=>transform('crop')));

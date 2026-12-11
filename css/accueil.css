@@ -329,3 +329,34 @@ html[data-theme="dark"] .pe-segtabs button.on { color: #06152e; }
 .tpl { align-self: start; display: block; }
 html[data-theme="dark"] .tpl .thumb .np-tpl h1, html[data-theme="dark"] .tpl .thumb .np-tpl h2, html[data-theme="dark"] .tpl .thumb .np-tpl .title, html[data-theme="dark"] .tpl .thumb .np-tpl .subtitle { color: #1F2328; }
 .bs-main h1:not(:has(+ .bs-sub)) { margin-bottom: 24px; }
+
+/* Accueil grand public : trois gros boutons, puis les autres choix */
+.bs-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bs-trois .bs-big { grid-row: auto; min-height: 190px; padding: 26px 24px; }
+.bs-trois .bs-big b { font-size: 21px; }
+.bs-trois .bs-big .bs-desc { font-size: 14.5px; }
+.bs-autres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.bs-main .bs-autres .bs-card:not(.bs-card-pdf) { min-height: 0; padding: 14px 18px; }
+@media (max-width: 760px) { .bs-trois, .bs-autres { grid-template-columns: 1fr; } .bs-trois .bs-big { min-height: 0; } }
+
+/* Courriers prêts à remplir */
+.mdl-intro { margin: 0 0 14px; line-height: 1.5; color: var(--ui-fg-2); }
+.mdl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.mdl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px 16px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-bg); color: var(--ui-fg); cursor: pointer; }
+.mdl-card:hover, .mdl-card:focus-visible { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-ring); outline: none; }
+.mdl-card b { font-size: 15px; }
+.mdl-card span { font-size: 13px; line-height: 1.4; color: var(--ui-fg-2); }
+.mdl-form { display: grid; gap: 10px; max-height: 62vh; overflow: auto; padding-right: 4px; }
+.mdl-form label { display: grid; gap: 4px; font-size: 13.5px; font-weight: 550; }
+.mdl-form input, .mdl-form textarea { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-fg); }
+.mdl-note { margin: 4px 0 0; font-size: 12.5px; color: var(--ui-fg-2); }
+.save-ok { color: #087766; }
+html[data-theme="dark"] .save-ok { color: #5FE3C6; }
+.hist-list { display: grid; gap: 6px; max-height: 55vh; overflow: auto; }
+.hist-item { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-fg); text-align: left; cursor: pointer; }
+.hist-item span { color: var(--ui-fg-2); font-size: 12.5px; }
+.hist-item.on { border-color: var(--ac); box-shadow: 0 0 0 2px var(--ac-ring); }
+.hist-item:hover { border-color: var(--ac); }
+.bs-recup { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: #FFF3DD; color: #5C3A00; }
+.bs-recup span { flex: 1; line-height: 1.45; }
+html[data-theme="dark"] .bs-recup { background: rgba(255,176,64,.14); color: #FFD59A; }

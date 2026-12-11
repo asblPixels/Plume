@@ -938,7 +938,7 @@ const Ed = {
      ===================================================================== */
   history: [], hIndex: -1,
   snapshot() {
-    return { html: this.cleanHTML(), header: this.headerHTML, footer: this.footerHTML, sel: this.saveSel() };
+    return { html: this.cleanHTML(), header: this.headerHTML, footer: this.footerHTML, sel: this.saveSel(), t: Date.now() };
   },
   commit() {
     clearTimeout(this._typingTimer); this._typingTimer = null;
@@ -976,6 +976,12 @@ const Ed = {
     this.relayout();
     this.onChange && this.onChange();
     this.onHistory && this.onHistory();
+  },
+  /** Revenir à un instantané précis de l'historique (« Revenir à 14 h 32 ») ; Rétablir reste possible */
+  goTo(i) {
+    if (this._typingTimer) this.commit();
+    if (i < 0 || i >= this.history.length || i === this.hIndex) return;
+    this.hIndex = i; this.applySnap(this.history[i]);
   },
   canUndo() { return this.hIndex > 0 || !!this._typingTimer; },
   canRedo() { return this.hIndex < this.history.length - 1; },

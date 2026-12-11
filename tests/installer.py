@@ -19,6 +19,12 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('Installation de Plume ${VERSION}', text)
         self.assertNotIn('!define VERSION "', text)
 
+    def test_no_forced_close(self):
+        text = (ROOT / 'desktop/installer/plume.nsi').read_text(encoding='utf-8-sig')
+        self.assertNotRegex(text, r'taskkill[^\n]*/F')
+        self.assertIn('Call AttendreFermeturePlume', text)
+        self.assertIn('Call un.AttendreFermeturePlume', text)
+
     def test_bitmaps_are_nsis_rgb24(self):
         for name, dimensions in [('plume-sidebar.bmp', (164, 314)), ('plume-header.bmp', (150, 57))]:
             with self.subTest(name=name):
