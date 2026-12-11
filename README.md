@@ -193,6 +193,13 @@ La validation manuelle Word et LibreOffice reste à effectuer pour les évolutio
 
 [Notes de Plume 5.5.0](docs/notes-de-version/v5.5.0.md) · [Historique des versions](docs/notes-de-version)
 
+## Historique et prochaines évolutions
+
+- [Bilan des versions, améliorations et nettoyage conseillé](docs/bilan-plume-1.0-5.5.md)
+- [Feuille de route V6 : priorités, fonctions à prévoir et critères de validation](docs/feuille-de-route-v6.md)
+
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que la V6 est déjà développée. La version publiée reste la 5.5.0.
+
 ## Aide, documentation et qualité
 
 | Sujet | Ressource |
