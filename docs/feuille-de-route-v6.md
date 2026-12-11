@@ -20,11 +20,11 @@ Microsoft Word pour le traitement de texte et l’interopérabilité, Adobe Acro
 
 ## P0 — fiabilité et sécurité, avant toute course aux fonctions
 
-- [ ] **V6-01 — Installation sans perte.** Remplacer `taskkill /F` dans l’installeur et le désinstalleur par un contrôle d’application ouverte et une fermeture normale/annulation. Critère : un document modifié ne disparaît pas lors d’une mise à niveau ; refus d’installer possible sans modifier l’installation.
+- [x] **V6-01 — Installation sans perte.** *(fait : demande de fermeture normale, Réessayer/Annuler avant toute modification ; recette Windows réelle à faire dans V6-02)* Remplacer `taskkill /F` dans l’installeur et le désinstalleur par un contrôle d’application ouverte et une fermeture normale/annulation. Critère : un document modifié ne disparaît pas lors d’une mise à niveau ; refus d’installer possible sans modifier l’installation.
 - [ ] **V6-02 — Recette physique.** Windows 10/11, plusieurs webcams, Android/iPhone, permissions acceptées/refusées, partage et réseau absent. Critère : matrice datée, scénarios reproductibles et solutions de repli vérifiées.
 - [ ] **V6-03 — Récupération de session scanner facultative.** Conservation locale sur consentement, durée limitée, effacement explicite et mode ordinateur partagé. Critère : récupération après fermeture anormale sans téléversement et suppression vérifiable.
 - [ ] **V6-04 — Contre-expertise PDF sensible.** Masquage, chiffrement et export sur corpus comportant objets, couches, formulaires, pièces jointes et métadonnées. Critère : lecture/extraction indépendante et rapport des limites, sans qualification « certifié » injustifiée.
-- [ ] **V6-05 — Distribution vérifiable.** Signature des exécutables lorsqu’elle est configurée et étude de manifestes de mise à jour signés. Critère : identité de l’éditeur et intégrité contrôlées, refus d’un fichier altéré, retour à une version utilisable.
+- [ ] **V6-05 — Distribution vérifiable.** *(en partie : une mise à jour téléchargée altérée sur le disque n’est plus servie, retour à la version installée ; manifeste signé à étudier)* Signature des exécutables lorsqu’elle est configurée et étude de manifestes de mise à jour signés. Critère : identité de l’éditeur et intégrité contrôlées, refus d’un fichier altéré, retour à une version utilisable.
 - [ ] **V6-06 — Ressources mesurées.** Limites de décodage, annulation et traitement par pages sur appareils modestes. Critère : mesures de pic mémoire/temps publiées ; ne pas confondre budget des copies et RAM totale.
 
 ## P1 — cœur fonctionnel de la V6
@@ -52,9 +52,9 @@ L’objectif est de réunir rédaction, numérisation, OCR et PDF dans un parcou
 
 ## Nettoyage associé
 
-- [ ] Retirer les ressources saisonnières inutilisées après vérification des références.
+- [x] Retirer les ressources saisonnières inutilisées après vérification des références. *(`docs/noel.png` retiré ; le thème de fin d’année du démarrage reste volontaire)*
 - [ ] Harmoniser les documents contradictoires, les niveaux de compatibilité et les termes « complet », « intégral », « conforme ».
-- [ ] Remplacer les chemins personnels des tests par des fixtures reproductibles ; conserver les tests.
+- [ ] Remplacer les chemins personnels des tests par des fixtures reproductibles ; conserver les tests. *(chemins personnels remplacés par `$PLUME_TEST_DIR` ; le corpus lui-même reste à constituer)*
 - [ ] Étudier la consolidation des parcours PDF existants avant de supprimer un moteur encore chargé.
 - [ ] Préserver les licences, crédits, releases et données de référence.
 

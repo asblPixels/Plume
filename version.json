@@ -619,13 +619,13 @@
   },
   {
    "path": "docs/developpement.md",
-   "size": 1539,
-   "sha256": "ed1f5922580ba314f49cdb190a3787478b33d2b2a4622bac28b483cdb8a7a26f"
+   "size": 1732,
+   "sha256": "d1d63113e814b53fbd80835cdd3fea1fe28850ba0ddd6ba29b4e1e765c29a06a"
   },
   {
    "path": "docs/feuille-de-route-v6.md",
-   "size": 9066,
-   "sha256": "a16b9f00391d132559919b1b174e4548642918fc4f670c21d3dd4e61e4975b17"
+   "size": 9540,
+   "sha256": "2e10ff441e0c19cbc58828791c37ce1d0ff0fb36a817ac3ce9aa7253f60a211b"
   },
   {
    "path": "docs/licence-et-credits.md",
@@ -636,11 +636,6 @@
    "path": "docs/mentions-legales.html",
    "size": 4456,
    "sha256": "ae53103948365100b5f2fb76be9801111167f858daf53a80fd0b154597b334a4"
-  },
-  {
-   "path": "docs/noel.png",
-   "size": 809451,
-   "sha256": "7b2febd0572475fea728fead6cdbacc724766f19cb0c84adbb7920e6bbd9930e"
   },
   {
    "path": "docs/notes-de-version/v1.3.0.md",

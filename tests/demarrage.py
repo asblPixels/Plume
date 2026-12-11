@@ -6,6 +6,7 @@ ok = fail = 0
 def check(c, m):
     global ok, fail
     print(('  OK   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
+TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -25,11 +26,11 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(900)
         check('Texte secret' not in await pg.evaluate("Ed.editor.innerText"), 'relance : le dernier document n’est PAS rouvert')
         check(await pg.evaluate("document.getElementById('backstage').classList.contains('open')"), 'relance : accueil affiché')
-        d = base64.b64encode(open('/home/claude/test/fmt/complexe.docx', 'rb').read()).decode()
+        d = base64.b64encode(open(TEST + '/fmt/complexe.docx', 'rb').read()).decode()
         await pg.evaluate("""async d=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],'complexe.docx'));}""", d)
         await pg.wait_for_timeout(600)
         check(not await pg.evaluate("document.getElementById('backstage').classList.contains('open')") and 'Rapport annuel' in await pg.evaluate("Ed.editor.innerText"), 'ouverture d’un fichier depuis l’accueil')
-        d2 = base64.b64encode(open('/home/claude/test/fmt/complexe.odt', 'rb').read()).decode()
+        d2 = base64.b64encode(open(TEST + '/fmt/complexe.odt', 'rb').read()).decode()
         await pg.evaluate("""async d=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],'deuxieme.odt'));}""", d2)
         await pg.wait_for_timeout(600)
         check(await pg.evaluate("document.getElementById('docTitle').value") == 'deuxieme', 'deuxième document ouvert alors qu’un document est déjà ouvert')

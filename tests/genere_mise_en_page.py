@@ -1,5 +1,5 @@
 """Génère les documents de test de mise en page (sections, orientation, colonnes, coupe à la ligne).
-Usage : python3 tests/genere_mise_en_page.py [dossier]   (défaut : /home/claude/test/mep)"""
+Usage : python3 tests/genere_mise_en_page.py [dossier]   (défaut : $PLUME_TEST_DIR/mep)"""
 import sys, os, random
 from docx import Document
 from docx.shared import Cm, Pt
@@ -7,7 +7,8 @@ from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/test/mep'
+TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+OUT = sys.argv[1] if len(sys.argv) > 1 else TEST + '/mep'
 os.makedirs(OUT, exist_ok=True)
 random.seed(7)
 MOTS = ('le la les un une des pixel plume texte page section colonne ligne paragraphe document mise en forme '

@@ -67,10 +67,35 @@ VIAddVersionKey "LegalCopyright" "© 2026 ${COMPANY}"
   DeleteRegValue HKCU "Software\Classes\.${EXT}\OpenWithProgids" "${PROGID}"
 !macroend
 
+; Plume ouvert : demande une fermeture normale (Plume propose d'enregistrer), jamais de fermeture forcée.
+; Réessayer après fermeture, ou Annuler sans rien modifier.
+!macro AttendreFermeturePlume UN
+Function ${UN}AttendreFermeturePlume
+  verifier:
+  nsExec::ExecToStack '"$SYSDIR\cmd.exe" /c tasklist /FI "IMAGENAME eq Plume.exe" /NH | "$SYSDIR\find.exe" /I "Plume.exe"'
+  Pop $0
+  Pop $1
+  StrCmp $0 "0" 0 libre
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /IM Plume.exe'
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Plume est ouvert. Une demande de fermeture lui a été envoyée : enregistrez vos documents si Plume le propose, puis cliquez sur Réessayer.$\r$\n$\r$\nAnnuler quitte sans rien modifier." /SD IDCANCEL IDRETRY verifier
+  Abort
+  libre:
+FunctionEnd
+!macroend
+!insertmacro AttendreFermeturePlume ""
+!insertmacro AttendreFermeturePlume "un."
+
+Function .onInit
+  Call AttendreFermeturePlume
+FunctionEnd
+Function un.onInit
+  Call un.AttendreFermeturePlume
+FunctionEnd
+
 Section "Plume" SecMain
   SetOutPath "$INSTDIR"
-  ; ferme une instance ouverte avant de remplacer les fichiers
-  nsExec::Exec 'taskkill /F /IM Plume.exe'
+  ; Plume a pu être relancé depuis l'accueil de l'installation
+  Call AttendreFermeturePlume
   File /r "${SRC}${SEP}*.*"
   WriteUninstaller "$INSTDIR\Desinstaller Plume.exe"
 
@@ -128,7 +153,7 @@ Section "Plume" SecMain
 SectionEnd
 
 Section "Uninstall"
-  nsExec::Exec 'taskkill /F /IM Plume.exe'
+  Call un.AttendreFermeturePlume
   Delete "$SMPROGRAMS\Plume.lnk"
   Delete "$DESKTOP\Plume.lnk"
   RMDir /r "$INSTDIR"

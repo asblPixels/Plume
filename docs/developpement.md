@@ -25,6 +25,8 @@ Tests de l’interface (serveur local lancé, Playwright et Chrome installés) :
 (ouverture directe, fermeture), `python3 tests/edition.py` (édition) et `python3 tests/infobulles.py`
 (info-bulles et couverture de tous les éléments interactifs). Les textes des info-bulles sont
 centralisés dans `js/infobulles.js`.
+Les scripts de recette qui lisent ou produisent un corpus local (`formats.py`, `pdf.py`,
+`demarrage.py`, `bureau.js`…) utilisent le dossier `$PLUME_TEST_DIR` (par défaut `/tmp/plume-test`).
 L’audit structurel du DOCX et la réouverture dans Word sont décrits dans le
 [protocole d’interopérabilité](compatibilite-word.md).
 

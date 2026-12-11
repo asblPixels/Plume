@@ -1,5 +1,7 @@
 import asyncio, base64
 from playwright.async_api import async_playwright
+import os
+TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -10,9 +12,9 @@ async def main():
     await pg.wait_for_timeout(1200)
     ok=await pg.evaluate("[document.fonts.check('20px Marelle'), document.fonts.check('20px Borel')]")
     print('polices chargées', ok)
-    await pg.screenshot(path='/home/claude/test/polices/apercu.png')
+    await pg.screenshot(path=TEST + '/polices/apercu.png')
     o=await pg.evaluate("""async ()=>{const bl=await Formats.build('docx', App.exportCtx());const a=new Uint8Array(await bl.arrayBuffer());let s='';for(const x of a)s+=String.fromCharCode(x);return btoa(s);}""")
-    open('/home/claude/test/polices/marelle.docx','wb').write(base64.b64decode(o))
+    open(TEST + '/polices/marelle.docx','wb').write(base64.b64decode(o))
     # réimport
     await pg.evaluate("""async (d)=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],'marelle.docx'));}""", o)
     await pg.wait_for_timeout(800)

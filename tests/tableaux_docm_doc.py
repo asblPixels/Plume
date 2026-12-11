@@ -4,7 +4,8 @@
 import asyncio, base64, io, json, os, re, subprocess, sys, zipfile
 from playwright.async_api import async_playwright
 
-D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/test/tab'
+TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+D = sys.argv[1] if len(sys.argv) > 1 else TEST + '/tab'
 OUT = os.path.join(D, 'out'); os.makedirs(OUT, exist_ok=True)
 URL = f"http://localhost:{os.environ.get('PLUME_PORT', '8765')}/?new=1"
 OK = []; KO = []
@@ -146,7 +147,7 @@ async def main():
         check('.doc : message de contenu partiel', 'Word 97-2003' in bar and 'LibreOffice' in bar, bar)
         await open_file(pg, f'{D}/unicode.doc')
         check('.doc : texte UTF-16', 'Zażółć gęślą jaźń — Ελληνικά — Привет.' in await pg.evaluate("Ed.editor.innerText"))
-        cx = '/home/claude/test/fmt/complexe.doc'
+        cx = TEST + '/fmt/complexe.doc'
         if os.path.exists(cx):
             await open_file(pg, cx)
             st = json.loads(await pg.evaluate("JSON.stringify({h:Ed.editor.querySelectorAll('h1,h2').length,l:Ed.editor.querySelectorAll('ul,ol').length,t:Ed.editor.querySelectorAll('table').length,cs:Ed.editor.querySelector('td[colspan=\"2\"]')!==null,rs:Ed.editor.querySelector('td[rowspan=\"2\"]')!==null,bar:document.querySelector('#infoBar').innerText})"))
