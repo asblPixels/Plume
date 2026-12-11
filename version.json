@@ -553,6 +553,11 @@
    "sha256": "3d21cdc11c5cd283f942aafd596be1325d350a9a608e2d45e9ffc421dd306a23"
   },
   {
+   "path": "docs/bilan-plume-1.0-5.5.md",
+   "size": 16327,
+   "sha256": "483d37107f0dbcf6f2116041ec4a0ea7ef895b2c7bb24915862e331b79082a87"
+  },
+  {
    "path": "docs/captures/pdf-annoter.png",
    "size": 312290,
    "sha256": "658f7bed31fb02bd9a7f4026c4ba1743363265fc37bd243bb6c09d241bc92df9"
@@ -616,6 +621,11 @@
    "path": "docs/developpement.md",
    "size": 1539,
    "sha256": "ed1f5922580ba314f49cdb190a3787478b33d2b2a4622bac28b483cdb8a7a26f"
+  },
+  {
+   "path": "docs/feuille-de-route-v6.md",
+   "size": 9066,
+   "sha256": "a16b9f00391d132559919b1b174e4548642918fc4f670c21d3dd4e61e4975b17"
   },
   {
    "path": "docs/licence-et-credits.md",
