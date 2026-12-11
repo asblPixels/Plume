@@ -3,7 +3,8 @@
 
 Usage : python3 tests/grand_public.py   (serveur Plume sur PLUME_URL, par défaut http://localhost:8765)
 """
-import asyncio, os
+import asyncio, base64, io, os
+from PIL import Image, ImageDraw, ImageFilter
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get('PLUME_URL', 'http://localhost:8765')
@@ -12,6 +13,17 @@ ok = fail = 0
 def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
+
+def formulaire_scanne():
+    """Page A4 « scannée » (image seule) : lignes à remplir légèrement inclinées, un cadre, du bruit."""
+    im = Image.new('L', (1240, 1754), 250); d = ImageDraw.Draw(im)
+    for k, y in enumerate((300, 420, 540)):
+        d.line([(420, y), (1100, y + 9)], fill=30, width=3)   # ≈ 0,8° d'inclinaison
+        d.rectangle([150, y - 40, 380, y - 5], fill=40)          # « étiquette » imprimée
+    d.rectangle([150, 700, 850, 800], outline=30, width=3)
+    for i in range(0, 1240 * 1754, 7919): im.putpixel((i % 1240, i // 1240), 120)
+    im = im.rotate(0.4, fillcolor=250).filter(ImageFilter.GaussianBlur(.6))
+    b = io.BytesIO(); im.convert('RGB').save(b, 'PDF', resolution=150); return base64.b64encode(b.getvalue()).decode()
 
 async def main():
     async with async_playwright() as p:
@@ -61,7 +73,29 @@ async def main():
         await ev("Ed.redo()")
         check('Ajout un' in await ev("Ed.editor.innerText"), 'Rétablir après un retour')
 
+        print('— Relecture grammaticale')
+        await ev("Ed.editor.innerHTML = '<p>Je vous pris de le le lire.</p>'; Ed.changed()")
+        await ev("Grammaire.open()"); await pg.wait_for_timeout(200)
+        n = await ev("document.querySelectorAll('.gram-item').length")
+        check(n == 2 and 'Verbe' in await ev("document.querySelector('.gram-item').innerText"), f'deux remarques expliquées ({n})')
+        await pg.locator('.gram-item .btn.primary').nth(1).click(); await pg.locator('.gram-item .btn.primary').nth(0).click()
+        check(await ev("Ed.editor.innerText.trim()") == 'Je vous prie de le lire.', 'corrections appliquées dans le texte')
+        await ev("Ed.undo()")
+        check('pris' in await ev("Ed.editor.innerText") or 'le le' in await ev("Ed.editor.innerText"), 'correction annulable (Ctrl+Z)')
+        await pg.click('.dlg-f .btn.primary')
+        check(await ev("!!document.querySelector('#qat [data-cmd=speak]')"), '« Lis-moi » dans la barre d’accès rapide')
+
+        print('— Formulaire PDF scanné')
+        await ev("async d => { const b = Uint8Array.from(atob(d), c => c.charCodeAt(0)); await PdfEd.open({ bytes: b, name: 'formulaire-scanne.pdf' }); }", formulaire_scanne())
+        await pg.wait_for_timeout(1500)
+        check(await ev("!!document.querySelector('.pe-hint:not([hidden]) .pe-hint-act')"), 'PDF sans cases : « Trouver les cases à remplir » proposé')
+        found = await ev("PdfEd.forms.detect().then(f => f.map(c => c.src))")
+        check(found.count('ligne') >= 3 and 'cadre' in found, f'lignes inclinées et cadre trouvés sur un scan ({found})')
+        await ev("PdfEd.forceClose ? PdfEd.forceClose() : PdfEd.close()"); await pg.wait_for_timeout(300)
+
         print('— Enregistrement visible et récupération')
+        d = await ev("(() => { localStorage.removeItem('plume-memoire'); const web = App.keepLocal(); window.plumeDesktop = {}; const app = App.keepLocal(); localStorage.setItem('plume-memoire', 'off'); const choix = App.keepLocal(); delete window.plumeDesktop; localStorage.removeItem('plume-memoire'); return [web, app, choix]; })()")
+        check(d == [False, True, False], f'copie de secours : off dans le navigateur, on dans l’application installée, choix explicite respecté {d}')
         await ev("App.setKeepLocal(true)"); await pg.wait_for_timeout(300)
         await ev("Ed.editor.append(Object.assign(document.createElement('p'), {textContent: 'Texte non enregistré'})); Ed.changed()")
         await pg.wait_for_timeout(2200)

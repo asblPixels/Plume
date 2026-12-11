@@ -166,3 +166,4 @@ html[data-theme="dark"] .pe-hint.warn { background: #3a3114; color: #f2e2a8; }
 
 @media print { #pdfEd { display: none !important; } }
 #pdfPrint { display: none; }
+.pe-hint .pe-hint-act { margin-left: 10px; padding: 4px 12px; border: 0; border-radius: 6px; background: var(--ac, #185ABD); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }

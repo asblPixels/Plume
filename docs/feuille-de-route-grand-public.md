@@ -9,16 +9,16 @@ Une case cochée = livrée et couverte par un test ; les remarques en italique d
 
 - [x] **GP-01 — Accueil à trois gros boutons** : Écrire une lettre · Modifier un PDF · Scanner un papier ; document vierge et ouverture en dessous, modèles plus bas. *(Les options avancées repliables du ruban restent à faire avec V6-12.)*
 - [x] **GP-02 — Courriers prêts à remplir** : réclamation, résiliation, attestation sur l’honneur, CV, courrier à la commune, courrier à la mutuelle, lettre libre. On remplit des cases, Plume met en page (`js/modeles.js`). Saisie échappée, rien n’est envoyé.
-- [x] **GP-03 — Sauvegarde visible** : « ✓ Enregistré il y a 10 s » / « ✓ Copie de secours à l’instant », mis à jour en continu. *(La copie de secours reste désactivée par défaut — mode confidentiel pour les écoles et ordinateurs partagés ; à décider : l’activer par défaut sur un ordinateur personnel.)*
-- [x] **GP-04 — Document qui revient après une coupure** : avec la copie de secours activée, un document non enregistré est proposé au redémarrage (« Le récupérer »), jamais rouvert d’office.
+- [x] **GP-03 — Sauvegarde visible** : « ✓ Enregistré il y a 10 s » / « ✓ Copie de secours à l’instant », mis à jour en continu. Copie de secours **activée par défaut dans l’application installée** (ordinateur ou téléphone personnel), désactivée par défaut dans le navigateur (Plume Online, écoles) ; un choix fait sur l’accueil est toujours respecté.
+- [x] **GP-04 — Document qui revient après une coupure** : dans l’application installée (ou copie de secours activée), un document non enregistré est proposé au redémarrage (« Le récupérer »), jamais rouvert d’office.
 - [x] **GP-05 — Bouton « Envoyer »** (barre d’accès rapide) : PDF nommé d’après le titre et la date (« Lettre-mutuelle-2026-12-11.pdf »), partage système s’il existe, sinon téléchargement prêt à joindre.
 - [x] **GP-06 — Historique lisible** : « Revenir à 14 h 32 min 05 s », avec le nombre de mots de chaque étape ; Rétablir annule le retour. *(Pour le texte ; l’éditeur PDF a son propre historique.)*
 
 ## 2. Très utile au quotidien
 
-- [ ] **GP-07 — Correcteur grammatical local avec explications.** Aujourd’hui : orthographe du système. *LanguageTool hors ligne demande Java (~200 Mo) : à étudier comme composant facultatif (V6-13).*
-- [x] **GP-08 — « Lis-moi ce texte »** : lecture à voix haute déjà présente (Révision → Lecture à voix haute ; PDF → Lire). *(À rendre plus visible : bouton sur l’accueil ou la barre d’accès rapide.)*
-- [ ] **GP-09 — Remplir un formulaire PDF reçu**, y compris scanné. Formulaires PDF interactifs : déjà pris en charge. *Détection des cases sur un PDF scanné : à faire.*
+- [x] **GP-07 — Relecture grammaticale locale avec explications** : Révision → Grammaire ; une vingtaine de fautes courantes (s’il, quand même, en fait, quel que soit, ça va, à partir de, mot répété, majuscule, espaces…), chacune expliquée en une phrase, Corriger ou Ignorer, annulable. *Liste de règles, pas un analyseur complet : un moteur type LanguageTool hors ligne (Java, ~200 Mo) reste à étudier comme composant facultatif (V6-13).*
+- [x] **GP-08 — « Lis-moi ce texte »** : bouton dans la barre d’accès rapide (et Révision → Voix) ; lit la sélection ou tout le document, un second clic arrête.
+- [x] **GP-09 — Remplir un formulaire PDF reçu, même scanné** : formulaires interactifs pris en charge ; pour un PDF sans cases, Plume propose « Trouver les cases à remplir » (lignes même un peu inclinées, cadres avec un peu de bruit, cases à cocher), on vérifie puis on tape dedans. *Sur un scan, les noms des champs sont génériques tant que la page n’a pas été passée à l’OCR.*
 - [x] **GP-10 — Signer en deux clics** : signature mémorisable sur l’appareil (facultatif) et réutilisée, Plume précise qu’il ne s’agit pas d’une signature numérique à certificat.
 - [x] **GP-11 — « Taille e-mail (moins de 5 Mo) »** : premier choix, par défaut, de PDF → Compresser ; Plume dit si l’objectif est atteint.
 - [x] **GP-12 — Fusionner les papiers d’un dossier** : éditeur PDF → onglet Pages → Fusionner (choisir, ordonner, un seul PDF).
@@ -47,4 +47,4 @@ Une case cochée = livrée et couverte par un test ; les remarques en italique d
 ## Tests
 
 `python3 tests/grand_public.py` (accueil, courriers, Envoyer, historique, sauvegarde visible, récupération) et
-`node tests/scanner_geometry.js` (bords, netteté, mouvement).
+`node tests/scanner_geometry.js` (bords, netteté, mouvement), `node tests/grammaire.js` (fautes trouvées, phrases justes intactes).

@@ -360,3 +360,9 @@ html[data-theme="dark"] .save-ok { color: #5FE3C6; }
 .bs-recup { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: #FFF3DD; color: #5C3A00; }
 .bs-recup span { flex: 1; line-height: 1.45; }
 html[data-theme="dark"] .bs-recup { background: rgba(255,176,64,.14); color: #FFD59A; }
+.gram-list { display: grid; gap: 6px; max-height: 55vh; overflow: auto; }
+.gram-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--ui-border); border-radius: 8px; }
+.gram-txt { flex: 1; text-align: left; background: none; border: 0; color: var(--ui-fg); cursor: pointer; line-height: 1.45; padding: 0; }
+.gram-txt s { color: #B3261E; }
+.gram-txt b { color: #087766; }
+.gram-txt span { display: block; font-size: 12.5px; color: var(--ui-fg-2); }

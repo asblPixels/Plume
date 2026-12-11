@@ -47,6 +47,7 @@ jobs:
           node outils/version.js --check
           node tests/version_update.js
           node tests/scanner_geometry.js
+          node tests/grammaire.js
           python tests/installer.py
           python -m http.server 8767 --bind 127.0.0.1 > /tmp/plume-tests-server.log 2>&1 &
           plume_test_server=$!

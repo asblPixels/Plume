@@ -98,7 +98,8 @@ function registerCommands() {
   cmd('spell', 'Orthographe', 'spell-check', () => { E.editor.spellcheck = !E.editor.spellcheck; toast('Vérification orthographique ' + (E.editor.spellcheck ? '<b>activée</b>' : '<b>désactivée</b>')); Ribbon.refresh(); });
   cmd('language', 'Langue', 'type', l => App.setLang(l));
   cmd('wordCount', 'Statistiques', 'hash', () => Dialogs.stats());
-  cmd('speak', 'Lecture à voix haute', 'volume-2', () => App.speak());
+  cmd('speak', 'Lis-moi ce texte', 'volume-2', () => App.speak());
+  cmd('grammar', 'Grammaire', 'text-quote', () => Grammaire.open());
   cmd('comment', 'Nouveau commentaire', 'message-square-plus', () => Comments.add(), { kbd: 'Ctrl+Alt+M' });
   cmd('showComments', 'Afficher les commentaires', 'messages-square', () => App.openNav('comments'), { short: 'Afficher' });
   cmd('delComments', 'Supprimer tous les commentaires', 'trash-2', () => Comments.removeAll(), { short: 'Tout supprimer' });
@@ -212,7 +213,7 @@ const Ribbon = {
         G('Terminer', [{ big: 'mergeFinish' }])
       ]),
       T('revision', 'Révision', [
-        G('Vérification', [{ big: 'spell' }, { col: ['wordCount', 'autocorrect'] }]),
+        G('Vérification', [{ big: 'spell' }, { big: 'grammar' }, { col: ['wordCount', 'autocorrect'] }]),
         G('Commentaires', [{ big: 'comment' }, { col: ['prevComment', 'nextComment'] }, { col: ['showComments', 'delComments', 'printMarkup'] }]),
         G('Suivi', [{ big: 'track' }, { bigMenu: 'revView', menu: 'revViews' }, { col: ['userName'] }]),
         G('Modifications', [{ bigMenu: 'acceptBtn', menu: 'acceptMenu' }, { bigMenu: 'rejectBtn', menu: 'rejectMenu' }, { col: ['prevRev', 'nextRev'] }]),
@@ -273,7 +274,7 @@ const Ribbon = {
     $('#ribbonToggle .ic').style.transform = 'rotate(180deg)';
     // Barre d'accès rapide
     const qat = $('#qat');
-    for (const id of ['save', 'send', 'undo', 'redo', 'history']) qat.append(el('button', { title: CMD[id].kbd ? `${CMD[id].label} (${CMD[id].kbd})` : CMD[id].label, 'data-cmd': id, onmousedown: e => e.preventDefault(), onclick: () => CMD[id].run() }, [icon(CMD[id].icon)]));
+    for (const id of ['save', 'send', 'undo', 'redo', 'history', 'speak']) qat.append(el('button', { title: CMD[id].kbd ? `${CMD[id].label} (${CMD[id].kbd})` : CMD[id].label, 'data-cmd': id, onmousedown: e => e.preventDefault(), onclick: () => CMD[id].run() }, [icon(CMD[id].icon)]));
     this.select('accueil');
     // Garder la sélection du document lors des clics dans le ruban
     rib.addEventListener('mousedown', e => { if (!e.target.closest('input,select')) e.preventDefault(); });

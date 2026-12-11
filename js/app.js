@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '5.5.0',
+  VERSION: '5.6.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -986,8 +986,13 @@ const App = {
 
   async user() { return localStorage.getItem('plume-user') || sessionStorage.getItem('plume-user') || ''; },
   setUser(n) { (this.keepLocal() ? localStorage : sessionStorage).setItem('plume-user', n || ''); },
-  /** Copie de secours des documents sur l'appareil : désactivée par défaut (aucune donnée persistante) */
-  keepLocal() { try { return localStorage.getItem('plume-memoire') === 'on'; } catch { return false; } },
+  /** Copie de secours des documents sur l'appareil. Sans choix explicite : activée dans l'application installée
+      (ordinateur ou téléphone personnel), désactivée dans le navigateur (Plume Online, écoles, ordinateurs partagés). */
+  keepLocal() {
+    try { const v = localStorage.getItem('plume-memoire'); return v ? v === 'on' : this.personalDevice(); } catch { return false; }
+  },
+  // shortcut: « appareil personnel » = application installée ; un poste d'école avec l'application installée se règle par la case de l'accueil
+  personalDevice() { return !!(window.plumeDesktop || (window.Native && Native.on)); },
   async setKeepLocal(on) {
     try { localStorage.setItem('plume-memoire', on ? 'on' : 'off'); } catch { }
     if (on) { await this.flushAutosave(true); toast('Copie de secours <b>activée</b> sur cet appareil.'); }
