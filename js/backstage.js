@@ -104,7 +104,7 @@ const Backstage = {
         main.append(el('h1', {}, ['Plume ' + App.VERSION]), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
           // trois gros boutons pour débuter ; le reste en dessous, plus discret
           el('div', { class: 'bs-actions bs-trois' }, [
-            el('button', { class: 'bs-card bs-big', 'data-act': 'write-letter', onclick: () => { this.close(); Modeles.choisir(); } }, [el('span', { class: 'bs-ico' }, [icon('file-text', 'lg')]), el('b', {}, ['Écrire une lettre']), el('span', { class: 'bs-desc' }, ['Réclamation, résiliation, attestation, CV… Vous remplissez des cases, Plume met en page.'])]),
+            el('button', { class: 'bs-card bs-big', 'data-act': 'write-letter', onclick: () => { this.close(); Modeles.choisir(); } }, [el('span', { class: 'bs-ico' }, [icon('file-text', 'lg')]), el('b', {}, ['Rédiger']), el('span', { class: 'bs-desc' }, ['Réclamation, résiliation, attestation, CV… Vous remplissez des cases, Plume met en page.'])]),
             el('button', { class: 'bs-card bs-big bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('pe-stamp', 'lg')]), el('b', {}, ['Modifier un PDF']), el('span', { class: 'bs-desc' }, ['Remplir, signer, annoter, réduire ou assembler un PDF.'])]),
             el('button', { class: 'bs-card bs-big', 'data-act': 'scan-document', onclick: () => DocumentScanner.open() }, [el('span', { class: 'bs-ico' }, [icon('document-scanner', 'lg')]), el('b', {}, ['Scanner un papier']), el('span', { class: 'bs-desc' }, ['Photographier une ou plusieurs pages et obtenir un PDF.'])])
           ]),
