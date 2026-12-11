@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           node outils/version.js --check
+          node outils/readme.js --check
           node tests/version_update.js
           node tests/scanner_geometry.js
           node tests/grammaire.js

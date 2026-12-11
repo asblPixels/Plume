@@ -25,6 +25,8 @@ function setVersion(version, root = path.join(__dirname, '..')) {
     if (!meta.includes(`<release version="${version}"`)) fs.writeFileSync(metaPath, meta.replace(/<releases>\n/, `<releases>\n    <release version="${version}" date="${new Date().toISOString().slice(0, 10)}"/>\n`));
   }
   fs.writeFileSync(appPath, app.replace(/VERSION:\s*'[^']+'/, `VERSION: '${version}'`));
+  // README : titre et nouveautés, si les notes de cette version existent déjà
+  if (fs.existsSync(path.join(root, 'README.md')) && fs.existsSync(path.join(root, `docs/notes-de-version/v${version}.md`))) require('./readme.js').maj(root);
 }
 module.exports = setVersion;
 if (require.main === module) setVersion(process.argv[2]);

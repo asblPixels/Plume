@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 5.5
+# Plume 5.6
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -175,30 +175,48 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
-## Nouveautés de Plume 5.5
+<!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
+## Nouveautés de Plume 5.6
 
-- **Perspective à quatre coins, luminosité et contraste**, formats A4/Lettre, PDF compact et annulation des traitements du scanner.
-- **Portrait ↔ Paysage** : deux alternances restaurent désormais la rotation initiale.
-- **Scanner documentaire local** : photos, webcam, cadrage, retouches annulables, PDF, accès OCR et partage système.
-- **Rotation PDF et déplacement des pages** : commandes horaire/antihoraire, portrait/paysage, souris, clavier et tactile.
-- **Installeur Windows actualisé** : nouvelle plume, texte français en UTF-8 et version non incrustée dans les images.
-- Priorité de publication à **Online et Windows** ; cycle mensuel pour les autres distributions.
-- OCR local fiabilisé : traitement séquentiel, résolution réglable et détection des pages déjà textuelles.
-- Protections mémoire pour les grandes pages et contrôles lors du changement de document.
-- Vérification qpdf sur bureau lorsqu’il est installé.
-- Correction de l’export depuis le mode sombre et retrait de la bande multicolore.
-- Documentation d’installation et informations légales développées.
+### Pour bien débuter
 
-La validation manuelle Word et LibreOffice reste à effectuer pour les évolutions concernées. Ces nouveautés ne constituent pas une certification générale de compatibilité.
+- **Accueil à trois gros boutons** : Écrire une lettre · Modifier un PDF · Scanner un papier.
+- **Courriers prêts à remplir** : réclamation, résiliation, attestation sur l’honneur, CV, courrier à la commune ou à la mutuelle. On remplit des cases, Plume met en page.
+- **Sauvegarde visible** : « ✓ Enregistré il y a 10 s ». Un document non enregistré est proposé après une coupure.
+- **Copie de secours expliquée une seule fois** : au premier lancement, une fenêtre fait choisir entre « Ordinateur personnel : activer » et « Ordinateur partagé : ne rien garder ». Le choix est mémorisé ; l’accueil le rappelle avec un bouton Modifier. Au premier enregistrement, un message discret indique la conduite à tenir (sur un ordinateur partagé : emporter le fichier).
+- **Envoyer** : un PDF nommé d’après le titre et la date (« Lettre-mutuelle-2026-12-11.pdf »), prêt à joindre à un e-mail.
+- **Historique lisible** : « Revenir à 14 h 32 », avec Rétablir.
+- **Relecture grammaticale** (Révision → Grammaire) : fautes courantes expliquées une par une, Corriger ou Ignorer. Ce n’est pas un correcteur complet.
+- **Lis-moi ce texte** dans la barre d’accès rapide.
 
-[Notes de Plume 5.5.0](docs/notes-de-version/v5.5.0.md) · [Historique des versions](docs/notes-de-version)
+### Scanner
+
+- Les quatre coins de la feuille sont proposés automatiquement ; rien n’est appliqué sans « Appliquer le redressement ». Fonctionne pour une feuille claire sur un fond plus sombre.
+- Photo automatique (facultative) quand l’image est nette et immobile ; tourner la page déclenche la suivante. Réglages à confirmer sur appareils réels.
+
+### PDF
+
+- Compression « Taille e-mail (moins de 5 Mo) » par défaut, avec le résultat annoncé.
+- PDF sans cases : « Trouver les cases à remplir » proposé à l’ouverture ; détection plus tolérante aux formulaires scannés.
+
+### Fiabilité
+
+- Installation et désinstallation sans fermeture forcée : Plume propose d’enregistrer, puis Réessayer ou Annuler.
+- Une mise à jour téléchargée altérée sur le disque n’est plus utilisée : retour à la version installée.
+
+### Validation
+
+Tests automatisés des nouveaux parcours (accueil, courriers, Envoyer, historique, récupération, grammaire, formulaire scanné, détection des bords). Installeur compilé et vérifié sous Linux ; la recette sur Windows et sur caméras réelles reste à faire.
+
+[Notes de Plume 5.6.0](docs/notes-de-version/v5.6.0.md) · [Historique des versions](docs/notes-de-version)
+<!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
 
 - [Bilan des versions, améliorations et nettoyage conseillé](docs/bilan-plume-1.0-5.5.md)
 - [Feuille de route V6 : priorités, fonctions à prévoir et critères de validation](docs/feuille-de-route-v6.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que la V6 est déjà développée. La version publiée reste la 5.5.0.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que la V6 est déjà développée. La version publiée reste la 5.6.0.
 
 ## Aide, documentation et qualité
 
