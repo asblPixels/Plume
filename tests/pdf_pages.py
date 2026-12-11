@@ -28,7 +28,7 @@ async def main():
     srv = serveur(); time.sleep(.6)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
-        ctx = await b.new_context(viewport={'width': 1500, 'height': 950}, accept_downloads=True)
+        ctx = await b.new_context(bypass_csp=True, viewport={'width': 1500, 'height': 950}, accept_downloads=True)
         await ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false}); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
         pg = await ctx.new_page(); pg.set_default_timeout(15000); errs = []
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))

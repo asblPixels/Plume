@@ -37,6 +37,7 @@ const Native = {
 
   /** Ouvre une adresse hors de Plume (navigateur du téléphone) : téléchargement de l'APK, pages web */
   async openExternal(url) {
+    if (!/^https:\/\//i.test(String(url))) return;   // seulement des pages web sûres
     const B = this.plugin('Browser');
     if (B) { try { await B.open({ url }); return; } catch (e) { console.warn(e); } }
     // repli : Capacitor confie au système toute navigation vers un autre site

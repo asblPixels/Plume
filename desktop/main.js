@@ -84,6 +84,10 @@ let win = null;
 // Fichiers reçus avant que la page soit prête : gardés jusqu'à ce qu'elle les réclame
 // (plume:launch-files). Ainsi le document demandé s'ouvre directement, sans document vierge.
 const pending = [];
+// Chemins où la page a le droit d'écrire : fichiers ouverts par l'utilisateur ou choisis dans « Enregistrer sous ».
+// Une page compromise ne peut donc pas écrire ailleurs sur le disque (ex. dossier Démarrage).
+const writable = new Set();
+const allowWrite = p => writable.add(path.resolve(p));
 let rendererReady = false;
 let allowClose = false;
 
@@ -94,6 +98,7 @@ const filesFromArgv = argv => argv.slice(1).filter(a => OPENABLE.test(a) && fs.e
 function sendFile(p) {
   try {
     const data = fs.readFileSync(p);
+    allowWrite(p);
     const payload = { name: path.basename(p), path: p, data: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) };
     if (win && rendererReady && !win.webContents.isLoading()) win.webContents.send('plume:open-file', payload);
     else pending.push(payload);
@@ -109,6 +114,11 @@ function createWindow() {
   });
   Menu.setApplicationMenu(null);   // le ruban de Plume remplace la barre de menus
   const ses = win.webContents.session;
+  // Electron accorde tout par défaut : on n'autorise que ce dont Plume se sert (caméra du scanner, presse-papiers, plein écran)
+  const ALLOWED = new Set(['media', 'clipboard-sanitized-write', 'clipboard-read', 'fullscreen']);
+  const fromPlume = u => String(u || '').startsWith('plume://');
+  ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(ALLOWED.has(perm) && fromPlume(details.requestingUrl || wc.getURL())));
+  ses.setPermissionCheckHandler((wc, perm, origin) => ALLOWED.has(perm) && fromPlume(origin));
   const langs = ['fr', 'fr-FR', 'fr-BE', 'nl', 'en-GB'].filter(l => ses.availableSpellCheckerLanguages.includes(l));
   if (langs.length) ses.setSpellCheckerLanguages(langs.slice(0, 3));
   win.loadURL('plume://app/index.html');
@@ -121,6 +131,7 @@ function createWindow() {
     e.preventDefault();
     win.webContents.send('plume:quit-requested');
   });
+  win.webContents.on('will-attach-webview', e => e.preventDefault());
   win.webContents.on('render-process-gone', () => { allowClose = true; });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('plume://')) { e.preventDefault(); if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); } });
@@ -146,7 +157,7 @@ else {
       const u = new URL(req.url);
       const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
       const file = path.normalize(path.join(APP_DIR, rel));
-      if (!file.startsWith(APP_DIR)) return new Response('Interdit', { status: 403 });
+      if (file !== APP_DIR && !file.startsWith(APP_DIR + path.sep)) return new Response('Interdit', { status: 403 });
       return net.fetch(pathToFileURL(file).toString());
     });
     createWindow();
@@ -168,10 +179,16 @@ ipcMain.handle('plume:launch-files', () => { rendererReady = true; return pendin
 ipcMain.handle('plume:quit', () => { allowClose = true; setTimeout(() => app.quit(), 0); return true; });
 
 /* ---------- Fichiers ---------- */
-ipcMain.handle('plume:write-file', async (e, { path: p, data }) => { fs.writeFileSync(p, Buffer.from(data)); return true; });
-ipcMain.handle('plume:save-dialog', async (e, { name, ext, label }) => {
-  const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: label, extensions: [ext] }, { name: 'Tous les fichiers', extensions: ['*'] }] });
-  return r.canceled ? null : r.filePath;
+ipcMain.handle('plume:write-file', async (e, { path: p, data } = {}) => {
+  if (typeof p !== 'string' || !writable.has(path.resolve(p))) throw new Error('Emplacement non autorisé : choisissez-le avec « Enregistrer sous ».');
+  fs.writeFileSync(p, Buffer.from(data));
+  return true;
+});
+ipcMain.handle('plume:save-dialog', async (e, { name, ext, label } = {}) => {
+  const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(app.getPath('documents'), path.basename(String(name || 'document'))), filters: [{ name: label, extensions: [ext] }, { name: 'Tous les fichiers', extensions: ['*'] }] });
+  if (r.canceled || !r.filePath) return null;
+  allowWrite(r.filePath);
+  return r.filePath;
 });
 ipcMain.handle('plume:print-pdf', async () => {
   const data = await win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
@@ -187,14 +204,16 @@ function findSoffice() {
   return cands.find(p => { try { return fs.existsSync(p); } catch { return false; } }) || null;
 }
 ipcMain.handle('plume:converter-available', () => !!findSoffice());
+const CONVERT_TO = new Set(['docx', 'doc', 'odt', 'pdf', 'rtf', 'html', 'txt']);
 ipcMain.handle('plume:convert', async (e, { data, from, to }) => {
   const soffice = findSoffice();
-  if (!soffice) return null;
+  if (!soffice || !CONVERT_TO.has(to)) return null;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plume-'));
   const input = path.join(dir, 'document.' + String(from).replace(/[^a-z0-9]/gi, ''));
   fs.writeFileSync(input, Buffer.from(data));
-  const filter = { docx: 'docx:MS Word 2007 XML', doc: 'doc:MS Word 97', odt: 'odt', pdf: 'pdf' }[to] || to;   // pas de guillemets : arguments passés sans shell
-  const profile = pathToFileURL(path.join(os.tmpdir(), 'plume-lo-profile')).toString();
+  const filter = { docx: 'docx:MS Word 2007 XML', doc: 'doc:MS Word 97' }[to] || to;   // pas de guillemets : arguments passés sans shell
+  // profil LibreOffice privé (pas dans le dossier temporaire partagé entre utilisateurs)
+  const profile = pathToFileURL(path.join(app.getPath('userData'), 'libreoffice-profil')).toString();
   try {
     await new Promise((resolve, reject) => execFile(soffice, [`-env:UserInstallation=${profile}`, '--headless', '--norestore', '--nologo', '--convert-to', filter, '--outdir', dir, input], { timeout: 180000, windowsHide: true }, err => err ? reject(err) : resolve()));
     const out = path.join(dir, 'document.' + to);

@@ -183,3 +183,32 @@ function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTi
 function fmtDate(ts) {
   return new Date(ts).toLocaleString('fr-BE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
+
+/* ---------- Sécurité des documents ---------- */
+/** Adresse de lien sûre : http(s), mailto, tel, ancre interne ou chemin relatif ; sinon null (javascript:, data:, vbscript:…) */
+function safeUrl(u) {
+  if (u == null) return null;
+  const v = String(u).replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '');   // « java\tscript: » est lu comme javascript: par les navigateurs
+  if (!v) return null;
+  const m = /^([a-z][a-z0-9+.-]*):/i.exec(v);
+  if (!m) return String(u).trim();
+  return /^(https?|mailto|tel)$/i.test(m[1]) ? String(u).trim() : null;
+}
+/** Retire d'un fragment HTML tout ce qui peut exécuter du code (scripts, cadres, attributs on…, liens dangereux).
+    Appliqué à chaque document chargé, quel que soit son format d'origine. */
+function stripActive(html) {
+  if (!html || !/[<]/.test(html)) return html || '';
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  for (const n of t.content.querySelectorAll('script,iframe,frame,frameset,object,embed,applet,base,meta,link,form,portal,noscript')) n.remove();
+  for (const e of t.content.querySelectorAll('*')) {
+    for (const a of Array.from(e.attributes)) {
+      const n = a.name.toLowerCase();
+      if (n.startsWith('on') || n === 'formaction' || n === 'srcdoc') e.removeAttribute(a.name);
+      else if (n === 'href' || n === 'xlink:href' || n === 'action') { const s = safeUrl(a.value); if (s === null) e.removeAttribute(a.name); }
+      else if (n === 'src' && !/^(data:image\/|blob:|https?:|vendor\/|icons\/)/i.test(a.value.trim())) e.removeAttribute(a.name);
+      else if (n === 'style' && /expression\s*\(|javascript:/i.test(a.value)) e.removeAttribute(a.name);
+    }
+  }
+  return t.innerHTML;
+}
