@@ -62,4 +62,4 @@ L’objectif est de réunir rédaction, numérisation, OCR et PDF dans un parcou
 
 Pas d’exécution automatique des macros. Pas de copie de ressources Microsoft/Adobe. Pas de suppression de fonctionnalité sans remplacement validé. Pas de promesse universelle ni de 100 % de fidélité. Chaque fonction annoncée doit indiquer son périmètre, ses dépendances et ses preuves. Les éléments non cochés restent à prévoir.
 
-[Bilan historique et recommandations](bilan-plume-1.0-5.5.md)
+[Bilan historique et recommandations](bilan-plume-1.0-5.5.md) · [Feuille de route grand public](feuille-de-route-grand-public.md)

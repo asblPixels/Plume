@@ -102,20 +102,21 @@ const Backstage = {
     switch (id) {
       case 'home':
         main.append(el('h1', {}, ['Plume ' + App.VERSION]), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
-          el('div', { class: 'bs-actions bs-start' }, [
-            el('button', { class: 'bs-card bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [
-              el('span', { class: 'bs-pdf-top' }, [el('span', { class: 'bs-ico' }, [icon('pe-stamp', 'lg')]), el('span', { class: 'bs-badge' }, ['Outil phare'])]),
-              el('b', {}, ['Modifier un PDF']),
-              el('span', { class: 'bs-desc' }, ['Tout le nécessaire pour travailler un PDF, sans quitter Plume.']),
-              el('span', { class: 'bs-caps' }, ['Annoter et surligner', 'Signer', 'Masquer définitivement', 'Corriger le texte', 'Organiser les pages', 'Remplir des formulaires'].map(c => el('span', {}, [icon('check'), c]))),
-              el('span', { class: 'bs-go' }, ['Ouvrir un PDF ', icon('arrow-right')])
-            ]),
-            el('button', { class: 'bs-card', 'data-act': 'scan-document', onclick: () => DocumentScanner.open() }, [el('span', { class: 'bs-ico' }, [icon('document-scanner', 'lg')]), el('b', {}, ['Scanner un document']), el('span', { class: 'bs-desc' }, ['Photographier, recadrer, créer un PDF et le partager.'])]),
+          // trois gros boutons pour débuter ; le reste en dessous, plus discret
+          el('div', { class: 'bs-actions bs-trois' }, [
+            el('button', { class: 'bs-card bs-big', 'data-act': 'write-letter', onclick: () => { this.close(); Modeles.choisir(); } }, [el('span', { class: 'bs-ico' }, [icon('file-text', 'lg')]), el('b', {}, ['Écrire une lettre']), el('span', { class: 'bs-desc' }, ['Réclamation, résiliation, attestation, CV… Vous remplissez des cases, Plume met en page.'])]),
+            el('button', { class: 'bs-card bs-big bs-card-pdf', 'data-act': 'edit-pdf', onclick: () => { this.close(); App.openPdfPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('pe-stamp', 'lg')]), el('b', {}, ['Modifier un PDF']), el('span', { class: 'bs-desc' }, ['Remplir, signer, annoter, réduire ou assembler un PDF.'])]),
+            el('button', { class: 'bs-card bs-big', 'data-act': 'scan-document', onclick: () => DocumentScanner.open() }, [el('span', { class: 'bs-ico' }, [icon('document-scanner', 'lg')]), el('b', {}, ['Scanner un papier']), el('span', { class: 'bs-desc' }, ['Photographier une ou plusieurs pages et obtenir un PDF.'])])
+          ]),
+          el('div', { class: 'bs-actions bs-autres' }, [
             el('button', { class: 'bs-card bs-card-new', onclick: () => { this.close(); App.newDoc('blank'); } }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Document vierge']), el('span', { class: 'bs-desc' }, ['Une page blanche, prête à écrire.'])]),
             el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
           ]),
           el('h2', {}, ['Modèles']), this.tplGrid());
         const docs = await Store.listDocs().catch(() => []);
+        const lost = App.keepLocal() && docs.find(d => d.unsaved && d.id !== App.docId);
+        if (lost) main.insertBefore(el('div', { class: 'bs-recup', role: 'status' }, [icon('save'), el('span', {}, [el('b', {}, [lost.name || 'Un document']), ' n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.']),
+          el('button', { class: 'btn primary', title: 'Rouvre la copie de secours de ce document.', onclick: () => { this.close(); App.openStored(lost.id); } }, ['Le récupérer'])]), main.children[2]);
         if (App.keepLocal()) main.append(el('h2', {}, ['Documents récents (sur cet appareil)']), await this.recent(8));
         else if (docs.length) main.append(el('h2', {}, ['Copies gardées sur cet appareil par une version précédente']), await this.recent(8),
           el('button', { class: 'btn', onclick: async () => { await App.purgeLocal(); toast('Copies effacées de cet appareil.'); this.open('home'); } }, [icon('trash-2'), ' Tout effacer de cet appareil']));

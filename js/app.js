@@ -67,6 +67,11 @@ const App = {
     if (rest.length) toast(`Un seul document à la fois : <b>${htmlEsc(first.file.name)}</b> est ouvert.`, 5000);
     const quiet = new URLSearchParams(location.search).has('new') || navigator.webdriver;
     if (!opened && !quiet && !(window.PdfEd && PdfEd.isOpen())) Backstage.open('home');
+    // copie de secours d'un document resté non enregistré (coupure, plantage, onglet fermé) : proposée, jamais rouverte d'office
+    if (this.keepLocal()) {
+      const lost = (await Store.listDocs().catch(() => [])).find(d => d.unsaved && d.id !== this.docId);
+      if (lost) this.infoBar({ icon: 'save', html: `<b>${htmlEsc(lost.name || 'Un document')}</b> n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.`, action: { label: 'Le récupérer', run: () => { Backstage.close(); this.openStored(lost.id); } } });
+    }
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
@@ -227,7 +232,7 @@ const App = {
       // enregistrement annulé ou en échec : on ne perd rien
       if (this.dirty) return false;
     }
-    if (r === 'discard') { this.dirty = false; this.setSaveState(''); }
+    if (r === 'discard') { this.dirty = false; this.setSaveState(''); if (this.keepLocal()) await this.flushAutosave(true); }
     return true;
   },
 
@@ -282,7 +287,7 @@ const App = {
     if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
     if (!silent && window.PdfEd && PdfEd.isOpen()) PdfEd.forceClose();
     const author = await this.user();
-    const t = TEMPLATES[tpl] || TEMPLATES.blank;
+    const t = typeof tpl === 'object' ? tpl : TEMPLATES[tpl] || TEMPLATES.blank;   // objet : courrier rempli (js/modeles.js)
     this.docId = uid(); this.fileHandle = null; this.desktopPath = null; this.format = 'docx'; Ed.source = null;
     this.infoBar(null);
     $('#docTitle').value = tpl === 'blank' ? this.nextDocName() : t.name;
@@ -310,8 +315,8 @@ const App = {
     $('#docTitle').value = d.name;
     Ed.load({ html: await Ed.hydrateImages(d.html), header: await Ed.hydrateImages(d.header || ''), footer: await Ed.hydrateImages(d.footer || ''), page: d.page, settings: d.settings, props: d.props });
     this.afterOpen();
-    this.dirty = false; this.savedLocally = true;
-    this.setSaveState('Enregistré sur cet appareil');
+    this.dirty = !!d.unsaved; this.savedLocally = true;   // copie récupérée : toujours pas enregistrée dans un fichier
+    this.setSaveState('Copie de secours', d.updated || Date.now());
     if (!silent) toast(`<b>${htmlEsc(d.name)}</b> ouvert`);
     return true;
   },
@@ -546,9 +551,9 @@ const App = {
           if (Formats.SAVABLE.has(fmt)) { this.fileHandle = h; this.desktopPath = null; this.format = fmt; $('#docTitle').value = h.name.replace(/\.[^.]+$/, ''); }
         } catch (e) { if (e.name === 'AbortError') { this.setSaveState('Modifié'); return; } throw e; }
       } else await downloadBlob(blob, fname);
-      await this.flushAutosave(true);
       this.dirty = false;
-      this.setSaveState('Enregistré');
+      await this.flushAutosave(true);
+      this.setSaveState('Enregistré', Date.now());
       toast(`<b>${htmlEsc(fname)}</b> enregistré`);
     } catch (e) {
       console.error(e);
@@ -568,12 +573,63 @@ const App = {
     if (!this.keepLocal()) { this.savedLocally = false; return; }
     try {
       const st = await Ed.getState();
-      await Store.putDoc({ id: this.docId, name: this.name(), ...st, format: this.format || 'docx', source: Ed.source ? Ed.source.bytes : null, updated: Date.now() });
+      await Store.putDoc({ id: this.docId, name: this.name(), ...st, format: this.format || 'docx', source: Ed.source ? Ed.source.bytes : null, updated: Date.now(), unsaved: !!this.dirty });
       this.savedLocally = true;
-      if (!force) this.setSaveState('Enregistré sur cet appareil');
+      if (!force) this.setSaveState('Copie de secours', Date.now());
     } catch (e) { console.warn('Autosauvegarde impossible', e); this.savedLocally = false; }
   },
-  setSaveState(t) { $('#saveState').textContent = t ? '• ' + t : ''; },
+  /** Bouton « Envoyer » : un PDF propre, bien nommé (« Lettre-mutuelle-2026-12-11.pdf »), prêt à joindre */
+  sendName() {
+    const base = this.name().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'Document';
+    return `${base}-${new Date().toISOString().slice(0, 10)}.pdf`;
+  },
+  async send() {
+    if (window.PdfEd && PdfEd.isOpen()) { toast('Pour un PDF ouvert, utilisez <b>Partager</b> dans l’onglet PDF.'); return; }
+    const name = this.sendName();
+    try {
+      this.setSaveState('Création du PDF…');
+      const vector = !(typeof PdfEditor !== 'undefined' && PdfEditor.active) && window.plumeDesktop && window.plumeDesktop.printToPdf;
+      if (vector) this.preparePrint();
+      let blob;
+      try { blob = typeof PdfEditor !== 'undefined' && PdfEditor.active ? await PdfEditor.exportPdf() : await Formats.build('pdf', this.exportCtx()); }
+      finally { if (vector) this.endPrint(); }
+      const file = new File([blob], name, { type: 'application/pdf' });
+      this.setSaveState(this.dirty ? 'Modifié' : '');
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        try { await navigator.share({ files: [file], title: name }); toast(`<b>${htmlEsc(name)}</b> transmis à l’application choisie.`); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      await downloadBlob(blob, name);
+      toast(`<b>${htmlEsc(name)}</b> est prêt : joignez-le à votre e-mail (il se trouve dans vos Téléchargements).`, 6000);
+    } catch (e) {
+      console.error(e); this.setSaveState('Erreur');
+      toast('Création du PDF impossible : ' + htmlEsc(e.message || e), 6000);
+    }
+  },
+  /** Historique lisible : « Revenir à 14 h 32 » */
+  historyDialog() {
+    if (Ed._typingTimer) Ed.commit();
+    const h = Ed.history, list = el('div', { class: 'hist-list' });
+    const heure = t => t ? new Date(t).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(':', ' h ').replace(/:(\d\d)$/, ' min $1 s') : 'Ouverture';
+    const mots = s => { const d = el('div', { html: s.html }); const n = (d.textContent.match(/\S+/g) || []).length; return n + (n > 1 ? ' mots' : ' mot'); };
+    for (let i = h.length - 1; i >= 0; i--) {
+      const cur = i === Ed.hIndex;
+      list.append(el('button', { type: 'button', class: 'hist-item' + (cur ? ' on' : ''), title: cur ? 'État actuel du document.' : 'Remet le document dans cet état (vous pourrez rétablir ensuite).', onclick: ev => { Ed.goTo(i); ev.currentTarget.closest('.dlg').querySelector('.dlg-h button').click(); toast('Document remis à l’état de ' + heure(h[i].t) + '. <b>Rétablir</b> (Ctrl+Y) annule ce retour.'); } },
+        [el('b', {}, [i === 0 ? 'Ouverture du document' : (cur ? 'Maintenant — ' : 'Revenir à ') + heure(h[i].t)]), el('span', {}, [mots(h[i])])]));
+    }
+    if (!h.length) list.append(el('p', {}, ['Aucune modification pour l’instant.']));
+    dialog({ title: 'Historique des modifications', body: el('div', {}, [el('p', { class: 'mdl-intro' }, ['Choisissez un moment pour y revenir. Rien n’est perdu : vous pouvez ensuite rétablir.']), list]), width: 460, buttons: [{ label: 'Fermer', primary: true }] });
+  },
+  /** État d'enregistrement de la barre de titre ; avec « at », « ✓ Enregistré il y a 10 s », tenu à jour */
+  setSaveState(t, at) {
+    const s = $('#saveState');
+    clearTimeout(this._saveTick);
+    s.classList.toggle('save-ok', !!at);
+    if (!at) { s.textContent = t ? '• ' + t : ''; return; }
+    const ago = Math.round((Date.now() - at) / 1000);
+    s.textContent = '✓ ' + t + ' ' + (ago < 5 ? 'à l’instant' : ago < 60 ? `il y a ${ago} s` : ago < 3600 ? `il y a ${Math.floor(ago / 60)} min` : 'à ' + new Date(at).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }));
+    this._saveTick = setTimeout(() => this.setSaveState(t, at), ago < 60 ? 5000 : 30000);
+  },
 
   /** Prépare la page pour l'impression / le PDF (marges, en-têtes, sans décalages d'écran) */
   preparePrint() {

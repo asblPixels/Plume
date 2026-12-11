@@ -416,13 +416,14 @@
     return L().decodePDFRawStream(L().PDFRawStream.of(ctx.obj({ Filter: pre.length === 1 ? pre[0] : pre }), o.contents)).decode();
   }
   async function cmdCompress() {
-    const q = sel([['.85', 'Légère (qualité 85 %)'], ['.65', 'Moyenne (65 %)'], ['.45', 'Forte (45 %, images réduites)']], '.65');
+    const q = sel([['email', 'Taille e-mail (moins de 5 Mo visés)'], ['.85', 'Légère (qualité 85 %)'], ['.65', 'Moyenne (65 %)'], ['.45', 'Forte (45 %, images réduites)']], 'email');
     const meta = chk('Supprimer les métadonnées XMP, miniatures et données d’édition inutiles'), ok2 = chk('Compresser les objets (flux d’objets)');
     const before = S.bytes.length;
     const body = el('div', {}, [note(`Taille actuelle : <b>${ko(before)}</b>. Les images JPEG sont recompressées (et réduites en qualité « forte »). Les images non JPEG ne sont pas touchées.`), fld('Niveau', q), meta.row, ok2.row,
       note('Cette opération modifie le document (annulable avec Ctrl+Z).')]);
     if (!(await ask('Compresser et optimiser', body, 'Optimiser', 520))) return;
-    const quality = +q.value, maxDim = quality <= .45 ? 1600 : quality <= .65 ? 2400 : 4000;
+    const email = q.value === 'email', quality = email ? .45 : +q.value, maxDim = quality <= .45 ? 1600 : quality <= .65 ? 2400 : 4000;
+    if (email) meta.i.checked = ok2.i.checked = true;   // taille e-mail : tout ce qui réduit sans toucher au texte
     const pr = progress('Optimisation…');
     try {
       let nImg = 0, saved = 0;
@@ -455,7 +456,7 @@
         const orig = doc.save.bind(doc); doc.save = o2 => orig({ ...(o2 || {}), useObjectStreams: ok2.i.checked });
       });
       const after = S.bytes.length;
-      ok(`Optimisation terminée : <b>${ko(before)}</b> → <b>${ko(after)}</b> (${nImg} image(s) recompressée(s)${after >= before ? ' ; ce fichier était déjà compact' : ''}).`);
+      ok(`Optimisation terminée : <b>${ko(before)}</b> → <b>${ko(after)}</b> (${nImg} image(s) recompressée(s)${after >= before ? ' ; ce fichier était déjà compact' : ''}).` + (email ? (after < 5 * 1024 * 1024 ? ' <b>✓ Assez léger pour un e-mail.</b>' : ' <b>Encore plus de 5 Mo</b> : envoyez-le en plusieurs parties (onglet Pages → Extraire) ou par un service de transfert.') : ''));
     } catch (e) { if (/annulée/.test(e.message)) P.toast('Optimisation annulée : rien n’a été modifié.', 4000); else fail(e, 'Optimisation impossible'); } finally { pr.close(); }
   }
   /** Retire du document les éléments facultatifs : métadonnées XMP, miniatures, données d'édition, commentaires… */

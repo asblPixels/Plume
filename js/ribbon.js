@@ -26,6 +26,8 @@ function registerCommands() {
   cmd('quit', 'Quitter Plume', 'x', () => App.requestQuit(), { kbd: 'Ctrl+Q' });
   cmd('print', 'Imprimer', 'printer', () => App.print(), { kbd: 'Ctrl+P' });
   cmd('exportPdf', 'Exporter en PDF', 'file-down', () => App.saveAs('pdf'), { kbd: 'Ctrl+Maj+P' });
+  cmd('send', 'Envoyer (PDF)', 'send', () => App.send());
+  cmd('history', 'Historique des modifications', 'history', () => App.historyDialog());
   cmd('paste', 'Coller', 'clipboard-paste', () => E.pasteFromClipboard(), { kbd: 'Ctrl+V' });
   cmd('cut', 'Couper', 'scissors', () => { E.focus(); if (!document.execCommand('cut')) toast('Utilisez <b>Ctrl+X</b>'); E.afterCmd(); }, { kbd: 'Ctrl+X' });
   cmd('copy', 'Copier', 'copy', () => { E.focus(); if (!document.execCommand('copy')) toast('Utilisez <b>Ctrl+C</b>'); }, { kbd: 'Ctrl+C' });
@@ -271,7 +273,7 @@ const Ribbon = {
     $('#ribbonToggle .ic').style.transform = 'rotate(180deg)';
     // Barre d'accès rapide
     const qat = $('#qat');
-    for (const id of ['save', 'exportPdf', 'undo', 'redo']) qat.append(el('button', { title: `${CMD[id].label} (${CMD[id].kbd})`, 'data-cmd': id, onmousedown: e => e.preventDefault(), onclick: () => CMD[id].run() }, [icon(CMD[id].icon)]));
+    for (const id of ['save', 'send', 'undo', 'redo', 'history']) qat.append(el('button', { title: CMD[id].kbd ? `${CMD[id].label} (${CMD[id].kbd})` : CMD[id].label, 'data-cmd': id, onmousedown: e => e.preventDefault(), onclick: () => CMD[id].run() }, [icon(CMD[id].icon)]));
     this.select('accueil');
     // Garder la sélection du document lors des clics dans le ruban
     rib.addEventListener('mousedown', e => { if (!e.target.closest('input,select')) e.preventDefault(); });

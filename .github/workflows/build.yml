@@ -59,6 +59,7 @@ jobs:
           python tests/pdf_orientation.py
           python tests/document_scanner.py
           python tests/scanner_55.py
+          python tests/grand_public.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

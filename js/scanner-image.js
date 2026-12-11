@@ -56,7 +56,47 @@
     for(let i=0;i<image.data.length;i+=4)for(let k=0;k<3;k++)image.data[i+k]=(image.data[i+k]*gain-127.5)*factor+127.5;
     return image;
   }
-  const api={geometry,rectify,adjust};
+  // Luminance sur une grille réduite (≤ max points par côté) : rapide, suffisant pour l'analyse
+  function grayGrid(image, max=160) {
+    const step=Math.max(1,Math.ceil(Math.max(image.width,image.height)/max)),w=Math.floor(image.width/step),h=Math.floor(image.height/step),g=new Float32Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y*step)*image.width+x*step)*4;g[y*w+x]=.299*image.data[i]+.587*image.data[i+1]+.114*image.data[i+2];}
+    return {w,h,step,g};
+  }
+  function otsu(g) {
+    const hist=new Float64Array(256);for(const v of g)hist[Math.min(255,v|0)]++;
+    let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+    let wB=0,sB=0,best=0,t=128;
+    for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=g.length-wB;if(!wF)break;sB+=i*hist[i];const d=sB/wB-(sum-sB)/wF,v=wB*wF*d*d;if(v>best){best=v;t=i;}}
+    return t;
+  }
+  /* Proposition des quatre coins d'une feuille claire sur un fond plus sombre (null si incertain).
+     shortcut: seuil global + plus grande zone claire ; un fond clair ou très encombré n'est pas détecté,
+     l'utilisateur place alors les coins lui-même (correction manuelle toujours disponible). */
+  function detectCorners(image) {
+    const {w,h,step,g}=grayGrid(image),t=otsu(g),seen=new Uint8Array(w*h);
+    let lo=0,hi=0;for(const v of g)v>t?hi+=v:lo+=v;
+    let best=null;
+    for(let s=0;s<w*h;s++){
+      if(seen[s]||g[s]<=t)continue;
+      const comp=[s];seen[s]=1;
+      for(let k=0;k<comp.length;k++){const i=comp[k],x=i%w,y=(i/w)|0;for(const [nx,ny] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(!seen[j]&&g[j]>t){seen[j]=1;comp.push(j);}}}
+      if(!best||comp.length>best.length)best=comp;
+    }
+    if(!best||best.length<w*h*.12||best.length>w*h*.97)return null;
+    let tl,tr,br,bl,a=Infinity,b=-Infinity,c=-Infinity,d=Infinity;
+    for(const i of best){const x=i%w,y=(i/w)|0;if(x+y<a){a=x+y;tl={x,y};}if(x-y>b){b=x-y;tr={x,y};}if(x+y>c){c=x+y;br={x,y};}if(x-y<d){d=x-y;bl={x,y};}}
+    const pts=[tl,tr,br,bl].map(p=>({x:Math.min(image.width-1,p.x*step),y:Math.min(image.height-1,p.y*step)}));
+    try{validate(pts,image.width,image.height);}catch{return null;}
+    return pts;
+  }
+  // Netteté : énergie moyenne du laplacien (plus haut = plus net) ; mouvement : écart moyen entre deux grilles
+  function sharpness(grid) {
+    const {w,h,g}=grid;let e=0,n=0;
+    for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];e+=l*l;n++;}
+    return n?e/n:0;
+  }
+  function motion(a,b) { if(!a||!b||a.g.length!==b.g.length)return Infinity;let s=0;for(let i=0;i<a.g.length;i++)s+=Math.abs(a.g[i]-b.g[i]);return s/a.g.length; }
+  const api={geometry,rectify,adjust,grayGrid,detectCorners,sharpness,motion};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   else root.ScannerImage=api;
 })(typeof window!=='undefined'?window:globalThis);
