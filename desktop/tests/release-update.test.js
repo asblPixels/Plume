@@ -1,0 +1,10 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {selectWindowsRelease} = require('../release-update');
+const release = {draft:false, prerelease:false, tag_name:'v4.0.10',assets:[{name:'Plume-Setup-4.0.10-x64.exe',size:10,browser_download_url:'https://github.com/asblPixels/Plume/releases/download/v4.0.10/Plume-Setup-4.0.10-x64.exe'}]};
+test('propose une version Windows stable plus récente',()=>assert.deepEqual(selectWindowsRelease(release,'4.0.2'),{version:'4.0.10',url:'https://github.com/asblPixels/Plume/releases/tag/v4.0.10'}));
+test('ni réinstallation ni rétrogradation',()=>{assert.equal(selectWindowsRelease(release,'4.0.10'),null);assert.equal(selectWindowsRelease(release,'4.1.0'),null);});
+test('ignore les versions non publiées ou expérimentales',()=>{assert.equal(selectWindowsRelease({...release,draft:true},'4.0.2'),null);assert.equal(selectWindowsRelease({...release,prerelease:true},'4.0.2'),null);});
+test('ignore les versions sans installateur officiel',()=>{assert.equal(selectWindowsRelease({...release,assets:[]},'4.0.2'),null);assert.equal(selectWindowsRelease({...release,assets:[{...release.assets[0],browser_download_url:'https://example.org/setup.exe'}]},'4.0.2'),null);});
+test('ignore les versions mal formées et les installateurs vides',()=>{assert.equal(selectWindowsRelease({...release,tag_name:'v4.0.10-beta'},'4.0.2'),null);assert.equal(selectWindowsRelease({...release,assets:[{...release.assets[0],size:0}]},'4.0.2'),null);});

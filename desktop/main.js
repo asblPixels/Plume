@@ -151,7 +151,12 @@ else {
     });
     createWindow();
     filesFromArgv(process.argv).forEach(sendFile);
-    if (!process.env.PLUME_NO_UPDATE) setTimeout(checkUpdate, 4000);
+    if (!process.env.PLUME_NO_UPDATE) {
+      setTimeout(checkUpdate, 4000);
+      setTimeout(() => require('./release-update').checkWindowsRelease({
+        app, net, dialog, shell, getWindow: () => win
+      }).catch(e => console.warn('Notification de mise à jour Windows :', e.message)), 5000);
+    }
   });
   app.on('window-all-closed', () => app.quit());
 }
