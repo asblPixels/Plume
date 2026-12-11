@@ -704,8 +704,8 @@
   },
   {
    "path": "docs/notes-de-version/v4.0.2.md",
-   "size": 1695,
-   "sha256": "292f7a3b557ad984902e9fbbdd5b1e05edbf33ceeeeb75fa3e1bdb881cbeb293"
+   "size": 2115,
+   "sha256": "ffdfafd1d095bb20f8b557f07250d35b9755b886a2c95bb771a9e96e8b0d15d8"
   },
   {
    "path": "docs/notes-de-version/v5.0.0.md",
@@ -721,6 +721,11 @@
    "path": "docs/notes-de-version/v5.6.0.md",
    "size": 2369,
    "sha256": "bead858f69388f3fc1f14455ab8e86bf6cfc50c11e74015e0ed112a7df60fa15"
+  },
+  {
+   "path": "docs/notes-de-version/v7.0.0.md",
+   "size": 566,
+   "sha256": "2330e09c79bd1afbca9989f7930a0afd7937b78ec4d1c05070f60f2c64a417e7"
   },
   {
    "path": "docs/pdf-api.md",
