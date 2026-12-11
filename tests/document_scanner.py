@@ -22,7 +22,7 @@ async def main():
    path=Path(folder)/f'page-{i+1}.png';image.save(path);photos.append(str(path))
   async with async_playwright() as p:
    browser=await p.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],**({'executable_path':shutil.which('chromium')} if shutil.which('chromium') else {}))
-   ctx=await browser.new_context(viewport={'width':1100,'height':1000},accept_downloads=True)
+   ctx=await browser.new_context(bypass_csp=True, viewport={'width':1100,'height':1000},accept_downloads=True)
    await ctx.add_init_script("sessionStorage.setItem('plume-splash','1');localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');Object.defineProperty(navigator,'canShare',{value:()=>true});Object.defineProperty(navigator,'share',{value:async data=>{window.scannerShared=data.files[0].name;}});")
    page=await ctx.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
    await page.goto(os.environ.get('PLUME_URL','http://localhost:8767')+'/?new=1')
@@ -90,7 +90,7 @@ async def main():
    page.once('dialog',lambda d:d.accept())
    assert await page.evaluate('DocumentScanner.requestClose()')
    assert not await page.evaluate('DocumentScanner.isOpen()')
-   mobile=await browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+   mobile=await browser.new_context(bypass_csp=True, viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
    await mobile.add_init_script("sessionStorage.setItem('plume-splash','1');localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
    phone=await mobile.new_page();await phone.goto(os.environ.get('PLUME_URL','http://localhost:8767')+'/?new=1')
    await phone.evaluate('DocumentScanner.open()')

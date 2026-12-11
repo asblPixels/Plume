@@ -83,6 +83,7 @@ jobs:
           python tests/document_scanner.py
           python tests/scanner_55.py
           python tests/grand_public.py
+          python tests/securite.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
@@ -362,11 +363,14 @@ jobs:
         with: { name: windows, path: dist }
       - name: Contrôler et publier les téléchargements
         env:
+          INPUT_TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           VERSION=$(node -p "require('./desktop/package.json').version")
-          TAG="${{ inputs.tag }}"; [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
+          TAG="$INPUT_TAG"; [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
+          # étiquette contrôlée avant tout usage (évite l'injection de commandes par le champ « tag »)
+          printf '%s' "$TAG" | grep -Eq '^[vV][0-9]+(\.[0-9]+){1,2}$' || { echo "Étiquette invalide : $TAG"; exit 1; }
           # étiquette tapée avec un V majuscule : on publie sous « v… » et on retire la majuscule
           ANCIEN=""
           case "$TAG" in V*) ANCIEN="$TAG"; TAG="v${TAG#V}"
