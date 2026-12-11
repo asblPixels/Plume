@@ -830,12 +830,14 @@ select.pf-c { padding: 0; }
       }
       const bw = (x1 - x0 + 1) / SC, bh = (y1 - y0 + 1) / SC, bx = x0 / SC, by = y0 / SC;
       if (cnt < 8) continue;
-      if (bw >= 30 && bw <= 420 && bh <= 3.5 && cnt / ((x1 - x0 + 1) * (y1 - y0 + 1)) > .6) {          // ligne de saisie
+      const thick = cnt / (x1 - x0 + 1) / SC;   // épaisseur moyenne en pt, mesurée colonne par colonne
+      if (bw >= 30 && bw <= 420 && ((bh <= 3.5 && cnt / ((x1 - x0 + 1) * (y1 - y0 + 1)) > .6) || (bh <= 3.5 + bw * .035 && thick >= .5 && thick <= 3.5))) {   // ligne de saisie, droite ou un peu inclinée (scan)          // ligne de saisie
         const r = { x: bx, y: by + bh - 17, w: bw, h: 17 };
         if (!textOver(r, .15)) out.push({ type: 'text', ...r, src: 'ligne' });
       } else if (bw >= 40 && bw <= 420 && bh >= 12 && bh <= 60 && cnt / ((x1 - x0 + 1) * (y1 - y0 + 1)) < .2) {   // cadre vide
-        let inner = 0; for (let y = y0 + 3; y < y1 - 2; y++) for (let x = x0 + 3; x < x1 - 2; x++) inner += dark[y * W + x];
-        if (inner === 0) out.push({ type: 'text', x: bx + 1, y: by + 1, w: bw - 2, h: bh - 2, src: 'cadre', multiline: bh > 40 });
+        // marge intérieure élargie si le cadre est un peu penché (scan) ; quelques points de bruit tolérés
+        const m = 3 + Math.round((x1 - x0) * .01); let inner = 0; for (let y = y0 + m; y < y1 - m + 1; y++) for (let x = x0 + m; x < x1 - m + 1; x++) inner += dark[y * W + x];
+        if (inner <= (x1 - x0) * (y1 - y0) * .003) out.push({ type: 'text', x: bx + 1, y: by + 1, w: bw - 2, h: bh - 2, src: 'cadre', multiline: bh > 40 });
       } else if (bw >= 6 && bw <= 26 && bh >= 6 && bh <= 26 && Math.abs(bw - bh) < Math.max(2, bw * .22) && cnt / ((x1 - x0 + 1) * (y1 - y0 + 1)) < .45) {   // case
         let inner = 0; for (let y = y0 + 3; y < y1 - 2; y++) for (let x = x0 + 3; x < x1 - 2; x++) inner += dark[y * W + x];
         const r = { x: bx, y: by, w: bw, h: bh };
@@ -920,7 +922,16 @@ select.pf-c { padding: 0; }
   P.on('pageschange', () => { INFO = null; INFO_P = null; if (S.side === 'forms') setTimeout(() => panelRefresh(), 0); });
   P.on('tool', () => { setTimeout(renderAll, 0); });
   P.on('close', () => { resetAll(); propFor = null; });
-  P.on('open', () => { if (F.created.length || Object.keys(F.V).length) resetAll(); });
+  P.on('open', () => {
+    if (F.created.length || Object.keys(F.V).length) resetAll();
+    // PDF sans case à remplir (souvent un formulaire scanné ou imprimé) : proposer la détection en un clic
+    setTimeout(async () => {
+      try { await ensureInfo(); } catch { return; }
+      if (!S.open || allFields().length || S.pages.length > 20) return;
+      P.hint('Ce PDF n’a pas de cases à remplir. <button type="button" class="pe-hint-act" title="Plume cherche les lignes, cadres et cases vides pour y placer des champs à remplir.">Trouver les cases à remplir</button>');
+      const b = document.querySelector('.pe-hint .pe-hint-act'); if (b) b.onclick = () => { P.hint(null); detectDialog(); };
+    }, 300);
+  });
 
   /* ---------- API publique (tests, autres modules) ---------- */
   P.forms = {
