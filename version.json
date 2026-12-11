@@ -19,8 +19,8 @@
   },
   {
    "path": "css/document-scanner.css",
-   "size": 4870,
-   "sha256": "4f8b18eb6d4a46d71ccba8219a8be1d5a8716c7a04975f6a08373be39ffc39ae"
+   "size": 5067,
+   "sha256": "df0a9356c68760ed54a5c4039f63b4601956389818ca9b59b2fb705a562b2433"
   },
   {
    "path": "css/fonts.css",
@@ -49,8 +49,8 @@
   },
   {
    "path": "js/document-scanner.js",
-   "size": 31971,
-   "sha256": "9e32a77865068b6e854ba2bd8c43fdd9d6301037378ea1a53b7e1f65db5ad260"
+   "size": 34378,
+   "sha256": "fd9c461d47b6bae35f943382a4b82a38e17241adb8d8b9b5d53307ff8f59efd6"
   },
   {
    "path": "js/docx-export.js",
