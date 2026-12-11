@@ -90,12 +90,12 @@ const Backstage = {
 
   /** Mode confidentiel : réglage visible sur l'accueil */
   privacyBox() {
-    const cb = el('input', { type: 'checkbox' });
-    cb.checked = App.keepLocal();
-    cb.addEventListener('change', async () => { await App.setKeepLocal(cb.checked); this.open('home'); });
-    return el('label', { class: 'bs-privacy' }, [cb, el('span', {}, [
-      el('b', {}, ['Garder une copie de secours de mes documents sur cet appareil']),
-      el('br'), el('span', {}, [App.keepLocal() ? 'Activé : vos documents sont aussi gardés dans Plume sur cet appareil. Déconseillé sur un ordinateur partagé.' : 'Désactivé (recommandé à l’école et sur un ordinateur partagé) : rien n’est gardé sur l’appareil. Enregistrez vos documents sur l’ordinateur ou une clé USB.'])])]);
+    // le choix est fait une fois (fenêtre au premier lancement) ; ici, simple rappel + « Modifier »
+    const on = App.keepLocal();
+    return el('div', { class: 'bs-privacy', role: 'status' }, [icon(on ? 'save' : 'lock'), el('span', {}, [
+      el('b', {}, ['Copie de secours : ' + (on ? 'activée' : 'désactivée')]), ' — ',
+      on ? 'votre travail est protégé sur cet appareil.' : 'rien n’est gardé sur cet appareil (ordinateur partagé).']),
+      el('button', { type: 'button', class: 'btn bs-privacy-mod', onclick: async () => { if (await App.backupDialog(false)) this.open('home'); } }, ['Modifier'])]);
   },
 
   async render(id, main) {

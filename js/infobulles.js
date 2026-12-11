@@ -540,6 +540,7 @@ const Tips = {
     if (e.matches('.rec')) return out(lab, 'Rouvre ce document gardé sur cet appareil.', '', 'label');
     if (e.matches('.rec .del, .del')) return out('Retirer de la liste', 'Supprime ce document de la liste des documents récents.', '', 'label');
     if (e.matches('.learn-step')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis, 'Montre où se trouve cette fonction dans Plume.', '', 'label');
+    if (e.matches('.bs-privacy-mod')) return out('Modifier la copie de secours', 'Explique la copie de secours et permet de l’activer (ordinateur personnel) ou de la désactiver (ordinateur partagé).', '', 'label');
     if (e.matches('.np-item')) return out('', 'Va à cet endroit du document.', '', 'label');
     // repli : le libellé existant (title, aria-label, texte) devient une phrase
     if (!lab) return out('', '', '', 'none');

@@ -117,7 +117,7 @@ html[data-theme="dark"] .bs-main .btn.primary, html[data-theme="dark"] .dlg .btn
 }
 .bs-main .bs-privacy b { font-weight: 600; color: var(--ui-fg); font-size: 12.5px; }
 .bs-main .bs-privacy span span { font-size: 12.5px; }
-.bs-main .bs-privacy input { width: 16px; height: 16px; margin-top: 2px; }
+.bs-main .bs-privacy { display: flex; gap: 10px; align-items: center; }
 .bs-main .learn-step { border-radius: 16px; box-shadow: var(--sh-1); }
 .bs-main .learn-step:hover { border-color: var(--ac); box-shadow: var(--sh-2); }
 .bs-main .learn-number { background: var(--ac-soft); color: var(--ac-ink); }
@@ -366,3 +366,16 @@ html[data-theme="dark"] .bs-recup { background: rgba(255,176,64,.14); color: #FF
 .gram-txt s { color: #B3261E; }
 .gram-txt b { color: #087766; }
 .gram-txt span { display: block; font-size: 12.5px; color: var(--ui-fg-2); }
+
+/* Copie de secours : explication en fenêtre */
+.bs-main .bs-privacy { align-items: center; }
+.bs-privacy > span { flex: 1; font-size: 12.5px; }
+.backup-dlg { line-height: 1.55; }
+.backup-lead { margin: 0 0 12px; font-size: 15px; }
+.backup-dlg ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.backup-dlg li { display: flex; gap: 10px; align-items: flex-start; }
+.backup-dlg li .ic { flex: none; color: #087766; margin-top: 2px; }
+.backup-reco { padding: 12px 14px; border-radius: 10px; background: var(--brand-soft, #EAF3FB); }
+.backup-reco p { margin: 0; }
+.backup-reco p + p { margin-top: 6px; }
+.backup-now { margin: 12px 0 0; font-size: 13px; color: var(--ui-fg-2); }

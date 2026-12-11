@@ -86,7 +86,11 @@ const App = {
       if (window.plumeDesktop && !window.plumeDesktop.quit) setTimeout(() => this.requestQuit(), 0);
     });
     Ed.editor.focus();
-    if (!localStorage.getItem('plume-guide-vu') && !navigator.webdriver) { localStorage.setItem('plume-guide-vu', '1'); setTimeout(() => Guide.open(), 600); }
+    // première visite : d'abord le choix de la copie de secours (expliqué une fois), puis le guide
+    if (!navigator.webdriver) setTimeout(async () => {
+      if (!localStorage.getItem('plume-memoire-vu')) await this.backupDialog(true);
+      if (!localStorage.getItem('plume-guide-vu')) { localStorage.setItem('plume-guide-vu', '1'); Guide.open(); }
+    }, 600);
     // petits écrans : la page s'adapte à la largeur
     if ($('#canvas').clientWidth < (Ed.sheetW || Ed.page.w) + 40) this.fitWidth();
   },
@@ -554,7 +558,14 @@ const App = {
       this.dirty = false;
       await this.flushAutosave(true);
       this.setSaveState('Enregistré', Date.now());
-      toast(`<b>${htmlEsc(fname)}</b> enregistré`);
+      // conseil discret, une fois par session, selon le choix fait au départ (rien à recocher)
+      if (this._conseilVu) toast(`<b>${htmlEsc(fname)}</b> enregistré`);
+      else {
+        this._conseilVu = true;
+        toast(`<b>${htmlEsc(fname)}</b> enregistré. ` + (this.keepLocal()
+          ? 'Une copie de secours reste aussi sur cet appareil.'
+          : 'Ordinateur partagé : emportez ce fichier (clé USB, e-mail) — rien n’est gardé ici.'), 7000);
+      }
     } catch (e) {
       console.error(e);
       this.endPrint && this.endPrint();
@@ -990,6 +1001,36 @@ const App = {
       (ordinateur ou téléphone personnel), désactivée dans le navigateur (Plume Online, écoles, ordinateurs partagés). */
   keepLocal() {
     try { const v = localStorage.getItem('plume-memoire'); return v ? v === 'on' : this.personalDevice(); } catch { return false; }
+  },
+  /** Explication de la copie de secours et choix en un clic (au premier lancement, et depuis l'accueil) */
+  async backupDialog(first) {
+    let explicit = null; try { explicit = localStorage.getItem('plume-memoire'); } catch { }
+    const perso = this.personalDevice(), on = this.keepLocal();
+    const li = (ic, t) => el('li', {}, [icon(ic), el('span', { html: t })]);
+    const body = el('div', { class: 'backup-dlg' }, [
+      el('p', { class: 'backup-lead' }, ['Pendant que vous travaillez, Plume peut garder automatiquement une copie de vos documents sur cet appareil.']),
+      el('ul', {}, [
+        li('check', '<b>Rien n’est perdu</b> en cas de coupure de courant, de plantage ou de fermeture par erreur : Plume vous propose de reprendre votre travail.'),
+        li('lock', '<b>La copie reste sur cet appareil.</b> Elle n’est jamais envoyée sur internet.'),
+        li('save', '<b>Elle ne remplace pas l’enregistrement.</b> Pour garder un fichier ou l’envoyer, utilisez <b>Enregistrer</b> (Ctrl+S).')
+      ]),
+      el('div', { class: 'backup-reco' }, [
+        el('p', {}, [el('b', {}, ['Ordinateur ou téléphone personnel : ']), 'activez la copie de secours.']),
+        el('p', {}, [el('b', {}, ['Ordinateur partagé (école, bibliothèque, espace public numérique) : ']), 'ne gardez rien, pour que la personne suivante ne voie pas vos documents.'])
+      ]),
+      el('p', { class: 'backup-now' }, [first && !explicit ? (perso ? 'Réglage proposé pour cette application installée : activée.' : 'Dans le navigateur, Plume ne garde rien par défaut.') : 'Actuellement : ' + (on ? 'activée.' : 'désactivée, rien n’est gardé.'), ' Vous pourrez changer ce choix à tout moment depuis l’accueil.'])
+    ]);
+    const r = await dialog({
+      title: 'Copie de secours de vos documents', body, width: 560,
+      buttons: [
+        { label: 'Ordinateur partagé : ne rien garder', value: 'off', primary: !on },
+        { label: 'Ordinateur personnel : activer', value: 'on', primary: on }
+      ]
+    });
+    try { localStorage.setItem('plume-memoire-vu', '1'); } catch { }
+    // fermer la fenêtre sans choisir garde le réglage en vigueur
+    if (r === 'on' || r === 'off') { if ((r === 'on') !== on || !explicit) await this.setKeepLocal(r === 'on'); return r; }
+    return null;
   },
   // shortcut: « appareil personnel » = application installée ; un poste d'école avec l'application installée se règle par la case de l'accueil
   personalDevice() { return !!(window.plumeDesktop || (window.Native && Native.on)); },

@@ -14,8 +14,8 @@
   },
   {
    "path": "css/accueil.css",
-   "size": 26960,
-   "sha256": "b9a0d36e592df542786315af688f7f1446bd25d5fb089f349fef68c66d92a26d"
+   "size": 27664,
+   "sha256": "075dd48a995af967fa5aff98cb211fa17e0de9c7bd71828316a2861117370d62"
   },
   {
    "path": "css/document-scanner.css",
@@ -39,13 +39,13 @@
   },
   {
    "path": "js/app.js",
-   "size": 81927,
-   "sha256": "d3ee8d87e750251516d1ac5e1581f88a0c2031430ff25654b60629c37b3a539a"
+   "size": 84879,
+   "sha256": "0222c5eb1d5aa0299fbec10339f62924afb19b5350494a1d91c0c57475e4e799"
   },
   {
    "path": "js/backstage.js",
-   "size": 35133,
-   "sha256": "87175dc637efd6045d6bd0bd9da0a995679d31f17f01c5dd66753de144b102a0"
+   "size": 35062,
+   "sha256": "a86c759ad20e44f4d9285aac7be99a644a131c23006afff5f5576aa62f175a1d"
   },
   {
    "path": "js/document-scanner.js",
@@ -94,8 +94,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 49142,
-   "sha256": "4ea9e0db0c14d9fa9933760dcab9babfa7f32f61b7b3fe9e2c760ca2db1656ca"
+   "size": 49361,
+   "sha256": "e54b654d95c2d55987111ad4d1364021964cfa3248ffb4651b1b72a82e488066"
   },
   {
    "path": "js/legacy.js",

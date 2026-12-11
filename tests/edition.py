@@ -25,7 +25,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
         ctx = await b.new_context(viewport={'width': 1400, 'height': 900})
-        await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1');")
+        await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         ev = pg.evaluate
