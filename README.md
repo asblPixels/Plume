@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 5.6
+# Plume 7.0
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -176,39 +176,33 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 5.6
+## Nouveautés de Plume 7.0
 
-### Pour bien débuter
+### Ergonomie
 
-- **Accueil à trois gros boutons** : Écrire une lettre · Modifier un PDF · Scanner un papier.
-- **Courriers prêts à remplir** : réclamation, résiliation, attestation sur l’honneur, CV, courrier à la commune ou à la mutuelle. On remplit des cases, Plume met en page.
-- **Sauvegarde visible** : « ✓ Enregistré il y a 10 s ». Un document non enregistré est proposé après une coupure.
-- **Copie de secours expliquée une seule fois** : au premier lancement, une fenêtre fait choisir entre « Ordinateur personnel : activer » et « Ordinateur partagé : ne rien garder ». Le choix est mémorisé ; l’accueil le rappelle avec un bouton Modifier. Au premier enregistrement, un message discret indique la conduite à tenir (sur un ordinateur partagé : emporter le fichier).
-- **Envoyer** : un PDF nommé d’après le titre et la date (« Lettre-mutuelle-2026-12-11.pdf »), prêt à joindre à un e-mail.
-- **Historique lisible** : « Revenir à 14 h 32 », avec Rétablir.
-- **Relecture grammaticale** (Révision → Grammaire) : fautes courantes expliquées une par une, Corriger ou Ignorer. Ce n’est pas un correcteur complet.
-- **Lis-moi ce texte** dans la barre d’accès rapide.
+- **Accueil** : la première grande carte s’appelle désormais **Rédiger** (courriers prêts à remplir : réclamation, résiliation, attestation, CV…).
+- **Écrans tactiles** : boutons, onglets et curseur de zoom d’au moins 44 px pour être touchés facilement au doigt.
+- **Messages d’erreur plus clairs** : en cas d’échec d’enregistrement, Plume explique quoi faire (vérifier l’espace disponible, réessayer) et rappelle que le travail est toujours à l’écran ; même principe si Word ne peut pas ouvrir le document.
 
-### Scanner
+### Windows
 
-- Les quatre coins de la feuille sont proposés automatiquement ; rien n’est appliqué sans « Appliquer le redressement ». Fonctionne pour une feuille claire sur un fond plus sombre.
-- Photo automatique (facultative) quand l’image est nette et immobile ; tourner la page déclenche la suivante. Réglages à confirmer sur appareils réels.
+- Au démarrage, Plume vérifie la dernière version stable publiée et propose de **télécharger l’installateur officiel** si une version plus récente existe. Rien n’est installé ni fermé automatiquement : l’utilisateur choisit « Télécharger la mise à jour » ou « Plus tard ».
+- Versions d’Electron et d’electron-builder figées pour des compilations reproductibles.
 
-### PDF
+### Publication
 
-- Compression « Taille e-mail (moins de 5 Mo) » par défaut, avec le résultat annoncé.
-- PDF sans cases : « Trouver les cases à remplir » proposé à l’ouverture ; détection plus tolérante aux formulaires scannés.
+- Une étiquette tapée avec un V majuscule (« V7.0.0 ») est acceptée : la Release est publiée sous « v7.0.0 » et les doublons sont retirés automatiquement.
+- Le README est mis à jour automatiquement à partir des notes de version.
 
-### Fiabilité
+### Comprend aussi
 
-- Installation et désinstallation sans fermeture forcée : Plume propose d’enregistrer, puis Réessayer ou Annuler.
-- Une mise à jour téléchargée altérée sur le disque n’est plus utilisée : retour à la version installée.
+Toutes les nouveautés de la [5.6.0](v5.6.0.md) : accueil à trois boutons, courriers à remplir, Envoyer, historique lisible, relecture grammaticale, scanner assisté et copie de secours expliquée.
 
 ### Validation
 
-Tests automatisés des nouveaux parcours (accueil, courriers, Envoyer, historique, récupération, grammaire, formulaire scanné, détection des bords). Installeur compilé et vérifié sous Linux ; la recette sur Windows et sur caméras réelles reste à faire.
+Tests automatisés (parcours grand public, notification de mise à jour Windows). L’affichage tactile et la notification de mise à jour restent à vérifier sur appareils réels.
 
-[Notes de Plume 5.6.0](docs/notes-de-version/v5.6.0.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 7.0.0](docs/notes-de-version/v7.0.0.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -216,7 +210,7 @@ Tests automatisés des nouveaux parcours (accueil, courriers, Envoyer, historiqu
 - [Bilan des versions, améliorations et nettoyage conseillé](docs/bilan-plume-1.0-5.5.md)
 - [Feuille de route V6 : priorités, fonctions à prévoir et critères de validation](docs/feuille-de-route-v6.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que la V6 est déjà développée. La version publiée reste la 5.6.0.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que la V6 est déjà développée. La version publiée reste la 7.0.0.
 
 ## Aide, documentation et qualité
 
