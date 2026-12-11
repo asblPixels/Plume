@@ -1150,3 +1150,9 @@ html.page-dark body.pdf-export .hf { color: #444; }
   html.page-dark #editor { color: #000; }
   html.page-dark .hf { color: #444; }
 }
+
+/* V7 — ergonomie tactile : cibles d'au moins 44 px sur écran tactile */
+@media (pointer: coarse) {
+  .tb-btn, .sb, .btn, #tabbar button, #npClose { min-height: 44px; min-width: 44px; }
+  #zoomRange { height: 44px; }
+}
