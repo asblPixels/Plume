@@ -1,0 +1,163 @@
+# Feuille de route Plume V8 → V10
+
+Plume 7.0.0 est publiée. Cette feuille de route regroupe **tous** les chantiers encore ouverts dans la V8, puis prévoit une V9 aussi dense et une V10 plus large encore. Elle décrit des travaux proposés : rien n’est livré tant que la case n’est pas cochée et que le critère n’est pas vérifié.
+
+Principes valables pour chaque version : traitement local par défaut, aucune régression sur l’ouverture et l’enregistrement des documents, tests automatisés pour chaque fonction, recette sur appareils réels avant publication, licences et crédits tenus à jour.
+
+Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public](feuille-de-route-grand-public.md). Leurs points ouverts sont repris ci-dessous ; leurs identifiants d’origine sont indiqués entre parenthèses.
+
+---
+
+## V8 — « Plume pour tout le monde » : tout ce qui reste ouvert
+
+### Grand public
+
+- [ ] **V8-01 — « Rendre lisible »** (GP-16) : un bouton enchaîne redressement, noir et blanc net et OCR. Critère : une photo de courrier devient un PDF lisible et cherchable en un clic.
+- [ ] **V8-02 — « Explique-moi ce courrier »** (GP-17) : résumé en langage clair calculé sur l’appareil, sans envoi de données. Critère : dix courriers types résumés correctement, avertissement « vérifiez l’original » toujours affiché.
+- [ ] **V8-03 — Mode école** (GP-18) : règle de lecture, gros boutons, profil élève sans réglages, polices scolaires par défaut. Critère : validé en classe à l’École Saint-Charles.
+- [ ] **V8-04 — Aide intégrée** (GP-19) : un « ? » par outil avec mini-animation, première visite en quatre étapes. Critère : chaque outil a son aide ; une personne débutante termine la visite seule.
+- [ ] **V8-05 — Taille de l’interface** (GP-20) : normale, grande, très grande. Critère : aucune fenêtre coupée en « très grande » sur un écran 1366×768.
+- [ ] **V8-06 — Format et dossier d’enregistrement par défaut** (GP-21) : Word, PDF ou les deux.
+- [ ] **V8-07 — Langue de l’OCR et du correcteur** (GP-22) : réglage unique et mémorisé.
+- [ ] **V8-08 — Ordinateur partagé** (GP-23) : effacer historique, documents récents et copies en quittant.
+- [ ] **V8-09 — Mises à jour automatiques ou manuelles** (GP-24), avec le canal choisi.
+
+### Scanner
+
+- [ ] **V8-10 — Bords et cadrage automatiques fiabilisés** (V6-07) : détection mesurée sur un corpus de photos réelles. Critère : coins justes sur au moins 80 % du corpus, correction manuelle toujours possible.
+- [ ] **V8-11 — Capture guidée** (V6-08) : netteté, exposition, reflets, ombres, stabilité ; déclenchement automatique réglé sur appareils réels.
+- [ ] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire.
+- [ ] **V8-13 — Lots, recto-verso et dossiers** (V6-10) : plusieurs documents d’un coup, séparation, ordre, noms cohérents, export individuel ou groupé.
+- [ ] **V8-14 — Récupération de session scanner** (V6-03) : conservation locale sur consentement, durée limitée, effacement explicite.
+- [ ] **V8-15 — Scanners matériels Windows** (V6-19) : WIA/TWAIN et chargeurs recto-verso, testés sur matériel réel.
+
+### PDF et documents
+
+- [ ] **V8-16 — Contre-expertise PDF sensible** (V6-04) : masquage, chiffrement et export vérifiés sur un corpus avec objets, couches, formulaires, pièces jointes.
+- [ ] **V8-17 — PDF/A et accessibilité PDF** (V6-15) : validation réelle, balises, ordre de lecture, textes alternatifs.
+- [ ] **V8-18 — Signatures numériques par certificat** (V6-16) : signature et validation avec des bibliothèques éprouvées ; gestion des modifications après signature.
+- [ ] **V8-19 — Édition PDF approfondie** (V6-17) : texte multiligne, polices, paragraphes, images et tableaux, sans abîmer le contenu non modifié.
+- [ ] **V8-20 — Documents pratiques** (V6-18) : tickets, factures, formulaires ; extraction locale structurée, modèles et export CSV.
+- [ ] **V8-21 — Corpus Word mesurable** (V6-11) : styles, listes, sections, en-têtes et pieds, tableaux, champs, graphiques ; taux de fidélité publié.
+
+### Ergonomie, appareils et diffusion
+
+- [ ] **V8-22 — Ergonomie par tâche** (V6-12) : Rédiger / PDF / Scanner, options avancées repliables, retour central, clavier et tactile.
+- [ ] **V8-23 — Transfert smartphone → PC** (V6-14) : appairage explicite par QR temporaire, expiration, confirmation du destinataire, sans cloud.
+- [ ] **V8-24 — Recette physique** (V6-02) : Windows 10/11, plusieurs webcams, Android et iPhone, permissions acceptées ou refusées, réseau coupé.
+- [ ] **V8-25 — Ressources mesurées** (V6-06) : limites de décodage, annulation et traitement par pages sur PC modestes (4 Go de RAM). Critère : aucun plantage sur le corpus de référence.
+- [ ] **V8-26 — Composants externes maîtrisés** (V6-13) : détection et installation guidée des moteurs nécessaires, dont qpdf.
+- [ ] **V8-27 — Distribution vérifiable** (V6-05) : installateur Windows signé, sommes de contrôle publiées et vérifiées, procédure documentée.
+
+### Qualité et nettoyage
+
+- [ ] **V8-28** — Harmoniser les documents contradictoires et les termes « complet », « intégral », « conforme ».
+- [ ] **V8-29** — Fixtures de test reproductibles dans le dépôt (plus aucun fichier d’exemple externe, ex. `complexe.docx`).
+- [ ] **V8-30** — Consolider les parcours PDF existants avant de retirer un moteur encore chargé.
+- [ ] **V8-31** — Aides manquantes de `tests/infobulles.py` complétées (objectif : zéro élément sans aide).
+- [ ] **V8-32** — Préserver licences, crédits, releases et données de référence.
+
+**Critère de sortie V8** : toutes les cases ci-dessus cochées ou explicitement reportées, recette physique V8-24 réussie.
+
+---
+
+## V9 — « Plume au service des démarches et des organisations »
+
+### Démarches belges et quotidien
+
+- [ ] **V9-01 — Bibliothèque de courriers belges** : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école ; mise à jour sans nouvelle version.
+- [ ] **V9-02 — Signature avec la carte d’identité belge (eID)** : lecteur de carte, signature qualifiée d’un PDF, vérification. Critère : signature reconnue par les validateurs officiels.
+- [ ] **V9-03 — Pense-bête des démarches** : échéances extraites des courriers (date limite de réponse), rappel local, sans compte.
+- [ ] **V9-04 — Classement automatique** : dossiers « Santé », « Logement », « Impôts », « École »… proposés à partir du contenu, toujours modifiables.
+- [ ] **V9-05 — Publipostage** : une lettre, une liste (CSV ou tableur), autant de documents ou un seul PDF.
+- [ ] **V9-06 — Formulaires PDF créés dans Plume** : cases, cases à cocher, listes, signature ; export d’un PDF remplissable.
+- [ ] **V9-07 — Comparaison de documents** : Word ou PDF, différences surlignées, export du rapport.
+
+### Accessibilité et langues
+
+- [ ] **V9-08 — Interface multilingue** : français, néerlandais, allemand, anglais ; textes dans des fichiers séparés.
+- [ ] **V9-09 — Dictée vocale hors ligne** : reconnaissance locale (modèle léger), ponctuation à la voix.
+- [ ] **V9-10 — Lecteurs d’écran** : NVDA, Narrateur, TalkBack ; audit WCAG 2.1 AA de l’interface.
+- [ ] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix.
+- [ ] **V9-12 — Traduction locale** d’un document (langues de base), sans service en ligne.
+
+### Organisations (base des éditions commerciales)
+
+- [ ] **V9-13 — Éditions Plume, Pro et Établissement** dans un même programme ; fonctions débloquées par fichier de licence.
+- [ ] **V9-14 — Fichier de licence signé** vérifié hors ligne (Ed25519), expiration douce : les documents restent toujours ouvrables.
+- [ ] **V9-15 — Installateur MSI** et installation silencieuse ; déploiement par stratégie de groupe (GPO) ou Intune.
+- [ ] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement.
+- [ ] **V9-17 — Canal stable** : une version validée par trimestre pour les établissements, correctifs de sécurité seuls entre deux.
+- [ ] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration.
+- [ ] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers.
+
+### Plateformes et diffusion
+
+- [ ] **V9-20 — Publication Android et iOS** dans les boutiques officielles.
+- [ ] **V9-21 — Publication Linux** sur Flathub et Snap Store, mises à jour suivies.
+- [ ] **V9-22 — Microsoft Store** pour Windows.
+- [ ] **V9-23 — Mise à jour en un clic** sur toutes les plateformes, avec retour arrière possible.
+- [ ] **V9-24 — Rapports d’erreur volontaires** : envoyés seulement si l’utilisateur accepte, sans contenu de document.
+
+### Qualité
+
+- [ ] **V9-25 — Fidélité Word ≥ 90 %** sur le corpus de référence V8-21.
+- [ ] **V9-26 — Banc de test sur appareils réels** à l’atelier (PC anciens, smartphones, webcams).
+- [ ] **V9-27 — Nomenclature des composants (SBOM)** publiée à chaque version.
+- [ ] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015.
+
+**Critère de sortie V9** : éditions et déploiement testés chez au moins trois établissements pilotes ; interface disponible en français et néerlandais.
+
+---
+
+## V10 — « Plume, suite complète, sûre et autonome »
+
+### Suite bureautique légère
+
+- [ ] **V10-01 — Tableur simple** : budget, liste, calculs courants, ouverture et enregistrement .xlsx et .ods.
+- [ ] **V10-02 — Présentations simples** : diapositives, modèles, export PDF, ouverture .pptx et .odp de base.
+- [ ] **V10-03 — Prise de notes et carnet** : notes rapides, listes à cocher, recherche, rangement par dossier.
+- [ ] **V10-04 — Agenda des démarches** relié au pense-bête V9-03, export vers les agendas du téléphone.
+- [ ] **V10-05 — Visionneuse universelle** : images, e-mails .eml et .msg, archives, avec conversion en PDF.
+
+### Assistant local
+
+- [ ] **V10-06 — Assistant de rédaction local** : reformuler, raccourcir, rendre plus poli, corriger le ton ; modèle exécuté sur l’appareil (WebGPU ou Ollama), jamais obligatoire.
+- [ ] **V10-07 — Questions sur un document** : « Quelle est la date limite ? », réponses citant le passage, en local.
+- [ ] **V10-08 — Remplissage assisté de formulaires** à partir d’une fiche personnelle gardée sur l’appareil, avec validation de chaque case.
+- [ ] **V10-09 — Écriture manuscrite** : reconnaissance des formulaires remplis à la main.
+- [ ] **V10-10 — Description d’images** pour l’accessibilité (texte alternatif proposé).
+
+### Travail à plusieurs, sans cloud imposé
+
+- [ ] **V10-11 — Synchronisation chiffrée de bout en bout** entre les appareils d’une même personne, via un serveur auto-hébergé ou un dossier partagé.
+- [ ] **V10-12 — Collaboration sur le réseau local** : deux personnes sur le même document en classe ou au bureau, sans Internet.
+- [ ] **V10-13 — Serveur Plume Établissement** : modèles, configurations et licences distribués depuis un petit serveur interne.
+- [ ] **V10-14 — Espace classe** : l’enseignant distribue un document, les élèves le rendent, le tout en local.
+- [ ] **V10-15 — Commentaires et suivi des modifications** compatibles Word, en aller-retour complet.
+
+### Confiance, droit et archivage
+
+- [ ] **V10-16 — Signature qualifiée eIDAS** par prestataire agréé (en plus de l’eID), horodatage qualifié.
+- [ ] **V10-17 — Archivage à valeur probante** : PDF/A-3, empreinte, horodatage, registre local des documents signés.
+- [ ] **V10-18 — PDF/UA** : PDF accessibles validés.
+- [ ] **V10-19 — Audit de sécurité externe** publié, correction des points relevés.
+- [ ] **V10-20 — Compilations reproductibles** : n’importe qui peut vérifier qu’un installateur correspond au code publié.
+- [ ] **V10-21 — Signature du code sur toutes les plateformes** (Windows, macOS, Android, Linux).
+
+### Écosystème
+
+- [ ] **V10-22 — Extensions** : système de modules ajoutés par Pixel’s ou des partenaires, signés.
+- [ ] **V10-23 — Catalogue de modèles** : modèles partagés par la communauté, relus avant publication.
+- [ ] **V10-24 — Outil en ligne de commande** : conversion, OCR, assemblage PDF par lots, pour les établissements.
+- [ ] **V10-25 — Interface de programmation (API)** pour intégrer Plume à d’autres logiciels (licence commerciale).
+- [ ] **V10-26 — ChromeOS et tablettes** : interface tactile complète.
+- [ ] **V10-27 — Mode très basse consommation** pour PC de plus de 10 ans (2 Go de RAM).
+- [ ] **V10-28 — Programme de partenaires** : installateurs et formateurs agréés, avec formation et label « Partenaire Plume ».
+
+### Qualité
+
+- [ ] **V10-29 — Fidélité Word ≥ 95 %** et fidélité PDF mesurée publiquement.
+- [ ] **V10-30 — Certification d’accessibilité** de l’interface par un organisme reconnu.
+
+**Critère de sortie V10** : suite utilisable sans autre logiciel pour les démarches courantes, audits de sécurité et d’accessibilité publiés.

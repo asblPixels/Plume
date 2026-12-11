@@ -643,6 +643,11 @@
    "sha256": "1827480bb0a9cf675e2d97e0ed9ad642899de4c72c28cdecee88e6fa13acc9f3"
   },
   {
+   "path": "docs/feuille-de-route-v8-v10.md",
+   "size": 13481,
+   "sha256": "c0eab4a5038cc44fdba42ff2d5f328db5e3e4c6d9796ed6cbb911ed8d99d446d"
+  },
+  {
    "path": "docs/licence-et-credits.md",
    "size": 3589,
    "sha256": "e6b0e1d8ade98e3f9985bcb9eee211c45d9346d10aa969f9c29b6eaf0d181d40"
