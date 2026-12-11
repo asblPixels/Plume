@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "5.6.0",
+ "version": "7.0.0",
  "files": [
   {
    "path": "index.html",
    "size": 7035,
-   "sha256": "6f20c2828f84a6a603e1933061cd26aba473cf14eb8e0e8464ec7b684b2f208f"
+   "sha256": "d15f97d5973d40a354dcae8046d1303d47c689215f13daa5952fbdde509f68a6"
   },
   {
    "path": "manifest.webmanifest",
@@ -34,18 +34,18 @@
   },
   {
    "path": "css/plume.css",
-   "size": 76377,
-   "sha256": "5877ca970428a74f1bb3df0271e0fb895aff9dd43d5fed1c3e342872cf9c081d"
+   "size": 76600,
+   "sha256": "8e282009d986149ccf9762f7e663dcdf8a53784cd16149746bade3e264d1a942"
   },
   {
    "path": "js/app.js",
-   "size": 84879,
-   "sha256": "0222c5eb1d5aa0299fbec10339f62924afb19b5350494a1d91c0c57475e4e799"
+   "size": 85094,
+   "sha256": "e4642489591ae3e28091534f2ac7a792b576b82572ef7b07931c2bd4b8d3e179"
   },
   {
    "path": "js/backstage.js",
-   "size": 35062,
-   "sha256": "a86c759ad20e44f4d9285aac7be99a644a131c23006afff5f5576aa62f175a1d"
+   "size": 35052,
+   "sha256": "e846b6d807b1d578ed63a517317372d2f71cd9fd12af0b4105b769626166a1c5"
   },
   {
    "path": "js/document-scanner.js",

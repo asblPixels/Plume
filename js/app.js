@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '5.6.0',
+  VERSION: '7.0.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
