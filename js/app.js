@@ -498,7 +498,7 @@ const App = {
     try {
       await bridge.openInWord(filePath);
     } catch (err) {
-      toast(htmlEsc(err.message || String(err)), 6500);
+      toast('Impossible d’ouvrir Word pour ce document. Enregistrez une copie puis réessayez. <i>' + htmlEsc(err.message || String(err)) + '</i>', 6500);
     }
   },
   macroBar() {
@@ -571,7 +571,7 @@ const App = {
       this.endPrint && this.endPrint();
       this.setSaveState('Erreur');
       if (e.userMessage) dialog({ title: 'Export impossible', body: `<p style="line-height:1.55">${e.userMessage}</p>`, buttons: [{ label: 'OK', primary: true }] });
-      else toast('Erreur à l’enregistrement : ' + htmlEsc(e.message || e), 6000);
+      else toast('Le document n’a pas pu être enregistré. Vérifiez l’espace disponible et réessayez, votre travail est toujours à l’écran. <i>' + htmlEsc(e.message || e) + '</i>', 7000);
     }
   },
   autosave: debounce(function () { App.flushAutosave(); }, 1500),

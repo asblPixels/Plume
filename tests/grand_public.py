@@ -37,7 +37,7 @@ async def main():
 
         print('— Accueil')
         big = await ev("[...document.querySelectorAll('#backstage .bs-trois .bs-big b')].map(b => b.textContent)")
-        check(big == ['Écrire une lettre', 'Modifier un PDF', 'Scanner un papier'], f'trois gros boutons dans l’ordre : {big}')
+        check(big == ['Rédiger', 'Modifier un PDF', 'Scanner un papier'], f'trois gros boutons dans l’ordre : {big}')
 
         print('— Courrier à remplir')
         await pg.click('[data-act=write-letter]'); await pg.wait_for_timeout(300)
