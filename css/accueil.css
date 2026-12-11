@@ -379,3 +379,9 @@ html[data-theme="dark"] .bs-recup { background: rgba(255,176,64,.14); color: #FF
 .backup-reco p { margin: 0; }
 .backup-reco p + p { margin-top: 6px; }
 .backup-now { margin: 12px 0 0; font-size: 13px; color: var(--ui-fg-2); }
+
+/* À propos : « Plume en bref » (questions / réponses) */
+.about-qr { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; max-width: 760px; line-height: 1.55; margin: 0 0 8px; }
+.about-qr dt { font-weight: 600; color: var(--ac); }
+.about-qr dd { margin: 0; }
+@media (max-width: 600px) { .about-qr { grid-template-columns: 1fr; gap: 2px; } .about-qr dd { margin-bottom: 8px; } }
