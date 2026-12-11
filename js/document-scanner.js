@@ -118,7 +118,7 @@ window.DocumentScanner = (() => {
     }
     function checkCancelled(){if(cancelled){const e=new Error('Traitement annulé. Les photos de travail sont conservées.');e.name='AbortError';throw e;}}
     function button(container, text, fn) { const b = node('button', text, {type:'button'}); b.onclick = () => Promise.resolve().then(fn).catch(e => {status.textContent = e.message || String(e);}); container.append(b); buttons.push(b); return b; }
-    function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof autoLabel !== 'undefined') { autoLabel.hidden = true; clearTimeout(autoTimer); } if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; }
+    function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof autoLabel !== 'undefined') { autoLabel.hidden = true; clearTimeout(autoTimer); } if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; if (typeof torchButton !== 'undefined') { torch = false; torchButton.hidden = true; torchButton.textContent = 'Allumer le flash'; torchButton.setAttribute('aria-pressed','false'); } }
     function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; }
     function lock(value) { busy = value; buttons.forEach(b => b.disabled = value); name.disabled = value;
       cancelButton.hidden=!value;cancelButton.disabled=!value;
@@ -137,6 +137,20 @@ window.DocumentScanner = (() => {
     function release() { closed = true; generation++; stopCamera(); bitmap?.close(); bitmap = null; items = []; undo=[];redo=[];revokePreviews();file = null; dlg.remove(); active = null; document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', stopCamera); }
     function visibility() { if (document.hidden) stopCamera(); }
     function close() { if (busy) { cancelled=true;status.textContent = 'Annulation demandée. Les photos seront conservées.'; return false; } if (items.length && !confirm('Fermer le scanner ? Les pages non enregistrées seront perdues.')) return false; dlg.close(); release(); return true; }
+    // Scan express : caméra + flash + photo automatique + redressement, puis un clic pour enregistrer le PDF
+    let express=false,torch=false;
+    const expressButton=button(tools,'⚡ Scan express',()=>{express=true;autoBox.checked=true;finish.hidden=false;status.textContent='Scan express : posez la page à plat et ne bougez plus, Plume prend la photo tout seul.';if(stream){autoStart();if(torchCapable())setTorch(true);return;}return startCamera();});
+    expressButton.className='scanner-express';expressButton.title='Photo automatique, redressement automatique et PDF enregistré en un clic';
+    const finish=button(tools,'Terminer et enregistrer le PDF',()=>task(async()=>{
+      if(!items.length)throw new Error('Aucune page pour l’instant : posez le document devant la caméra.');
+      stopCamera();if(perspective)resetPerspective();
+      if(name.value==='Document numérisé')name.value='Scan '+new Date().toLocaleString('fr-BE',{dateStyle:'short',timeStyle:'short'}).replace(/[/:]/g,'-');
+      await buildPdf();await downloadBlob(file,file.name);
+      status.textContent='PDF enregistré : '+file.name+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
+    }));finish.hidden=true;finish.className='scanner-express';
+    const torchCapable=()=>{try{return !!stream?.getVideoTracks()[0]?.getCapabilities?.().torch;}catch{return false;}};
+    async function setTorch(on){const t=stream?.getVideoTracks()[0];if(!t)return;try{await t.applyConstraints({advanced:[{torch:on}]});torch=on;torchButton.setAttribute('aria-pressed',String(on));torchButton.textContent=on?'Éteindre le flash':'Allumer le flash';}catch{status.textContent='Flash indisponible sur cette caméra.';}}
+    const torchButton=button(tools,'Allumer le flash',()=>setTorch(!torch));torchButton.hidden=true;torchButton.setAttribute('aria-pressed','false');
     button(tools, 'Importer des photos', () => gallery.click());
     button(tools, 'Photo au smartphone', () => cameraFile.click());
     const cancelButton=button(tools,'Annuler le traitement',()=>{cancelled=true;status.textContent='Annulation demandée…';});cancelButton.hidden=true;
@@ -150,9 +164,9 @@ window.DocumentScanner = (() => {
         const incoming=await navigator.mediaDevices.getUserMedia({video:{...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:'environment'}}),width:{ideal:1920},height:{ideal:1080}},audio:false});
         if(closed||document.hidden||token!==cameraGeneration){incoming.getTracks().forEach(t=>t.stop());return;}
         stream=incoming;video.srcObject=stream;video.hidden=false;await video.play();capture.hidden=false;autoLabel.hidden=false;if(autoBox.checked)autoStart();cameraButton.textContent='Arrêter la caméra';
-        const track=incoming.getVideoTracks()[0];track.onended=()=>{stopCamera();status.textContent='La caméra a été interrompue. Réactivez-la ou importez une photo.';};
+        const track=incoming.getVideoTracks()[0];torchButton.hidden=!torchCapable();if(express&&torchCapable())setTorch(true);track.onended=()=>{stopCamera();status.textContent='La caméra a été interrompue. Réactivez-la ou importez une photo.';};
         try{const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');cameras.replaceChildren(...devices.map((d,i)=>node('option',d.label||'Caméra '+(i+1),{value:d.deviceId})));cameras.value=track.getSettings().deviceId||'';cameras.hidden=devices.length<2;}catch{}
-        status.textContent='Cadrez le document à plat, sous une lumière uniforme, puis prenez la photo.';
+        if(!express)status.textContent='Cadrez le document à plat, sous une lumière uniforme, puis prenez la photo.';
       }catch{stopCamera();status.textContent='Caméra refusée ou indisponible. Autorisez-la dans le navigateur ou importez une photo.';}
       finally{cameraPending=false;cameras.disabled=false;}
     }
@@ -163,7 +177,9 @@ window.DocumentScanner = (() => {
       if (items.length >= MAX_PAGES) throw new Error('Limite de 25 pages atteinte.');
       const c = document.createElement('canvas'), scale = Math.min(1, MAX_EDGE / Math.max(video.videoWidth,video.videoHeight));
       c.width = Math.round(video.videoWidth * scale); c.height = Math.round(video.videoHeight * scale);
-      try { c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); const photo=await jpeg(c);checkCancelled();budget([...items,photo]);remember();sources.set(photo,photo);items.push(photo); selected = items.length - 1; invalidate(); await show(); suggestPerspective(true); }
+      try { c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); const photo=await jpeg(c);checkCancelled();budget([...items,photo]);remember();sources.set(photo,photo);items.push(photo); selected = items.length - 1; invalidate(); await show();
+        if(express){const auto=proposeCorners();if(auto){corners=auto;perspective=true;await transform('perspective');}status.textContent=items.length+' page(s) prête(s). Tournez la page pour la suivante, ou Terminer et enregistrer le PDF.';}
+        else suggestPerspective(true); }
       finally { c.width = c.height = 1; }
     })); capture.hidden = true;
     // Photo automatique (facultative) : déclenche quand l'image est immobile, nette et qu'une feuille est visible.
@@ -286,7 +302,7 @@ window.DocumentScanner = (() => {
       c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));
       try{c.getContext('2d').drawImage(image,0,0,c.width,c.height);return await jpeg(c,.72);}finally{image.close();c.width=c.height=1;}
     }
-    button(output,'Créer le PDF',()=>task(async()=>{
+    async function buildPdf(){
       if(!items.length)throw new Error('Ajoutez au moins une photo.');
       if(perspective)throw new Error('Appliquez le redressement ou quittez le réglage de perspective avant de créer le PDF.');
       if(+tones.brightness.value!==0||+tones.contrast.value!==100)await transform('tone');
@@ -300,7 +316,8 @@ window.DocumentScanner = (() => {
       }
       const clean=(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
       const bytes=await doc.save();checkCancelled();file=new File([bytes],clean+'.pdf',{type:'application/pdf'});status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
-    }));
+    }
+    button(output,'Créer le PDF',()=>task(buildPdf));
     const edit=button(output,'Modifier dans Plume',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();}catch(e){dlg.showModal();throw e;}});
     const ocrEdit=button(output,'Modifier et reconnaître le texte',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}});
     const download=button(output,'Télécharger le PDF',()=>{if(file)return downloadBlob(file,file.name);});
