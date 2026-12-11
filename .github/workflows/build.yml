@@ -7,7 +7,7 @@ on:
     - cron: '0 6 1 * *'
   push:
     branches: [main, release/v1.4.1]
-    tags: ['v*']
+    tags: ['v*', 'V*']   # « V5.6.0 » est accepté et renommé en « v5.6.0 » à la publication
   workflow_dispatch:
     inputs:
       toutes_plateformes:
@@ -26,6 +26,27 @@ env:
   NODE_VERSION: '22'
 
 jobs:
+  etiquettes:
+    name: Nettoyage des étiquettes en double (V majuscule)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supprimer « V1.2.3 » quand « v1.2.3 » existe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name')
+          for t in $(printf '%s\n' "$tags" | grep '^V[0-9]' || true); do
+            if printf '%s\n' "$tags" | grep -qx "v${t#V}"; then
+              echo "Doublon : $t (gardé : v${t#V})"
+              gh release delete "$t" --yes -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$t"
+            fi
+          done
+
   online-tests:
     name: Tests Online (scanner et PDF)
     runs-on: ubuntu-latest
@@ -330,7 +351,7 @@ jobs:
 
   release:
     name: Publication dans la Release
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/V') || inputs.tag != ''
     needs: [windows]
     permissions:
       contents: write
@@ -346,6 +367,11 @@ jobs:
           set -euo pipefail
           VERSION=$(node -p "require('./desktop/package.json').version")
           TAG="${{ inputs.tag }}"; [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
+          # étiquette tapée avec un V majuscule : on publie sous « v… » et on retire la majuscule
+          ANCIEN=""
+          case "$TAG" in V*) ANCIEN="$TAG"; TAG="v${TAG#V}"
+            gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$(gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$ANCIEN" --jq .object.sha)" >/dev/null;;
+          esac
           case "v$VERSION" in "$TAG"|"$TAG".*) ;; *) echo "Étiquette $TAG ≠ v$VERSION"; exit 1;; esac   # v2.0 accepté pour 2.0.0
           for extension in exe; do
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
@@ -359,7 +385,10 @@ jobs:
             gh release edit "$TAG" --draft=false --latest --title "Plume $VERSION" --notes-file "docs/notes-de-version/v$VERSION.md"
           }
           for attempt in 1 2 3; do
-            if publish_release; then exit 0; fi
+            if publish_release; then
+              if [ -n "$ANCIEN" ]; then gh release delete "$ANCIEN" --yes 2>/dev/null || true; gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$ANCIEN" || true; fi
+              exit 0
+            fi
             echo "Publication interrompue (tentative $attempt/3)."
             if [ "$attempt" -lt 3 ]; then sleep 5; fi
           done
