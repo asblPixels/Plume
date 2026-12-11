@@ -201,6 +201,16 @@ const Backstage = {
           <div><img src="icons/plume-wordmark-${document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'}.svg" alt="Plume" height="34" style="display:block;margin-bottom:6px"><div style="color:var(--ui-fg-2)">Traitement de texte et atelier PDF de <b>Pixel's ASBL</b> — Boussu</div><div class="about-version"><b>Version ${htmlEsc(App.VERSION)}</b> · ${edition}</div></div></div>
           <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a> · Sources officielles : <a href="https://asblpixels.github.io/Plume/" target="_blank" rel="noopener">asblpixels.github.io/Plume</a> et <a href="https://github.com/asblPixels/Plume" target="_blank" rel="noopener">github.com/asblPixels/Plume</a></p>
 
+          <h2>Plume en bref</h2>
+          <dl class="about-qr">
+          <dt>Quoi ?</dt><dd>Un traitement de texte et un atelier PDF simples : écrire un courrier, remplir et signer un PDF, scanner un papier.</dd>
+          <dt>Pour qui ?</dt><dd>Tout le monde, et d’abord les personnes peu à l’aise avec l’informatique : familles, seniors, élèves et enseignants, associations, espaces publics numériques, petites structures.</dd>
+          <dt>Pourquoi ?</dt><dd>Parce que les démarches du quotidien (réclamation, résiliation, attestation, CV, formulaire PDF) ne devraient pas exiger un logiciel payant, un compte en ligne ni de céder ses données.</dd>
+          <dt>Dans quel but ?</dt><dd>Réduire la fracture numérique : rendre chacun autonome face à ses documents, sur le matériel qu’il possède déjà, même ancien et même sans Internet.</dd>
+          <dt>Comment ?</dt><dd>Gros boutons et modèles prêts à remplir, explications à chaque bouton, traitement des documents sur l’appareil, compatible Word et PDF.</dd>
+          <dt>Combien ?</dt><dd>Gratuit, sans publicité et sans compte. Plume est développé par Pixel’s ASBL, association sans but lucratif de Boussu.</dd>
+          </dl>
+
           <h2>Ce que propose Plume</h2>
           <ul style="line-height:1.7"><li>Rédiger : courriers prêts à remplir, mise en forme, modèles, relecture orthographique et grammaticale, lecture à voix haute.</li><li>Ouvrir et enregistrer les documents Word (.docx), OpenDocument (.odt), texte et PDF.</li><li>Atelier PDF : remplir, signer, annoter, réorganiser, compresser, assembler.</li><li>Scanner un papier avec le téléphone ou la webcam, et en faire un PDF ; reconnaissance du texte (OCR) sur l’appareil.</li><li>Fonctionne hors ligne, sans compte ; vos documents restent sur votre appareil. Disponible en ligne, sur Windows, Linux, macOS, Android et iOS selon les publications.</li></ul>
 
