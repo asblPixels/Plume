@@ -193,16 +193,39 @@ const Backstage = {
         }
         break;
       }
-      case 'about':
-        main.append(el('h1', {}, ['À propos de Plume']), el('div', {
+      case 'about': {
+        // version : celle du code réellement chargé (App.VERSION, tenue à jour par outils/set-version.js)
+        const edition = window.plumeDesktop ? 'application installée sur cet ordinateur' : (window.Native && Native.on) ? 'application mobile' : 'version Online (navigateur)';
+        main.append(el('h1', {}, ['À propos de Plume']), el('div', { class: 'about',
           html: `<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px"><svg viewBox="0 0 512 512" width="72" height="72"><use href="#plume-logo"/></svg>
-          <div><img src="icons/plume-wordmark-${document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'}.svg" alt="Plume" height="34" style="display:block;margin-bottom:6px"><div style="color:var(--ui-fg-2)">Traitement de texte libre de <b>Pixel's ASBL</b> — Boussu</div><div style="color:var(--ui-fg-2)">Version ${App.VERSION}</div></div></div>
-          <p style="max-width:640px;line-height:1.6">Plume fonctionne dans le navigateur, hors ligne, sur Windows, macOS, Linux, Android et iOS. L’édition et l’OCR embarqué sont traités sur votre appareil. Les mises à jour, téléchargements et certaines fonctions connectées peuvent utiliser Internet.</p>
-          <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a></p>
-          <h2>Éditeur et informations légales</h2><p>Asbl Pixel's · ASBL · Rue Alfred Dendal 56, 7300 Boussu, Belgique · BCE 1013.334.947 · TVA BE1013334947.</p><p><a href="docs/mentions-legales.html" target="_blank" rel="noopener">Mentions légales, données et conditions d’utilisation</a> · <a href="docs/licence-et-credits.md" target="_blank" rel="noopener">Crédits et licences détaillés</a></p><h2>Fonctions</h2><p>Rédaction et mise en forme, import et export bureautique, scanner documentaire par photos ou caméra, cadrage et retouches, création et partage de PDF, lecture et annotations PDF, pages, formulaires, OCR local et conversion. Les fonctions disponibles dépendent de la plateforme et des composants installés.</p><h2>Moteurs PDF et OCR</h2><ul><li>pdf-lib et fontkit — MIT, Andrew Dillon, Devon Govett et contributeurs.</li><li>Tesseract.js, Tesseract OCR et données de langues — Apache 2.0, auteurs et communauté Tesseract.</li><li>Electron et Chromium — moteur de l’application de bureau et avis de licence associés.</li><li>qpdf — contrôle structurel facultatif, licence Apache 2.0 pour les versions modernes. Disponibilité vérifiée dans l’application de bureau.</li></ul><h2>Remerciements</h2><p style="line-height:1.6">Les travaux d’amélioration graphique, de code et d’outils PDF de Plume n’auraient pas vu le jour sans la participation de <b>M. Stéphane Quain</b>, Administrateur Délégué de Pixel’s ASBL. Merci !</p><h2>Composants libres</h2><ul style="line-height:1.7"><li>JSZip — licence MIT (Stuart Knightley et contributeurs)</li><li>PDF.js — licence Apache 2.0 (Mozilla et contributeurs)</li><li>jsPDF et html2canvas — licence MIT</li><li>Polices scolaires Marelle (Ministère de l’Éducation nationale, L. Bourcellier, J. Fabreguettes, R. Wagner), Borel (R. Wagner), Playwrite FR, Andika, OpenDyslexic, Comic Neue, Atkinson Hyperlegible, Lexend — SIL Open Font License 1.1</li><li>Tracés d’icônes Lucide — licence ISC, restylés pour Plume</li><li>Police du logotype Outfit — SIL Open Font License 1.1</li></ul>
+          <div><img src="icons/plume-wordmark-${document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'}.svg" alt="Plume" height="34" style="display:block;margin-bottom:6px"><div style="color:var(--ui-fg-2)">Traitement de texte et atelier PDF de <b>Pixel's ASBL</b> — Boussu</div><div class="about-version"><b>Version ${htmlEsc(App.VERSION)}</b> · ${edition}</div></div></div>
+          <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a> · Sources officielles : <a href="https://asblpixels.github.io/Plume/" target="_blank" rel="noopener">asblpixels.github.io/Plume</a> et <a href="https://github.com/asblPixels/Plume" target="_blank" rel="noopener">github.com/asblPixels/Plume</a></p>
+
+          <h2>Ce que propose Plume</h2>
+          <ul style="line-height:1.7"><li>Rédiger : courriers prêts à remplir, mise en forme, modèles, relecture orthographique et grammaticale, lecture à voix haute.</li><li>Ouvrir et enregistrer les documents Word (.docx), OpenDocument (.odt), texte et PDF.</li><li>Atelier PDF : remplir, signer, annoter, réorganiser, compresser, assembler.</li><li>Scanner un papier avec le téléphone ou la webcam, et en faire un PDF ; reconnaissance du texte (OCR) sur l’appareil.</li><li>Fonctionne hors ligne, sans compte ; vos documents restent sur votre appareil. Disponible en ligne, sur Windows, Linux, macOS, Android et iOS selon les publications.</li></ul>
+
+          <h2>Qui a fait Plume</h2>
+          <ul style="line-height:1.7"><li><b>Mehdy Sghaiar</b> — Président-Directeur de Pixel’s ASBL : idée, conception et direction du projet.</li><li><b>Stéphane Quain</b> — Administrateur de Pixel’s ASBL : amélioration graphique, code et outils PDF. Merci !</li><li>Les auteurs des composants libres listés plus bas, et toutes les personnes qui signalent des problèmes ou proposent des idées.</li></ul>
+
+          <h2>Droits d’utilisation</h2>
+          <ul style="line-height:1.7">
+          <li><b>Utilisation gratuite</b> pour tous : particuliers, écoles, associations, entreprises. Pixel’s ASBL ne vend pas Plume : si l’on vous a fait payer le logiciel lui-même, ce paiement n’a pas été perçu par Pixel’s ASBL.</li>
+          <li><b>Code source sous licence MIT</b> © 2026 Pixel’s ASBL. Cette licence permet de copier, modifier et redistribuer le code, y compris commercialement, <b>à condition de conserver l’avis de droit d’auteur et le texte de la licence</b>. Toute copie qui les retire enfreint la licence.</li>
+          <li><b>Nom, logo et identité visuelle</b> : « Plume », la plume et le logotype restent la propriété de Pixel’s ASBL et ne sont pas couverts par la licence MIT. Une copie, modifiée ou non, ne peut pas se présenter comme Plume officiel ni utiliser ce nom ou ce logo sans accord écrit.</li>
+          <li><b>Contrefaçon et piratage</b> : se faire passer pour Pixel’s ASBL, diffuser une version altérée (logiciel espion, publicité, code malveillant) sous le nom Plume, ou retirer les mentions de droit d’auteur peut faire l’objet de poursuites. Téléchargez Plume uniquement depuis les sources officielles ci-dessus.</li>
+          <li><b>Vos documents vous appartiennent</b> : Plume ne revendique aucun droit sur ce que vous créez et n’envoie pas vos documents à Pixel’s ASBL.</li>
+          <li><b>Copies de sécurité</b> : conservez toujours une copie de vos documents importants (clé USB, autre disque). La copie de secours de Plume et le cache du navigateur ne remplacent pas une sauvegarde.</li>
+          <li><b>Sans garantie</b> : Plume est fourni « tel quel ». Dans les limites permises par la loi, Pixel’s ASBL ne peut être tenue responsable d’une perte de données, d’un document mal converti ou d’un dommage lié à l’utilisation du logiciel. Vérifiez vos documents officiels avant de les envoyer.</li>
+          </ul>
+          <p><a href="https://github.com/asblPixels/Plume/blob/main/LICENSE" target="_blank" rel="noopener">Texte complet de la licence</a> · <a href="docs/mentions-legales.html" target="_blank" rel="noopener">Mentions légales, données et conditions d’utilisation</a> · <a href="docs/licence-et-credits.md" target="_blank" rel="noopener">Crédits et licences détaillés</a></p>
+
+          <h2>Éditeur</h2><p>Asbl Pixel's · ASBL · Rue Alfred Dendal 56, 7300 Boussu, Belgique · BCE 1013.334.947 · TVA BE1013334947.</p>
+
+          <h2>Composants libres</h2><ul style="line-height:1.7"><li>pdf-lib et fontkit — MIT, Andrew Dillon, Devon Govett et contributeurs.</li><li>PDF.js — Apache 2.0 (Mozilla et contributeurs).</li><li>Tesseract.js, Tesseract OCR et données de langues — Apache 2.0.</li><li>JSZip, jsPDF et html2canvas — MIT.</li><li>Electron et Chromium — application de bureau ; qpdf (facultatif) — Apache 2.0.</li><li>Polices Marelle (Ministère de l’Éducation nationale, L. Bourcellier, J. Fabreguettes, R. Wagner), Borel (R. Wagner), Playwrite FR, Andika, OpenDyslexic, Comic Neue, Atkinson Hyperlegible, Lexend, Outfit — SIL Open Font License 1.1.</li><li>Tracés d’icônes Lucide — ISC, restylés pour Plume.</li></ul>
           <p style="color:var(--ui-fg-2);font-size:12px">Microsoft Word et Office 365 sont des marques de Microsoft Corporation. Plume est un logiciel indépendant, sans lien avec Microsoft.</p>`
         }));
         break;
+      }
     }
   }
 };

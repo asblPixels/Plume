@@ -44,8 +44,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 35052,
-   "sha256": "e846b6d807b1d578ed63a517317372d2f71cd9fd12af0b4105b769626166a1c5"
+   "size": 37664,
+   "sha256": "d66a8a08a0dfde1c791bba023d74989441b822e70ca371d3d4d2272adf55cd46"
   },
   {
    "path": "js/document-scanner.js",
