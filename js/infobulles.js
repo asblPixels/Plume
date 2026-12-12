@@ -153,6 +153,7 @@ const TIPS_CMD = {
   shade: 'Colore le fond de la cellule actuelle.',
   guide: 'Montre en quelques étapes comment utiliser Plume.',
   shortcuts: 'Affiche la liste des raccourcis clavier.',
+  nouveautes: 'Affiche ce qui a changé dans cette version de Plume.',
   about: 'Affiche la version de Plume, ses auteurs et ses licences.',
   'style:p': 'Remet le paragraphe en texte normal.',
   'style:h1': 'Fait de ce paragraphe un titre principal (il apparaît dans la table des matières).',
