@@ -96,7 +96,20 @@
     return n?e/n:0;
   }
   function motion(a,b) { if(!a||!b||a.g.length!==b.g.length)return Infinity;let s=0;for(let i=0;i<a.g.length;i++)s+=Math.abs(a.g[i]-b.g[i]);return s/a.g.length; }
-  const api={geometry,rectify,adjust,grayGrid,detectCorners,sharpness,motion};
+  /* V8-01 Noir et blanc net : seuil adaptatif (moyenne locale, image intégrale) ; ombres et éclairage inégal
+     ne noircissent plus la page. data : RGBA (modifié en place). */
+  function clean(data,w,h) {
+    if(!data||data.length!==w*h*4) throw new Error('Image invalide.');
+    const g=new Float64Array(w*h),I=new Float64Array((w+1)*(h+1)),r=Math.max(8,Math.round(Math.max(w,h)/32));
+    for(let i=0;i<w*h;i++)g[i]=.299*data[4*i]+.587*data[4*i+1]+.114*data[4*i+2];
+    for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+row;}}
+    for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);
+      for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),n=(x1-x0)*(y1-y0);
+        const m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/n,i=y*w+x;
+        const v=g[i]<m*.85&&g[i]<215?0:255;data[4*i]=data[4*i+1]=data[4*i+2]=v;data[4*i+3]=255;}}
+    return data;
+  }
+  const api={geometry,rectify,adjust,grayGrid,detectCorners,sharpness,motion,clean};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   else root.ScannerImage=api;
 })(typeof window!=='undefined'?window:globalThis);

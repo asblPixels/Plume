@@ -271,6 +271,7 @@ window.DocumentScanner = (() => {
         else if(kind==='tone'){c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);}
         else if(kind==='rotate'||kind==='rotateleft'){c.width=bitmap.height;c.height=bitmap.width;if(kind==='rotateleft'){ctx.translate(0,c.height);ctx.rotate(-Math.PI/2);}else{ctx.translate(c.width,0);ctx.rotate(Math.PI/2);}drawSource(ctx,0,0);}
         else if(kind==='crop'){const s=bitmap.width/canvas.width; c.width=Math.round(selection.w*s);c.height=Math.round(selection.h*s);drawSource(ctx,selection.x*s,selection.y*s,selection.w*s,selection.h*s,0,0,c.width,c.height);}
+        else if(kind==='clean'){c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);ScannerImage.clean(data.data,c.width,c.height);ctx.putImageData(data,0,0);}
         else {c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){let v=Math.round(.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2]);if(kind==='bw')v=v>160?255:0;data.data[i]=data.data[i+1]=data.data[i+2]=v;}ctx.putImageData(data,0,0);}
         const next=await jpeg(c);checkCancelled();budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);items[selected]=next; invalidate(); await show();
       } finally {c.width=c.height=1;}
@@ -329,9 +330,16 @@ window.DocumentScanner = (() => {
       const clean=(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
       const bytes=await doc.save();checkCancelled();file=new File([bytes],clean+'.pdf',{type:'application/pdf'});status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
     }
+    // V8-01 « Rendre lisible » : chaque page redressée si ses bords sont trouvés, passée en noir et blanc net, puis PDF et reconnaissance du texte
+    const readable=button(output,'✨ Rendre lisible (redresser, nettoyer, reconnaître le texte)',()=>task(async()=>{
+      if(!items.length)throw new Error('Ajoutez d’abord une photo.');
+      for(let i=0;i<items.length;i++){selected=i;await show();const auto=proposeCorners();if(auto){corners=auto;await transform('perspective');}await transform('clean');status.textContent='Page '+(i+1)+' sur '+items.length+' rendue lisible.';}
+      perspective=false;perspectiveControls.hidden=true;await buildPdf();
+    }).then(()=>{if(file&&!busy)return openOcr();}));readable.classList.add('primary');readable.id='scanner-readable';
     button(output,'Créer le PDF',()=>task(buildPdf));
     const edit=button(output,'Modifier dans Plume',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();}catch(e){dlg.showModal();throw e;}});
-    const ocrEdit=button(output,'Modifier et reconnaître le texte',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}});
+    const ocrEdit=button(output,'Modifier et reconnaître le texte',()=>openOcr());
+    async function openOcr(){if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}}
     const download=button(output,'Télécharger le PDF',()=>{if(file)return downloadBlob(file,file.name);});
     const share=button(output,'Partager / Envoyer',async()=>{
       if(!file)return;
