@@ -5,6 +5,16 @@ window.DocumentScanner = (() => {
   const MAX_WORK_BYTES = 80 * 1024 * 1024;
   let active = null;
   window.ICONS['document-scanner'] = '<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M8 5 10 2h4l2 3"/><circle cx="12" cy="12" r="4"/>';
+  /* V8-14 Reprise d'une numérisation interrompue : seulement si la personne l'accepte (case cochée),
+     pages gardées 24 h dans le navigateur (IndexedDB), effacées dès que le PDF est terminé ou sur demande. */
+  const SESSION_TTL = 24 * 3600 * 1000, GARDER = 'plume-scan-garder';
+  const sessionDb = () => new Promise((ok, ko) => { const r = indexedDB.open('plume-scanner', 1); r.onupgradeneeded = () => r.result.createObjectStore('session'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  async function sessionOp(mode, fn) { const db = await sessionDb(); try { return await new Promise((ok, ko) => { const tx = db.transaction('session', mode), st = tx.objectStore('session'), r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); } finally { db.close(); } }
+  const session = {
+    async lire() { try { const s = await sessionOp('readonly', st => st.get('derniere')); if (!s || !Array.isArray(s.pages) || !s.pages.length) return null; if (Date.now() - s.t > SESSION_TTL) { await this.effacer(); return null; } return s; } catch { return null; } },
+    async garder(pages, nom) { try { await sessionOp('readwrite', st => st.put({ t: Date.now(), pages, nom }, 'derniere')); } catch { /* stockage indisponible : rien n'est gardé */ } },
+    async effacer() { try { await sessionOp('readwrite', st => st.delete('derniere')); } catch { } }
+  };
   const node = (tag, text, props = {}) => Object.assign(document.createElement(tag), props, text == null ? {} : { textContent: text });
   // Dimensions contrôlées avant le décodage pour éviter les images démesurées.
   async function dimensions(file) {
@@ -119,7 +129,9 @@ window.DocumentScanner = (() => {
     function checkCancelled(){if(cancelled){const e=new Error('Traitement annulé. Les photos de travail sont conservées.');e.name='AbortError';throw e;}}
     function button(container, text, fn) { const b = node('button', text, {type:'button'}); b.onclick = () => Promise.resolve().then(fn).catch(e => {status.textContent = e.message || String(e);}); container.append(b); buttons.push(b); return b; }
     function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof autoLabel !== 'undefined') { autoLabel.hidden = true; clearTimeout(autoTimer); } if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; if (typeof torchButton !== 'undefined') { torch = false; torchButton.hidden = true; torchButton.textContent = 'Allumer le flash'; torchButton.setAttribute('aria-pressed','false'); } }
-    function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; }
+    function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; garderPlusTard(); }
+    let garderTimer = null;
+    function garderPlusTard() { clearTimeout(garderTimer); garderTimer = setTimeout(() => { if (closed || !keepBox.checked) return; if (items.length) session.garder(items.slice(), name.value); else session.effacer(); }, 400); }
     function lock(value) { busy = value; buttons.forEach(b => b.disabled = value); name.disabled = value;
       cancelButton.hidden=!value;cancelButton.disabled=!value;
       paper.disabled=quality.disabled=value;
@@ -134,7 +146,8 @@ window.DocumentScanner = (() => {
         share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = !file;
       } }
     async function task(fn) { if (busy || closed) return; cancelled=false;lock(true); try { await fn(); } catch(e){if(e.name!=='AbortError')throw e;await show();status.textContent=e.message;} finally { if (!closed) lock(false); } }
-    function release() { closed = true; generation++; stopCamera(); bitmap?.close(); bitmap = null; items = []; undo=[];redo=[];revokePreviews();file = null; dlg.remove(); active = null; document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', stopCamera); }
+    function release() { closed = true; clearTimeout(garderTimer); session.effacer();   // PDF terminé ou fermeture confirmée : rien n'est gardé
+    generation++; stopCamera(); bitmap?.close(); bitmap = null; items = []; undo=[];redo=[];revokePreviews();file = null; dlg.remove(); active = null; document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', stopCamera); }
     function visibility() { if (document.hidden) stopCamera(); }
     function close() { if (busy) { cancelled=true;status.textContent = 'Annulation demandée. Les photos seront conservées.'; return false; } if (items.length && !confirm('Fermer le scanner ? Les pages non enregistrées seront perdues.')) return false; dlg.close(); release(); return true; }
     // Scan express : caméra + flash + photo automatique + redressement, puis un clic pour enregistrer le PDF
@@ -149,11 +162,12 @@ window.DocumentScanner = (() => {
       const desk=window.plumeDesktop;
       if(desk&&desk.saveScan){   // Windows : directement dans Documents\Plume
         const saved=await desk.saveScan(file.name,new Uint8Array(await file.arrayBuffer()));
+        session.effacer();
         showFolder.hidden=false;showFolder.onclick=()=>desk.showInFolder(saved);
         status.textContent='PDF enregistré dans Documents › Plume : '+saved.split(/[\\/]/).pop()+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
         return;
       }
-      await downloadBlob(file,file.name);
+      await downloadBlob(file,file.name);session.effacer();
       status.textContent='PDF enregistré : '+file.name+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
     }));finish.hidden=true;finish.className='scanner-express';
     const showFolder=button(tools,'Ouvrir le dossier',()=>{});showFolder.hidden=true;
@@ -340,7 +354,7 @@ window.DocumentScanner = (() => {
     const edit=button(output,'Modifier dans Plume',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();}catch(e){dlg.showModal();throw e;}});
     const ocrEdit=button(output,'Modifier et reconnaître le texte',()=>openOcr());
     async function openOcr(){if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}}
-    const download=button(output,'Télécharger le PDF',()=>{if(file)return downloadBlob(file,file.name);});
+    const download=button(output,'Télécharger le PDF',async()=>{if(!file)return;await downloadBlob(file,file.name);session.effacer();});
     const share=button(output,'Partager / Envoyer',async()=>{
       if(!file)return;
       if(!navigator.canShare?.({files:[file]})||!navigator.share){status.textContent='Le partage de fichiers n’est pas disponible ici. Téléchargez le PDF, puis joignez-le à votre message.';return;}
@@ -351,7 +365,22 @@ window.DocumentScanner = (() => {
     dlg.oncancel=e=>{e.preventDefault();close();};
     const workspace=node('div',null,{className:'scanner-workspace'}),sheet=node('div',null,{className:'scanner-sheet'}),footer=node('div',null,{className:'scanner-footer'});
     sheet.append(canvas,cropControls,perspectiveControls,toneControls);workspace.append(pages,sheet,edits);footer.append(label,pdfSettings,output,status);
-    dlg.append(heading,help,tools,gallery,cameraFile,video,workspace,footer);document.body.append(dlg);dlg.scannerRequestClose=close;dlg.scannerHasPages=()=>items.length>0;active=dlg;dlg.showModal();invalidate();lock(false);
+    // V8-14 consentement et reprise
+    const keepBox = node('input', null, {type:'checkbox', id:'scanner-keep', checked: localStorage.getItem(GARDER) === '1'});
+    const keepLabel = node('label', ' Garder les pages 24 h si le scanner se ferme par erreur', {htmlFor:'scanner-keep', className:'scanner-keep', title:'Les photos restent sur cet appareil, jamais envoyées. Elles sont effacées dès que le PDF est terminé, ou avec « Effacer ».'});
+    keepLabel.prepend(keepBox); tools.append(keepLabel);
+    keepBox.onchange = () => { try { localStorage.setItem(GARDER, keepBox.checked ? '1' : '0'); } catch { } if (keepBox.checked) garderPlusTard(); else session.effacer(); };
+    const resume = node('div', null, {className:'scanner-resume', hidden:true}); resume.setAttribute('role','region'); resume.setAttribute('aria-label','Numérisation interrompue');
+    session.lire().then(s => {
+      if (!s || closed || items.length) return;
+      const h = Math.max(1, Math.round((Date.now() - s.t) / 3600000));
+      resume.textContent = `${s.pages.length} page(s) d’une numérisation interrompue (il y a moins de ${h} h) sont gardées sur cet appareil. `;
+      const reprendre = node('button', 'Reprendre', {type:'button', className:'primary', id:'scanner-reprendre'}), effacer = node('button', 'Effacer', {type:'button', id:'scanner-effacer'});
+      reprendre.onclick = () => task(async () => { items = s.pages.slice(); for (const b of items) sources.set(b, b); selected = 0; if (s.nom) name.value = s.nom; keepBox.checked = true; resume.hidden = true; invalidate(); await show(); status.textContent = items.length + ' page(s) reprises.'; });
+      effacer.onclick = async () => { await session.effacer(); resume.hidden = true; status.textContent = 'Pages gardées effacées.'; };
+      resume.append(reprendre, ' ', effacer); resume.hidden = false;
+    });
+    dlg.append(heading,help,resume,tools,gallery,cameraFile,video,workspace,footer);document.body.append(dlg);dlg.scannerRequestClose=close;dlg.scannerHasPages=()=>items.length>0;active=dlg;dlg.showModal();invalidate();lock(false);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',stopCamera);
   }
   return {open, isOpen:()=>!!active, hasUnsaved:()=>!!active?.scannerHasPages(), requestClose:()=>!active||active.scannerRequestClose()};

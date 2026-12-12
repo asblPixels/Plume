@@ -34,8 +34,8 @@
   },
   {
    "path": "css/plume.css",
-   "size": 83097,
-   "sha256": "d958a1d804d17e33d1868996a265922d60cd7d3f3591a607bf54dc56c6e82a5f"
+   "size": 83413,
+   "sha256": "447fafdb23f99e99186dcd4a4896fd91783b2794471d2a34c0769e323d86161b"
   },
   {
    "path": "js/aide.js",
@@ -44,8 +44,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 89300,
-   "sha256": "68894d8cd1d78ae08df736001946ca258552d8efab957068e794c2273734d3a3"
+   "size": 89386,
+   "sha256": "ec654a7e8b2c2e26d329511d3e20485c44709572732969466e946fe670e9ab5e"
   },
   {
    "path": "js/backstage.js",
@@ -59,8 +59,8 @@
   },
   {
    "path": "js/document-scanner.js",
-   "size": 36347,
-   "sha256": "118ec6bbef5a6f36c977a7bb0c053f47beb484becdccd6a25c05d3858e64f4b2"
+   "size": 40093,
+   "sha256": "5fbb83125242ca0e0d48344099d331af16d1cb31903cfd55533cd2adc8a975f7"
   },
   {
    "path": "js/docx-export.js",
@@ -669,8 +669,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 16662,
-   "sha256": "2af069a835fe874a69a8b193db427625895cf46646528361a45e5978794405a0"
+   "size": 16978,
+   "sha256": "21612abec8e094f127730e95545ac3c393f60e98581bf6397d24b7c0796e7514"
   },
   {
    "path": "docs/licence-et-credits.md",

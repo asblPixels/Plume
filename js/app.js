@@ -1110,6 +1110,7 @@ const App = {
       for (const d of await Store.listDocs()) await Store.delDoc(d.id);
       await Store.setKV('lastDoc', null);
       localStorage.removeItem('plume-user');
+      indexedDB.deleteDatabase('plume-scanner');   // V8-14 pages de scanner gardées
     } catch { /* stockage indisponible */ }
   }
 };

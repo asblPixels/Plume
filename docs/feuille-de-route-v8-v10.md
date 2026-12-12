@@ -30,7 +30,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V8-11 — Capture guidée** (V6-08) : netteté, exposition, reflets, ombres, stabilité ; déclenchement automatique réglé sur appareils réels. *En partie livré (7.0.1) : Scan express avec flash, photo automatique tolérante et redressement ; reste le réglage sur appareils réels.*
 - [ ] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire.
 - [ ] **V8-13 — Lots, recto-verso et dossiers** (V6-10) : plusieurs documents d’un coup, séparation, ordre, noms cohérents, export individuel ou groupé.
-- [ ] **V8-14 — Récupération de session scanner** (V6-03) : conservation locale sur consentement, durée limitée, effacement explicite.
+- [x] **V8-14 — Récupération de session scanner** (V6-03) : conservation locale sur consentement, durée limitée, effacement explicite. *Livré : case « Garder les pages 24 h si le scanner se ferme par erreur » (décochée par défaut, choix mémorisé) ; au retour, « Reprendre » ou « Effacer » ; pages effacées dès que le PDF est terminé, à la fermeture confirmée, après 24 h et par « Effacer mes traces ». `tests/scanner_reprise.py`.*
 - [ ] **V8-15 — Scanners matériels Windows** (V6-19) : WIA/TWAIN et chargeurs recto-verso, testés sur matériel réel.
 
 ### PDF et documents
