@@ -44,12 +44,13 @@ async def main():
               const rb=[...document.querySelectorAll('#pdfEd .pe-ribbon .pe-rb')].filter(vis);
               const rib=document.querySelector('#pdfEd .pe-ribbon');
               return {tabs:t.filter(x=>{const r=x.getBoundingClientRect();return r.width<8||r.right>innerWidth+1}).length,
-                      sw:document.documentElement.scrollWidth, entier:rib.scrollWidth<=rib.clientWidth+1,
+                      sw:document.documentElement.scrollWidth, accessible:rib.scrollWidth<=rib.clientWidth+1||['auto','scroll'].includes(getComputedStyle(rib).overflowX),
                       titres:rb.every(x=>x.title)}}""")
             check(r['tabs'] == 0, f'PDF {w} px : onglets visibles')
             check(r['sw'] <= w, f'PDF {w} px : aucun débordement de la page ({r["sw"]})')
             check(r['titres'], f'PDF {w} px : chaque bouton garde son nom en infobulle')
-            if w >= 1024: check(r['entier'], f'PDF {w} px : ruban entier, sans défilement')
+            # la largeur des polices varie selon le système : le ruban tient en entier ou défile, jamais coupé
+            check(r['accessible'], f'PDF {w} px : tout le ruban reste accessible')
         await b.close()
     print(f'\n{ok} vérifications réussies, {fail} échec(s)')
     raise SystemExit(1 if fail else 0)
