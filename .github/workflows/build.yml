@@ -43,7 +43,8 @@ jobs:
             if printf '%s\n' "$tags" | grep -qx "v${t#V}"; then
               echo "Doublon : $t (gardé : v${t#V})"
               gh release delete "$t" --yes -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$t"
+              # la liste des étiquettes peut être en retard : déjà supprimée = rien à faire
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$t" || echo "$t déjà supprimée"
             fi
           done
 
