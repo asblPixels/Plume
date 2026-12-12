@@ -49,8 +49,8 @@
   },
   {
    "path": "js/document-scanner.js",
-   "size": 34378,
-   "sha256": "fd9c461d47b6bae35f943382a4b82a38e17241adb8d8b9b5d53307ff8f59efd6"
+   "size": 35311,
+   "sha256": "0abf7c2adb7015cb671937db9cb9f814270303190c19243caacee20c66baeaa7"
   },
   {
    "path": "js/docx-export.js",
