@@ -25,6 +25,7 @@ const BUNDLED_DIR = path.join(__dirname, 'app');
 const UPDATE_URL = (process.env.PLUME_UPDATE_URL || 'https://asblpixels.github.io/Plume/').replace(/\/?$/, '/');
 const UPDATE_DIR = path.join(app.getPath('userData'), 'mise-a-jour');
 const crypto = require('crypto');
+const { saveScan } = require('./scan-save');
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 const readVer = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).version; } catch { return '0'; } };
 const BUNDLED_VERSION = readVer(BUNDLED_DIR);
@@ -190,6 +191,14 @@ ipcMain.handle('plume:save-dialog', async (e, { name, ext, label } = {}) => {
   allowWrite(r.filePath);
   return r.filePath;
 });
+// Scan express : PDF enregistré directement dans Documents\Plume, sans fenêtre « Enregistrer sous »
+const savedScans = new Set();
+ipcMain.handle('plume:save-scan', (e, { name, data } = {}) => {
+  const p = saveScan(path.join(app.getPath('documents'), 'Plume'), name, data);
+  savedScans.add(p); allowWrite(p);
+  return p;
+});
+ipcMain.handle('plume:show-in-folder', (e, p) => { if (!savedScans.has(p)) return false; shell.showItemInFolder(p); return true; });
 ipcMain.handle('plume:print-pdf', async () => {
   const data = await win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
   return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);

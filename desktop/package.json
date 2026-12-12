@@ -25,6 +25,7 @@
     "files": [
       "main.js",
       "release-update.js",
+      "scan-save.js",
       "qpdf.js",
       "preload.js",
       "app/**/*"

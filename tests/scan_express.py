@@ -23,6 +23,15 @@ FAKE = """()=>{
     t.getCapabilities=()=>({torch:true});t.applyConstraints=async k=>{window.__torch.push(k.advanced[0].torch);};return s;};
 }"""
 
+# caméra « réelle » : la feuille remplit l'écran (pas de bords visibles) et l'image tremble un peu (bruit, main)
+FAKE_NOISY = """()=>{
+  const c=document.createElement('canvas');c.width=960;c.height=720;const x=c.getContext('2d');let f=0;
+  const paint=()=>{f++;const dx=(f%3)-1;x.fillStyle='#f4f2ee';x.fillRect(0,0,960,720);x.fillStyle='#222';
+    for(let i=0;i<20;i++)x.fillRect(80+dx,60+i*32,700+(i%4)*40,9);
+    for(let k=0;k<400;k++){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(Math.random()*960,Math.random()*720,2,2);}requestAnimationFrame(paint);};paint();
+  navigator.mediaDevices.getUserMedia=async()=>c.captureStream(15);
+}"""
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
@@ -48,6 +57,28 @@ async def main():
         check(f.suggested_filename.startswith('Scan ') and f.suggested_filename.endswith('.pdf'), f'PDF enregistré ({f.suggested_filename})')
         check(data[:5] == b'%PDF-', 'fichier PDF valide')
         check(await pg.evaluate("!document.querySelector('.scanner-dialog video').srcObject"), 'caméra et flash coupés après enregistrement')
+        # mode normal : photo automatique cochée d'office, feuille qui remplit l'écran, image qui tremble
+        pg2 = await ctx.new_page()
+        await pg2.goto(BASE + '/'); await pg2.wait_for_timeout(1200)
+        await pg2.evaluate(FAKE_NOISY); await pg2.evaluate("DocumentScanner.open()")
+        d2 = pg2.locator('.scanner-dialog')
+        check(await pg2.evaluate("document.getElementById('scanner-auto').checked"), 'photo automatique cochée par défaut')
+        await d2.get_by_role('button', name='Activer la caméra / webcam', exact=True).click()
+        try:
+            await pg2.wait_for_function("document.querySelectorAll('.scanner-pages button').length>=1", timeout=15000); took = True
+        except Exception: took = False
+        check(took, 'photo automatique aussi quand la feuille remplit l’écran et que l’image tremble')
+        # application Windows : enregistrement direct dans Documents\\Plume, sans fenêtre « Enregistrer sous »
+        await pg2.evaluate("""()=>{window.plumeDesktop={saveScan:async(n,d)=>{window.__saved=[n,d.length,String.fromCharCode(...d.slice(0,5))];return 'C:\\\\Users\\\\x\\\\Documents\\\\Plume\\\\'+n;},showInFolder:async p=>{window.__shown=p;return true;}};}""")
+        await d2.get_by_role('button', name='⚡ Scan express').click()
+        await d2.get_by_role('button', name='Terminer et enregistrer le PDF').click()
+        await pg2.wait_for_function("!!window.__saved", timeout=15000)
+        sv = await pg2.evaluate("window.__saved")
+        check(sv[2] == '%PDF-' and sv[0].endswith('.pdf'), f'Windows : PDF transmis pour enregistrement direct ({sv[0]})')
+        st = await pg2.locator('.scanner-dialog [role=status]').text_content()
+        check('Documents › Plume' in st, 'Windows : message « enregistré dans Documents › Plume »')
+        await d2.get_by_role('button', name='Ouvrir le dossier').click()
+        check(await pg2.evaluate("(window.__shown||'').endsWith('.pdf')"), 'Windows : « Ouvrir le dossier » montre le fichier')
         check(not errs, f'aucune erreur de page {errs[:2]}')
         await b.close()
     print(f'\n{ok} vérifications réussies, {fail} échec(s)')

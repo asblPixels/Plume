@@ -145,9 +145,18 @@ window.DocumentScanner = (() => {
       if(!items.length)throw new Error('Aucune page pour l’instant : posez le document devant la caméra.');
       stopCamera();if(perspective)resetPerspective();
       if(name.value==='Document numérisé')name.value='Scan '+new Date().toLocaleString('fr-BE',{dateStyle:'short',timeStyle:'short'}).replace(/[/:]/g,'-');
-      await buildPdf();await downloadBlob(file,file.name);
+      await buildPdf();
+      const desk=window.plumeDesktop;
+      if(desk&&desk.saveScan){   // Windows : directement dans Documents\Plume
+        const saved=await desk.saveScan(file.name,new Uint8Array(await file.arrayBuffer()));
+        showFolder.hidden=false;showFolder.onclick=()=>desk.showInFolder(saved);
+        status.textContent='PDF enregistré dans Documents › Plume : '+saved.split(/[\\/]/).pop()+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
+        return;
+      }
+      await downloadBlob(file,file.name);
       status.textContent='PDF enregistré : '+file.name+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
     }));finish.hidden=true;finish.className='scanner-express';
+    const showFolder=button(tools,'Ouvrir le dossier',()=>{});showFolder.hidden=true;
     const torchCapable=()=>{try{return !!stream?.getVideoTracks()[0]?.getCapabilities?.().torch;}catch{return false;}};
     async function setTorch(on){const t=stream?.getVideoTracks()[0];if(!t)return;try{await t.applyConstraints({advanced:[{torch:on}]});torch=on;torchButton.setAttribute('aria-pressed',String(on));torchButton.textContent=on?'Éteindre le flash':'Allumer le flash';}catch{status.textContent='Flash indisponible sur cette caméra.';}}
     const torchButton=button(tools,'Allumer le flash',()=>setTorch(!torch));torchButton.hidden=true;torchButton.setAttribute('aria-pressed','false');
@@ -185,7 +194,7 @@ window.DocumentScanner = (() => {
     // Photo automatique (facultative) : déclenche quand l'image est immobile, nette et qu'une feuille est visible.
     // Après une photo, il faut un mouvement (page tournée) avant la suivante : mode dossier.
     // shortcut: seuils (mouvement 2,5 / 12, netteté 80 % du pic récent) choisis sans recette matérielle, à calibrer sur webcams et téléphones réels (V6-02).
-    const autoBox = node('input', null, {type:'checkbox', id:'scanner-auto'}), autoLabel = node('label', ' Photo automatique quand l’image est nette', {htmlFor:'scanner-auto', title:'Plume prend la photo tout seul quand le document est immobile et net. Tournez la page pour la suivante.'});
+    const autoBox = node('input', null, {type:'checkbox', id:'scanner-auto', checked:true}), autoLabel = node('label', ' Photo automatique quand l’image est nette', {htmlFor:'scanner-auto', title:'Plume prend la photo tout seul quand le document est immobile et net. Tournez la page pour la suivante.'});
     autoLabel.prepend(autoBox); autoLabel.className='scanner-auto'; autoLabel.hidden = true; tools.append(autoLabel);
     let autoTimer = null, autoPrev = null, autoCalm = 0, autoPeak = 0, autoArmed = true;
     function autoStart() { clearTimeout(autoTimer); autoPrev = null; autoCalm = 0; autoPeak = 0; autoArmed = true; autoTick(); }
@@ -197,9 +206,12 @@ window.DocumentScanner = (() => {
         const ctx = c.getContext('2d'); ctx.drawImage(video, 0, 0, c.width, c.height);
         const img = ctx.getImageData(0, 0, c.width, c.height), g = ScannerImage.grayGrid(img), m = ScannerImage.motion(autoPrev, g), sh = ScannerImage.sharpness(g);
         autoPrev = g; autoPeak = Math.max(autoPeak * .98, sh);
-        if (m > 12 && m !== Infinity) autoArmed = true;
-        autoCalm = m < 2.5 ? autoCalm + 1 : 0;
-        if (autoArmed && autoCalm >= 4 && sh >= autoPeak * .8 && ScannerImage.detectCorners(img)) {
+        // seuils tolérants : une main qui tient un téléphone n'est jamais parfaitement immobile
+        if (m > 15 && m !== Infinity) autoArmed = true;
+        autoCalm = m < 6 ? autoCalm + 1 : 0;
+        if (autoArmed && autoCalm === 2) status.textContent = 'Ne bougez plus… la photo va être prise.';
+        // feuille détectée : photo après 1 s immobile ; sinon (feuille qui remplit l'écran, table claire) après 2 s
+        if (autoArmed && sh >= autoPeak * .7 && (autoCalm >= 8 || (autoCalm >= 4 && ScannerImage.detectCorners(img)))) {
           autoArmed = false; autoCalm = 0;
           capture.click(); status.textContent = 'Photo prise automatiquement. Tournez la page pour la suivante, ou décochez la photo automatique.';
         }
