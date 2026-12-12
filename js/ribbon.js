@@ -134,6 +134,7 @@ function registerCommands() {
   cmd('finalView', 'Affichage « Final » (masquer les marques)', 'eye', () => Revisions.setView(Revisions.view === 'none' ? 'all' : 'none'));
   // Affichage
   cmd('reading', 'Mode Lecture', 'book-open', () => App.setReading(true));
+  cmd('readingRuler', 'Règle de lecture', 'text-quote', () => Lecture.basculer());
   cmd('ruler', 'Règle', 'ruler', () => { document.body.classList.toggle('no-ruler'); Ribbon.refresh(); App.drawRuler(); });
   cmd('nav', 'Volet de navigation', 'panel-left', () => App.toggleNav());
   cmd('zoom100', 'Zoom 100 %', 'zoom-in', () => App.setZoom(1));
@@ -169,7 +170,7 @@ function registerCommands() {
 /* ---------- Construction du ruban ---------- */
 const Ribbon = {
   lastColor: '#C00000', lastHl: '#FFFF00',
-  TOGGLES: new Set(['marks', 'ruler', 'nav', 'spell', 'dark', 'pageDark', 'finalView', 'printMarkup', 'track', 'protect', 'autocorrect', 'dictate', 'mergePreview']),
+  TOGGLES: new Set(['marks', 'ruler', 'nav', 'spell', 'dark', 'pageDark', 'finalView', 'printMarkup', 'track', 'protect', 'autocorrect', 'dictate', 'mergePreview', 'readingRuler']),
   tabs: [],
 
   build() {
@@ -225,7 +226,7 @@ const Ribbon = {
         G('Langue', [{ bigMenu: 'language', menu: 'langs' }])
       ]),
       T('affichage', 'Affichage', [
-        G('Affichages', [{ big: 'reading' }, { col: ['fullscreen'] }]),
+        G('Affichages', [{ big: 'reading' }, { col: ['fullscreen', 'readingRuler'] }]),
         G('Afficher', [{ col: ['ruler', 'nav', 'marks'] }]),
         G('Zoom', [{ big: 'zoom100' }, { col: ['onePage', 'pageWidth'] }]),
         G('Apparence', [{ big: 'dark' }, { col: ['pageDark'] }])
@@ -448,6 +449,7 @@ const Ribbon = {
       if (b.dataset.cmd === 'autocorrect') on = AutoCorrect.on;
       if (b.dataset.cmd === 'dictate') on = !!Dictation.rec;
       if (b.dataset.cmd === 'mergePreview') on = Merge.preview;
+      if (b.dataset.cmd === 'readingRuler') on = Lecture.on;
       b.classList.toggle('on', !!on);
       if (c.state || c.align || Ribbon.TOGGLES.has(c.id)) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });

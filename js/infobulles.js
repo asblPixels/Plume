@@ -154,6 +154,7 @@ const TIPS_CMD = {
   guide: 'Montre en quelques étapes comment utiliser Plume.',
   shortcuts: 'Affiche la liste des raccourcis clavier.',
   explain: 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Calculé sur l’appareil, rien n’est envoyé.',
+  readingRuler: 'Une bande claire suit la ligne que vous lisez, le reste de la page est voilé : on ne perd plus sa ligne.',
   nouveautes: 'Affiche ce qui a changé dans cette version de Plume.',
   about: 'Affiche la version de Plume, ses auteurs et ses licences.',
   'style:p': 'Remet le paragraphe en texte normal.',
@@ -546,6 +547,9 @@ const Tips = {
         : `Utilise « ${t} » pour le correcteur et la reconnaissance du texte (OCR).`, '', 'label');
     }
     if (e.matches('#prefEffacer')) return out('Effacer mes traces en quittant', 'À cocher sur un ordinateur partagé : documents récents, copies de secours et nom d’auteur sont effacés quand vous quittez Plume.', '', 'label');
+    if (e.matches('#prefEcoleActiver')) return out('Activer le mode école', 'Grands boutons, police scolaire et règle de lecture ; les réglages sont ensuite réservés à l’enseignant.', '', 'label');
+    if (e.matches('#prefEcoleQuitter')) return out('Quitter le mode école', 'Rend l’accès aux réglages. Le code enseignant est demandé s’il a été choisi.', '', 'label');
+    if (e.matches('#prefEcoleQuitterCode, #prefEcoleCode')) return out('Code enseignant', 'Quatre chiffres, choisis par l’enseignant à l’activation du mode école.', '', 'label');
     if (e.matches('#prefMajMaintenant')) return out('Mettre à jour maintenant', 'Vérifie tout de suite s’il existe une nouvelle version de Plume et la prépare.', '', 'label');
     if (e.matches('#prefEffacerMaintenant')) return out('Effacer maintenant', 'Efface tout de suite les documents récents, les copies de secours et le nom d’auteur gardés sur cet appareil.', '', 'label');
     if (e.matches('.about a[href]')) {

@@ -1204,3 +1204,13 @@ html.page-dark body.pdf-export .hf { color: #444; }
 .courrier .cr-ligne ul { margin: 0; padding-left: 20px; line-height: 1.55; }
 .courrier .cr-avert { margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff7e0; color: #5c4400; font-size: 13px; }
 :root[data-theme=dark] .courrier .cr-avert { background: #3a2f10; color: #f5dc9a; }
+
+/* V8-03 Règle de lecture : bande claire sur la ligne lue, reste voilé */
+#regleLecture { position: fixed; inset: 0; pointer-events: none; z-index: 40; --rl-y: 40vh; --rl-h: 34px; }
+#regleLecture > div { position: absolute; left: 0; right: 0; }
+#regleLecture .rl-haut { top: 0; height: var(--rl-y); background: rgba(20, 30, 50, .28); }
+#regleLecture .rl-ligne { top: var(--rl-y); height: var(--rl-h); box-shadow: inset 0 2px 0 #2b6cd6, inset 0 -2px 0 #2b6cd6; }
+#regleLecture .rl-bas { top: calc(var(--rl-y) + var(--rl-h)); bottom: 0; background: rgba(20, 30, 50, .28); }
+
+/* V8-03 Mode école : réglages verrouillés */
+.pref-ecole-on { padding: 14px 16px; border-radius: 10px; background: var(--ui-bg-2, #eef3fb); }

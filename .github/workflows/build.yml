@@ -94,6 +94,7 @@ jobs:
           python tests/mises_a_jour.py
           python tests/rendre_lisible.py
           python tests/explique.py
+          python tests/mode_ecole.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
