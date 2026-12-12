@@ -497,7 +497,7 @@ const PdfEd = (() => {
         tbtn('close', 'x', 'Fermer', () => api.requestClose())
       ]),
       el('nav', { class: 'pe-tabs', role: 'tablist' }),
-      el('section', { class: 'pe-ribbon' }),
+      el('section', { class: 'pe-ribbon', onwheel: e => { const r = e.currentTarget; if (r.scrollWidth > r.clientWidth + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { r.scrollLeft += e.deltaY; e.preventDefault(); } } }),
       el('div', { class: 'pe-hint', hidden: true }),
       el('div', { class: 'pe-search', hidden: true }, [
         icon('search'), el('input', { type: 'text', placeholder: 'Rechercher dans le PDF', 'aria-label': 'Rechercher', spellcheck: 'false', oninput: debounce(e => runSearch(e.target.value), 220), onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); if (F.q !== e.target.value) runSearch(e.target.value); else api.find.next(e.shiftKey ? -1 : 1); } if (e.key === 'Escape') api.find.close(); } }),
@@ -567,7 +567,7 @@ const PdfEd = (() => {
     bar.textContent = '';
     const visibleTabs = tabs.filter(t => !t.hidden);
     if (!visibleTabs.find(t => t.id === S.tab)) S.tab = visibleTabs[0] && visibleTabs[0].id;
-    for (const t of visibleTabs) bar.append(el('button', { class: 'pe-tab' + (t.id === S.tab ? ' active' : ''), role: 'tab', 'aria-selected': t.id === S.tab, onclick: () => { S.tab = t.id; renderRibbon(); } }, [t.label]));
+    for (const t of visibleTabs) bar.append(el('button', { class: 'pe-tab' + (t.id === S.tab ? ' active' : ''), role: 'tab', title: t.label, 'aria-selected': t.id === S.tab, onclick: () => { S.tab = t.id; renderRibbon(); } }, [t.label]));
     rib.textContent = '';
     const items = [...cmds.values(), ...tools.values()].filter(i => i.tab === S.tab && !i.hidden).sort((a, b) => (a.order ?? 1e6) - (b.order ?? 1e6) || a.seq - b.seq);
     const groups = new Map();

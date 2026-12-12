@@ -3,7 +3,8 @@ et la page ne déborde pas horizontalement.
 
 Usage : python3 tests/redimension.py   (serveur Plume sur PLUME_URL, par défaut http://localhost:8765)
 """
-import asyncio, os
+import asyncio, base64, io, os
+from PIL import Image
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get('PLUME_URL', 'http://localhost:8765')
@@ -31,6 +32,24 @@ async def main():
             check(r['sw'] <= w, f'{w} px : aucun débordement horizontal de la page ({r["sw"]})')
             check(r['actif'], f'{w} px : le nom de l’onglet actif est entier')
             check(r['titres'], f'{w} px : nom complet de chaque onglet en infobulle')
+        # éditeur PDF : onglets visibles, ruban compact (entier dès 1024 px), aucun débordement de page
+        buf = io.BytesIO(); Image.new('RGB', (1240, 1754), 'white').save(buf, 'PDF')
+        await pg.set_viewport_size({'width': 1400, 'height': 700})
+        await pg.evaluate("""async d=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));await App.openFile(new File([b],'a.pdf'),null,null,{pdfMode:'edit'});}""", base64.b64encode(buf.getvalue()).decode())
+        await pg.wait_for_selector('#pdfEd .pe-rb')
+        for w in (1400, 1024, 760, 420):
+            await pg.set_viewport_size({'width': w, 'height': 700}); await pg.wait_for_timeout(250)
+            r = await pg.evaluate("""()=>{const vis=x=>{const s=getComputedStyle(x);return s.display!=='none'&&s.visibility!=='hidden'};
+              const t=[...document.querySelectorAll('#pdfEd .pe-tab')].filter(vis);
+              const rb=[...document.querySelectorAll('#pdfEd .pe-ribbon .pe-rb')].filter(vis);
+              const rib=document.querySelector('#pdfEd .pe-ribbon');
+              return {tabs:t.filter(x=>{const r=x.getBoundingClientRect();return r.width<8||r.right>innerWidth+1}).length,
+                      sw:document.documentElement.scrollWidth, entier:rib.scrollWidth<=rib.clientWidth+1,
+                      titres:rb.every(x=>x.title)}}""")
+            check(r['tabs'] == 0, f'PDF {w} px : onglets visibles')
+            check(r['sw'] <= w, f'PDF {w} px : aucun débordement de la page ({r["sw"]})')
+            check(r['titres'], f'PDF {w} px : chaque bouton garde son nom en infobulle')
+            if w >= 1024: check(r['entier'], f'PDF {w} px : ruban entier, sans défilement')
         await b.close()
     print(f'\n{ok} vérifications réussies, {fail} échec(s)')
     raise SystemExit(1 if fail else 0)

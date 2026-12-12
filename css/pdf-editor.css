@@ -167,3 +167,13 @@ html[data-theme="dark"] .pe-hint.warn { background: #3a3114; color: #f2e2a8; }
 @media print { #pdfEd { display: none !important; } }
 #pdfPrint { display: none; }
 .pe-hint .pe-hint-act { margin-left: 10px; padding: 4px 12px; border: 0; border-radius: 6px; background: var(--ac, #185ABD); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Redimensionnement fluide (comme l'éditeur de texte) : onglets resserrés, ruban compacté puis en icônes, défilement en dernier recours */
+.pe-tabs { overflow: hidden; gap: 0; padding-inline: clamp(4px, 1vw, 8px); }
+.pe-tab { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-inline: clamp(5px, 1.1vw, 14px); }
+.pe-tab.active { flex-shrink: 0; }
+.pe-ribbon { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-fg-2) 45%, transparent) transparent; }
+.pe-ribbon::-webkit-scrollbar { display: block; height: 6px; }
+.pe-ribbon::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ui-fg-2) 45%, transparent); border-radius: 3px; }
+@media (max-width: 1240px) { #pdfEd .pe-grp { padding: 0 4px; } #pdfEd .pe-rb { min-width: 46px; padding-inline: 2px; } #pdfEd .pe-rb span:not(.ic) { max-width: 62px; } }
+@media (max-width: 1060px) { #pdfEd .pe-rb { min-width: 40px; min-height: 0; padding: 4px; } #pdfEd .pe-rb span:not(.ic) { display: none; } #pdfEd .pe-ribbon { min-height: 0; } }
