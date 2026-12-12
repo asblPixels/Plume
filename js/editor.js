@@ -45,6 +45,8 @@ const Ed = {
     return { w: cm(21), h: cm(29.7), mt: cm(2.5), mr: cm(2.5), mb: cm(2.5), ml: cm(2.5), mh: cm(1.25), mf: cm(1.25) };
   },
   defaultSettings() {
+    // V8-03 mode école : police scolaire lisible, plus grande, lignes aérées
+    if (typeof Prefs !== 'undefined' && Prefs.get('ecole')) return { fontCss: 'Andika, sans-serif', size: 14, lineHeight: 1.5, after: 10, before: 0, color: '#000000', heading: '#2F5496', tableStyles: {}, normalDefs: TableStyles.PLUME_NORMAL_DEFS.slice() };
     return { fontCss: 'Calibri, Carlito, "Liberation Sans", Arial, sans-serif', size: 11, lineHeight: 1.15, after: 8, before: 0, color: '#000000', heading: '#2F5496', tableStyles: {}, normalDefs: TableStyles.PLUME_NORMAL_DEFS.slice() };
   },
 

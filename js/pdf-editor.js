@@ -766,6 +766,7 @@ const PdfEd = (() => {
     resetState(); closeUi(); api.emit('close'); return true;
   };
   api.isOpen = () => S.open;
+  api.pageCount = () => S.pages.length;
   api.isDirty = () => S.open && S.dirty;
   /** Ferme sans rien demander (utilisé par « Document → Word ») */
   api.forceClose = () => { resetState(); closeUi(); api.emit('close'); };

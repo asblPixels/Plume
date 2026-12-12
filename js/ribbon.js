@@ -99,6 +99,7 @@ function registerCommands() {
   cmd('language', 'Langue', 'type', l => App.setLang(l));
   cmd('wordCount', 'Statistiques', 'hash', () => Dialogs.stats());
   cmd('speak', 'Lis-moi ce texte', 'volume-2', () => App.speak());
+  cmd('explain', 'Explique-moi ce courrier', 'messages-square', () => Courrier.ouvrir());
   cmd('grammar', 'Grammaire', 'text-quote', () => Grammaire.open());
   cmd('comment', 'Nouveau commentaire', 'message-square-plus', () => Comments.add(), { kbd: 'Ctrl+Alt+M' });
   cmd('showComments', 'Afficher les commentaires', 'messages-square', () => App.openNav('comments'), { short: 'Afficher' });
@@ -133,6 +134,7 @@ function registerCommands() {
   cmd('finalView', 'Affichage « Final » (masquer les marques)', 'eye', () => Revisions.setView(Revisions.view === 'none' ? 'all' : 'none'));
   // Affichage
   cmd('reading', 'Mode Lecture', 'book-open', () => App.setReading(true));
+  cmd('readingRuler', 'Règle de lecture', 'text-quote', () => Lecture.basculer());
   cmd('ruler', 'Règle', 'ruler', () => { document.body.classList.toggle('no-ruler'); Ribbon.refresh(); App.drawRuler(); });
   cmd('nav', 'Volet de navigation', 'panel-left', () => App.toggleNav());
   cmd('zoom100', 'Zoom 100 %', 'zoom-in', () => App.setZoom(1));
@@ -156,6 +158,7 @@ function registerCommands() {
   cmd('shade', 'Trame de fond', 'paintbrush', c => E.cellShade(c));
   // Aide
   cmd('guide', 'Bien démarrer', 'book-open', () => Guide.open());
+  cmd('visite', 'Visite guidée', 'sparkles', () => Aide.visite());
   cmd('shortcuts', 'Raccourcis clavier', 'keyboard', () => Dialogs.shortcuts());
   cmd('nouveautes', 'Nouveautés', 'sparkles', () => { const box = el('div', { class: 'about-news' }, ['Chargement des nouveautés…']); dialog({ title: 'Nouveautés de Plume ' + App.VERSION, body: box, width: 640 }); Backstage.whatsNew(box); });
   cmd('about', 'À propos de Plume', 'info', () => App.openBackstage('about'));
@@ -168,7 +171,7 @@ function registerCommands() {
 /* ---------- Construction du ruban ---------- */
 const Ribbon = {
   lastColor: '#C00000', lastHl: '#FFFF00',
-  TOGGLES: new Set(['marks', 'ruler', 'nav', 'spell', 'dark', 'pageDark', 'finalView', 'printMarkup', 'track', 'protect', 'autocorrect', 'dictate', 'mergePreview']),
+  TOGGLES: new Set(['marks', 'ruler', 'nav', 'spell', 'dark', 'pageDark', 'finalView', 'printMarkup', 'track', 'protect', 'autocorrect', 'dictate', 'mergePreview', 'readingRuler']),
   tabs: [],
 
   build() {
@@ -219,16 +222,17 @@ const Ribbon = {
         G('Suivi', [{ big: 'track' }, { bigMenu: 'revView', menu: 'revViews' }, { col: ['userName'] }]),
         G('Modifications', [{ bigMenu: 'acceptBtn', menu: 'acceptMenu' }, { bigMenu: 'rejectBtn', menu: 'rejectMenu' }, { col: ['prevRev', 'nextRev'] }]),
         G('Protéger', [{ big: 'protect' }]),
+        G('Comprendre', [{ big: 'explain' }]),
         G('Voix', [{ big: 'speak' }]),
         G('Langue', [{ bigMenu: 'language', menu: 'langs' }])
       ]),
       T('affichage', 'Affichage', [
-        G('Affichages', [{ big: 'reading' }, { col: ['fullscreen'] }]),
+        G('Affichages', [{ big: 'reading' }, { col: ['fullscreen', 'readingRuler'] }]),
         G('Afficher', [{ col: ['ruler', 'nav', 'marks'] }]),
         G('Zoom', [{ big: 'zoom100' }, { col: ['onePage', 'pageWidth'] }]),
         G('Apparence', [{ big: 'dark' }, { col: ['pageDark'] }])
       ]),
-      T('aide', 'Aide', [G('Aide', [{ big: 'guide' }, { big: 'shortcuts' }, { big: 'nouveautes' }, { big: 'about' }])]),
+      T('aide', 'Aide', [G('Aide', [{ big: 'visite' }, { big: 'guide' }, { big: 'shortcuts' }, { big: 'nouveautes' }, { big: 'about' }])]),
       T('tcreation', 'Création de tableau', [
         G('Options de style de tableau', [{ custom: 'tableLook' }]),
         G('Styles de tableau', [{ custom: 'tableStyles' }]),
@@ -446,6 +450,7 @@ const Ribbon = {
       if (b.dataset.cmd === 'autocorrect') on = AutoCorrect.on;
       if (b.dataset.cmd === 'dictate') on = !!Dictation.rec;
       if (b.dataset.cmd === 'mergePreview') on = Merge.preview;
+      if (b.dataset.cmd === 'readingRuler') on = Lecture.on;
       b.classList.toggle('on', !!on);
       if (c.state || c.align || Ribbon.TOGGLES.has(c.id)) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });

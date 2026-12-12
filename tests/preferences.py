@@ -17,7 +17,7 @@ def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
-CLOSE_DLG = "document.querySelectorAll('.dlg-back').forEach(b => b.remove())"
+CLOSE_DLG = "document.querySelectorAll('.dlg-back, #visite').forEach(b => b.remove())"
 
 # Éléments coupés : une fenêtre, un menu ou l'écran Fichier qui dépasse de l'écran, ou une page plus large
 # que l'écran (défilement horizontal). Coordonnées comparées dans le même repère (zoom de la racine compris).
@@ -49,7 +49,7 @@ async def main():
         print('— Écran Préférences')
         await ev("Backstage.open('prefs')"); await pg.wait_for_timeout(200)
         titres = await ev("[...document.querySelectorAll('#backstage .pref-bloc h2')].map(h => h.textContent)")
-        check(titres == ['Taille de l’interface', 'Langue de vos documents', 'Enregistrement', 'Mises à jour', 'Ordinateur partagé'], f'cinq réglages : {titres}')
+        check(titres == ['Taille de l’interface', 'Langue de vos documents', 'Enregistrement', 'Mode école', 'Mises à jour', 'Ordinateur partagé'], f'six réglages : {titres}')
         check(await ev("[...document.querySelectorAll('.bs-side button')].some(b => b.textContent.includes('Préférences'))"), 'entrée « Préférences » dans le menu Fichier')
         gaps = await ev("Tips.audit(document.querySelector('#backstage')).map(x => x.html)")
         check(not gaps, f'chaque réglage a une aide ({len(gaps)} manquante(s)) {gaps[:2]}')

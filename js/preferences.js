@@ -3,6 +3,7 @@
    V8-05  taille de l'interface : normale, grande, très grande ;
    V8-07  langue unique pour l'OCR et le correcteur, mémorisée ;
    V8-08  ordinateur partagé : effacer documents récents, copies et nom en quittant ;
+   V8-03  mode école : grande taille, police scolaire, règle de lecture, réglages verrouillés ;
    V8-09  mises à jour automatiques ou manuelles (« Mettre à jour maintenant », comme Office).
    Les réglages restent sur l'appareil (localStorage), jamais envoyés.
    ===================================================================== */
@@ -10,7 +11,7 @@
 
 const Prefs = {
   KEY: 'plume-prefs',
-  DEFAUT: { taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents', maj: 'auto' },
+  DEFAUT: { taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents', maj: 'auto', ecole: false, ecoleCode: '' },
 
   /* Taille : zoom de toute l'interface, comme le zoom du navigateur (la mise en page s'adapte à l'espace restant). */
   TAILLES: { normale: ['Normale', 1], grande: ['Grande', 1.15], 'tres-grande': ['Très grande', 1.3] },
@@ -37,6 +38,7 @@ const Prefs = {
     if (!this.FORMATS[p.format]) p.format = this.DEFAUT.format;
     if (!this.DOSSIERS[p.dossier]) p.dossier = this.DEFAUT.dossier;
     if (!this.MAJ[p.maj]) p.maj = this.DEFAUT.maj;
+    p.ecole = !!p.ecole; p.ecoleCode = /^\d{4}$/.test(p.ecoleCode) ? p.ecoleCode : '';
     return p;
   },
   get(k) { return this.lire()[k]; },
@@ -51,9 +53,11 @@ const Prefs = {
   /* ---------- Application ---------- */
   appliquer(seul) {
     const p = this.lire();
-    if (!seul || seul === 'taille') {
-      const z = this.TAILLES[p.taille][1];
-      document.documentElement.dataset.taille = p.taille;
+    if (!seul || seul === 'taille' || seul === 'ecole') {
+      const taille = p.ecole && p.taille === 'normale' ? 'grande' : p.taille;   // mode école : au moins « grande »
+      const z = this.TAILLES[taille][1];
+      document.documentElement.dataset.taille = taille;
+      document.documentElement.toggleAttribute('data-ecole', p.ecole);
       document.documentElement.style.zoom = z === 1 ? '' : String(z);
       // les unités vh/vw ne tiennent pas compte du zoom : les hauteurs maximales des fenêtres et menus divisent par --uiz
       document.documentElement.style.setProperty('--uiz', String(z));
@@ -83,6 +87,7 @@ const Prefs = {
   /* ---------- Écran « Préférences » du menu Fichier ---------- */
   ecran(main) {
     const p = this.lire();
+    if (p.ecole) return this.ecranEcole(main, p);
     const choix = (nom, options, actuel, onchange) => el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': nom },
       Object.entries(options).map(([k, lib]) => el('button', {
         class: 'pref-opt' + (k === actuel ? ' on' : ''), role: 'radio', 'aria-checked': String(k === actuel), 'data-pref': k,
@@ -113,6 +118,7 @@ const Prefs = {
             choix('Dossier d’enregistrement', this.DOSSIERS, p.dossier, k => this.set('dossier', k))])
           : el('p', { class: 'pref-aide' }, ['Dans le navigateur, le dossier est choisi par votre navigateur (souvent « Téléchargements »). L’application Plume pour ordinateur propose Documents, Bureau ou le dernier dossier utilisé.'])
       ]),
+      this.blocEcole(),
       this.blocMaj(p),
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Ordinateur partagé']),
@@ -124,6 +130,39 @@ const Prefs = {
         } }, [icon('trash-2'), ' Effacer maintenant'])
       ]));
   },
+  /* ---------- V8-03 Mode école ---------- */
+  blocEcole() {
+    return el('section', { class: 'pref-bloc' }, [
+      el('h2', {}, ['Mode école']),
+      el('p', { class: 'pref-aide' }, ['Pour la classe : grands boutons, nouveaux documents en police scolaire Andika 14 pt aux lignes aérées, règle de lecture à portée de main (Affichage). Les réglages sont alors réservés à l’enseignant.']),
+      el('button', { class: 'btn', id: 'prefEcoleActiver', onclick: () => this.activerEcole() }, [icon('users'), ' Activer le mode école'])
+    ]);
+  },
+  activerEcole() {
+    const code = el('input', { type: 'password', inputmode: 'numeric', maxlength: '4', pattern: '\\d{4}', id: 'prefEcoleCode', placeholder: '4 chiffres (facultatif)', autocomplete: 'off' });
+    dialog({ title: 'Activer le mode école', width: 480,
+      body: el('div', {}, [el('p', {}, ['Choisissez un code enseignant à 4 chiffres : il sera demandé pour quitter le mode école. Laissez vide pour ne pas mettre de code.']), code]),
+      buttons: [{ label: 'Annuler' }, { label: 'Activer', primary: true, onClick: () => {
+        const v = code.value.trim();
+        if (v && !/^\d{4}$/.test(v)) { toast('Le code doit avoir exactement 4 chiffres.'); return false; }
+        this.set('ecoleCode', v); this.set('ecole', true);
+        toast('Mode école activé : les nouveaux documents utilisent la police scolaire.');
+        if (typeof Backstage !== 'undefined') Backstage.go('prefs');
+      } }] });
+  },
+  ecranEcole(main, p) {
+    const code = el('input', { type: 'password', inputmode: 'numeric', maxlength: '4', id: 'prefEcoleQuitterCode', placeholder: 'Code enseignant', autocomplete: 'off' });
+    main.append(el('h1', {}, ['Préférences']), el('section', { class: 'pref-bloc pref-ecole-on' }, [
+      el('h2', {}, ['Mode école activé']),
+      el('p', { class: 'pref-aide' }, ['Les réglages sont réservés à l’enseignant. Les nouveaux documents utilisent la police scolaire Andika ; la règle de lecture est dans l’onglet Affichage.']),
+      p.ecoleCode ? code : null,
+      el('button', { class: 'btn', id: 'prefEcoleQuitter', onclick: () => {
+        if (p.ecoleCode && code.value !== p.ecoleCode) { toast('Code enseignant incorrect.'); code.value = ''; code.focus(); return; }
+        this.set('ecole', false); toast('Mode école désactivé.'); if (typeof Backstage !== 'undefined') Backstage.go('prefs');
+      } }, [icon('lock'), ' Quitter le mode école'])
+    ]));
+  },
+
   /* V8-09 Mises à jour : l'application installée (ordinateur, téléphone) suit ce choix ; la version en ligne se met à jour seule. */
   blocMaj(p) {
     const installee = (window.plumeDesktop && window.plumeDesktop.update && window.plumeDesktop.update.check) || (window.Native && Native.on);
