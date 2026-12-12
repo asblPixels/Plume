@@ -30,9 +30,9 @@ async function checkWindowsRelease({app, net, dialog, shell, getWindow}) {
     console.warn('Vérification de la version Windows impossible :', e.message);
     return;
   } finally { clearTimeout(timer); }
-  if (!release) return;
+  if (!release) return false;
   const win = getWindow();
-  if (!win || win.isDestroyed()) return;
+  if (!win || win.isDestroyed()) return false;
   const result = await dialog.showMessageBox(win, {
     type: 'info', title: 'Mise à jour de Plume',
     message: 'Plume ' + release.version + ' est disponible.',
@@ -40,5 +40,6 @@ async function checkWindowsRelease({app, net, dialog, shell, getWindow}) {
     buttons: ['Télécharger la mise à jour', 'Plus tard'], defaultId: 0, cancelId: 1, noLink: true
   });
   if (result.response === 0) await shell.openExternal(release.url);
+  return true;
 }
 module.exports = { selectWindowsRelease, checkWindowsRelease };

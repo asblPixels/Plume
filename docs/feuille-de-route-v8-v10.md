@@ -22,7 +22,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [x] **V8-06 — Format et dossier d’enregistrement par défaut** (GP-21) : Word, PDF ou les deux. *Livré : un nouveau document s’enregistre (Ctrl+S) en Word, en PDF ou les deux côte à côte ; dans l’application de bureau, la fenêtre s’ouvre sur Documents, le Bureau ou le dernier dossier utilisé. Un fichier ouvert garde son format.*
 - [x] **V8-07 — Langue de l’OCR et du correcteur** (GP-22) : réglage unique et mémorisé. *Livré : français, anglais ou les deux (par défaut, comme avant) ; repris par le correcteur et proposé par l’outil OCR.*
 - [x] **V8-08 — Ordinateur partagé** (GP-23) : effacer historique, documents récents et copies en quittant. *Livré : case « Effacer mes traces en quittant Plume » et bouton « Effacer maintenant ». Si la fenêtre est fermée brutalement, l’effacement a lieu au démarrage suivant ; la récupération après plantage est alors désactivée, volontairement.*
-- [ ] **V8-09 — Mises à jour automatiques ou manuelles** (GP-24), avec le canal choisi.
+- [x] **V8-09 — Mises à jour automatiques ou manuelles** (GP-24), avec le canal choisi. *Livré : Fichier › Préférences › Mises à jour, « Automatiques (recommandé) » ou « Manuelles », et bouton « Mettre à jour maintenant » comme dans Office (application pour ordinateur et téléphone ; la version en ligne se met à jour seule). En manuel, l’application pour ordinateur ne vérifie rien au démarrage. Le canal reste « versions publiées » : pas de canal d’essai tant qu’aucune version d’essai n’est publiée. `tests/mises_a_jour.py`.*
 
 ### Scanner
 

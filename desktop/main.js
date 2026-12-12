@@ -43,13 +43,21 @@ const APP_DIR = (() => {
   return BUNDLED_DIR;
 })();
 let updateState = { current: readVer(APP_DIR), available: null, ready: false };
+/* V8-09 Mises à jour automatiques (par défaut) ou manuelles : choix gardé dans le dossier de l'utilisateur,
+   lu ici au démarrage, avant que la page soit chargée. */
+const UPDATE_PREF = path.join(app.getPath('userData'), 'mises-a-jour.json');
+const autoUpdates = () => { try { return JSON.parse(fs.readFileSync(UPDATE_PREF, 'utf8')).auto !== false; } catch { return true; } };
+let checking = null;
+const checkOnce = () => checking || (checking = checkUpdate().finally(() => { checking = null; }));
 
 async function checkUpdate() {
   try {
     const res = await net.fetch(UPDATE_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
+    if (!res.ok) return 'erreur';
     const remote = await res.json();
-    if (!remote || !remote.version || !Array.isArray(remote.files) || cmpVer(remote.version, updateState.current) <= 0) return;
+    if (!remote || !remote.version || !Array.isArray(remote.files)) return 'erreur';
+    if (cmpVer(remote.version, updateState.current) <= 0) return 'a-jour';
+    if (updateState.ready && updateState.available === remote.version) return 'pret';
     updateState.available = remote.version;
     const tmp = path.join(UPDATE_DIR, 'telechargement');
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -72,12 +80,24 @@ async function checkUpdate() {
     fs.rmSync(live + '-ancienne', { recursive: true, force: true });
     updateState.ready = true;
     if (win) win.webContents.send('plume:update-ready', remote.version);
+    return 'pret';
   } catch (e) {
     console.error('Mise à jour impossible :', e.message || e);
     fs.rmSync(path.join(UPDATE_DIR, 'telechargement'), { recursive: true, force: true });
+    return 'erreur';
   }
 }
 ipcMain.handle('plume:update-state', () => updateState);
+ipcMain.handle('plume:update-auto', (e, v) => {
+  if (typeof v === 'boolean') fs.writeFileSync(UPDATE_PREF, JSON.stringify({ auto: v }));
+  return autoUpdates();
+});
+// « Mettre à jour maintenant » : nouvelle version de Plume (fichiers vérifiés), puis nouvel installateur Windows éventuel
+ipcMain.handle('plume:update-check', async () => {
+  const r = await checkOnce();
+  const exe = await require('./release-update').checkWindowsRelease({ app, net, dialog, shell, getWindow: () => win }).catch(() => false);
+  return exe ? 'installateur' : r;
+});
 ipcMain.handle('plume:update-restart', () => { app.relaunch(); app.exit(0); });
 const OPENABLE = /\.(docx|docm|dotx|dotm|doc|dot|odt|ott|fodt|rtf|pdf|html?|xhtml|md|markdown|txt|csv|wpd|wps|pages|sxw|stw|abw|zabw|lwp|hwp|wri|xml|epub|cwk|sdw|uot|602|gdoc)$/i;
 
@@ -163,8 +183,8 @@ else {
     });
     createWindow();
     filesFromArgv(process.argv).forEach(sendFile);
-    if (!process.env.PLUME_NO_UPDATE) {
-      setTimeout(checkUpdate, 4000);
+    if (!process.env.PLUME_NO_UPDATE && autoUpdates()) {
+      setTimeout(checkOnce, 4000);
       setTimeout(() => require('./release-update').checkWindowsRelease({
         app, net, dialog, shell, getWindow: () => win
       }).catch(e => console.warn('Notification de mise à jour Windows :', e.message)), 5000);

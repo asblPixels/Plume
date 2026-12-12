@@ -90,6 +90,7 @@ jobs:
           python tests/infobulles.py
           python tests/preferences.py
           python tests/quoi_de_neuf.py
+          python tests/mises_a_jour.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

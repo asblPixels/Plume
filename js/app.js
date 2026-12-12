@@ -127,27 +127,51 @@ const App = {
     bar.append(el('button', { class: 'x', title: 'Plus tard', onclick: () => bar.remove() }, ['×']));
     document.body.append(bar);
   },
-  initUpdates() {
+  /** V8-09 L'application de bureau lit le choix au démarrage, avant la page : on lui transmet. */
+  syncUpdatePref() {
+    const u = window.plumeDesktop && window.plumeDesktop.update;
+    if (u && u.auto) u.auto(Prefs.get('maj') !== 'manuel').catch(() => { });
+  },
+  /** « Mettre à jour maintenant » (Fichier › Préférences) */
+  async checkUpdatesNow(btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const u = window.plumeDesktop && window.plumeDesktop.update;
+      const r = u && u.check ? await u.check() : (window.Native && Native.on) ? await this.checkNative() : 'a-jour';
+      if (r === 'a-jour') toast('Vous avez la dernière version de Plume (' + htmlEsc(this.VERSION) + ').');
+      else if (r === 'erreur') toast('Vérification impossible : vérifiez la connexion à Internet, puis réessayez.');
+      else if (r === 'pret') { const st = u ? await u.state().catch(() => null) : null; toast('<b>Plume ' + htmlEsc((st && st.available) || '') + '</b> est prêt : redémarrez Plume pour l’utiliser.'); }
+    } finally { if (btn) btn.disabled = false; }
+  },
+  /** Téléphone / tablette : dernière release publiée ; la barre de mise à jour n'apparaît que si le fichier existe vraiment. */
+  async checkNative() {
     const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+    try {
+      const r = await fetch(this.API_LATEST, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+      const rel = r.ok ? await r.json() : null;
+      if (!rel || !rel.tag_name) return 'erreur';
+      const v = String(rel.tag_name).replace(/^v/, '');
+      if (!newer(v, this.VERSION)) return 'a-jour';
+      const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+      const url = Native.platform === 'android' && apk ? apk.browser_download_url : (rel.html_url || this.RELEASES);
+      const label = Native.platform === 'android' && apk ? 'Mettre à jour' : 'Voir la nouvelle version';
+      this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v)}</b> disponible.`, [[label, () => Native.openExternal(url), true]]);
+      return 'disponible';
+    } catch { return 'erreur'; }
+  },
+  initUpdates() {
     // application de bureau : la mise à jour est téléchargée en arrière-plan, appliquée au redémarrage
     if (window.plumeDesktop && window.plumeDesktop.update) {
       const ready = v => this.updateBar(`<b>Plume ${htmlEsc(v)}</b> est prêt : redémarrez pour profiter des nouveautés.`, [['Redémarrer', async () => { if (this.dirty) { const ok = await new Promise(r => dialog({ title: 'Redémarrer Plume', body: '<p>Le document n’est pas enregistré. Redémarrer quand même ?</p>', buttons: [{ label: 'Annuler', onClick: () => r(false) }, { label: 'Redémarrer', primary: true, onClick: () => r(true) }] })); if (!ok) return; } this.dirty = false; window.plumeDesktop.update.restart(); }, true]]);
       window.plumeDesktop.update.onReady(ready);
       window.plumeDesktop.update.state().then(st => { if (st && st.ready) ready(st.available); }).catch(() => { });
+      this.syncUpdatePref();
       return;
     }
     // téléphone / tablette (APK, iPhone) : la version en ligne est toujours la plus récente
     // on se base sur la dernière release publiée : la mise à jour n'est proposée que si le fichier existe vraiment
     if (window.Native && Native.on) {
-      fetch(this.API_LATEST, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : null).then(rel => {
-        if (!rel || !rel.tag_name) return;
-        const v = String(rel.tag_name).replace(/^v/, '');
-        if (!newer(v, this.VERSION)) return;
-        const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
-        const url = Native.platform === 'android' && apk ? apk.browser_download_url : (rel.html_url || this.RELEASES);
-        const label = Native.platform === 'android' && apk ? 'Mettre à jour' : 'Voir la nouvelle version';
-        this.updateBar(`Nouvelle version <b>Plume ${htmlEsc(v)}</b> disponible.`, [[label, () => Native.openExternal(url), true]]);
-      }).catch(() => { });
+      if (Prefs.get('maj') !== 'manuel') this.checkNative();
       return;
     }
     // navigateur / application installée depuis le navigateur : le service worker se met à jour seul
