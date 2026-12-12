@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 7.0
+# Plume 7.0.1
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -176,33 +176,27 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 7.0
+## Nouveautés de Plume 7.0.1
 
-### Ergonomie
+### Scanner
 
-- **Accueil** : la première grande carte s’appelle désormais **Rédiger** (courriers prêts à remplir : réclamation, résiliation, attestation, CV…).
-- **Écrans tactiles** : boutons, onglets et curseur de zoom d’au moins 44 px pour être touchés facilement au doigt.
-- **Messages d’erreur plus clairs** : en cas d’échec d’enregistrement, Plume explique quoi faire (vérifier l’espace disponible, réessayer) et rappelle que le travail est toujours à l’écran ; même principe si Word ne peut pas ouvrir le document.
+- **⚡ Scan express** : un seul bouton lance la caméra, allume le **flash** (si l’appareil en a un) et prend la photo **tout seul** dès que la page est nette ; chaque page est **redressée automatiquement**. **Terminer et enregistrer le PDF** crée le fichier en un clic, avec un nom daté.
+- **Photo automatique fiable** : cochée d’office, elle tolère une main qui tient le téléphone et se déclenche aussi quand la feuille remplit l’écran ou est posée sur une table claire. Un message « Ne bougez plus… » prévient juste avant.
+- **Bouton flash** (Allumer / Éteindre) quand la caméra le permet.
 
 ### Windows
 
-- Au démarrage, Plume vérifie la dernière version stable publiée et propose de **télécharger l’installateur officiel** si une version plus récente existe. Rien n’est installé ni fermé automatiquement : l’utilisateur choisit « Télécharger la mise à jour » ou « Plus tard ».
-- Versions d’Electron et d’electron-builder figées pour des compilations reproductibles.
+- Le scan express enregistre le PDF **directement dans Documents\Plume**, sans fenêtre « Enregistrer sous » ; jamais d’écrasement (« … (2).pdf ») ; bouton **Ouvrir le dossier**.
 
-### Publication
+### Sécurité
 
-- Une étiquette tapée avec un V majuscule (« V7.0.0 ») est acceptée : la Release est publiée sous « v7.0.0 » et les doublons sont retirés automatiquement.
-- Le README est mis à jour automatiquement à partir des notes de version.
-
-### Comprend aussi
-
-Toutes les nouveautés de la [5.6.0](v5.6.0.md) : accueil à trois boutons, courriers à remplir, Envoyer, historique lisible, relecture grammaticale, scanner assisté et copie de secours expliquée.
+- Audit complet de Plume 7 : l’application de bureau ne peut écrire que dans les fichiers choisis par l’utilisateur (ou dans Documents\Plume pour le scan express), conversion Word verrouillée, permissions limitées, politique de sécurité du contenu, nettoyage des documents et des liens piégés, Electron 45.7.0.
 
 ### Validation
 
-Tests automatisés (parcours grand public, notification de mise à jour Windows). L’affichage tactile et la notification de mise à jour restent à vérifier sur appareils réels.
+Tests automatisés : scan express (caméra simulée, flash, redressement, enregistrement Windows), documents piégés, scanner, accueil grand public. La sensibilité de la photo automatique et le flash restent à vérifier sur téléphones et webcams réels.
 
-[Notes de Plume 7.0.0](docs/notes-de-version/v7.0.0.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 7.0.1](docs/notes-de-version/v7.0.1.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -211,7 +205,7 @@ Tests automatisés (parcours grand public, notification de mise à jour Windows)
 - [Feuille de route V6 : priorités, fonctions à prévoir et critères de validation](docs/feuille-de-route-v6.md)
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.0.0.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.0.1.
 
 ## Aide, documentation et qualité
 
