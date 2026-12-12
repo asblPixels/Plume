@@ -1197,3 +1197,10 @@ html.page-dark body.pdf-export .hf { color: #444; }
 .pref-check input { margin-top: 3px; width: 18px; height: 18px; }
 .pref-check small { color: var(--ui-fg-2); }
 @media print { html { zoom: 1 !important; } }
+
+/* V8-02 « Explique-moi ce courrier » */
+.courrier .cr-clair { font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
+.courrier .cr-ligne h3 { font-size: 13px; margin: 12px 0 4px; color: var(--ui-fg-2); text-transform: none; }
+.courrier .cr-ligne ul { margin: 0; padding-left: 20px; line-height: 1.55; }
+.courrier .cr-avert { margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff7e0; color: #5c4400; font-size: 13px; }
+:root[data-theme=dark] .courrier .cr-avert { background: #3a2f10; color: #f5dc9a; }

@@ -72,7 +72,7 @@ jobs:
           node tests/scanner_geometry.js
           node tests/grammaire.js
           python tests/installer.py
-          node --test desktop/tests/*.test.js
+          node --test desktop/tests/*.test.js tests/*.test.js
           python -m http.server 8767 --bind 127.0.0.1 > /tmp/plume-tests-server.log 2>&1 &
           plume_test_server=$!
           trap 'kill "$plume_test_server"' EXIT
@@ -93,6 +93,7 @@ jobs:
           python tests/quoi_de_neuf.py
           python tests/mises_a_jour.py
           python tests/rendre_lisible.py
+          python tests/explique.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

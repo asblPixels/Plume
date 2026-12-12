@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 7473,
-   "sha256": "2ea9cae215752af44adf8b1f5f3b29a0114c691f5001eac0d6d6933e614bbbb1"
+   "size": 7512,
+   "sha256": "df380913a1285d5e4dbe7387d4cc2a6ab48ee8ecd9058fd31b29220baa75f4e5"
   },
   {
    "path": "manifest.webmanifest",
@@ -34,8 +34,8 @@
   },
   {
    "path": "css/plume.css",
-   "size": 79851,
-   "sha256": "b9d36d26d4a7a3b5d505286b3d56f510f60ce2dbac62042f5cc62fd08d0d8c31"
+   "size": 80378,
+   "sha256": "c19a4f3434a053bee7c2d53dbc36568591e9a755f39f76468f2b65d54c3f3251"
   },
   {
    "path": "js/app.js",
@@ -46,6 +46,11 @@
    "path": "js/backstage.js",
    "size": 40502,
    "sha256": "61c11af0380dd364fcc391bb59481da1cb98b18738e4b49359fac0d624e06357"
+  },
+  {
+   "path": "js/courrier.js",
+   "size": 11597,
+   "sha256": "755060d60c753118d176fee2a80c11d6d597fa4c3b48f432fd27bfc915efa92f"
   },
   {
    "path": "js/document-scanner.js",
@@ -94,8 +99,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 53124,
-   "sha256": "cfd5cbecd33a0f6e58ec8b7a03b04c316546b2e3abc4efedf5d110a6081dd3fe"
+   "size": 53432,
+   "sha256": "44da6e8896ae5596eb07ccbf4a9523d3da1f841cfd65ec66d9b723ea4e18c147"
   },
   {
    "path": "js/legacy.js",
@@ -129,8 +134,8 @@
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 56596,
-   "sha256": "2554fb6af5146a42690c76be66112e4f20e844d68626ed51382093ed0738284a"
+   "size": 56636,
+   "sha256": "991eb2742f76fa29c6e35eee151f2f307e62b5088a9f1f3c039473b1335b0059"
   },
   {
    "path": "js/pdf-export.js",
@@ -154,8 +159,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 81950,
-   "sha256": "291bf7414d028f9e9da96b53ff053a458d404f9762f0f21ab8a3d85bd4d413db"
+   "size": 82116,
+   "sha256": "eb4cf8204a3b7c9c6f8707d20ea5060b537c713685c6053a2ae9c252b3d44788"
   },
   {
    "path": "js/pdf-pages.js",
@@ -169,8 +174,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 49913,
-   "sha256": "fb31397e1077698065ed13586340b6f3e1b90c21e378c550c795e7b0a76d2873"
+   "size": 50050,
+   "sha256": "436598eb3a0f9100c93165881ced2dfd96dbe7f6547c04708e5bc17a926fea41"
   },
   {
    "path": "js/rtf.js",
@@ -654,8 +659,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 15462,
-   "sha256": "f5b117cc8b783d7dc4ff7de43acafb4084c2a7b432012c1eefad91c9d3fe2622"
+   "size": 15930,
+   "sha256": "3876d40229d4ba9fbbedbf85924c92c4776d0aa4674525aa2bfe544aeac68165"
   },
   {
    "path": "docs/licence-et-credits.md",
