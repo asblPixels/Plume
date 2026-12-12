@@ -1156,3 +1156,31 @@ html.page-dark body.pdf-export .hf { color: #444; }
   .tb-btn, .sb, .btn, #tabbar button, #npClose { min-height: 44px; min-width: 44px; }
   #zoomRange { height: 44px; }
 }
+
+/* ---------- Redimensionnement fluide : rien ne disparaît, tout rétrécit ----------
+   Les onglets restent tous visibles et se resserrent (texte abrégé « … », nom complet en infobulle) ;
+   le ruban se resserre puis passe en icônes seules ; en dernier recours il défile, avec une barre visible. */
+#tabbar { --tabh: 38px; overflow: hidden; padding-inline: clamp(4px, 1vw, 12px); gap: 0; }
+#tabbar .tab { flex: 0 1 auto; min-width: 0; display: block; line-height: var(--tabh); overflow: hidden; text-overflow: ellipsis; padding: 0 clamp(4px, 1.1vw, 14px); }
+#tabbar .tab.active { flex-shrink: 0; }
+#tabbar .tab.file { flex: none; line-height: 28px; padding: 0 clamp(8px, 1.2vw, 16px); margin-right: clamp(2px, .6vw, 8px); }
+#tabbar .tab.active::after { left: clamp(2px, .8vw, 10px); right: clamp(2px, .8vw, 10px); }
+#tabbar .tab-spacer { flex: 0 0 4px; }
+#tabbar #ribbonToggle { flex: none; align-self: center; margin: 0; }
+@media (max-width: 900px), (pointer: coarse) { #tabbar { --tabh: 44px; } #tabbar .tab.file { line-height: 34px; } }
+@media (max-width: 640px) { #tabbar .tab { font-size: 12px; } }
+
+/* la galerie de styles se resserre avant que le reste du ruban ne défile */
+.rpanel.active { flex: 1 1 auto; min-width: 0; }
+.rgroup:has(> .rgroup-body > .gallery) { flex: 1 1 auto; min-width: 150px; }
+.rgroup:has(> .rgroup-body > .gallery) .rgroup-body, .rgroup-body > .gallery { min-width: 0; }
+.rgroup-body > .gallery { flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+.rgroup-body > .gallery > * { flex-shrink: 0; }
+.rgroup { flex: none; }
+#ribbon { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-fg-2) 45%, transparent) transparent; }
+@media (max-width: 1240px) { .rgroup { padding: 0 4px; } .rbtn.big { min-width: 46px; max-width: 68px; font-size: 11px; } }
+@media (max-width: 1060px) { .rbtn:not(.big) > span:not(.ic):not(.caret) { display: none; } .rsel#fontFamily { width: 120px !important; } }
+@media (max-width: 640px) { .rgroup-label { font-size: 10px; } .rbtn.big { min-width: 40px; max-width: 56px; padding-inline: 3px; } }
+
+/* barre de titre : la recherche rétrécit au lieu de pousser le reste hors de l'écran */
+#cmdSearchWrap { min-width: 0; flex-shrink: 1; }

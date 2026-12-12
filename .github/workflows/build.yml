@@ -86,6 +86,7 @@ jobs:
           python tests/grand_public.py
           python tests/securite.py
           python tests/scan_express.py
+          python tests/redimension.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
