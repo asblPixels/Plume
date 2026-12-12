@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 7.0.1
+# Plume 7.5.1
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -176,27 +176,39 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 7.0.1
+## Nouveautés de Plume 7.5.1
 
-### Scanner
+### Préférences (Fichier › Préférences)
 
-- **⚡ Scan express** : un seul bouton lance la caméra, allume le **flash** (si l’appareil en a un) et prend la photo **tout seul** dès que la page est nette ; chaque page est **redressée automatiquement**. **Terminer et enregistrer le PDF** crée le fichier en un clic, avec un nom daté.
-- **Photo automatique fiable** : cochée d’office, elle tolère une main qui tient le téléphone et se déclenche aussi quand la feuille remplit l’écran ou est posée sur une table claire. Un message « Ne bougez plus… » prévient juste avant.
-- **Bouton flash** (Allumer / Éteindre) quand la caméra le permet.
+- **Taille de l’interface** : normale, grande ou très grande. Menus, infobulles, règle et éditeur PDF suivent ; rien n’est coupé en « très grande » sur un écran 1366×768.
+- **Format d’enregistrement d’un nouveau document** : Word, PDF ou les deux côte à côte. Sur Windows, la fenêtre d’enregistrement s’ouvre sur Documents, le Bureau ou le dernier dossier utilisé. Un fichier ouvert garde son format.
+- **Langue du correcteur et de l’OCR** : français, anglais ou les deux, réglée une seule fois.
+- **Ordinateur partagé** : case « Effacer mes traces en quittant Plume » et bouton « Effacer maintenant » (documents récents, copies de secours, nom). Si la fenêtre est fermée brutalement, l’effacement a lieu au démarrage suivant.
 
-### Windows
+### Interface qui s’adapte à la fenêtre
 
-- Le scan express enregistre le PDF **directement dans Documents\Plume**, sans fenêtre « Enregistrer sous » ; jamais d’écrasement (« … (2).pdf ») ; bouton **Ouvrir le dossier**.
+- **Les onglets ne disparaissent plus** : quand la fenêtre rétrécit, ils se resserrent et s’abrègent (« Publipo… »), avec le nom complet au survol ; l’onglet ouvert reste entier.
+- **Ruban** : boutons resserrés, puis en icônes seules (nom au survol) ; la galerie de styles défile sur place ; la molette fait défiler le ruban s’il dépasse encore.
+- Même comportement dans l’**éditeur PDF** (onglets et ruban).
+- La recherche de commande rétrécit au lieu de pousser le reste hors de l’écran.
 
-### Sécurité
+### Aide
 
-- Audit complet de Plume 7 : l’application de bureau ne peut écrire que dans les fichiers choisis par l’utilisateur (ou dans Documents\Plume pour le scan express), conversion Word verrouillée, permissions limitées, politique de sécurité du contenu, nettoyage des documents et des liens piégés, Electron 45.7.0.
+- **Chaque bouton a son aide** au survol : plus aucun élément sans explication.
+
+### Documentation
+
+- **Cahier des charges V8 → V10** : exigences mesurables et critères d’acceptation (simplicité, présentation, textes, rapidité, sécurité, « tout dans Plume »).
+
+### Comprend aussi
+
+Toutes les nouveautés de la [7.0.1](v7.0.1.md) : Scan express, photo automatique fiable, enregistrement direct dans Documents\Plume sur Windows et audit de sécurité.
 
 ### Validation
 
-Tests automatisés : scan express (caméra simulée, flash, redressement, enregistrement Windows), documents piégés, scanner, accueil grand public. La sensibilité de la photo automatique et le flash restent à vérifier sur téléphones et webcams réels.
+Tests automatisés : préférences (32 vérifications, dont chaque écran en « très grande » taille sur 1366×768), redimensionnement de 420 à 1400 px dans l’éditeur de texte et l’éditeur PDF, infobulles, sécurité, scanner. Reste à vérifier sur appareils réels : tailles d’interface et ordinateur partagé sur Windows.
 
-[Notes de Plume 7.0.1](docs/notes-de-version/v7.0.1.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 7.5.1](docs/notes-de-version/v7.5.1.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -206,7 +218,7 @@ Tests automatisés : scan express (caméra simulée, flash, redressement, enregi
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 - [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.0.1.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.5.1.
 
 ## Aide, documentation et qualité
 
