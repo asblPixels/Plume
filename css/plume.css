@@ -1214,3 +1214,22 @@ html.page-dark body.pdf-export .hf { color: #444; }
 
 /* V8-03 Mode école : réglages verrouillés */
 .pref-ecole-on { padding: 14px 16px; border-radius: 10px; background: var(--ui-bg-2, #eef3fb); }
+
+/* V8-04 Aide intégrée : « ? » par groupe (visible au survol ou au clavier), mini-animation, visite guidée */
+#ribbon .rgroup { position: relative; }
+.rgroup-aide { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--ui-border, #c9d1dc); background: var(--ui-bg, #fff); color: var(--ui-fg-2, #556); font: 700 11px/16px system-ui, sans-serif; padding: 0; cursor: pointer; opacity: 0; transition: opacity .15s; }
+#ribbon .rgroup:hover .rgroup-aide, .rgroup-aide:focus-visible { opacity: 1; }
+@keyframes aideFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(43, 108, 214, 0); } 50% { box-shadow: 0 0 0 4px rgba(43, 108, 214, .85); background: rgba(43, 108, 214, .14); } }
+.aide-flash { animation: aideFlash .5s ease-in-out 3; border-radius: 6px; }
+.aide-groupe ul { list-style: none; margin: 0; padding: 0; }
+.aide-item { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--ui-border, #e3e7ee); line-height: 1.45; }
+.aide-item kbd { margin-left: 8px; font-size: 11px; padding: 1px 5px; border: 1px solid var(--ui-border, #c9d1dc); border-radius: 4px; }
+.aide-item .btn { flex: none; }
+#visite { position: fixed; inset: 0; z-index: 1000; }
+.visite-spot { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .55); transition: all .25s; pointer-events: none; }
+.visite-bulle { position: fixed; background: var(--ui-bg, #fff); color: var(--ui-fg, #111); border-radius: 12px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.visite-bulle h3 { margin: 4px 0 6px; font-size: 16px; }
+.visite-bulle p { margin: 0 0 14px; line-height: 1.5; }
+.visite-num { font-size: 12px; color: var(--ui-fg-2, #667); }
+.visite-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .aide-flash { animation: none; outline: 3px solid #2b6cd6; } .visite-spot { transition: none; } }

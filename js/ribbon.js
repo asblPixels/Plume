@@ -158,6 +158,7 @@ function registerCommands() {
   cmd('shade', 'Trame de fond', 'paintbrush', c => E.cellShade(c));
   // Aide
   cmd('guide', 'Bien démarrer', 'book-open', () => Guide.open());
+  cmd('visite', 'Visite guidée', 'sparkles', () => Aide.visite());
   cmd('shortcuts', 'Raccourcis clavier', 'keyboard', () => Dialogs.shortcuts());
   cmd('nouveautes', 'Nouveautés', 'sparkles', () => { const box = el('div', { class: 'about-news' }, ['Chargement des nouveautés…']); dialog({ title: 'Nouveautés de Plume ' + App.VERSION, body: box, width: 640 }); Backstage.whatsNew(box); });
   cmd('about', 'À propos de Plume', 'info', () => App.openBackstage('about'));
@@ -231,7 +232,7 @@ const Ribbon = {
         G('Zoom', [{ big: 'zoom100' }, { col: ['onePage', 'pageWidth'] }]),
         G('Apparence', [{ big: 'dark' }, { col: ['pageDark'] }])
       ]),
-      T('aide', 'Aide', [G('Aide', [{ big: 'guide' }, { big: 'shortcuts' }, { big: 'nouveautes' }, { big: 'about' }])]),
+      T('aide', 'Aide', [G('Aide', [{ big: 'visite' }, { big: 'guide' }, { big: 'shortcuts' }, { big: 'nouveautes' }, { big: 'about' }])]),
       T('tcreation', 'Création de tableau', [
         G('Options de style de tableau', [{ custom: 'tableLook' }]),
         G('Styles de tableau', [{ custom: 'tableStyles' }]),

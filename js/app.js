@@ -12,6 +12,7 @@ const App = {
     Tips.init();
     Ed.init();
     Ribbon.build();
+    Aide.equiper();
     Mini.init();
     Track.init();
     Native.init();
@@ -92,7 +93,7 @@ const App = {
     // première visite : d'abord le choix de la copie de secours (expliqué une fois), puis le guide
     if (!navigator.webdriver) setTimeout(async () => {
       if (!localStorage.getItem('plume-memoire-vu')) await this.backupDialog(true);
-      if (!localStorage.getItem('plume-guide-vu')) { localStorage.setItem('plume-guide-vu', '1'); Guide.open(); }
+      if (!localStorage.getItem('plume-guide-vu')) { localStorage.setItem('plume-guide-vu', '1'); Aide.visite(); }
     }, 600);
     // petits écrans : la page s'adapte à la largeur
     if ($('#canvas').clientWidth < (Ed.sheetW || Ed.page.w) + 40) this.fitWidth();

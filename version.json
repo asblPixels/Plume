@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 7550,
-   "sha256": "0023899ab1e654623d0b3ab29178cb0633ff9adb89fc16966f219e1458e22826"
+   "size": 7585,
+   "sha256": "c6a69ea786913699e5e5fc757321bfbc13edd6d823343a68bd9fabe0a1fa07e7"
   },
   {
    "path": "manifest.webmanifest",
@@ -34,13 +34,18 @@
   },
   {
    "path": "css/plume.css",
-   "size": 81100,
-   "sha256": "b6fff9e4bd751578220e618dcb00a35a3fa245b7a03b786caeb42f3ccd809cbe"
+   "size": 83097,
+   "sha256": "d958a1d804d17e33d1868996a265922d60cd7d3f3591a607bf54dc56c6e82a5f"
+  },
+  {
+   "path": "js/aide.js",
+   "size": 6535,
+   "sha256": "5d8a5aa9bc8f1a1bb59723e5ba3f14f88d60ff194e1040ddea71be916fe58d7b"
   },
   {
    "path": "js/app.js",
-   "size": 89279,
-   "sha256": "fbed136bf7594889c07e0d08e87e32ee30f73e1b3aca7e4f6c1af75ce25ffab3"
+   "size": 89300,
+   "sha256": "68894d8cd1d78ae08df736001946ca258552d8efab957068e794c2273734d3a3"
   },
   {
    "path": "js/backstage.js",
@@ -99,8 +104,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 54128,
-   "sha256": "4f3cfa27f364dd6e3af580e7ca9c1665e8b56b5565ad0ce05fa28d25d3febbcf"
+   "size": 54966,
+   "sha256": "051c7fca85ad6b87d54e5bc9a489fec0328f4ea90f9a6023623644968bc17764"
   },
   {
    "path": "js/lecture.js",
@@ -179,8 +184,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 50227,
-   "sha256": "76ba44659e739fc0ebb8b9bb030f19a7d42c8cda17b48e0d3a56e3caaf020748"
+   "size": 50314,
+   "sha256": "8e5a766e3c88cd63851d88caf17c2b276221a0df2c703ef3cada1949adcba212"
   },
   {
    "path": "js/rtf.js",
@@ -664,8 +669,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 16314,
-   "sha256": "4fb1492e7fd43274afbb845498eddfa05c9f5c5268432f0477a9413704a5f4fd"
+   "size": 16662,
+   "sha256": "2af069a835fe874a69a8b193db427625895cf46646528361a45e5978794405a0"
   },
   {
    "path": "docs/licence-et-credits.md",

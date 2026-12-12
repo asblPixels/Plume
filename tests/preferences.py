@@ -17,7 +17,7 @@ def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
-CLOSE_DLG = "document.querySelectorAll('.dlg-back').forEach(b => b.remove())"
+CLOSE_DLG = "document.querySelectorAll('.dlg-back, #visite').forEach(b => b.remove())"
 
 # Éléments coupés : une fenêtre, un menu ou l'écran Fichier qui dépasse de l'écran, ou une page plus large
 # que l'écran (défilement horizontal). Coordonnées comparées dans le même repère (zoom de la racine compris).

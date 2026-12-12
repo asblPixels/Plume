@@ -155,6 +155,7 @@ const TIPS_CMD = {
   shortcuts: 'Affiche la liste des raccourcis clavier.',
   explain: 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Calculé sur l’appareil, rien n’est envoyé.',
   readingRuler: 'Une bande claire suit la ligne que vous lisez, le reste de la page est voilé : on ne perd plus sa ligne.',
+  visite: 'Présente Plume en quatre étapes, à l’écran : Fichier, le ruban, la recherche et l’aide.',
   nouveautes: 'Affiche ce qui a changé dans cette version de Plume.',
   about: 'Affiche la version de Plume, ses auteurs et ses licences.',
   'style:p': 'Remet le paragraphe en texte normal.',
@@ -547,6 +548,9 @@ const Tips = {
         : `Utilise « ${t} » pour le correcteur et la reconnaissance du texte (OCR).`, '', 'label');
     }
     if (e.matches('#prefEffacer')) return out('Effacer mes traces en quittant', 'À cocher sur un ordinateur partagé : documents récents, copies de secours et nom d’auteur sont effacés quand vous quittez Plume.', '', 'label');
+    if (e.matches('.rgroup-aide')) return out('Aide sur ce groupe', 'Explique chaque bouton du groupe « ' + ((e.parentNode.querySelector('.rgroup-label') || {}).textContent || '') + ' » et montre où il se trouve.', 'F1', 'label');
+    if (e.matches('.aide-montrer')) return out('Montrer', 'Fait clignoter ce bouton à sa place dans le ruban.', '', 'label');
+    if (e.matches('#visitePasser, #visitePrec, #visiteSuiv, #visiteGuide')) return out(this.visibleText(e), e.id === 'visitePasser' ? 'Ferme la visite ; vous la retrouverez dans l’onglet Aide.' : e.id === 'visiteGuide' ? 'Ouvre le guide complet « Bien démarrer ».' : 'Passe à l’étape ' + (e.id === 'visitePrec' ? 'précédente.' : 'suivante.'), '', 'label');
     if (e.matches('#prefEcoleActiver')) return out('Activer le mode école', 'Grands boutons, police scolaire et règle de lecture ; les réglages sont ensuite réservés à l’enseignant.', '', 'label');
     if (e.matches('#prefEcoleQuitter')) return out('Quitter le mode école', 'Rend l’accès aux réglages. Le code enseignant est demandé s’il a été choisi.', '', 'label');
     if (e.matches('#prefEcoleQuitterCode, #prefEcoleCode')) return out('Code enseignant', 'Quatre chiffres, choisis par l’enseignant à l’activation du mode école.', '', 'label');
