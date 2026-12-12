@@ -573,6 +573,11 @@
    "sha256": "483d37107f0dbcf6f2116041ec4a0ea7ef895b2c7bb24915862e331b79082a87"
   },
   {
+   "path": "docs/cahier-des-charges-v8-v10.md",
+   "size": 12220,
+   "sha256": "8bd3055506e9873fefc95739b384067e4743a0ab02bab991f3ec66edbd9ff20d"
+  },
+  {
    "path": "docs/captures/pdf-annoter.png",
    "size": 312290,
    "sha256": "658f7bed31fb02bd9a7f4026c4ba1743363265fc37bd243bb6c09d241bc92df9"
@@ -649,8 +654,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 14434,
-   "sha256": "d3dac42473f9439bfc7422f10842c5e77505d803296199a2d8263c228e9454e7"
+   "size": 14692,
+   "sha256": "9a73faad60293eb7b580a16852b578f34896ac731f534798972b446bd4cecbee"
   },
   {
    "path": "docs/licence-et-credits.md",
