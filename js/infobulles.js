@@ -10,6 +10,15 @@
    ===================================================================== */
 'use strict';
 
+/* ---------- Textes : liens de l’écran « À propos » (par adresse) ---------- */
+const TIPS_LINK = [
+  ['asblpixels.github.io/Plume', 'Ouvre Plume Online : Plume dans le navigateur, sans installation.'],
+  ['/blob/main/LICENSE', 'Ouvre le texte complet de la licence MIT de Plume.'],
+  ['github.com/asblPixels/Plume', 'Ouvre la page du projet : code source, publications et signalement des problèmes.'],
+  ['mentions-legales', 'Ouvre les mentions légales : éditeur, données personnelles et conditions d’utilisation.'],
+  ['licence-et-credits', 'Ouvre la liste des logiciels et polices utilisés par Plume, avec leurs licences.']
+];
+
 /* ---------- Textes : commandes du ruban (CMD) ---------- */
 const TIPS_CMD = {
   undo: 'Annule la dernière modification.',
@@ -240,6 +249,7 @@ const TIPS_LABEL = {
   'Exporter / Télécharger': 'Enregistre le document dans un autre format : Word, PDF, OpenDocument…',
   'Imprimer': 'Imprime le document.',
   'Quitter Plume': 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.',
+  'Préférences': 'Taille de l’interface, langue de vos documents et ordinateur partagé.',
   'À propos': 'Version de Plume, remerciements et licences.',
   'Modifier un PDF': 'Ouvre un PDF pour l’annoter, le signer, le remplir ou corriger son texte.',
   'Document vierge': 'Commence un nouveau document sur une page blanche.',
@@ -350,6 +360,8 @@ Object.assign(TIPS_PDF, {
   'pages.headfoot': 'Ajoute un en-tête ou un pied de page sur chaque page.', 'pages.watermark': 'Écrit un texte en transparence sur chaque page.',
   'pages.bookmarks': 'Crée ou modifie les signets (le sommaire cliquable du PDF).', 'pages.layout': 'Imprime plusieurs pages par feuille ou en livret.',
   'pages.flatten': 'Transforme chaque page en image (plus rien n’est modifiable).',
+  'pages.rotateleft': 'Fait pivoter les pages sélectionnées d’un quart de tour vers la gauche.',
+  'pages.orientation': 'Passe les pages sélectionnées de portrait en paysage, ou de paysage en portrait.',
   'forms.show': 'Affiche ou masque les champs du formulaire.', 'forms.hl': 'Colore les champs à remplir pour mieux les voir.',
   'forms.list': 'Affiche la liste de tous les champs du formulaire.', 'form-edit': 'Permet de déplacer, redimensionner ou régler les champs.',
   'form-text': 'Ajoute un champ où l’on peut écrire.', 'form-check': 'Ajoute une case à cocher.', 'form-radio': 'Ajoute un choix unique parmi plusieurs (bouton radio).',
@@ -364,10 +376,14 @@ Object.assign(TIPS_PDF, {
   'po.compress': 'Réduit la taille du fichier PDF.', 'po.meta': 'Modifie le titre, l’auteur et le sujet du PDF.', 'po.pdfa': 'Prépare le PDF pour l’archivage (PDF/A).',
   'po.export': 'Enregistre le PDF en images, en texte ou en document Word.', 'po.img2pdf': 'Crée un PDF à partir de photos ou d’images.',
   'po.attach': 'Ajoute ou récupère des fichiers joints au PDF.', 'po.flatten': 'Fige les annotations dans la page.',
-  'po.compare': 'Compare deux PDF et montre les différences.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.'
+  'po.compare': 'Compare deux PDF et montre les différences.',
+  'po.qpdf': 'Contrôle la structure interne du PDF (outil qpdf) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.'
 });
 /* ---------- Éditeur PDF : boutons des panneaux et de la barre d'état (par libellé) ---------- */
 const TIPS_PDF_LABEL = {
+  'Tourner de 90° dans le sens horaire': 'Fait pivoter les pages sélectionnées d’un quart de tour vers la droite.',
+  'Tourner de 90° dans le sens antihoraire': 'Fait pivoter les pages sélectionnées d’un quart de tour vers la gauche.',
+  'Alterner l’orientation des pages sélectionnées': 'Passe les pages sélectionnées de portrait en paysage, ou de paysage en portrait.',
   'Propriétés': 'Affiche les réglages de l’élément sélectionné (couleur, épaisseur, police…).',
   'Champs de formulaire': 'Affiche le panneau des champs du formulaire.',
   'Signets': 'Affiche le sommaire cliquable (signets) du PDF.',
@@ -518,6 +534,21 @@ const Tips = {
       if (lab) return out('', lab.endsWith('.') ? lab : lab + '.', '', 'menu');
     }
     if (e.matches('.cmd-results button, #cmdResults button')) return out('', `Lance la commande « ${this.visibleText(e).replace(/(Ctrl|Alt|F\d).*$/, '').trim()} ».`, '', 'menu');
+    if (e.matches('.pref-opt')) {
+      const g = e.closest('.pref-choix'), nom = g ? g.getAttribute('aria-label') : '';
+      const t = this.visibleText(e);
+      return out(t, /Taille/.test(nom) ? `Affiche les boutons, menus et fenêtres en taille « ${t.toLowerCase()} ».`
+        : /Format/.test(nom) ? (ds.pref === 'docx+pdf' ? 'Un nouveau document est enregistré en Word (à modifier) et en PDF (à envoyer), côte à côte.' : `Un nouveau document est enregistré en ${t}.`)
+        : /Dossier/.test(nom) ? `La fenêtre « Enregistrer sous » s’ouvre sur : ${t.toLowerCase()}.`
+        : `Utilise « ${t} » pour le correcteur et la reconnaissance du texte (OCR).`, '', 'label');
+    }
+    if (e.matches('#prefEffacer')) return out('Effacer mes traces en quittant', 'À cocher sur un ordinateur partagé : documents récents, copies de secours et nom d’auteur sont effacés quand vous quittez Plume.', '', 'label');
+    if (e.matches('#prefEffacerMaintenant')) return out('Effacer maintenant', 'Efface tout de suite les documents récents, les copies de secours et le nom d’auteur gardés sur cet appareil.', '', 'label');
+    if (e.matches('.about a[href]')) {
+      const href = e.getAttribute('href') || '', l = TIPS_LINK.find(([k]) => href.includes(k));
+      if (l) return out(this.visibleText(e), l[1], '', 'label');
+    }
+    if (e.matches('.pg-card')) return out(this.labelOf(e).split('.')[0], 'Cliquez pour sélectionner cette page (Ctrl ou Maj pour en choisir plusieurs) ; glissez-la pour changer l’ordre des pages.', '', 'pdf');
     // éditeur PDF
     if (e.matches('.pe-rb, .pe-tb')) {
       const id = (ds.id || ds.pe || '').replace(/^.*\./, '');
@@ -578,7 +609,9 @@ const Tips = {
     this.place(e);
   },
   place(e) {
-    const b = this.box, r = e.getBoundingClientRect(), m = 8;
+    // r mesuré à l'écran, positions appliquées en px CSS : on divise par le zoom de l'interface (préférence « taille »)
+    const b = this.box, z = uiZoom(), a = e.getBoundingClientRect(), m = 8;
+    const r = { top: a.top / z, bottom: a.bottom / z, left: a.left / z, width: a.width / z };
     const w = b.offsetWidth, h = b.offsetHeight, W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
     let top = r.bottom + 8;
     if (top + h > H - m) top = r.top - h - 8;          // pas de place dessous : au-dessus

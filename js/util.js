@@ -4,6 +4,8 @@
 'use strict';
 
 const $ = (s, root = document) => root.querySelector(s);
+/** Zoom de l'interface (préférence « taille ») : les positions mesurées à l'écran sont divisées par ce facteur avant d'être appliquées en CSS. */
+const uiZoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 
 /** Crée un élément : el('div', {class:'x', onclick:fn}, [enfants|texte]) */

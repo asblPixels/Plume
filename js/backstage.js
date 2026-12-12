@@ -44,7 +44,7 @@ const Backstage = {
     bs.innerHTML = '';
     const side = el('div', { class: 'bs-side' });
     const main = el('div', { class: 'bs-main' });
-    const nav = [['home', 'Accueil', 'feather'], ['learn', 'Découvrir Plume', 'book-open'], ['new', 'Nouveau', 'file-plus'], ['open', 'Ouvrir', 'folder-open'], ['info', 'Informations', 'info'],
+    const nav = [['home', 'Accueil', 'feather'], ['learn', 'Découvrir Plume', 'book-open'], ['new', 'Nouveau', 'file-plus'], ['open', 'Ouvrir', 'folder-open'], ['info', 'Informations', 'info'], ['prefs', 'Préférences', 'sliders-horizontal'],
       ['save', 'Enregistrer', 'save'], ['export', 'Exporter / Télécharger', 'file-down'], ['print', 'Imprimer', 'printer'], ['quit', 'Quitter Plume', 'x']];
     side.append(el('button', { class: 'bs-back', onclick: () => this.close(), title: 'Retour au document (Échap)' }, [icon('arrow-left'), el('span', { class: 't' }, ['Retour'])]));
     for (const [id, l, ic] of nav) {
@@ -158,6 +158,7 @@ const Backstage = {
         break;
       }
       case 'new': main.append(el('h1', {}, ['Nouveau']), this.tplGrid()); break;
+      case 'prefs': Prefs.ecran(main); break;
       case 'open':
         main.append(el('h1', {}, ['Ouvrir']),
           el('div', { class: 'bs-actions' }, [

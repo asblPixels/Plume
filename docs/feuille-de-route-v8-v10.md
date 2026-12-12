@@ -16,10 +16,10 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V8-02 — « Explique-moi ce courrier »** (GP-17) : résumé en langage clair calculé sur l’appareil, sans envoi de données. Critère : dix courriers types résumés correctement, avertissement « vérifiez l’original » toujours affiché.
 - [ ] **V8-03 — Mode école** (GP-18) : règle de lecture, gros boutons, profil élève sans réglages, polices scolaires par défaut. Critère : validé en classe à l’École Saint-Charles.
 - [ ] **V8-04 — Aide intégrée** (GP-19) : un « ? » par outil avec mini-animation, première visite en quatre étapes. Critère : chaque outil a son aide ; une personne débutante termine la visite seule.
-- [ ] **V8-05 — Taille de l’interface** (GP-20) : normale, grande, très grande. Critère : aucune fenêtre coupée en « très grande » sur un écran 1366×768.
-- [ ] **V8-06 — Format et dossier d’enregistrement par défaut** (GP-21) : Word, PDF ou les deux.
-- [ ] **V8-07 — Langue de l’OCR et du correcteur** (GP-22) : réglage unique et mémorisé.
-- [ ] **V8-08 — Ordinateur partagé** (GP-23) : effacer historique, documents récents et copies en quittant.
+- [x] **V8-05 — Taille de l’interface** (GP-20) : normale, grande, très grande. Critère : aucune fenêtre coupée en « très grande » sur un écran 1366×768. *Livré : Fichier › Préférences ; `tests/preferences.py` ouvre chaque écran Fichier, onglet, menu et fenêtre en « très grande » sur 1366×768 (aucun élément coupé), et vérifie le placement des menus, infobulles et clics dans un PDF.*
+- [x] **V8-06 — Format et dossier d’enregistrement par défaut** (GP-21) : Word, PDF ou les deux. *Livré : un nouveau document s’enregistre (Ctrl+S) en Word, en PDF ou les deux côte à côte ; dans l’application de bureau, la fenêtre s’ouvre sur Documents, le Bureau ou le dernier dossier utilisé. Un fichier ouvert garde son format.*
+- [x] **V8-07 — Langue de l’OCR et du correcteur** (GP-22) : réglage unique et mémorisé. *Livré : français, anglais ou les deux (par défaut, comme avant) ; repris par le correcteur et proposé par l’outil OCR.*
+- [x] **V8-08 — Ordinateur partagé** (GP-23) : effacer historique, documents récents et copies en quittant. *Livré : case « Effacer mes traces en quittant Plume » et bouton « Effacer maintenant ». Si la fenêtre est fermée brutalement, l’effacement a lieu au démarrage suivant ; la récupération après plantage est alors désactivée, volontairement.*
 - [ ] **V8-09 — Mises à jour automatiques ou manuelles** (GP-24), avec le canal choisi.
 
 ### Scanner
@@ -54,7 +54,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V8-28** — Harmoniser les documents contradictoires et les termes « complet », « intégral », « conforme ».
 - [ ] **V8-29** — Fixtures de test reproductibles dans le dépôt (plus aucun fichier d’exemple externe, ex. `complexe.docx`).
 - [ ] **V8-30** — Consolider les parcours PDF existants avant de retirer un moteur encore chargé.
-- [ ] **V8-31** — Aides manquantes de `tests/infobulles.py` complétées (objectif : zéro élément sans aide).
+- [x] **V8-31** — Aides manquantes de `tests/infobulles.py` complétées (objectif : zéro élément sans aide). *Livré : zéro élément sans aide ; le test tourne désormais dans la CI.*
 - [ ] **V8-32** — Préserver licences, crédits, releases et données de référence.
 
 **Critère de sortie V8** : toutes les cases ci-dessus cochées ou explicitement reportées, recette physique V8-24 réussie.

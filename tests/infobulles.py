@@ -80,7 +80,7 @@ async def main():
         async def audit(tag, root='document'):
             a = await ev(f"Tips.audit({root})")
             for x in a: gaps.append((tag, x['html'][:110]))
-        for sec in ['home', 'learn', 'new', 'open', 'info', 'export', 'about']:
+        for sec in ['home', 'learn', 'new', 'open', 'info', 'prefs', 'export', 'about']:
             await ev(f"Backstage.open('{sec}')"); await pg.wait_for_timeout(150); await audit('Fichier › ' + sec)
         await ev("Backstage.close(); Ed.focus(); Ed.insertTable(2, 2)"); await pg.wait_for_timeout(200)
         await audit('titre / état / ruban')

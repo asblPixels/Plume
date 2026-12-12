@@ -185,10 +185,22 @@ ipcMain.handle('plume:write-file', async (e, { path: p, data } = {}) => {
   fs.writeFileSync(p, Buffer.from(data));
   return true;
 });
-ipcMain.handle('plume:save-dialog', async (e, { name, ext, label } = {}) => {
-  const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(app.getPath('documents'), path.basename(String(name || 'document'))), filters: [{ name: label, extensions: [ext] }, { name: 'Tous les fichiers', extensions: ['*'] }] });
+// Dossier proposé (Préférences, V8-06) : Documents, Bureau ou le dernier dossier utilisé (mémorisé sur l'appareil)
+const DERNIER_DOSSIER = path.join(app.getPath('userData'), 'dernier-dossier.txt');
+function dossierPropose(choix) {
+  if (choix === 'bureau') return app.getPath('desktop');
+  if (choix === 'dernier') {
+    try { const d = fs.readFileSync(DERNIER_DOSSIER, 'utf8').trim(); if (d && fs.statSync(d).isDirectory()) return d; } catch { /* aucun dossier mémorisé */ }
+  }
+  return app.getPath('documents');
+}
+ipcMain.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compagnon } = {}) => {
+  const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(dossierPropose(dossier), path.basename(String(name || 'document'))), filters: [{ name: label, extensions: [ext] }, { name: 'Tous les fichiers', extensions: ['*'] }] });
   if (r.canceled || !r.filePath) return null;
   allowWrite(r.filePath);
+  // « Word et PDF » : le PDF du même nom, dans le même dossier, est autorisé avec le document choisi
+  if (compagnon === 'pdf') allowWrite(r.filePath.replace(/\.[^.\\/]+$/, '') + '.pdf');
+  try { fs.writeFileSync(DERNIER_DOSSIER, path.dirname(r.filePath)); } catch { /* mémorisation facultative */ }
   return r.filePath;
 });
 // Scan express : PDF enregistré directement dans Documents\Plume, sans fenêtre « Enregistrer sous »

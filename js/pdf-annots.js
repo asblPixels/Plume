@@ -647,7 +647,7 @@
       { label: 'Copier', icon: 'copy', run: copySel }, { label: 'Dupliquer', icon: 'pe-copy2', run: duplicateSel }, '-',
       { label: 'Premier plan', icon: 'pe-front', run: () => A.order(S.selection, 'front') }, { label: 'Arrière-plan', icon: 'pe-back', run: () => A.order(S.selection, 'back') }, '-',
       { label: 'Supprimer', icon: 'trash-2', run: deleteSel }] };
-    const fake = el('span', { style: { position: 'fixed', left: e.clientX + 'px', top: e.clientY + 'px', width: 0, height: 0 } }); document.body.append(fake);
+    const fake = el('span', { style: { position: 'fixed', left: e.clientX / uiZoom() + 'px', top: e.clientY / uiZoom() + 'px', width: 0, height: 0 } }); document.body.append(fake);
     P.openMenu(fake, a); setTimeout(() => fake.remove(), 50);
   }
 

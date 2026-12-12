@@ -1,0 +1,124 @@
+/* =====================================================================
+   Plume — préférences grand public (feuille de route V8)
+   V8-05  taille de l'interface : normale, grande, très grande ;
+   V8-07  langue unique pour l'OCR et le correcteur, mémorisée ;
+   V8-08  ordinateur partagé : effacer documents récents, copies et nom en quittant.
+   Les réglages restent sur l'appareil (localStorage), jamais envoyés.
+   ===================================================================== */
+'use strict';
+
+const Prefs = {
+  KEY: 'plume-prefs',
+  DEFAUT: { taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents' },
+
+  /* Taille : zoom de toute l'interface, comme le zoom du navigateur (la mise en page s'adapte à l'espace restant). */
+  TAILLES: { normale: ['Normale', 1], grande: ['Grande', 1.15], 'tres-grande': ['Très grande', 1.3] },
+
+  /* Langue : code du correcteur (attribut lang du document) et langues de l'OCR (Tesseract). */
+  LANGUES: {
+    fr: { nom: 'Français', correcteur: 'fr-BE', ocr: 'fra' },
+    en: { nom: 'Anglais', correcteur: 'en-GB', ocr: 'eng' },
+    'fr-en': { nom: 'Français et anglais', correcteur: 'fr-BE', ocr: 'fra+eng' }
+  },
+
+  /* V8-06 Enregistrement d'un nouveau document : format (Word, PDF ou les deux) et dossier proposé (application de bureau). */
+  FORMATS: { docx: 'Word (.docx)', pdf: 'PDF', 'docx+pdf': 'Word et PDF' },
+  DOSSIERS: { documents: 'Documents', bureau: 'Bureau', dernier: 'Dernier dossier utilisé' },
+
+  lire() {
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch { v = {}; }
+    const p = Object.assign({}, this.DEFAUT, v);
+    if (!this.TAILLES[p.taille]) p.taille = this.DEFAUT.taille;
+    if (!this.LANGUES[p.langue]) p.langue = this.DEFAUT.langue;
+    p.effacerEnQuittant = !!p.effacerEnQuittant;
+    if (!this.FORMATS[p.format]) p.format = this.DEFAUT.format;
+    if (!this.DOSSIERS[p.dossier]) p.dossier = this.DEFAUT.dossier;
+    return p;
+  },
+  get(k) { return this.lire()[k]; },
+  set(k, val) {
+    const p = this.lire();
+    p[k] = val;
+    try { localStorage.setItem(this.KEY, JSON.stringify(p)); } catch { /* stockage indisponible : réglage pour cette session */ }
+    this._session = p;
+    this.appliquer(k);
+  },
+
+  /* ---------- Application ---------- */
+  appliquer(seul) {
+    const p = this.lire();
+    if (!seul || seul === 'taille') {
+      const z = this.TAILLES[p.taille][1];
+      document.documentElement.dataset.taille = p.taille;
+      document.documentElement.style.zoom = z === 1 ? '' : String(z);
+      // les unités vh/vw ne tiennent pas compte du zoom : les hauteurs maximales des fenêtres et menus divisent par --uiz
+      document.documentElement.style.setProperty('--uiz', String(z));
+      if (seul && typeof App !== 'undefined' && App.fitWide) setTimeout(() => { App.fitWide(); Ed.onLayout && Ed.onLayout(); }, 30);
+    }
+    if (!seul || seul === 'langue') {
+      const l = this.LANGUES[p.langue];
+      if (typeof Ed !== 'undefined' && Ed.editor) Ed.editor.lang = l.correcteur;
+      const sb = document.getElementById('sbLang');
+      if (sb) sb.textContent = l.nom;
+    }
+  },
+  /** Langues de l'OCR (fra, eng ou fra+eng), proposées par défaut dans l'outil OCR et le scanner. */
+  ocr() { return this.LANGUES[this.get('langue')].ocr; },
+
+  /* ---------- Ordinateur partagé ---------- */
+  /** Efface ce que Plume garde sur l'appareil : documents récents, copies de secours, nom d'auteur. */
+  async effacerTraces() {
+    if (typeof App !== 'undefined' && App.purgeLocal) await App.purgeLocal();
+    try { sessionStorage.removeItem('plume-user'); } catch { }
+  },
+  /** Appelé en quittant Plume (bouton Quitter, fermeture de la fenêtre). */
+  async enQuittant() {
+    if (this.get('effacerEnQuittant')) await this.effacerTraces();
+  },
+
+  /* ---------- Écran « Préférences » du menu Fichier ---------- */
+  ecran(main) {
+    const p = this.lire();
+    const choix = (nom, options, actuel, onchange) => el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': nom },
+      Object.entries(options).map(([k, lib]) => el('button', {
+        class: 'pref-opt' + (k === actuel ? ' on' : ''), role: 'radio', 'aria-checked': String(k === actuel), 'data-pref': k,
+        onclick: e => { onchange(k); e.currentTarget.parentNode.querySelectorAll('.pref-opt').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
+      }, [lib])));
+    const tailles = Object.fromEntries(Object.entries(this.TAILLES).map(([k, [n]]) => [k, n]));
+    const langues = Object.fromEntries(Object.entries(this.LANGUES).map(([k, l]) => [k, l.nom]));
+    const quitter = el('input', { type: 'checkbox', id: 'prefEffacer', checked: p.effacerEnQuittant,
+      onchange: e => { this.set('effacerEnQuittant', e.target.checked); toast(e.target.checked ? 'Plume effacera vos traces <b>en quittant</b>.' : 'Plume ne les effacera plus en quittant.'); } });
+    main.append(
+      el('h1', {}, ['Préférences']),
+      el('section', { class: 'pref-bloc' }, [
+        el('h2', {}, ['Taille de l’interface']),
+        el('p', { class: 'pref-aide' }, ['Agrandit les boutons, les menus et les fenêtres. Le document garde son propre zoom.']),
+        choix('Taille de l’interface', tailles, p.taille, k => this.set('taille', k))
+      ]),
+      el('section', { class: 'pref-bloc' }, [
+        el('h2', {}, ['Langue de vos documents']),
+        el('p', { class: 'pref-aide' }, ['Utilisée par le correcteur d’orthographe et par la reconnaissance du texte (OCR) des scans et des PDF.']),
+        choix('Langue de vos documents', langues, p.langue, k => { this.set('langue', k); toast('Langue : <b>' + htmlEsc(this.LANGUES[k].nom) + '</b>'); })
+      ]),
+      el('section', { class: 'pref-bloc' }, [
+        el('h2', {}, ['Enregistrement']),
+        el('p', { class: 'pref-aide' }, ['Format proposé quand vous enregistrez un nouveau document (Ctrl+S). « Word et PDF » crée les deux fichiers côte à côte : un à modifier, un à envoyer.']),
+        choix('Format d’enregistrement', this.FORMATS, p.format, k => { this.set('format', k); toast('Nouveaux documents enregistrés en <b>' + htmlEsc(this.FORMATS[k]) + '</b>'); }),
+        window.plumeDesktop && window.plumeDesktop.saveDialog
+          ? el('div', {}, [el('p', { class: 'pref-aide' }, ['Dossier proposé dans la fenêtre « Enregistrer sous » :']),
+            choix('Dossier d’enregistrement', this.DOSSIERS, p.dossier, k => this.set('dossier', k))])
+          : el('p', { class: 'pref-aide' }, ['Dans le navigateur, le dossier est choisi par votre navigateur (souvent « Téléchargements »). L’application Plume pour ordinateur propose Documents, Bureau ou le dernier dossier utilisé.'])
+      ]),
+      el('section', { class: 'pref-bloc' }, [
+        el('h2', {}, ['Ordinateur partagé']),
+        el('p', { class: 'pref-aide' }, ['École, bibliothèque, espace public numérique : que la personne suivante ne voie pas vos documents.']),
+        el('label', { class: 'pref-check' }, [quitter, el('span', {}, [el('b', {}, ['Effacer mes traces en quittant Plume']), el('br'),
+          el('small', {}, ['Documents récents, copies de secours et nom d’auteur. Vos fichiers enregistrés ne sont pas touchés.'])])]),
+        el('button', { class: 'btn', id: 'prefEffacerMaintenant', onclick: async () => {
+          await this.effacerTraces(); toast('Traces effacées : documents récents, copies de secours et nom d’auteur.');
+        } }, [icon('trash-2'), ' Effacer maintenant'])
+      ]));
+  }
+};
+window.Prefs = Prefs;

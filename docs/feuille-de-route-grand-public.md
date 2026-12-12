@@ -38,10 +38,10 @@ Une case cochée = livrée et couverte par un test ; les remarques en italique d
 
 ## 5. Un seul écran de réglages, en clair
 
-- [ ] **GP-20** — Taille de l’interface (normale, grande, très grande) ; thème clair/sombre (déjà présent dans la barre de titre).
-- [ ] **GP-21** — Dossier et format d’enregistrement par défaut (Word, PDF ou les deux).
-- [ ] **GP-22** — Langue de l’OCR et du correcteur.
-- [ ] **GP-23** — Ordinateur partagé : effacer l’historique et les copies en sortant. Aujourd’hui : mode confidentiel par défaut et « Tout effacer de cet appareil » sur l’accueil.
+- [x] **GP-20** — Taille de l’interface (normale, grande, très grande) ; thème clair/sombre (déjà présent dans la barre de titre).
+- [x] **GP-21** — Dossier et format d’enregistrement par défaut (Word, PDF ou les deux).
+- [x] **GP-22** — Langue de l’OCR et du correcteur.
+- [x] **GP-23** — Ordinateur partagé : effacer l’historique et les copies en sortant. Livré en V8 (Fichier › Préférences, voir V8-05 à V8-08).
 - [ ] **GP-24** — Mises à jour automatiques ou manuelles.
 
 ## Tests
