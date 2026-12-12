@@ -19,6 +19,8 @@ const App = {
     AutoCorrect.init();
     this.initTheme();
     this.initStatus();
+    Prefs.appliquer();
+    if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces();   // fenêtre fermée sans « Quitter » la dernière fois
     this.initCmdSearch();
     this.initNav();
     this.initKeys();
@@ -75,6 +77,7 @@ const App = {
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
+    window.addEventListener('pagehide', () => { if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces(); });
     window.addEventListener('beforeunload', e => {
       if (this._quitAllowed) return;
       const pdfDirty = window.PdfEd && PdfEd.isDirty();
@@ -265,6 +268,7 @@ const App = {
     try {
       if (window.DocumentScanner && !DocumentScanner.requestClose()) return;
       if (!(await this.confirmDiscard('quitter'))) return;
+      await Prefs.enQuittant();
       this._quitAllowed = true;
       const desk = window.plumeDesktop;
       if (desk && desk.quit) {
@@ -293,6 +297,7 @@ const App = {
     const author = await this.user();
     const t = typeof tpl === 'object' ? tpl : TEMPLATES[tpl] || TEMPLATES.blank;   // objet : courrier rempli (js/modeles.js)
     this.docId = uid(); this.fileHandle = null; this.desktopPath = null; this.format = 'docx'; Ed.source = null;
+    this.nouveau = true; this.avecPdf = false; this.pdfHandle = null;
     this.infoBar(null);
     $('#docTitle').value = tpl === 'blank' ? this.nextDocName() : t.name;
     Ed.load({ html: t.html, props: { author, created: new Date().toISOString() } });
@@ -314,6 +319,7 @@ const App = {
     if (!d) return false;
     this._pristine = false;
     this.docId = d.id; this.fileHandle = null; this.desktopPath = null; this.format = d.format || 'docx';
+    this.nouveau = false; this.avecPdf = false; this.pdfHandle = null;
     Ed.source = d.source ? { zip: await JSZip.loadAsync(d.source), bytes: d.source } : null;
     this.macroBar();
     $('#docTitle').value = d.name;
@@ -386,7 +392,7 @@ const App = {
       const r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
       if (r.pdfBytes) {
         await PdfEditor.open(r.pdfBytes);
-        this.docId = uid(); this.format = 'pdf'; Ed.source = null;
+        this.docId = uid(); this.format = 'pdf'; Ed.source = null; this.nouveau = false; this.avecPdf = false; this.pdfHandle = null;
         this.fileHandle = handle; this.desktopPath = desktopPath;
         $('#docTitle').value = base;
         document.title = this.name() + ' — Plume PDF';
@@ -399,7 +405,7 @@ const App = {
       this._pristine = false;
       Ed.source = r.source ? { zip: r.source, bytes: r.bytes || null } : null;
       this.docId = uid();
-      this.format = r.format || 'docx';
+      this.format = r.format || 'docx'; this.nouveau = false; this.avecPdf = false; this.pdfHandle = null;
       // Ctrl+S réécrit le fichier d'origine seulement si son format est réinscriptible sans perte
       const writable = Formats.SAVABLE.has(this.format) || (this.format === 'doc' && window.plumeDesktop);
       this.fileHandle = writable ? handle : null;
@@ -507,9 +513,16 @@ const App = {
     else this.infoBar(null);
     return on;
   },
-  /** Ctrl+S : même format que le fichier ouvert s'il est réinscriptible, sinon .docx */
+  /** Ctrl+S : même format que le fichier ouvert s'il est réinscriptible, sinon .docx.
+      Nouveau document jamais enregistré : format choisi dans les Préférences (Word, PDF ou les deux, V8-06). */
   async save(asNew = false) {
-    const fmt = typeof PdfEditor !== 'undefined' && PdfEditor.active ? 'pdf' :
+    const pdfMode = typeof PdfEditor !== 'undefined' && PdfEditor.active;
+    if (!pdfMode && !asNew && this.nouveau && !this.desktopPath && !this.fileHandle && typeof Prefs !== 'undefined') {
+      const pref = Prefs.get('format');
+      if (pref === 'pdf') return this.saveAs('pdf', true);
+      if (pref === 'docx+pdf') { this.avecPdf = true; return this.saveAs('docx', true); }
+    }
+    const fmt = pdfMode ? 'pdf' :
       (!asNew && (Formats.SAVABLE.has(this.format) || (this.format === 'doc' && window.plumeDesktop))) ? this.format : 'docx';
     return this.saveAs(fmt, asNew);
   },
@@ -544,7 +557,8 @@ const App = {
       } else if (this.fileHandle && !asNew) {
         const w = await this.fileHandle.createWritable(); await w.write(blob); await w.close();
       } else if (window.plumeDesktop && window.plumeDesktop.saveDialog) {
-        const path = await window.plumeDesktop.saveDialog(fname, fmt, info.label);
+        const path = await window.plumeDesktop.saveDialog(fname, fmt, info.label, {
+          dossier: typeof Prefs !== 'undefined' ? Prefs.get('dossier') : 'documents', compagnon: this.avecPdf && fmt !== 'pdf' ? 'pdf' : '' });
         if (!path) { this.setSaveState('Modifié'); return; }
         await window.plumeDesktop.writeFile(path, await blob.arrayBuffer());
         if (Formats.SAVABLE.has(fmt) || fmt === 'doc') { this.desktopPath = path; this.format = fmt; $('#docTitle').value = path.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''); }
@@ -555,11 +569,14 @@ const App = {
           if (Formats.SAVABLE.has(fmt)) { this.fileHandle = h; this.desktopPath = null; this.format = fmt; $('#docTitle').value = h.name.replace(/\.[^.]+$/, ''); }
         } catch (e) { if (e.name === 'AbortError') { this.setSaveState('Modifié'); return; } throw e; }
       } else await downloadBlob(blob, fname);
+      if (Formats.SAVABLE.has(fmt)) this.nouveau = false;
+      const pdfAussi = this.avecPdf && fmt !== 'pdf' ? await this.ecrirePdfCompagnon() : null;
       this.dirty = false;
       await this.flushAutosave(true);
       this.setSaveState('Enregistré', Date.now());
       // conseil discret, une fois par session, selon le choix fait au départ (rien à recocher)
-      if (this._conseilVu) toast(`<b>${htmlEsc(fname)}</b> enregistré`);
+      if (pdfAussi) toast(`<b>${htmlEsc(fname)}</b> et <b>${htmlEsc(pdfAussi)}</b> enregistrés`);
+      else if (this._conseilVu) toast(`<b>${htmlEsc(fname)}</b> enregistré`);
       else {
         this._conseilVu = true;
         toast(`<b>${htmlEsc(fname)}</b> enregistré. ` + (this.keepLocal()
@@ -573,6 +590,29 @@ const App = {
       if (e.userMessage) dialog({ title: 'Export impossible', body: `<p style="line-height:1.55">${e.userMessage}</p>`, buttons: [{ label: 'OK', primary: true }] });
       else toast('Le document n’a pas pu être enregistré. Vérifiez l’espace disponible et réessayez, votre travail est toujours à l’écran. <i>' + htmlEsc(e.message || e) + '</i>', 7000);
     }
+  },
+  /** « Word et PDF » : le PDF suit le document Word, à côté de lui (même nom). Renvoie le nom du PDF, ou null si la personne annule. */
+  async ecrirePdfCompagnon() {
+    const vector = window.plumeDesktop && window.plumeDesktop.printToPdf;
+    if (vector) this.preparePrint();
+    let blob;
+    try { blob = await Formats.build('pdf', this.exportCtx()); } finally { if (vector) this.endPrint(); }
+    const fname = this.fileName('pdf');
+    if (this.desktopPath && window.plumeDesktop) {
+      const p = this.desktopPath.replace(/\.[^.\\/]+$/, '') + '.pdf';
+      await window.plumeDesktop.writeFile(p, await blob.arrayBuffer());
+      return p.split(/[\\/]/).pop();
+    }
+    if (this.pdfHandle) { const w = await this.pdfHandle.createWritable(); await w.write(blob); await w.close(); return this.pdfHandle.name; }
+    if (window.showSaveFilePicker && this.fileHandle) {
+      try {
+        const h = await showSaveFilePicker({ suggestedName: fname, types: [{ description: 'PDF (.pdf)', accept: { 'application/pdf': ['.pdf'] } }] });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        this.pdfHandle = h; return h.name;
+      } catch (e) { if (e.name === 'AbortError') { this.avecPdf = false; return null; } throw e; }
+    }
+    await downloadBlob(blob, fname);
+    return fname;
   },
   autosave: debounce(function () { App.flushAutosave(); }, 1500),
   async flushAutosave(force) {
@@ -835,7 +875,7 @@ const App = {
     const s = Ed.sheet.getBoundingClientRect(), w = $('#rulerWrap').getBoundingClientRect();
     const z = Ed.zoom, g = Ed.caretGeom(), si = Ed.curSectIndex();
     const p = { w: g.w, ml: g.ml, mr: g.mr };
-    ruler.style.left = (s.left - w.left + g.x * z) + 'px';
+    ruler.style.left = ((s.left - w.left) / uiZoom() + g.x * z) + 'px';
     ruler.style.width = p.w * z + 'px';
     ruler.innerHTML = '';
     ruler.append(el('div', { class: 'rm', style: `left:0;width:${p.ml * z}px` }), el('div', { class: 'rm', style: `right:0;width:${p.mr * z}px` }));
@@ -852,7 +892,7 @@ const App = {
         e.preventDefault(); h.setPointerCapture(e.pointerId);
         const startX = e.clientX, start = side === 'l' ? p.ml : p.mr;
         const move = ev => {
-          const d = (ev.clientX - startX) / z * (side === 'l' ? 1 : -1);
+          const d = (ev.clientX - startX) / (z * uiZoom()) * (side === 'l' ? 1 : -1);
           const v = Math.max(U.cmToPx(0.5), Math.min(p.w / 2 - 20, start + d));
           if (side === 'l') p.ml = v; else p.mr = v;
           h.style.left = (side === 'l' ? p.ml * z : (p.w - p.mr) * z) + 'px';

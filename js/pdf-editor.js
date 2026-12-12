@@ -323,7 +323,8 @@ const PdfEd = (() => {
 
   /** Point de page (pt) à partir d'une position écran */
   api.clientToPage = (p, cx, cy) => {
-    const r = p.el.getBoundingClientRect(), s = scale(), dx = cx - r.left, dy = cy - r.top;
+    // positions écran → px CSS (zoom de l'interface, préférence « taille ») → points de la page
+    const r = p.el.getBoundingClientRect(), s = scale(), u = uiZoom(), dx = (cx - r.left) / u, dy = (cy - r.top) / u;
     switch (p.rotate) {
       case 90: return { x: dy / s, y: p.h - dx / s };
       case 180: return { x: p.w - dx / s, y: p.h - dy / s };
@@ -394,7 +395,7 @@ const PdfEd = (() => {
     const sc = $('.pe-scroll');
     if (z === 'width' || z === 'page') { S.zoomMode = z; applyFit(); return; }
     const old = scale(), r = sc.getBoundingClientRect();
-    const ax = anchor ? anchor.x - r.left : sc.clientWidth / 2, ay = anchor ? anchor.y - r.top : sc.clientHeight / 2;
+    const u = uiZoom(), ax = anchor ? (anchor.x - r.left) / u : sc.clientWidth / 2, ay = anchor ? (anchor.y - r.top) / u : sc.clientHeight / 2;
     const dx = (sc.scrollLeft + ax) / old, dy = (sc.scrollTop + ay) / old;
     S.zoomMode = 'free'; S.zoom = clamp(z, .1, 6); applyZoom();
     const n = scale(); sc.scrollLeft = dx * n - ax; sc.scrollTop = dy * n - ay;
@@ -407,7 +408,7 @@ const PdfEd = (() => {
   function setCur(i) {
     if (i === S.cur) return;
     S.cur = i; $$('.pe-th').forEach(t => t.classList.toggle('on', +t.dataset.i === i));
-    const t = S.pages[i] && S.pages[i].thumbEl; if (t && t.scrollIntoView) { const h = $('.pe-thumbs'), tr = t.getBoundingClientRect(), hr = h.getBoundingClientRect(); if (tr.top < hr.top || tr.bottom > hr.bottom) h.scrollTop += tr.top - hr.top - 40; }
+    const t = S.pages[i] && S.pages[i].thumbEl; if (t && t.scrollIntoView) { const h = $('.pe-thumbs'), tr = t.getBoundingClientRect(), hr = h.getBoundingClientRect(); if (tr.top < hr.top || tr.bottom > hr.bottom) h.scrollTop += (tr.top - hr.top) / uiZoom() - 40; }
     updateChrome(); api.emit('page', i);
   }
   function onScroll() {
@@ -606,7 +607,7 @@ const PdfEd = (() => {
       m.append(el('button', { class: o.checked ? 'on' : '', style: o.style || null, onmousedown: e => e.preventDefault(), onclick: () => { closeMenu(); o.run(); } }, [o.icon ? icon(o.icon) : null, o.label]));
     }
     root.append(m);
-    const r = anchor.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth - 250) + 'px'; m.style.top = r.bottom + 2 + 'px';
+    const u = uiZoom(), r = anchor.getBoundingClientRect(); m.style.left = Math.min(r.left / u, innerWidth / u - 250) + 'px'; m.style.top = r.bottom / u + 2 + 'px';
     setTimeout(() => document.addEventListener('pointerdown', closeMenu, { once: true, capture: true }), 0);
   }
   const closeMenu = e => { if (e && e.target && e.target.closest && e.target.closest('.pe-menu')) { return; } $$('.pe-menu').forEach(m => m.remove()); };

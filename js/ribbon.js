@@ -608,10 +608,13 @@ const Menus = {
       Object.entries(PAGE_SIZES).forEach(([k, v]) => m.append(item(`${k} — ${v[0]} × ${v[1]} cm`, () => App.setSize(k))));
     }
     document.body.append(m);
-    const r = anchor.getBoundingClientRect();
+    // positions en px CSS : l'écran et l'ancre sont mesurés zoom compris (préférence « taille de l'interface »)
+    const z = uiZoom(), W = innerWidth / z, H = innerHeight / z, a = anchor.getBoundingClientRect();
+    const r = { left: a.left / z, top: a.top / z, bottom: a.bottom / z };
+    m.style.maxHeight = Math.min(H * 0.75, H - 8) + 'px';
     const mw = m.offsetWidth, mh = m.offsetHeight;
-    m.style.left = Math.max(4, Math.min(innerWidth - mw - 4, r.left)) + 'px';
-    m.style.top = (r.bottom + mh + 4 > innerHeight ? Math.max(4, r.top - mh - 4) : r.bottom + 4) + 'px';
+    m.style.left = Math.max(4, Math.min(W - mw - 4, r.left)) + 'px';
+    m.style.top = (r.bottom + mh + 4 > H ? Math.max(4, Math.min(r.top - mh - 4, H - mh - 4)) : r.bottom + 4) + 'px';
     this.el = m; this.anchor = anchor;
   }
 };
@@ -668,11 +671,11 @@ const Mini = {
   show() {
     const r = Ed.range();
     if (!r || r.collapsed || !Ed.editor.contains(r.commonAncestorContainer) || !r.toString().trim()) { this.hide(); return; }
-    const rect = r.getBoundingClientRect();
+    const z = uiZoom(), rect = r.getBoundingClientRect();
     const m = $('#mini');
     m.classList.add('open');
-    m.style.left = Math.max(6, Math.min(innerWidth - m.offsetWidth - 6, rect.left)) + 'px';
-    m.style.top = Math.max(6, rect.top - m.offsetHeight - 10) + 'px';
+    m.style.left = Math.max(6, Math.min(innerWidth / z - m.offsetWidth - 6, rect.left / z)) + 'px';
+    m.style.top = Math.max(6, rect.top / z - m.offsetHeight - 10) + 'px';
     Ribbon.refresh();
   },
   hide() { $('#mini').classList.remove('open'); }

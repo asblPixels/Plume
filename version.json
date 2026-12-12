@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 7431,
-   "sha256": "25a8320a1106f99ba11f908a1cbbb1b576720fa3e534e411b7beb1f5416a2cf5"
+   "size": 7473,
+   "sha256": "7b5579dd0169238d2caad32cb3d6fd0ebb99e2435c9ddf394d5cb85e18dc8fb8"
   },
   {
    "path": "manifest.webmanifest",
@@ -34,18 +34,18 @@
   },
   {
    "path": "css/plume.css",
-   "size": 78830,
-   "sha256": "a53505005ce944b712e668fe6695445725a728a931e491d620757bed627cb257"
+   "size": 79851,
+   "sha256": "b9d36d26d4a7a3b5d505286b3d56f510f60ce2dbac62042f5cc62fd08d0d8c31"
   },
   {
    "path": "js/app.js",
-   "size": 85094,
-   "sha256": "3cda3a28ec98309a897192c871a8e26ee9310f693eabb971c3b9af5be860ae46"
+   "size": 87875,
+   "sha256": "4467769178faace371dc21c89af085ed85a2db1e929f0278ff089b48b7092360"
   },
   {
    "path": "js/backstage.js",
-   "size": 38894,
-   "sha256": "e8801e9eba04a16f5a71a6a6a918c98d4ff1e3d3259e04dda916d47f2da8c197"
+   "size": 38990,
+   "sha256": "c4b1b39f5a9ea46979b190bf7ad30ec3aacfa6ead272d2c44efc3d0416d0460f"
   },
   {
    "path": "js/document-scanner.js",
@@ -64,8 +64,8 @@
   },
   {
    "path": "js/editor.js",
-   "size": 96541,
-   "sha256": "ab412626bff3178b32286cebe9a7b1192534b6243eab59592d38d0ec5173b23f"
+   "size": 96554,
+   "sha256": "46cfaed4b7c18c314d76f4efe81997846135aa4199ca61dceaa2df92ee566436"
   },
   {
    "path": "js/embed-fonts.js",
@@ -84,8 +84,8 @@
   },
   {
    "path": "js/icons.js",
-   "size": 16020,
-   "sha256": "71abe5d4993d82708374c06c0ad4f73c30d1f72878cd9cb7872313069d4c599c"
+   "size": 16472,
+   "sha256": "27760ad87eacce95d072c07894009ce36e1cba109c7d81e9cf6e5405a685de0c"
   },
   {
    "path": "js/ilots.js",
@@ -94,8 +94,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 49361,
-   "sha256": "e54b654d95c2d55987111ad4d1364021964cfa3248ffb4651b1b72a82e488066"
+   "size": 52622,
+   "sha256": "e134af544b8097c90ed74c4a514e3cfed36a210ff9404f37bdabca488489b3e7"
   },
   {
    "path": "js/legacy.js",
@@ -124,13 +124,13 @@
   },
   {
    "path": "js/pdf-annots.js",
-   "size": 95759,
-   "sha256": "78712dedc24afda8e8a912ffca6d3a1eb00980b8c893b1c5163cbbf00a82b0bb"
+   "size": 95781,
+   "sha256": "1c8ebe7c387a97c9c15ccdc5e817275e6beebd461a6dc4ca632d59dbadd36465"
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 56205,
-   "sha256": "7f4272a1f020f9963c6c59ced9c3d64bed9f848bcb0a5ab60f7e816321edd05f"
+   "size": 56402,
+   "sha256": "2d5f237581e144e310ee9e0ac1e2b4c9e2170ef962afe57367332f8a36dbbf78"
   },
   {
    "path": "js/pdf-export.js",
@@ -154,8 +154,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 81921,
-   "sha256": "84cba9f63dab98f87226f1675923f114d52e43ed025a2943a6793550673df4ba"
+   "size": 81950,
+   "sha256": "291bf7414d028f9e9da96b53ff053a458d404f9762f0f21ab8a3d85bd4d413db"
   },
   {
    "path": "js/pdf-pages.js",
@@ -163,9 +163,14 @@
    "sha256": "1a0234b4abb01c5b1b8bc285c8fc887ea96824a077cffd5139c902b0ee8954a2"
   },
   {
+   "path": "js/preferences.js",
+   "size": 7665,
+   "sha256": "7d21260ad72798e1155c92b51735448631ebc80e7ed29a155595d9f9ce7b58b1"
+  },
+  {
    "path": "js/ribbon.js",
-   "size": 49307,
-   "sha256": "082afb02d16cf32e8adc6882db0f7fdef51acf1580aa39fd87380f5b28cbda0e"
+   "size": 49642,
+   "sha256": "e84aa2d5ccb58cd48a53346903bd66ebcee4792b16bb802556f042de79795fa3"
   },
   {
    "path": "js/rtf.js",
@@ -194,8 +199,8 @@
   },
   {
    "path": "js/util.js",
-   "size": 10087,
-   "sha256": "ee3cd8d850766e9af777027111d68da6b8e045181ffcc1238a04648e80fd7e60"
+   "size": 10331,
+   "sha256": "65ef59ee780e5f88cd643046b58535c0be8a698b8fbe25238bb388c5ba99da45"
   },
   {
    "path": "js/vba.js",
@@ -634,8 +639,8 @@
   },
   {
    "path": "docs/feuille-de-route-grand-public.md",
-   "size": 5975,
-   "sha256": "6b111ad7f3e9822a7922a5752fd291e48b93f02ef99955bfb3fc28d67959d354"
+   "size": 5937,
+   "sha256": "92698e28c8d1968da6f4420d7af0bb5716953bcc31f94794be2b79ca889ae5f6"
   },
   {
    "path": "docs/feuille-de-route-v6.md",
@@ -644,8 +649,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 13481,
-   "sha256": "c0eab4a5038cc44fdba42ff2d5f328db5e3e4c6d9796ed6cbb911ed8d99d446d"
+   "size": 14434,
+   "sha256": "d3dac42473f9439bfc7422f10842c5e77505d803296199a2d8263c228e9454e7"
   },
   {
    "path": "docs/licence-et-credits.md",

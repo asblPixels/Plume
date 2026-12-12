@@ -1532,7 +1532,7 @@ const Ed = {
     });
     hd.addEventListener('pointermove', e => {
       if (!start) return;
-      const w = Math.max(16, Math.min(this.contentWidth(), start.w + (e.clientX - start.x) / this.zoom));
+      const w = Math.max(16, Math.min(this.contentWidth(), start.w + (e.clientX - start.x) / (this.zoom * uiZoom())));
       img.style.width = Math.round(w) + 'px';
       img.style.height = Math.round(w * start.ratio) + 'px';
       this.placeHandle();

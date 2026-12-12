@@ -314,7 +314,7 @@
      ===================================================================== */
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Chargement impossible : ' + src)); document.head.append(s); });
   async function cmdOcr() {
-    const n = S.pages.length, pages = pageInput(S.pages.length > 1 ? 'toutes' : '1'), lang = sel([['fra+eng', 'Français + anglais'], ['fra', 'Français'], ['eng', 'Anglais']], 'fra+eng');
+    const n = S.pages.length, pages = pageInput(S.pages.length > 1 ? 'toutes' : '1'), lang = sel([['fra+eng', 'Français + anglais'], ['fra', 'Français'], ['eng', 'Anglais']], window.Prefs ? Prefs.ocr() : 'fra+eng');
     const resolution = sel([['150', 'Rapide · 150 ppp'], ['200', 'Équilibré · 200 ppp'], ['300', 'Détaillé · 300 ppp']], '200');
     const ignorerTexte = chk('Ignorer les pages qui contiennent déjà du texte');
     const body = el('div', {}, [
