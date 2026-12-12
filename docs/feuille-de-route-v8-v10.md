@@ -1,8 +1,10 @@
 # Feuille de route Plume V8 → V10
 
-Plume 7.0.0 est publiée. Cette feuille de route regroupe **tous** les chantiers encore ouverts dans la V8, puis prévoit une V9 aussi dense et une V10 plus large encore. Elle décrit des travaux proposés : rien n’est livré tant que la case n’est pas cochée et que le critère n’est pas vérifié.
+Plume 7.0.1 est publiée. Cette feuille de route regroupe **tous** les chantiers encore ouverts dans la V8, puis prévoit une V9 aussi dense et une V10 plus large encore. Elle décrit des travaux proposés : rien n’est livré tant que la case n’est pas cochée et que le critère n’est pas vérifié.
 
 Principes valables pour chaque version : traitement local par défaut, aucune régression sur l’ouverture et l’enregistrement des documents, tests automatisés pour chaque fonction, recette sur appareils réels avant publication, licences et crédits tenus à jour.
+
+Exigences de qualité et critères d’acceptation : [cahier des charges V8 → V10](cahier-des-charges-v8-v10.md).
 
 Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public](feuille-de-route-grand-public.md). Leurs points ouverts sont repris ci-dessous ; leurs identifiants d’origine sont indiqués entre parenthèses.
 
@@ -25,7 +27,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 ### Scanner
 
 - [ ] **V8-10 — Bords et cadrage automatiques fiabilisés** (V6-07) : détection mesurée sur un corpus de photos réelles. Critère : coins justes sur au moins 80 % du corpus, correction manuelle toujours possible.
-- [ ] **V8-11 — Capture guidée** (V6-08) : netteté, exposition, reflets, ombres, stabilité ; déclenchement automatique réglé sur appareils réels.
+- [ ] **V8-11 — Capture guidée** (V6-08) : netteté, exposition, reflets, ombres, stabilité ; déclenchement automatique réglé sur appareils réels. *En partie livré (7.0.1) : Scan express avec flash, photo automatique tolérante et redressement ; reste le réglage sur appareils réels.*
 - [ ] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire.
 - [ ] **V8-13 — Lots, recto-verso et dossiers** (V6-10) : plusieurs documents d’un coup, séparation, ordre, noms cohérents, export individuel ou groupé.
 - [ ] **V8-14 — Récupération de session scanner** (V6-03) : conservation locale sur consentement, durée limitée, effacement explicite.

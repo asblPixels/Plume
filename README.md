@@ -204,6 +204,7 @@ Tests automatisés : scan express (caméra simulée, flash, redressement, enregi
 - [Bilan des versions, améliorations et nettoyage conseillé](docs/bilan-plume-1.0-5.5.md)
 - [Feuille de route V6 : priorités, fonctions à prévoir et critères de validation](docs/feuille-de-route-v6.md)
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
+- [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 
 La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.0.1.
 
