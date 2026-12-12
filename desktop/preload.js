@@ -19,7 +19,9 @@ contextBridge.exposeInMainWorld('plumeDesktop', {
   update: {
     state: () => ipcRenderer.invoke('plume:update-state'),
     onReady: cb => ipcRenderer.on('plume:update-ready', (e, v) => cb(v)),
-    restart: () => ipcRenderer.invoke('plume:update-restart')
+    restart: () => ipcRenderer.invoke('plume:update-restart'),
+    auto: v => ipcRenderer.invoke('plume:update-auto', v),
+    check: () => ipcRenderer.invoke('plume:update-check')
   },
   converter: {
     available: () => ipcRenderer.invoke('plume:converter-available'),

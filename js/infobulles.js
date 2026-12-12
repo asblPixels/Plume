@@ -541,9 +541,11 @@ const Tips = {
       return out(t, /Taille/.test(nom) ? `Affiche les boutons, menus et fenêtres en taille « ${t.toLowerCase()} ».`
         : /Format/.test(nom) ? (ds.pref === 'docx+pdf' ? 'Un nouveau document est enregistré en Word (à modifier) et en PDF (à envoyer), côte à côte.' : `Un nouveau document est enregistré en ${t}.`)
         : /Dossier/.test(nom) ? `La fenêtre « Enregistrer sous » s’ouvre sur : ${t.toLowerCase()}.`
+        : /Mises à jour/.test(nom) ? (ds.pref === 'manuel' ? 'Plume ne vérifie rien sans votre accord : utilisez « Mettre à jour maintenant ».' : 'Plume vérifie à chaque démarrage et prépare la nouvelle version pour le prochain lancement.')
         : `Utilise « ${t} » pour le correcteur et la reconnaissance du texte (OCR).`, '', 'label');
     }
     if (e.matches('#prefEffacer')) return out('Effacer mes traces en quittant', 'À cocher sur un ordinateur partagé : documents récents, copies de secours et nom d’auteur sont effacés quand vous quittez Plume.', '', 'label');
+    if (e.matches('#prefMajMaintenant')) return out('Mettre à jour maintenant', 'Vérifie tout de suite s’il existe une nouvelle version de Plume et la prépare.', '', 'label');
     if (e.matches('#prefEffacerMaintenant')) return out('Effacer maintenant', 'Efface tout de suite les documents récents, les copies de secours et le nom d’auteur gardés sur cet appareil.', '', 'label');
     if (e.matches('.about a[href]')) {
       const href = e.getAttribute('href') || '', l = TIPS_LINK.find(([k]) => href.includes(k));

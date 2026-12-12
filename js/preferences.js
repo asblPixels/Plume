@@ -2,14 +2,15 @@
    Plume — préférences grand public (feuille de route V8)
    V8-05  taille de l'interface : normale, grande, très grande ;
    V8-07  langue unique pour l'OCR et le correcteur, mémorisée ;
-   V8-08  ordinateur partagé : effacer documents récents, copies et nom en quittant.
+   V8-08  ordinateur partagé : effacer documents récents, copies et nom en quittant ;
+   V8-09  mises à jour automatiques ou manuelles (« Mettre à jour maintenant », comme Office).
    Les réglages restent sur l'appareil (localStorage), jamais envoyés.
    ===================================================================== */
 'use strict';
 
 const Prefs = {
   KEY: 'plume-prefs',
-  DEFAUT: { taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents' },
+  DEFAUT: { taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents', maj: 'auto' },
 
   /* Taille : zoom de toute l'interface, comme le zoom du navigateur (la mise en page s'adapte à l'espace restant). */
   TAILLES: { normale: ['Normale', 1], grande: ['Grande', 1.15], 'tres-grande': ['Très grande', 1.3] },
@@ -24,6 +25,7 @@ const Prefs = {
   /* V8-06 Enregistrement d'un nouveau document : format (Word, PDF ou les deux) et dossier proposé (application de bureau). */
   FORMATS: { docx: 'Word (.docx)', pdf: 'PDF', 'docx+pdf': 'Word et PDF' },
   DOSSIERS: { documents: 'Documents', bureau: 'Bureau', dernier: 'Dernier dossier utilisé' },
+  MAJ: { auto: 'Automatiques (recommandé)', manuel: 'Manuelles' },
 
   lire() {
     let v = {};
@@ -34,6 +36,7 @@ const Prefs = {
     p.effacerEnQuittant = !!p.effacerEnQuittant;
     if (!this.FORMATS[p.format]) p.format = this.DEFAUT.format;
     if (!this.DOSSIERS[p.dossier]) p.dossier = this.DEFAUT.dossier;
+    if (!this.MAJ[p.maj]) p.maj = this.DEFAUT.maj;
     return p;
   },
   get(k) { return this.lire()[k]; },
@@ -110,6 +113,7 @@ const Prefs = {
             choix('Dossier d’enregistrement', this.DOSSIERS, p.dossier, k => this.set('dossier', k))])
           : el('p', { class: 'pref-aide' }, ['Dans le navigateur, le dossier est choisi par votre navigateur (souvent « Téléchargements »). L’application Plume pour ordinateur propose Documents, Bureau ou le dernier dossier utilisé.'])
       ]),
+      this.blocMaj(p),
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Ordinateur partagé']),
         el('p', { class: 'pref-aide' }, ['École, bibliothèque, espace public numérique : que la personne suivante ne voie pas vos documents.']),
@@ -119,6 +123,25 @@ const Prefs = {
           await this.effacerTraces(); toast('Traces effacées : documents récents, copies de secours et nom d’auteur.');
         } }, [icon('trash-2'), ' Effacer maintenant'])
       ]));
+  },
+  /* V8-09 Mises à jour : l'application installée (ordinateur, téléphone) suit ce choix ; la version en ligne se met à jour seule. */
+  blocMaj(p) {
+    const installee = (window.plumeDesktop && window.plumeDesktop.update && window.plumeDesktop.update.check) || (window.Native && Native.on);
+    if (!installee) return el('section', { class: 'pref-bloc' }, [el('h2', {}, ['Mises à jour']),
+      el('p', { class: 'pref-aide' }, ['La version en ligne de Plume se met à jour toute seule : vous avez toujours la dernière version.'])]);
+    return el('section', { class: 'pref-bloc' }, [
+      el('h2', {}, ['Mises à jour']),
+      el('p', { class: 'pref-aide' }, ['Automatiques : Plume vérifie à chaque démarrage et prépare la nouvelle version, appliquée au prochain lancement. Manuelles : rien n’est vérifié sans votre accord.']),
+      el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': 'Mises à jour' }, Object.entries(this.MAJ).map(([k, lib]) => el('button', {
+        class: 'pref-opt' + (k === p.maj ? ' on' : ''), role: 'radio', 'aria-checked': String(k === p.maj), 'data-pref': k,
+        onclick: e => {
+          this.set('maj', k); if (typeof App !== 'undefined' && App.syncUpdatePref) App.syncUpdatePref();
+          e.currentTarget.parentNode.querySelectorAll('.pref-opt').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+          toast(k === 'auto' ? 'Mises à jour <b>automatiques</b>.' : 'Mises à jour <b>manuelles</b> : utilisez « Mettre à jour maintenant ».');
+        }
+      }, [lib]))),
+      el('button', { class: 'btn', id: 'prefMajMaintenant', onclick: e => App.checkUpdatesNow(e.currentTarget) }, [icon('download'), ' Mettre à jour maintenant'])
+    ]);
   }
 };
 window.Prefs = Prefs;

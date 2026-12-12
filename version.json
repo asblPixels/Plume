@@ -39,8 +39,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 87875,
-   "sha256": "68369dee397f6ebe9c0e161ada8cbabdd63c7c52db1eb773002094367e29f28e"
+   "size": 89279,
+   "sha256": "fbed136bf7594889c07e0d08e87e32ee30f73e1b3aca7e4f6c1af75ce25ffab3"
   },
   {
    "path": "js/backstage.js",
@@ -94,8 +94,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 52693,
-   "sha256": "79aaac35d963d79bc8bf49e9c32f52a13212cc717ad3ec48c743980656e94d36"
+   "size": 53124,
+   "sha256": "cfd5cbecd33a0f6e58ec8b7a03b04c316546b2e3abc4efedf5d110a6081dd3fe"
   },
   {
    "path": "js/legacy.js",
@@ -164,8 +164,8 @@
   },
   {
    "path": "js/preferences.js",
-   "size": 7665,
-   "sha256": "7d21260ad72798e1155c92b51735448631ebc80e7ed29a155595d9f9ce7b58b1"
+   "size": 9720,
+   "sha256": "c9559ca1bb78ca8f552d0f278e96d0a79c4d6948b9ca32df34f9e9ca6bbd17e2"
   },
   {
    "path": "js/ribbon.js",
@@ -654,8 +654,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 14692,
-   "sha256": "9a73faad60293eb7b580a16852b578f34896ac731f534798972b446bd4cecbee"
+   "size": 15168,
+   "sha256": "e87ed7256db9647c83f8d7190658db74227a0770dc346505cdeb55dcbcae6a0f"
   },
   {
    "path": "docs/licence-et-credits.md",
