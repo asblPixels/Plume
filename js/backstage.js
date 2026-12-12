@@ -59,6 +59,30 @@ const Backstage = {
     this._esc = e => { if (e.key === 'Escape') this.close(); };
     document.addEventListener('keydown', this._esc);
   },
+  /** « Quoi de neuf » : notes de la version chargée (docs/notes-de-version, livrées avec l'appli), sans HTML venu du fichier. */
+  async whatsNew(box) {
+    if (!box) return;
+    try {
+      const r = await fetch('docs/notes-de-version/v' + App.VERSION + '.md', { cache: 'no-cache' });
+      if (!r.ok) throw 0;
+      const inline = t => htmlEsc(t).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '$1');
+      let out = '', list = false, skip = false;
+      for (const line of (await r.text()).split(/\r?\n/)) {
+        if (/^#\s/.test(line)) continue;
+        const h = line.match(/^##\s+(.*)/);
+        if (h) skip = /^validation/i.test(h[1]);
+        if (skip) continue;
+        const li = line.match(/^\s*[-*]\s+(.*)/);
+        if (list && !li) { out += '</ul>'; list = false; }
+        if (h) out += '<h3>' + inline(h[1]) + '</h3>';
+        else if (li) { if (!list) { out += '<ul style="line-height:1.6">'; list = true; } out += '<li>' + inline(li[1]) + '</li>'; }
+        else if (line.trim()) out += '<p>' + inline(line) + '</p>';
+      }
+      box.innerHTML = out + (list ? '</ul>' : '');
+    } catch (e) {
+      box.textContent = 'Les nouveautés de cette version sont décrites sur github.com/asblPixels/Plume (notes de version).';
+    }
+  },
   go(id) {
     if (id === 'save') { this.close(); App.save(); return; }
     if (id === 'print') { this.close(); App.print(); return; }
@@ -202,6 +226,9 @@ const Backstage = {
           <div><img src="icons/plume-wordmark-${document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'}.svg" alt="Plume" height="34" style="display:block;margin-bottom:6px"><div style="color:var(--ui-fg-2)">Traitement de texte et atelier PDF de <b>Pixel's ASBL</b> — Boussu</div><div class="about-version"><b>Version ${htmlEsc(App.VERSION)}</b> · ${edition}</div></div></div>
           <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a> · Sources officielles : <a href="https://asblpixels.github.io/Plume/" target="_blank" rel="noopener">asblpixels.github.io/Plume</a> et <a href="https://github.com/asblPixels/Plume" target="_blank" rel="noopener">github.com/asblPixels/Plume</a></p>
 
+          <h2>Nouveautés de la version ${htmlEsc(App.VERSION)}</h2>
+          <div class="about-news">Chargement des nouveautés…</div>
+
           <h2>Plume en bref</h2>
           <dl class="about-qr">
           <dt>Quoi ?</dt><dd>Un traitement de texte et un atelier PDF simples : écrire un courrier, remplir et signer un PDF, scanner un papier.</dd>
@@ -235,6 +262,7 @@ const Backstage = {
           <h2>Composants libres</h2><ul style="line-height:1.7"><li>pdf-lib et fontkit — MIT, Andrew Dillon, Devon Govett et contributeurs.</li><li>PDF.js — Apache 2.0 (Mozilla et contributeurs).</li><li>Tesseract.js, Tesseract OCR et données de langues — Apache 2.0.</li><li>JSZip, jsPDF et html2canvas — MIT.</li><li>Electron et Chromium — application de bureau ; qpdf (facultatif) — Apache 2.0.</li><li>Polices Marelle (Ministère de l’Éducation nationale, L. Bourcellier, J. Fabreguettes, R. Wagner), Borel (R. Wagner), Playwrite FR, Andika, OpenDyslexic, Comic Neue, Atkinson Hyperlegible, Lexend, Outfit — SIL Open Font License 1.1.</li><li>Tracés d’icônes Lucide — ISC, restylés pour Plume.</li></ul>
           <p style="color:var(--ui-fg-2);font-size:12px">Microsoft Word et Office 365 sont des marques de Microsoft Corporation. Plume est un logiciel indépendant, sans lien avec Microsoft.</p>`
         }));
+        this.whatsNew(main.querySelector('.about-news'));
         break;
       }
     }
