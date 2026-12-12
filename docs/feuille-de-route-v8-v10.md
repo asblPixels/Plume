@@ -14,7 +14,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 ### Grand public
 
-- [ ] **V8-01 — « Rendre lisible »** (GP-16) : un bouton enchaîne redressement, noir et blanc net et OCR. Critère : une photo de courrier devient un PDF lisible et cherchable en un clic.
+- [x] **V8-01 — « Rendre lisible »** (GP-16) : un bouton enchaîne redressement, noir et blanc net et OCR. Critère : une photo de courrier devient un PDF lisible et cherchable en un clic. *Livré : bouton « ✨ Rendre lisible » du scanner : chaque page est redressée si ses bords sont trouvés, passée en noir et blanc net par un seuil adaptatif (les ombres ne noircissent plus la page), puis le PDF s’ouvre et la reconnaissance du texte démarre. `tests/rendre_lisible.py`.*
 - [ ] **V8-02 — « Explique-moi ce courrier »** (GP-17) : résumé en langage clair calculé sur l’appareil, sans envoi de données. Critère : dix courriers types résumés correctement, avertissement « vérifiez l’original » toujours affiché.
 - [ ] **V8-03 — Mode école** (GP-18) : règle de lecture, gros boutons, profil élève sans réglages, polices scolaires par défaut. Critère : validé en classe à l’École Saint-Charles.
 - [ ] **V8-04 — Aide intégrée** (GP-19) : un « ? » par outil avec mini-animation, première visite en quatre étapes. Critère : chaque outil a son aide ; une personne débutante termine la visite seule.
