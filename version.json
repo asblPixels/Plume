@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "7.6.0",
+ "version": "8.0.0",
  "files": [
   {
    "path": "index.html",
    "size": 7907,
-   "sha256": "b70cbe51a8f61e732964d69618875e943ea5b6d334221ca531dfcb8b9e3de21b"
+   "sha256": "7c20d977ee1c7c43d50945ad190eeaa764f399b768dd72938963f7282e3e56d9"
   },
   {
    "path": "manifest.webmanifest",
@@ -50,7 +50,7 @@
   {
    "path": "js/app.js",
    "size": 93874,
-   "sha256": "cbc70ddb5a5c2674a3a87f84dc96a458dfe860a2ef0c7f2484a5e1d9cf061b8e"
+   "sha256": "3c027cf1ff2924b4d810e1875fb0097d23318d74eb2418aab0ebfc90ce6880de"
   },
   {
    "path": "js/backstage.js",
@@ -826,6 +826,11 @@
    "path": "docs/notes-de-version/v7.6.0.md",
    "size": 3089,
    "sha256": "23bc33eee2b927ea62ddd49849233244d92471a555ce40facf8e0eb46caae959"
+  },
+  {
+   "path": "docs/notes-de-version/v8.0.0.md",
+   "size": 3007,
+   "sha256": "23b31c15adda8feacf0a97e863c204c4a8d271db683224805cd87b3b3009c92a"
   },
   {
    "path": "docs/pdf-api.md",

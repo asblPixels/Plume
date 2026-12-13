@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 7.6
+# Plume 8.0
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -176,51 +176,50 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 7.6
+## Nouveautés de Plume 8.0
 
-Version publiée **en ligne** (Plume Online). Les applications installées sur Windows restent pour l’instant en 7.5.1.
+Version publiée **en ligne et pour Windows**. Les applications installées se mettent à jour d’elles-mêmes.
 
-### Nouvel écran d’ouverture
+### Accueil et Ouvrir, comme dans Word
 
-- Sur fond bleu Plume, une feuille apparaît en fondu ; la plume écrit « Plume » à l’encre, termine d’un trait sous le mot, puis s’écarte. Suit la promesse : « Vos documents, simplement. » Sans décor saisonnier ; un clic ou une touche le passe.
+- **Fichier** s’organise comme dans Word : Accueil, Nouveau, Ouvrir, Informations, Enregistrer, Enregistrer sous, Imprimer, Partager, Exporter, Options.
+- L’accueil dit « Bonjour » (ou « Bonsoir »), propose les grandes tâches, une rangée de modèles et vos documents **Récents** ou **Épinglés**, avec une recherche.
+- **Ouvrir** : emplacements à gauche (Récents, Épinglés, Parcourir, un PDF à modifier, un papier à scanner), liste des documents à droite.
+- L’écran d’ouverture retrouve sa première animation : la plume, le nom et la version, sans décor.
 
-### Enregistrer : tous les formats, tout de suite
+### Démarches en Belgique
 
-- **Ctrl+S ou la disquette** ouvrent directement la fenêtre « Enregistrer sous » avec la liste **Type** : Word (.docx), OpenDocument (.odt), PDF, texte enrichi (.rtf), modèle Word, Word 97-2003 (.doc), page web, Markdown, texte brut. Plus besoin de passer par « Exporter ».
-- Le fichier est enregistré dans le format choisi dans la liste.
-- Navigateurs sans fenêtre d’enregistrement du système : Plume affiche sa propre fenêtre (nom du fichier + type).
-- **Word 97-2003 (.doc)** est maintenant proposé partout.
+- **Courriers belges** prêts à remplir : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école. La liste se met à jour sans nouvelle version.
+- **Pense-bête** : Plume repère les dates limites d’un courrier et vous les rappelle au démarrage.
+- **Classement** : Plume propose un dossier (Santé, Logement, Impôts, École…) que vous pouvez toujours changer.
+- **Tickets et factures** : fournisseur, date, total, TVA et communication structurée relevés sur l’appareil, valeurs douteuses à confirmer, export CSV pour Excel.
+- **Publipostage** complété : une lettre et une liste donnent un document, un PDF ou un .docx par personne.
+- **Comparer deux documents** : ajouts en vert, suppressions barrées en rouge, rapport à enregistrer.
 
-### Anciens documents : ouverts par Plume, rien à installer
+### Lire plus facilement
 
-- **OpenOffice 1 (.sxw, .stw)**, **AbiWord (.abw, .zabw)**, **Word 2003 XML (.xml)** et **livres numériques (.epub)** s’ouvrent avec les titres, le gras, l’italique, les listes et les tableaux.
-- Pour **Word 6 et Word 95, Write (.wri), WordPerfect (.wpd), Palm (.pdb), Hangul (.hwp) et Pages**, Plume récupère le texte et les paragraphes.
-- Pour **Works, Lotus Word Pro, MacWrite, ClarisWorks, StarWriter, T602 et Uniform Office**, Plume récupère le texte lisible.
-- Quand seule une partie du document peut être reprise, un bandeau le dit clairement. Plume ne demande plus d’installer un autre logiciel.
+- **Lecture facilitée** (Affichage) : police adaptée (dont OpenDyslexic), espacement, syllabes colorées, règle d’une ou trois lignes. Le document enregistré ne change pas.
 
-### Simple et guidé
+### PDF et scanner
 
-- **Rendre lisible** (scanner) : redresse la photo, retire les ombres et le fond gris, puis propose la lecture du texte (OCR).
-- **Explique-moi ce courrier** (Révision › Comprendre, et dans l’éditeur PDF) : dit qui écrit, de quoi il s’agit, ce qu’il faut faire, les dates limites, les montants, l’IBAN et la communication. Tout reste sur l’appareil.
-- **Mode école** (Fichier › Préférences) : interface simplifiée et police lisible, avec un code à 4 chiffres pour en sortir.
-- **Règle de lecture** (Affichage) : une bande suit la ligne lue.
-- **Aide dans chaque groupe du ruban** : bouton « ? » et touche F1. Une **visite guidée** s’ouvre au premier lancement.
+- **OCR guidé** : nettoyage de l’image, pages à l’envers remises à l’endroit, mots à relire signalés.
+- **Convertir en document texte** convertit réellement le PDF en document Plume.
+- **Vérifier la structure du PDF** (application pour ordinateur) explique clairement le résultat.
 
-### Scanner
+### Écoles, EPN et organisations
 
-- **Plusieurs documents à la suite** : « Nouveau document à partir de cette page », « Recto-verso : remettre dans l’ordre » et « Un PDF par document ».
-- **Reprise après une coupure** : si vous l’acceptez, les pages scannées sont retrouvées pendant 24 h.
+- **Configuration centrale** (`plume-config.json`) : copie de secours, mises à jour, dossier d’enregistrement et modèles imposés. Voir `docs/configuration-etablissement.md`.
+- **Courrier à en-tête** de l’établissement (logo, adresse, pied de page).
+- **Mode kiosque** pour les espaces publics numériques : rien n’est gardé, tout est effacé à la fermeture.
+- Liste des composants (SBOM) jointe à chaque version.
 
 ### Validation
 
-Tests automatisés : anciens formats (lecture octet par octet et ouverture dans Plume), enregistrement avec choix du format, Rendre lisible, Explique-moi, mode école, aide, scanner (lots, reprise), préférences, infobulles, sécurité.
+Tests automatisés : accueil, démarches, tickets et factures, OCR guidé, parcours PDF, lecture facilitée, établissement, temps de démarrage (environ 0,8 s avec un processeur ralenti 4 fois), préférences, infobulles, grand public, mises à jour, explique-moi, mode école, aide.
 
-Reste à vérifier sur des fichiers réels :
-- WordPerfect et Works récents ;
-- le mode école en classe ;
-- la visite guidée avec une personne débutante.
+Reste à vérifier sur des PC réels : configuration d’établissement et mode kiosque dans l’application Windows, temps de démarrage sur un PC de 2015.
 
-[Notes de Plume 7.6.0](docs/notes-de-version/v7.6.0.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 8.0.0](docs/notes-de-version/v8.0.0.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -230,7 +229,7 @@ Reste à vérifier sur des fichiers réels :
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 - [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.6.0.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 8.0.0.
 
 ## Aide, documentation et qualité
 
