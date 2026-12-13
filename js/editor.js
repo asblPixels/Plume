@@ -349,8 +349,20 @@ const Ed = {
     this.changed(true);
   },
   inHF(n) { return !!(n && (n.nodeType === 1 ? n : n.parentElement)?.closest('.hf')); },
-  headerEl() { return this.pagesLayer.querySelector('.header'); },
-  footerEl() { return this.pagesLayer.querySelector('.footer'); },
+  // En-tête/pied courant (modifiable). Si la première page a un en-tête différent (Word), elle ne compte pas :
+  // on prend la page 2, ou à défaut une copie invisible, pour ne jamais exporter l'en-tête de première page à la place du courant.
+  headerEl() { return this.hfEl('header'); },
+  footerEl() { return this.hfEl('footer'); },
+  hfEl(k) {
+    const all = this.pagesLayer.querySelectorAll('.' + k), s0 = this.sections()[0] || {};
+    if (!((s0.titlePg || this.page.titlePg) && this.page.first)) return all[0] || null;
+    if (all[1]) return all[1];
+    let box = document.getElementById('pl-hf-courant-' + k);
+    if (!box) { box = el('div', { id: 'pl-hf-courant-' + k, hidden: '', 'aria-hidden': 'true' }); document.body.append(box); }
+    const x = el('div', { class: 'hf ' + k }); x.innerHTML = k === 'header' ? this.headerHTML : this.footerHTML;
+    box.replaceChildren(x);
+    return x;
+  },
 
   /** Unités de pagination : blocs de premier niveau, et éléments de liste */
   units() {
