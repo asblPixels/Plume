@@ -149,7 +149,10 @@ async def main():
         check(ok_pos, 'mots alignés sur l’image (position du mot « Facture »)' + ('' if ok_pos else f' — {m and m.groups()}'))
         check('Document scanné' in tx or 'scann' in tx.lower(), 'titre reconnu')
         # annulation
-        await cmd('po.ocr'); await bouton('Lancer l’OCR'); await pg.wait_for_selector('progress'); await pg.click('.dlg:has(progress) .btn:has-text("Annuler")')
+        await cmd('po.ocr')
+        cb = pg.locator('.dlg label:has-text("Ignorer les pages") input[type=checkbox]')   # la page a déjà sa couche de texte (OCR précédent)
+        if await cb.count() and await cb.is_checked(): await cb.uncheck()
+        await bouton('Lancer l’OCR'); await pg.wait_for_selector('progress'); await pg.click('.dlg:has(progress) .btn:has-text("Annuler")')
         await attend_toast('OCR annulé', 60000); check(True, 'OCR annulable')
 
         print('— Compression, métadonnées, propriétés')

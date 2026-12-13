@@ -219,8 +219,10 @@
       try { await drawAnnot(ctx, pg, v, a); } catch (e) { console.error('Export de l’annotation', a.type, e); throw e; }
     }
     for (const h of P._exportHooks) if (h.when !== 'before') await h.fn(doc, ctx);
-    doc.setModificationDate(new Date());
-    return await doc.save();
+    const now = new Date(); doc.setModificationDate(now);
+    // PDF/A-1b : date XMP identique à celle du dictionnaire Info, et ni flux d'objets ni xref compressée (PDF 1.4)
+    const pdfa = P.pdfaSync ? P.pdfaSync(doc, now) : false;
+    return await doc.save(pdfa ? { useObjectStreams: false } : undefined);
   };
 
   /* =====================================================================
@@ -244,6 +246,7 @@
     for (const [ref] of ctx.enumerateIndirectObjects()) if (!seen.has(ref.tag)) { ctx.delete(ref); n++; }
     return n;
   }
+  P.collectGarbage = doc => collectGarbage(doc);
   const inter = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
   /** Applique les zones de masquage : confirmation, rasterisation des pages touchées, nettoyage du fichier */
@@ -261,10 +264,20 @@
     const zoneIds = new Set(zones.map(z => z.id)); let dropped = 0;
     try {
       P.busy(true, 'Masquage en cours…'); $('.pe-busy').dataset.keep = '1';
+      // calques masqués : leur texte n'est pas dessiné, il ne doit pas revenir en texte invisible sur la page convertie en image
+      let visibles = null;
+      if (P.stripHiddenLayers) {
+        const tmp = await PDFLib.PDFDocument.load(S.bytes, { updateMetadata: false });
+        if (P.stripHiddenLayers(tmp)) {
+          const pj = await (await Formats.loadPdfJs()).getDocument({ data: await tmp.save(), isEvalSupported: false }).promise;
+          visibles = async i => { const tc = await (await pj.getPage(i + 1)).getTextContent(), [vx0, , , vy1] = S.pages[i].view;
+            return tc.items.filter(it => it.str !== undefined).map((it, k) => { const t = it.transform, h = Math.hypot(t[2], t[3]) || it.height || 10; return { k, str: it.str, x: t[4] - vx0, base: vy1 - t[5], w: it.width, h, a: Math.atan2(t[1], t[0]), fontName: it.fontName, eol: !!it.hasEOL, tr: t }; }); };
+        }
+      }
       await P.exec('Masquage définitif', async (doc) => {
         for (const i of pagesIdx) {
           const sp = S.pages[i], zs = zones.filter(z => z.page === sp.id), v = sp.view, W = sp.w, H = sp.h;
-          const items = await P.getTextItems(i);
+          const items = visibles ? await visibles(i) : await P.getTextItems(i);
           const k = Math.min(200 / 72, Math.sqrt(32e6 / (W * H)));
           const cv = await P.renderPageToCanvas(i, k, { unrotated: true }), cx = cv.getContext('2d');
           for (const z of zs) { cx.fillStyle = z.color || '#000'; cx.fillRect(Math.floor(z.x * k), Math.floor(z.y * k), Math.ceil(z.w * k), Math.ceil(z.h * k)); }

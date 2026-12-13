@@ -118,6 +118,8 @@ jobs:
           python tests/carnet.py
           python tests/visionneuse.py
           python tests/langues.py
+          python tests/pdf_sensible.py
+          python tests/pdfa_controle.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

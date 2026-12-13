@@ -641,9 +641,13 @@
     if (!(await ask('Images vers PDF', body, 'Créer', 540, () => { if (!files.length) { P.toast('Choisissez au moins une image.', 3000); return false; } }))) return;
     try {
       P.busy(true, 'Création du PDF…');
+      let reduites = 0;
+      const plus = () => reduites ? ` ${reduites} image(s) très grande(s) réduite(s) à ${Ressources.LIMITES.imageCote} pixels de côté.` : '';
       const build = async doc => {
         const mg = (+margin.value || 0) / 25.4 * 72;
-        for (const f of files) {
+        for (let f of files) {
+          // V8-25 : image démesurée refusée (message clair), très grande image réduite avant le décodage par pdf-lib
+          if (window.Ressources) { const r = await Ressources.preparerImage(f); if (r.reduite) { reduites++; f = new File([r.blob], f.name, { type: r.blob.type }); } }
           const raw = new Uint8Array(await f.arrayBuffer()); let img;
           const isJpg = raw[0] === 0xFF && raw[1] === 0xD8, isPng = raw[0] === 0x89 && raw[1] === 0x50;
           if (isJpg) img = await doc.embedJpg(raw); else if (isPng) img = await doc.embedPng(raw);
@@ -654,21 +658,58 @@
           page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
         }
       };
-      if (dest.value === 'add') { const before = S.pages.length; await P.exec('Images vers PDF', async doc => { await build(doc); return { map: [...Array(before).keys(), ...files.map(() => null)] }; }); ok(`${files.length} page(s) ajoutée(s).`); }
-      else { await P.ensureLibs(); const doc = await L().PDFDocument.create(); await build(doc); const out = await doc.save(); save(blobOf(out), 'images.pdf'); ok(`PDF créé : ${files.length} page(s), ${ko(out.length)}.`); }
-    } catch (e) { fail(e, 'Création impossible'); } finally { P.busy(false); }
+      if (dest.value === 'add') { const before = S.pages.length; await P.exec('Images vers PDF', async doc => { await build(doc); return { map: [...Array(before).keys(), ...files.map(() => null)] }; }); ok(`${files.length} page(s) ajoutée(s).` + plus()); }
+      else { await P.ensureLibs(); const doc = await L().PDFDocument.create(); await build(doc); const out = await doc.save(); save(blobOf(out), 'images.pdf'); ok(`PDF créé : ${files.length} page(s), ${ko(out.length)}.` + plus()); }
+    } catch (e) { if (e.userMessage) P.toast(e.userMessage.replace(/<br>/g, ' '), 9000); else fail(e, 'Création impossible'); } finally { P.busy(false); }
   }
 
   /* =====================================================================
      PDF/A-1b (basique)
      ===================================================================== */
   const ICC = 'AAACTGxjbXMEQAAAbW50clJHQiBYWVogB+oACwAdAAkAOgAGYWNzcEFQUEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1sY21zAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALZGVzYwAAAQgAAAA2Y3BydAAAAUAAAABMd3RwdAAAAYwAAAAUY2hhZAAAAaAAAAAsclhZWgAAAcwAAAAUYlhZWgAAAeAAAAAUZ1hZWgAAAfQAAAAUclRSQwAAAggAAAAgZ1RSQwAAAggAAAAgYlRSQwAAAggAAAAgY2hybQAAAigAAAAkbWx1YwAAAAAAAAABAAAADGVuVVMAAAAaAAAAHABzAFIARwBCACAAYgB1AGkAbAB0AC0AaQBuAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAADAAAAAcAE4AbwAgAGMAbwBwAHkAcgBpAGcAaAB0ACwAIAB1AHMAZQAgAGYAcgBlAGUAbAB5WFlaIAAAAAAAAPbWAAEAAAAA0y1zZjMyAAAAAAABDEIAAAXe///zJQAAB5MAAP2Q///7of///aIAAAPcAADAblhZWiAAAAAAAABvoAAAOPUAAAOQWFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKnAAANWQAAE9AAAApbY2hybQAAAAAAAwAAAACj1wAAVHsAAEzNAACZmgAAJmYAAA9c';
+  /** Fichier marqué PDF/A : met la date XMP au même instant que l'Info (exigence PDF/A) ; renvoie true si PDF/A */
+  P.pdfaSync = (doc, now) => {
+    const { PDFName, PDFRawStream, decodePDFRawStream } = L(), N = PDFName.of, ctx = doc.context;
+    const ref = doc.catalog.get(N('Metadata')), s = ref && ctx.lookup(ref);
+    if (!(s instanceof PDFRawStream) && !(s && s.getContents)) return false;
+    let x; try { x = new TextDecoder().decode(s instanceof PDFRawStream ? decodePDFRawStream(s).decode() : s.getContents()); } catch (e) { return false; }
+    if (!/pdfaid:part/.test(x)) return false;
+    const iso = now.toISOString().replace(/\.\d+Z$/, 'Z');
+    x = x.replace(/<xmp:ModifyDate>[^<]*<\/xmp:ModifyDate>/, `<xmp:ModifyDate>${iso}</xmp:ModifyDate>`);
+    ctx.assign(ref, ctx.stream(enc.encode(x), { Type: 'Metadata', Subtype: 'XML' }));
+    return true;
+  };
+  /** Polices non incorporées (pages, formulaires XObject, apparences d'annotations) : liste de noms */
+  function policesNonIncorporees(doc) {
+    const { PDFName, PDFDict, PDFArray, PDFRawStream } = L(), N = PDFName.of, ctx = doc.context, out = new Set(), vus = new Set();
+    const res = r => {
+      const d = ctx.lookupMaybe(r, PDFDict); if (!d || vus.has(d)) return; vus.add(d);
+      const fonts = d.lookupMaybe(N('Font'), PDFDict);
+      if (fonts) for (const [, v] of fonts.entries()) {
+        const f = ctx.lookupMaybe(v, PDFDict); if (!f) continue;
+        const st = f.lookup(N('Subtype'))?.toString(); if (st === '/Type3') continue;
+        let desc = f; if (st === '/Type0') { const df = f.lookupMaybe(N('DescendantFonts'), PDFArray); desc = df ? ctx.lookupMaybe(df.get(0), PDFDict) : null; }
+        const fd = desc && desc.lookupMaybe(N('FontDescriptor'), PDFDict);
+        if (!fd || !['FontFile', 'FontFile2', 'FontFile3'].some(k => fd.get(N(k)))) out.add((f.lookup(N('BaseFont'))?.toString() || '/?').slice(1).replace(/^[A-Z]{6}\+/, ''));
+      }
+      const xo = d.lookupMaybe(N('XObject'), PDFDict);
+      if (xo) for (const [, v] of xo.entries()) { const s = ctx.lookup(v); if (s instanceof PDFRawStream && s.dict.lookup(N('Subtype'))?.toString() === '/Form') res(s.dict.get(N('Resources'))); }
+    };
+    for (const pg of doc.getPages()) {
+      res(pg.node.get(N('Resources')));
+      const an = pg.node.lookupMaybe(N('Annots'), PDFArray);
+      if (an) for (let i = 0; i < an.size(); i++) { const a = ctx.lookupMaybe(an.get(i), PDFDict), ap = a && a.lookupMaybe(N('AP'), PDFDict), n = ap && ctx.lookup(ap.get(N('N'))); if (n instanceof PDFRawStream) res(n.dict.get(N('Resources'))); }
+    }
+    return [...out].sort();
+  }
   async function cmdPdfA() {
     if (!(await ask('PDF/A-1b (basique)', el('div', {}, [
       note('Ajoute les métadonnées <b>XMP</b> « PDF/A-1b » et un <b>profil de sortie sRGB</b>, et retire le chiffrement s’il y en avait.'),
       note('<b>Attention — conformité non certifiée.</b> Plume ne vérifie pas le fichier : les polices non incorporées (Helvetica, Times, Courier standard), les transparences, les couleurs hors sRGB ou les contenus interdits peuvent rendre le fichier non conforme. Pour un archivage officiel, validez le résultat avec un outil comme veraPDF.', true)]), 'Appliquer', 540))) return;
     try {
+      let polices = [];
       await P.exec('PDF/A-1b', async doc => {
+        polices = policesNonIncorporees(doc);
         const { PDFName, PDFString, PDFHexString } = L(), ctx = doc.context, N = PDFName.of, now = new Date();
         if (!doc.getTitle()) doc.setTitle(base());
         doc.setProducer('Plume PDF'); doc.setCreationDate(doc.getCreationDate() || now); doc.setModificationDate(now);
@@ -682,7 +723,9 @@
         doc.catalog.delete(N('OpenAction')); doc.catalog.delete(N('AA'));
         const nm = doc.catalog.lookupMaybe(N('Names'), L().PDFDict); if (nm) { nm.delete(N('JavaScript')); nm.delete(N('EmbeddedFiles')); }
       });
-      P.hint('PDF/A-1b <b>basique</b> appliqué : conformité <b>non certifiée</b> (polices non incorporées possibles). Validez avec veraPDF avant tout dépôt officiel.', 'warn');
+      P.hint('PDF/A-1b <b>basique</b> appliqué : conformité <b>non certifiée</b>. ' + (polices.length
+        ? `<b>Polices non incorporées</b> (le fichier ne sera pas accepté comme PDF/A) : ${polices.map(esc).join(', ')}. Pour les incorporer, recréez le PDF depuis le document d’origine avec ces polices incorporées.`
+        : 'Toutes les polices sont incorporées.') + ' Validez avec veraPDF avant tout dépôt officiel.', 'warn');
       ok('Métadonnées PDF/A-1b et profil sRGB ajoutés.');
     } catch (e) { fail(e, 'PDF/A impossible'); }
   }
@@ -784,8 +827,98 @@
       P.select([], true); ok('Annotations mises à plat.');
     } catch (e) { P.busy(false); fail(e, 'Mise à plat impossible'); }
   }
+  /** Retire des flux de contenu les passages marqués d'un calque éteint (/OC … BDC … EMC). Renvoie le nombre de passages supprimés. */
+  function stripHiddenLayers(doc) {
+    const { PDFName, PDFDict, PDFArray, PDFRef, PDFRawStream, decodePDFRawStream } = L(), ctx = doc.context, N = PDFName.of;
+    const ocp = doc.catalog.lookupMaybe(N('OCProperties'), PDFDict); if (!ocp) return 0;
+    const d = ocp.lookupMaybe(N('D'), PDFDict), off = new Set();
+    const offArr = d && d.lookupMaybe(N('OFF'), PDFArray);
+    if (offArr) for (let i = 0; i < offArr.size(); i++) { const r = offArr.get(i); if (r instanceof PDFRef) off.add(r.tag); }
+    if (d && d.lookup(N('BaseState'))?.toString() === '/OFF') { const all = ocp.lookupMaybe(N('OCGs'), PDFArray), on = d.lookupMaybe(N('ON'), PDFArray), onS = new Set(); if (on) for (let i = 0; i < on.size(); i++) onS.add(on.get(i).tag); if (all) for (let i = 0; i < all.size(); i++) { const r = all.get(i); if (r instanceof PDFRef && !onS.has(r.tag)) off.add(r.tag); } }
+    if (!off.size) return 0;
+    const hiddenRef = v => {
+      if (v instanceof PDFRef && off.has(v.tag)) return true;
+      const o = ctx.lookupMaybe(v, PDFDict); if (!o || o.lookup(N('Type'))?.toString() !== '/OCMD') return false;
+      const g = o.lookup(N('OCGs')); const list = g instanceof PDFArray ? g.asArray() : [g];
+      return list.length > 0 && list.every(x => x instanceof PDFRef && off.has(x.tag));   // règle AnyOn (par défaut)
+    };
+    const latin = b => { let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return t; };
+    const bytesOf = t => Uint8Array.from(t, ch => ch.charCodeAt(0) & 255);
+    let removed = 0;
+    // découpe en jetons (chaînes, noms, tableaux, dictionnaires, images en ligne) ; supprime /OC /nom BDC … EMC si le calque est éteint
+    function filter(src, props) {
+      const n = src.length, ws = ch => ' \t\r\n\f\0'.includes(ch), delim = ch => '()<>[]{}/%'.includes(ch);
+      let i = 0, ops = [], cut = [], skip = null, depth = 0;
+      while (i < n) {
+        const ch = src[i];
+        if (ws(ch)) { i++; continue; }
+        if (ch === '%') { while (i < n && src[i] !== '\n' && src[i] !== '\r') i++; continue; }
+        const st = i;
+        if (ch === '(') { let lv = 0; for (; i < n; i++) { if (src[i] === '\\') { i++; continue; } if (src[i] === '(') lv++; else if (src[i] === ')' && --lv === 0) { i++; break; } } ops.push({ st, v: null }); continue; }
+        if (ch === '<' && src[i + 1] === '<') { i += 2; ops.push({ st, v: '<<' }); continue; }
+        if (ch === '>' && src[i + 1] === '>') { i += 2; ops.push({ st, v: '>>' }); continue; }
+        if (ch === '<') { i = src.indexOf('>', i) + 1 || n; ops.push({ st, v: null }); continue; }
+        if (ch === '[' || ch === ']' || ch === '{' || ch === '}') { i++; ops.push({ st, v: ch }); continue; }
+        if (ch === '/') { i++; while (i < n && !ws(src[i]) && !delim(src[i])) i++; ops.push({ st, v: src.slice(st, i) }); continue; }
+        while (i < n && !ws(src[i]) && !delim(src[i])) i++;
+        if (i === st) { i++; continue; }
+        const w = src.slice(st, i);
+        if (/^[-+.\d]/.test(w) || w === 'true' || w === 'false' || w === 'null') { ops.push({ st, v: w }); continue; }
+        // opérateur
+        if (w === 'ID') { const m = /\sEI(?=[\s]|$)/g; m.lastIndex = i; const r = m.exec(src); i = r ? r.index + 3 : n; ops = []; continue; }
+        if (skip) {
+          if (w === 'BDC' || w === 'BMC') depth++;
+          else if (w === 'EMC' && --depth === 0) { cut.push([skip, i]); skip = null; removed++; }
+        } else if (w === 'BDC' && ops.length >= 2 && ops[ops.length - 2].v === '/OC') {
+          const nm = ops[ops.length - 1].v, ref = nm && nm[0] === '/' && props ? props.get(N(nm.slice(1))) : null;
+          if (ref && hiddenRef(ref)) { skip = ops[ops.length - 2].st; depth = 1; }
+        }
+        ops = [];
+      }
+      if (skip) cut.push([skip, n]);
+      if (!cut.length) return null;
+      let out = '', at = 0; for (const [a, b] of cut) { out += src.slice(at, a) + ' '; at = b; } return out + src.slice(at);
+    }
+    const seen = new Set();
+    function forms(res) {   // formulaires XObject utilisés par la page (et leurs propres ressources)
+      const xo = res && res.lookupMaybe(N('XObject'), PDFDict); if (!xo) return;
+      for (const [, v] of xo.entries()) {
+        if (!(v instanceof PDFRef) || seen.has(v.tag)) continue; seen.add(v.tag);
+        const s = ctx.lookup(v); if (!(s instanceof PDFRawStream) || s.dict.lookup(N('Subtype'))?.toString() !== '/Form') continue;
+        const r2 = s.dict.lookupMaybe(N('Resources'), PDFDict);
+        let txt; try { txt = latin(decodePDFRawStream(s).decode()); } catch (e) { continue; }
+        const f = filter(txt, r2 && r2.lookupMaybe(N('Properties'), PDFDict));
+        if (f != null) { const nd = s.dict.clone(ctx); nd.delete(N('Filter')); nd.delete(N('DecodeParms')); nd.delete(N('Length')); ctx.assign(v, ctx.flateStream(bytesOf(f), Object.fromEntries(nd.entries().map(([k, x]) => [k.asString().slice(1), x])))); }
+        forms(r2);
+      }
+    }
+    for (const page of doc.getPages()) {
+      const node = page.node, res = node.Resources ? node.Resources() : node.lookupMaybe(N('Resources'), PDFDict), props = res && res.lookupMaybe(N('Properties'), PDFDict);
+      const cs = node.get(N('Contents')), list = cs instanceof PDFArray ? cs.asArray() : cs ? [cs] : [];
+      let txt = '';
+      try { for (const r of list) { const s = ctx.lookup(r); if (s instanceof PDFRawStream) txt += latin(decodePDFRawStream(s).decode()) + '\n'; else if (s && s.getContents) txt += latin(s.getContents()) + '\n'; } } catch (e) { console.warn(e); continue; }
+      const f = filter(txt, props);
+      if (f != null) node.set(N('Contents'), ctx.register(ctx.flateStream(bytesOf(f))));
+      forms(res);
+      // annotations rattachées à un calque éteint
+      const an = node.lookupMaybe(N('Annots'), PDFArray);
+      if (an) for (let i = an.size() - 1; i >= 0; i--) { const a = ctx.lookupMaybe(an.get(i), PDFDict), oc = a && a.get(N('OC')); if (oc && hiddenRef(oc)) { an.remove(i); removed++; } }
+    }
+    doc.catalog.delete(N('OCProperties'));
+    return removed;
+  }
+  P.stripHiddenLayers = doc => stripHiddenLayers(doc);
+  /** Retire les actions JavaScript / lancement d'application des annotations, champs et pages */
+  function stripActions(doc) {
+    const { PDFName, PDFDict, PDFArray } = L(), ctx = doc.context, N = PDFName.of;
+    const bad = a => { const d = ctx.lookupMaybe(a, PDFDict); return d && /^\/(JavaScript|Launch|ImportData|SubmitForm|RichMediaExecute)$/.test(d.lookup(N('S'))?.toString() || ''); };
+    const clean = d => { if (!d) return; d.delete(N('AA')); if (d.get(N('A')) && bad(d.get(N('A')))) d.delete(N('A')); };
+    for (const pg of doc.getPages()) { const an = pg.node.lookupMaybe(N('Annots'), PDFArray); if (an) for (let i = 0; i < an.size(); i++) clean(ctx.lookupMaybe(an.get(i), PDFDict)); }
+    const form = doc.catalog.lookupMaybe(N('AcroForm'), PDFDict), walk = arr => { if (arr) for (let i = 0; i < arr.size(); i++) { const f = ctx.lookupMaybe(arr.get(i), PDFDict); clean(f); walk(f && f.lookupMaybe(N('Kids'), PDFArray)); } };
+    if (form) walk(form.lookupMaybe(N('Fields'), PDFArray));
+  }
   async function cmdSanitize() {
-    const c = { meta: chk('Métadonnées (titre, auteur, dates, XMP, miniatures, données d’édition)'), comm: chk('Commentaires et notes (annotations de relecture)'), att: chk('Pièces jointes'), js: chk('JavaScript et actions automatiques'), form: chk('Valeurs saisies dans les formulaires', false), book: chk('Signets (table des matières)', false) };
+    const c = { meta: chk('Métadonnées (titre, auteur, dates, XMP, miniatures, données d’édition)'), comm: chk('Commentaires et notes (annotations de relecture)'), att: chk('Pièces jointes'), js: chk('JavaScript et actions automatiques'), layers: chk('Calques masqués (contenu invisible à l’écran)'), form: chk('Valeurs saisies dans les formulaires', false), book: chk('Signets (table des matières)', false) };
     if (!(await ask('Assainir le document', el('div', {}, [note('Supprime définitivement du fichier les informations <b>cachées</b> avant partage :'), ...Object.values(c).map(x => x.row), note('Les <b>annotations de Plume</b> encore visibles ne sont pas concernées (retirez-les ou utilisez « Masquage définitif »). Le texte masqué par un rectangle n’est <b>pas</b> supprimé par cet outil.', true)]), 'Assainir', 560))) return;
     try {
       const rep = [];
@@ -800,9 +933,16 @@
         if (c.comm.i.checked) { stripExtras(doc, { comments: true }); rep.push('commentaires'); }
         const nm = doc.catalog.lookupMaybe(N('Names'), PDFDict);
         if (c.att.i.checked) { if (nm) nm.delete(N('EmbeddedFiles')); for (const pg of doc.getPages()) { const an = pg.node.lookupMaybe(N('Annots'), PDFArray); if (an) for (let i = an.size() - 1; i >= 0; i--) { const d = ctx.lookupMaybe(an.get(i), PDFDict); if (d && d.lookup(N('Subtype'))?.toString() === '/FileAttachment') an.remove(i); } } doc.catalog.delete(N('AF')); rep.push('pièces jointes'); }
-        if (c.js.i.checked) { if (nm) nm.delete(N('JavaScript')); doc.catalog.delete(N('OpenAction')); doc.catalog.delete(N('AA')); for (const pg of doc.getPages()) pg.node.delete(N('AA')); rep.push('JavaScript'); }
-        if (c.form.i.checked) { try { const f = doc.getForm(); for (const fl of f.getFields()) { const n = fl.constructor.name; if (n === 'PDFTextField') fl.setText(''); else if (n === 'PDFCheckBox') fl.uncheck(); } } catch (e) { console.warn(e); } rep.push('formulaires'); }
+        if (c.js.i.checked) { if (nm) nm.delete(N('JavaScript')); doc.catalog.delete(N('OpenAction')); doc.catalog.delete(N('AA')); for (const pg of doc.getPages()) pg.node.delete(N('AA')); stripActions(doc); rep.push('JavaScript'); }
+        if (c.layers.i.checked) { const n = stripHiddenLayers(doc); if (n) rep.push('calques masqués'); }
+        if (c.form.i.checked) {
+          // (pas de constructor.name : les noms de classes sont raccourcis dans pdf-lib minifié)
+          try { const f = doc.getForm(); for (const fl of f.getFields()) { try { if (fl instanceof L().PDFTextField) fl.setText(''); else if (fl instanceof L().PDFCheckBox) fl.uncheck(); } catch (e) { console.warn(e); } if (fl instanceof L().PDFTextField) { fl.acroField.dict.delete(N('V')); for (const w of fl.acroField.getWidgets()) if (!fl.getText()) w.dict.delete(N('AP')); } } } catch (e) { console.warn(e); }
+          rep.push('formulaires');
+        }
         if (c.book.i.checked) { doc.catalog.delete(N('Outlines')); rep.push('signets'); }
+        // les objets détachés (ancienne apparence, fichier joint, XMP…) resteraient dans le fichier : on les supprime
+        if (P.collectGarbage) P.collectGarbage(doc);
       });
       ok('Document assaini : ' + (rep.join(', ') || 'rien à faire') + '.');
     } catch (e) { fail(e, 'Assainissement impossible'); }

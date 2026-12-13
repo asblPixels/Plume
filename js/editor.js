@@ -1347,6 +1347,13 @@ const Ed = {
   },
   async insertImageFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
+    // V8-25 : image démesurée refusée, très grande image réduite (mémoire et taille du fichier)
+    if (window.Ressources) {
+      let r;
+      try { r = await Ressources.preparerImage(file); }
+      catch (e) { if (e.userMessage) { dialog({ title: 'Image trop grande', body: `<p style="line-height:1.55">${e.userMessage}</p>`, buttons: [{ label: 'OK', primary: true }] }); return; } throw e; }
+      if (r.reduite) { toast(Ressources.messageReduite(r), 6000); file = new File([r.blob], file.name, { type: r.blob.type }); }
+    }
     const url = this.registerImage(file);
     const img = new Image();
     img.src = url;
