@@ -27,6 +27,10 @@ Le nom **Plume**, le logotype (P turquoise #26EFC5 + « lume », police Outfit),
 
 Electron (MIT) et Chromium sont distribués avec l’application de bureau. Les avis de leurs dépendances doivent accompagner le paquet. Electron-builder (MIT), Capacitor (MIT), NSIS (zlib/libpng), Flatpak et Snapcraft, Playwright (Apache 2.0), LibreOffice (MPL 2.0), qpdf, Poppler (pdfinfo, pdftotext), pypdf, python-docx, reportlab.
 
+## Lecture des anciens formats (7.6)
+
+`js/anciens.js` est du code propre à Plume (licence MIT), écrit à partir des descriptions publiques des formats (OpenOffice 1.x, AbiWord, WordprocessingML 2003, EPUB, Write, WordPerfect, PalmDOC, HWP 5, Snappy). Aucun composant tiers n’y est inclus.
+
 ## Normes et spécifications consultées
 
 ECMA-376 / ISO/IEC 29500 (Office Open XML), OASIS ODF 1.3 / ISO/IEC 26300 (OpenDocument), ISO 32000-1 et 32000-2 (PDF), spécification RTF et formats binaires Word de Microsoft (MS-DOC, Open Specifications).
