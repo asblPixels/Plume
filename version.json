@@ -1,7 +1,6 @@
 {
  "app": "Plume",
- "version": "7.5.1",
- "web": "7.6.0",
+ "version": "7.6.0",
  "files": [
   {
    "path": "index.html",
