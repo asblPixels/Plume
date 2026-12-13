@@ -84,6 +84,8 @@ jobs:
           export PLUME_URL=http://127.0.0.1:8767
           python tests/pdf_orientation.py
           python tests/document_scanner.py
+          python tests/ocr_guide.py
+          python tests/parcours_pdf.py
           python tests/scanner_55.py
           python tests/grand_public.py
           python tests/accueil.py

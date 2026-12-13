@@ -393,7 +393,7 @@ Object.assign(TIPS_PDF, {
   'po.export': 'Enregistre le PDF en images, en texte ou en document Word.', 'po.img2pdf': 'Crée un PDF à partir de photos ou d’images.',
   'po.attach': 'Ajoute ou récupère des fichiers joints au PDF.', 'po.flatten': 'Fige les annotations dans la page.',
   'po.compare': 'Compare deux PDF et montre les différences.',
-  'po.qpdf': 'Contrôle la structure interne du PDF (outil qpdf) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.'
+  'po.qpdf': 'Contrôle la structure interne du PDF (application pour ordinateur) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.'
 });
 /* ---------- Éditeur PDF : boutons des panneaux et de la barre d'état (par libellé) ---------- */
 const TIPS_PDF_LABEL = {
