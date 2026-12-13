@@ -41,6 +41,7 @@ const TEMPLATES = {
 const Backstage = {
   open(section = 'home') {
     const bs = $('#backstage');
+    this.section = section;
     bs.innerHTML = '';
     const side = el('div', { class: 'bs-side' });
     const main = el('div', { class: 'bs-main' });
@@ -107,25 +108,28 @@ const Backstage = {
     return g;
   },
   epingles() { try { return JSON.parse(localStorage.getItem('plume-epingles') || '[]'); } catch (e) { return []; } },
-  /** Récents / Épinglés façon Word : onglets, recherche, emplacement, date, épingle */
-  async fichiers(limit = 12) {
+  /** Récents / Épinglés façon Word : onglets (ou titre, page Ouvrir), recherche, emplacement, date, épingle.
+   *  box.vue('recents' | 'epingles') change de vue (colonne d'emplacements de la page Ouvrir). */
+  async fichiers(limit = 12, { vue = 'recents', onglets = true } = {}) {
     const box = el('section', { class: 'bs-fichiers', 'aria-label': 'Documents' });
     const tabs = el('div', { class: 'bs-onglets', role: 'tablist' });
+    const titre = el('h2', { class: 'bs-fichiers-titre' });
     const champ = el('input', { type: 'search', class: 'bs-recherche', placeholder: 'Rechercher', 'aria-label': 'Rechercher un document récent' });
     const zone = el('div');
-    let vue = 'recents';
     const dessiner = async () => {
-      zone.innerHTML = '';
-      zone.append(await this.recent(limit, { epingles: vue === 'epingles', filtre: champ.value.trim().toLowerCase() }));
+      const liste = await this.recent(limit, { epingles: vue === 'epingles', filtre: champ.value.trim().toLowerCase(), onChange: dessiner });
+      zone.replaceChildren(liste);
       for (const b of tabs.children) { const on = b.dataset.vue === vue; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
+      titre.textContent = vue === 'epingles' ? 'Documents épinglés' : 'Documents récents';
     };
     for (const [v, l] of [['recents', 'Récents'], ['epingles', 'Épinglés']]) tabs.append(el('button', { type: 'button', role: 'tab', 'data-vue': v, onclick: () => { vue = v; dessiner(); } }, [l]));
     champ.addEventListener('input', dessiner);
-    box.append(el('div', { class: 'bs-fichiers-tete' }, [tabs, el('label', { class: 'bs-recherche-wrap' }, [icon('search'), champ])]), zone);
+    box.append(el('div', { class: 'bs-fichiers-tete' }, [onglets ? tabs : titre, el('label', { class: 'bs-recherche-wrap' }, [icon('search'), champ])]), zone);
+    box.vue = v => { vue = v; return dessiner(); };
     await dessiner();
     return box;
   },
-  async recent(limit = 20, { epingles = false, filtre = '' } = {}) {
+  async recent(limit = 20, { epingles = false, filtre = '', onChange = null } = {}) {
     const list = el('div', { class: 'recent-list' });
     const pins = this.epingles();
     let docs = await Store.listDocs().catch(() => []);
@@ -133,13 +137,18 @@ const Backstage = {
     docs.sort((a, b) => (pins.includes(b.id) - pins.includes(a.id)) || (b.updated - a.updated));
     docs = docs.slice(0, limit);
     if (!docs.length) list.append(el('div', { class: 'np-empty' }, [epingles ? 'Aucun document épinglé. Survolez un document récent et cliquez sur l’épingle pour le garder en haut de la liste.' : filtre ? 'Aucun document ne correspond à cette recherche.' : 'Aucun document récent sur cet appareil.']));
-    else list.append(el('div', { class: 'rec rec-tete', 'aria-hidden': 'true' }, [el('span', { class: 'rec-nom' }, ['Nom']), el('span', { class: 'meta' }, ['Date de modification'])]));
+    else list.append(el('div', { class: 'rec rec-tete', 'aria-hidden': 'true' }, [icon('file-text', 'cale'), el('span', { class: 'rec-nom' }, ['Nom']), el('span', { class: 'meta' }, ['Date de modification']), el('span', { class: 'pin cale' }, [icon('pin')]), el('span', { class: 'del cale' }, [icon('trash-2')])]));   // cales invisibles : colonnes alignées sur les lignes
     for (const d of docs) {
       const epingle = pins.includes(d.id);
-      const row = el('button', { class: 'rec', onclick: () => { this.close(); App.openStored(d.id); } }, [icon('file-text'),
+      const row = el('button', { class: 'rec', 'data-id': d.id, onclick: () => { this.close(); App.openStored(d.id); } }, [icon('file-text'),
         el('span', { class: 'rec-nom' }, [el('b', {}, [d.name || 'Sans titre']), el('small', {}, ['Sur cet appareil'])]), el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
       const pin = el('span', { class: 'pin' + (epingle ? ' on' : ''), role: 'button', tabindex: '0', title: epingle ? 'Détacher de la liste' : 'Épingler en haut de la liste', 'aria-pressed': epingle, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } },
-        onclick: e => { e.stopPropagation(); const p = this.epingles(), i = p.indexOf(d.id); if (i >= 0) p.splice(i, 1); else p.unshift(d.id); localStorage.setItem('plume-epingles', JSON.stringify(p.slice(0, 50))); list.replaceWith(el('div')); this.open('home'); } }, [icon('pin')]);
+        onclick: async e => { e.stopPropagation(); const p = this.epingles(), i = p.indexOf(d.id); if (i >= 0) p.splice(i, 1); else p.unshift(d.id); localStorage.setItem('plume-epingles', JSON.stringify(p.slice(0, 50)));
+          if (!onChange) { this.open(this.section || 'home'); return; }
+          const retour = e.detail === 0;   // clavier : garder le focus sur l'épingle
+          await onChange();
+          const pinEl = retour && document.querySelector('#backstage .rec[data-id="' + CSS.escape(String(d.id)) + '"] .pin');
+          if (pinEl) pinEl.focus(); } }, [icon('pin')]);
       row.append(pin);
       const del = el('span', { class: 'del', title: 'Retirer de la liste', onclick: async e => { e.stopPropagation(); if (d.id === App.docId) { toast('Document ouvert : impossible de le retirer'); return; } await Store.delDoc(d.id); row.remove(); } }, [icon('trash-2')]);
       row.append(del);
@@ -220,12 +229,28 @@ const Backstage = {
       }
       case 'new': main.append(el('h1', {}, ['Nouveau']), this.tplGrid()); break;
       case 'prefs': Prefs.ecran(main); break;
-      case 'open':
-        main.append(el('h1', {}, ['Ouvrir']),
-          el('div', { class: 'bs-actions' }, [
-            el('button', { class: 'bs-card', onclick: () => { this.close(); App.openPicker(); } }, [icon('folder-open', 'lg'), el('b', {}, ['Parcourir…']), el('span', {}, ['Word (.docx, .doc), OpenDocument (.odt), RTF, PDF, Google Docs exportés, Markdown, HTML, texte…'])])
-          ]), el('h2', {}, ['Documents récents (sur cet appareil)']), await this.recent());
+      case 'open': {
+        // façon Word : emplacements à gauche, liste des fichiers (avec recherche et épingles) à droite
+        const fic = await this.fichiers(50, { onglets: false });
+        const lieux = el('nav', { class: 'bs-lieux', 'aria-label': 'Emplacements' });
+        const lieu = (ic, t, sous, attrs, onclick) => el('button', Object.assign({ type: 'button', class: 'bs-lieu', onclick }, attrs),
+          [el('span', { class: 'bs-lieu-ico' }, [icon(ic)]), el('span', { class: 'bs-lieu-t' }, [el('b', {}, [t]), sous ? el('small', {}, [sous]) : null])]);
+        const choisir = async v => {
+          await fic.vue(v);
+          for (const b of lieux.querySelectorAll('[data-vue]')) { const on = b.dataset.vue === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+        };
+        lieux.append(
+          lieu('clock', 'Récents', '', { 'data-vue': 'recents', 'aria-pressed': 'true' }, () => choisir('recents')),
+          lieu('pin', 'Épinglés', '', { 'data-vue': 'epingles', 'aria-pressed': 'false' }, () => choisir('epingles')),
+          el('div', { class: 'bs-lieux-titre' }, ['Autres emplacements']),
+          lieu('folder-open', 'Parcourir…', 'Cet appareil, clé USB, téléphone', { 'data-act': 'browse' }, () => { this.close(); App.openPicker(); }),
+          lieu('pe-stamp', 'Un PDF à modifier', 'Remplir, signer, annoter', { 'data-act': 'open-pdf' }, () => { this.close(); App.openPdfPicker(); }),
+          lieu('document-scanner', 'Un papier à scanner', 'Téléphone ou webcam, en PDF', { 'data-act': 'open-scan' }, () => DocumentScanner.open()));
+        lieux.querySelector('[data-vue=recents]').classList.add('on');
+        main.append(el('h1', {}, ['Ouvrir']), el('div', { class: 'bs-ouvrir' }, [lieux, fic]));
+        if (!App.keepLocal()) main.append(el('p', { class: 'bs-ouvrir-note' }, [icon('lock'), 'Copie de secours désactivée : Plume ne garde pas de liste de documents sur cet appareil. Utilisez « Parcourir… » pour ouvrir un fichier.']));
         break;
+      }
       case 'info': {
         const s = Ed.stats();
         const t = el('table', { class: 'props' });
