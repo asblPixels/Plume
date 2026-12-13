@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld('plumeDesktop', {
   writeFile: (path, data) => ipcRenderer.invoke('plume:write-file', { path, data }),
   saveScan: (name, data) => ipcRenderer.invoke('plume:save-scan', { name, data }),
   showInFolder: p => ipcRenderer.invoke('plume:show-in-folder', p),
-  saveDialog: (name, ext, label, opts = {}) => ipcRenderer.invoke('plume:save-dialog', { name, ext, label, dossier: opts.dossier, compagnon: opts.compagnon }),
+  saveDialog: (name, ext, label, opts = {}) => ipcRenderer.invoke('plume:save-dialog', { name, ext, label, dossier: opts.dossier, compagnon: opts.compagnon, formats: opts.formats }),
   printToPdf: () => ipcRenderer.invoke('plume:print-pdf'),
   update: {
     state: () => ipcRenderer.invoke('plume:update-state'),

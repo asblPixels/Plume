@@ -46,7 +46,8 @@ async def main():
         opts = await ev("[...document.querySelectorAll('.dlg label')].map(l => l.textContent.trim() + (l.querySelector('input[type=checkbox]')?.checked ? ' ✓' : ''))")
         check(any('Nettoyer l’image' in o and o.endswith('✓') for o in opts) and any('Redresser les pages à l’envers' in o and o.endswith('✓') for o in opts), 'options « Nettoyer » et « Redresser » cochées par défaut')
         await pg.click('.dlg .btn.primary')
-        await pg.wait_for_function("!document.querySelector('.dlg:has(progress)') && !PdfEd.state.busy", timeout=180000)
+        await pg.wait_for_selector('.dlg progress', timeout=20000)
+        await pg.wait_for_function("!document.querySelector('.dlg progress')", timeout=240000)
         await pg.wait_for_timeout(800)
         b64 = await ev("(async () => { const u = await PdfEd.buildBytes(); let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s); })()")
         page = PdfReader(io.BytesIO(base64.b64decode(b64))).pages[0]

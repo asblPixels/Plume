@@ -1,11 +1,12 @@
 {
  "app": "Plume",
  "version": "7.5.1",
+ "web": "7.6.0",
  "files": [
   {
    "path": "index.html",
-   "size": 7585,
-   "sha256": "c6a69ea786913699e5e5fc757321bfbc13edd6d823343a68bd9fabe0a1fa07e7"
+   "size": 7623,
+   "sha256": "6533e0bb43f37b841d4b6fe02bcd317125a5fba4f76586348c211a4edc98c815"
   },
   {
    "path": "manifest.webmanifest",
@@ -43,14 +44,19 @@
    "sha256": "5d8a5aa9bc8f1a1bb59723e5ba3f14f88d60ff194e1040ddea71be916fe58d7b"
   },
   {
+   "path": "js/anciens.js",
+   "size": 20810,
+   "sha256": "b24bddcdcf31d52b04c8d22a2ac5fe45bd08d1b72fe66fbe08142381b99db283"
+  },
+  {
    "path": "js/app.js",
-   "size": 89386,
-   "sha256": "ec654a7e8b2c2e26d329511d3e20485c44709572732969466e946fe670e9ab5e"
+   "size": 92256,
+   "sha256": "defe6879bff7232a8b777a2fcee8a9bccdd1cfb261f0d483cacdb8d24771a97a"
   },
   {
    "path": "js/backstage.js",
-   "size": 40502,
-   "sha256": "61c11af0380dd364fcc391bb59481da1cb98b18738e4b49359fac0d624e06357"
+   "size": 39836,
+   "sha256": "aab2bea7afa839747172c11763b65bf3955fbcf26a3e168191b419472b03b99b"
   },
   {
    "path": "js/courrier.js",
@@ -84,8 +90,8 @@
   },
   {
    "path": "js/formats.js",
-   "size": 22481,
-   "sha256": "ddd97621ce3f039457b5ca903894e87f57a0c9c41ef25d68145d6a178afb12e5"
+   "size": 23168,
+   "sha256": "a91a556e190e5ff162f663faa2cd2afb954bb373306a287271bdc16c21bad406"
   },
   {
    "path": "js/grammaire.js",
@@ -114,8 +120,8 @@
   },
   {
    "path": "js/legacy.js",
-   "size": 31285,
-   "sha256": "d46e21da72eaa24e0bfd6817357cc3a446c7fc7be4c34dfec017fb131b1dc6d1"
+   "size": 31079,
+   "sha256": "939116ac4f2cae00d2f7964ba7b7e2beea7707a7156a5fbc73661387c3523e15"
   },
   {
    "path": "js/markdown.js",
@@ -199,8 +205,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 5411,
-   "sha256": "747154f20c0e44c896493b4b06d30e55cb2a7987e6603b424108ba6af9dd7ca3"
+   "size": 5420,
+   "sha256": "1bc9e95e736768103ab2f3e15f4bf15c07e1faedd728ba12f000e58b2c2352ec"
   },
   {
    "path": "js/table-styles.js",
@@ -766,6 +772,11 @@
    "path": "docs/notes-de-version/v7.5.1.md",
    "size": 2217,
    "sha256": "f0d90aa1c457cecc87a9ecbd2efbba52f92269240497e25bdcd43686fe8d0b30"
+  },
+  {
+   "path": "docs/notes-de-version/v7.6.0.md",
+   "size": 2797,
+   "sha256": "c6cd4b8fc7fec8d0630dfb5b378d3738187af3268bc0f853833fde22562d55ef"
   },
   {
    "path": "docs/pdf-api.md",

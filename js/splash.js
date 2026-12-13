@@ -41,7 +41,7 @@
   const el = document.getElementById('plumeSplash'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
   // Version réelle lue dans version.json (V majeure.mineure)
   fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
-    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v.version || ''); const r = document.getElementById('psVersion');
+    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v.web || v.version || ''); const r = document.getElementById('psVersion');
     if (m && r) r.textContent = 'V ' + m[1] + '.' + m[2] + '.' + m[3];
   }).catch(() => {});
 

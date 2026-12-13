@@ -211,11 +211,6 @@ const Backstage = {
           grid.append(el('button', { class: 'bs-card', onclick: () => { this.close(); App.saveAs(k); } }, [icon(icons[k] || 'file', 'lg'), el('b', {}, [f.label]), el('span', {}, [f.desc])]));
         }
         main.append(el('h1', {}, ['Exporter / Télécharger']), grid);
-        if (window.plumeDesktop) {
-          const st = el('p', { style: 'color:var(--ui-fg-2);margin-top:22px' }, ['Module de conversion LibreOffice : vérification…']);
-          main.append(st);
-          Formats.converterAvailable().then(ok => { st.innerHTML = ok ? '✅ Module de conversion LibreOffice détecté : ouverture des .doc, .wpd, .wps, .pages… et export .doc disponibles.' : 'ℹ️ Installez <a href="https://fr.libreoffice.org/download/telecharger-libreoffice/" target="_blank" rel="noopener">LibreOffice</a> (gratuit) pour ouvrir les formats anciens (.doc avec mise en forme, WordPerfect, Works, Pages…) et exporter en .doc.'; });
-        }
         break;
       }
       case 'about': {

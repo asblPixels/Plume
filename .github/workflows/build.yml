@@ -98,6 +98,7 @@ jobs:
           python tests/aide.py
           python tests/scanner_reprise.py
           python tests/scanner_lots.py
+          python tests/anciens_formats.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

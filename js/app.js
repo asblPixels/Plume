@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '7.5.1',
+  VERSION: '7.6.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -551,6 +551,37 @@ const App = {
       (!asNew && (Formats.SAVABLE.has(this.format) || (this.format === 'doc' && window.plumeDesktop))) ? this.format : 'docx';
     return this.saveAs(fmt, asNew);
   },
+  /** Formats proposés dans « Enregistrer sous » : le format demandé d'abord, puis tous les autres. */
+  formatsSortie(fmt, pdfMode) {
+    if (pdfMode) return ['pdf'];
+    const tous = Object.entries(Formats.EXPORT).filter(([k, f]) => !(f.macros && !this.hasMacros())).map(([k]) => k);
+    return [fmt, ...tous.filter(k => k !== fmt)].filter(k => Formats.EXPORT[k]);
+  },
+  /** Choix du fichier et du format : fenêtre du système (bureau, Chrome/Edge) ou fenêtre Plume (téléchargement). */
+  async choisirCible(fmt, pdfMode) {
+    const liste = this.formatsSortie(fmt, pdfMode), E = Formats.EXPORT;
+    const deNom = (nom, defaut) => { const x = Formats.extOf(nom); return liste.includes(x) ? x : defaut; };
+    if (window.plumeDesktop && window.plumeDesktop.saveDialog) {
+      const path = await window.plumeDesktop.saveDialog(this.fileName(fmt), fmt, E[fmt].label, {
+        dossier: typeof Prefs !== 'undefined' ? Prefs.get('dossier') : 'documents', compagnon: this.avecPdf ? 'pdf' : '',
+        formats: liste.map(k => ({ name: E[k].label, ext: k })) });
+      return path ? { path, fmt: deNom(path, fmt) } : null;
+    }
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await showSaveFilePicker({ suggestedName: this.fileName(fmt), excludeAcceptAllOption: true, types: liste.map(k => ({ description: E[k].label, accept: { [E[k].mime]: ['.' + k] } })) });
+        return { handle, fmt: deNom(handle.name, fmt) };
+      } catch (e) { if (e.name === 'AbortError') return null; throw e; }
+    }
+    const nom = el('input', { id: 'enregNom', value: this.name(), style: 'width:100%' });
+    const type = el('select', { id: 'enregType', style: 'width:100%' }, liste.map(k => el('option', { value: k }, [E[k].label])));
+    const desc = el('p', { style: 'color:var(--ui-fg-2);margin:6px 0 0;line-height:1.45' });
+    const maj = () => { desc.textContent = E[type.value].desc; }; type.addEventListener('change', maj); maj();
+    const body = el('div', {}, [el('label', { style: 'display:block;margin-bottom:4px' }, ['Nom du fichier']), nom,
+      el('label', { style: 'display:block;margin:12px 0 4px' }, ['Type']), type, desc]);
+    const r = await dialog({ title: 'Enregistrer sous', body, buttons: [{ label: 'Annuler', value: null }, { label: 'Enregistrer', primary: true, value: 1 }] });
+    return r ? { fmt: type.value, nom: (nom.value.trim() || this.name()).replace(/[\\/:*?"<>|]/g, '_') } : null;
+  },
   async saveAs(fmt = 'docx', asNew = true) {
     if (typeof PdfEditor !== 'undefined' && PdfEditor.active && fmt !== 'pdf') {
       dialog({ title: 'Document PDF', body: '<p>Ce document PDF conserve sa structure originale. Seul l’enregistrement au format PDF est disponible dans ce mode.</p>', buttons: [{ label: 'OK', primary: true }] });
@@ -567,33 +598,42 @@ const App = {
       if (!r) return;
       if (r !== fmt) { fmt = r; asNew = true; }
     }
-    const info = Formats.EXPORT[fmt];
+    // Fenêtre « Enregistrer sous » : tous les formats de sortie dans la liste « Type », comme Word (Ctrl+S, disquette, F12)
+    const pdfMode = typeof PdfEditor !== 'undefined' && PdfEditor.active;
+    const reecrire = !asNew && ((this.desktopPath && window.plumeDesktop) || this.fileHandle);
+    let cible = null;
+    if (!reecrire) {
+      cible = await this.choisirCible(fmt, pdfMode);
+      if (!cible) { this.setSaveState('Modifié'); return; }
+      if (cible.fmt !== fmt && (cible.fmt === 'docx' || cible.fmt === 'dotx') && this.hasMacros()) {
+        const r = await dialog({ title: 'Ce document contient des macros', body: `<p style="line-height:1.55">Le format <b>.${cible.fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré.</p>`,
+          buttons: [{ label: 'Annuler', value: null }, { label: `Enregistrer en .${cible.fmt} sans macros`, primary: true, value: 1 }] });
+        if (!r) { this.setSaveState('Modifié'); return; }
+      }
+      fmt = cible.fmt;
+    }
     try {
       this.setSaveState('Enregistrement…');
       if (fmt === 'pdf' && !(window.plumeDesktop && window.plumeDesktop.printToPdf)) this.setSaveState('Création du PDF…');
       // PDF vectoriel (application de bureau) : rendu d'impression ; PDF direct : pages affichées telles quelles
-      const vector = fmt === 'pdf' && !(typeof PdfEditor !== 'undefined' && PdfEditor.active) && window.plumeDesktop && window.plumeDesktop.printToPdf;
+      const vector = fmt === 'pdf' && !pdfMode && window.plumeDesktop && window.plumeDesktop.printToPdf;
       if (vector) this.preparePrint();
-      const blob = typeof PdfEditor !== 'undefined' && PdfEditor.active ? await PdfEditor.exportPdf() : await Formats.build(fmt, this.exportCtx());
+      const blob = pdfMode ? await PdfEditor.exportPdf() : await Formats.build(fmt, this.exportCtx());
       if (vector) this.endPrint();
-      const fname = this.fileName(fmt);
-      if (this.desktopPath && window.plumeDesktop && !asNew) {
+      let fname = this.fileName(fmt);
+      if (reecrire && this.desktopPath && window.plumeDesktop) {
         await window.plumeDesktop.writeFile(this.desktopPath, await blob.arrayBuffer());
-      } else if (this.fileHandle && !asNew) {
+      } else if (reecrire) {
         const w = await this.fileHandle.createWritable(); await w.write(blob); await w.close();
-      } else if (window.plumeDesktop && window.plumeDesktop.saveDialog) {
-        const path = await window.plumeDesktop.saveDialog(fname, fmt, info.label, {
-          dossier: typeof Prefs !== 'undefined' ? Prefs.get('dossier') : 'documents', compagnon: this.avecPdf && fmt !== 'pdf' ? 'pdf' : '' });
-        if (!path) { this.setSaveState('Modifié'); return; }
-        await window.plumeDesktop.writeFile(path, await blob.arrayBuffer());
-        if (Formats.SAVABLE.has(fmt) || fmt === 'doc') { this.desktopPath = path; this.format = fmt; $('#docTitle').value = path.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''); }
-      } else if (window.showSaveFilePicker) {
-        try {
-          const h = await showSaveFilePicker({ suggestedName: fname, types: [{ description: info.label, accept: { [info.mime]: ['.' + fmt] } }] });
-          const w = await h.createWritable(); await w.write(blob); await w.close();
-          if (Formats.SAVABLE.has(fmt)) { this.fileHandle = h; this.desktopPath = null; this.format = fmt; $('#docTitle').value = h.name.replace(/\.[^.]+$/, ''); }
-        } catch (e) { if (e.name === 'AbortError') { this.setSaveState('Modifié'); return; } throw e; }
-      } else await downloadBlob(blob, fname);
+      } else if (cible.path) {
+        await window.plumeDesktop.writeFile(cible.path, await blob.arrayBuffer());
+        fname = cible.path.split(/[\\/]/).pop();
+        if (Formats.SAVABLE.has(fmt) || fmt === 'doc') { this.desktopPath = cible.path; this.fileHandle = null; this.format = fmt; $('#docTitle').value = fname.replace(/\.[^.]+$/, ''); }
+      } else if (cible.handle) {
+        const w = await cible.handle.createWritable(); await w.write(blob); await w.close();
+        fname = cible.handle.name;
+        if (Formats.SAVABLE.has(fmt)) { this.fileHandle = cible.handle; this.desktopPath = null; this.format = fmt; $('#docTitle').value = fname.replace(/\.[^.]+$/, ''); }
+      } else { if (cible.nom) fname = cible.nom + '.' + fmt; await downloadBlob(blob, fname); }
       if (Formats.SAVABLE.has(fmt)) this.nouveau = false;
       const pdfAussi = this.avecPdf && fmt !== 'pdf' ? await this.ecrirePdfCompagnon() : null;
       this.dirty = false;
