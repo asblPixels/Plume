@@ -23,3 +23,32 @@
 .ag-dem.fait b { text-decoration: line-through; color: var(--ui-fg-2); }
 .ag-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
 .ag-actions .btn .ic, .ag-dem .btn .ic { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+
+/* V10-03 : carnet de notes */
+.bs-autres:has(.bs-card-carnet) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .bs-autres:has(.bs-card-carnet) { grid-template-columns: 1fr; } }
+.carnet { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; min-height: 420px; }
+.cn-gauche { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cn-gauche .btn .ic, .cn-actions .btn .ic, .cn-ajout-tache .ic { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+.cn-cherche, .cn-filtre, .cn-titre, .cn-dossier, .cn-texte, .cn-tache { font: inherit; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-fg); }
+.cn-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; overflow: auto; max-height: 360px; align-content: start; }
+.cn-item { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--ui-border); border-radius: 8px; cursor: pointer; }
+.cn-item b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-item small { color: var(--ui-fg-2); font-size: 12px; }
+.cn-item.on { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-ring); }
+.cn-item:hover, .cn-item:focus-visible { border-color: var(--ac); outline: none; }
+.cn-vide { color: var(--ui-fg-2); font-size: 13px; }
+.cn-edit { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cn-edit h3 { margin: 6px 0 0; font-size: 14px; }
+.cn-ligne { display: flex; gap: 8px; }
+.cn-titre { flex: 1; font-size: 16px; font-weight: 600; }
+.cn-texte { resize: vertical; min-height: 120px; line-height: 1.5; }
+.cn-taches { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cn-t { display: flex; align-items: center; gap: 8px; }
+.cn-t .cn-tache { flex: 1; }
+.cn-t.fait .cn-tache { text-decoration: line-through; color: var(--ui-fg-2); }
+.cn-ajout-tache { align-self: flex-start; }
+.cn-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+.cn-suppr { margin-left: auto; }
+.cn-note { grid-column: 1 / -1; }
+@media (max-width: 700px) { .carnet { grid-template-columns: 1fr; } }
