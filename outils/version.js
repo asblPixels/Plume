@@ -12,12 +12,8 @@ const walk = rel => {
   const data = fs.readFileSync(abs);
   files.push({ path: rel, size: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex') });
 };
-for (const item of ['index.html', 'manifest.webmanifest', 'css', 'js', 'vendor', 'icons', 'docs', 'LICENSE']) walk(item);
-// Canal bureau : tant que canal-bureau.json existe, les applications installées (Windows…) restent sur la version
-// qu'il indique (« version ») ; la version en ligne est annoncée à part (« web »). Supprimer le fichier pour publier aussi le bureau.
-const canalPath = path.join(root, 'canal-bureau.json');
-const canal = fs.existsSync(canalPath) ? JSON.parse(fs.readFileSync(canalPath, 'utf8')).version : null;
-const out = canal && canal !== version ? { app: 'Plume', version: canal, web: version, files } : { app: 'Plume', version, files };
+for (const item of ['index.html', 'Plume_Introduction_FX.mp4', 'manifest.webmanifest', 'css', 'js', 'vendor', 'icons', 'docs', 'LICENSE']) walk(item);
+const out = { app: 'Plume', version, files };
 // le service worker change de nom de cache à chaque version : les navigateurs installent la nouvelle
 const swPath = path.join(root, 'sw.js');
 const sw = fs.readFileSync(swPath, 'utf8').replace(/const CACHE = '[^']+'/, `const CACHE = 'plume-${version}'`);

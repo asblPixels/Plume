@@ -6,7 +6,7 @@ Principes valables pour chaque version : traitement local par défaut, aucune r�
 
 Exigences de qualité et critères d’acceptation : [cahier des charges V8 → V10](cahier-des-charges-v8-v10.md).
 
-Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public](feuille-de-route-grand-public.md). Leurs points ouverts sont repris ci-dessous ; leurs identifiants d’origine sont indiqués entre parenthèses.
+Les identifiants d’origine des anciens points sont indiqués entre parenthèses.
 
 ---
 
@@ -72,8 +72,8 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [x] **V9-03 — Pense-bête des démarches** : échéances extraites des courriers (date limite de réponse), rappel local, sans compte. Fait : Révision › Pense-bête (et éditeur PDF) : dates limites et délais repérés dans le document ouvert, liste gardée sur l’appareil, rappel au démarrage (bandeau et accueil) ; tests `tests/pense-bete.test.js` et `tests/demarches.py`.
 - [x] **V9-04 — Classement automatique** : dossiers « Santé », « Logement », « Impôts », « École »… proposés à partir du contenu, toujours modifiables. Fait : dossier proposé par mots-clés à chaque copie de secours, affiché dans les documents récents et dans Fichier › Informations, modifiable d’un clic (un choix manuel n’est jamais remplacé) ; tests `tests/classement.test.js` et `tests/demarches.py`.
 - [x] **V9-05 — Publipostage** : une lettre, une liste (CSV ou tableur), autant de documents ou un seul PDF. Fait : onglet Publipostage complété : champs tapés dans le texte (`{Nom}` ou `«Nom»`) reconnus, « Fusionner » propose un seul document, un seul PDF ou un .docx par destinataire (dans un .zip) ; tests `tests/publipostage.test.js` et `tests/demarches.py`.
-- [ ] **V9-06 — Formulaires PDF créés dans Plume** : cases, cases à cocher, listes, signature ; export d’un PDF remplissable.
-- [ ] **V9-07 — Comparaison de documents** : Word ou PDF, différences surlignées, export du rapport.
+- [x] **V9-06 — Formulaires PDF créés dans Plume** : cases, cases à cocher, listes, signature ; export d’un PDF remplissable. Fait : Insertion › Créer un formulaire PDF ouvre le document dans l’éditeur PDF, onglet Formulaires (champs texte, date, case à cocher, bouton radio, liste, menu déroulant, bouton, signature ; nom, obligatoire, choix de la liste dans le panneau Champs) ; PDF enregistré avec de vrais champs AcroForm (pdf-lib) ; Formulaires › Vérifier relit le PDF et contrôle chaque champ et son type ; tests `tests/formulaire_cree.py` et `tests/pdf_formulaires.py` (relecture pypdf).
+- [x] **V9-07 — Comparaison de documents** : Word ou PDF, différences surlignées, export du rapport. Fait : `js/comparer.js` ; tests `tests/comparer.test.js` et `tests/demarches.py`.
 
 ### Accessibilité et langues
 
@@ -118,8 +118,8 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 - [ ] **V10-01 — Tableur simple** : budget, liste, calculs courants, ouverture et enregistrement .xlsx et .ods.
 - [ ] **V10-02 — Présentations simples** : diapositives, modèles, export PDF, ouverture .pptx et .odp de base.
-- [ ] **V10-03 — Prise de notes et carnet** : notes rapides, listes à cocher, recherche, rangement par dossier.
-- [ ] **V10-04 — Agenda des démarches** relié au pense-bête V9-03, export vers les agendas du téléphone.
+- [x] **V10-03 — Prise de notes et carnet** : notes rapides, listes à cocher, recherche, rangement par dossier. Fait : `js/carnet.js` (carte « Carnet de notes » de l’accueil) : notes et listes à cocher, recherche sans accents, dossiers du classement V9-04, gardé sur l’appareil (IndexedDB, rien sur un ordinateur partagé), « En faire un document » ; tests `tests/carnet.test.js` et `tests/carnet.py`.
+- [x] **V10-04 — Agenda des démarches** relié au pense-bête V9-03, export vers les agendas du téléphone. Fait : `js/agenda.js` (bouton « Agenda et téléphone » du pense-bête) : vue du mois, export .ics d’une démarche ou de toutes avec rappel la veille (RFC 5545 : CRLF, pliage à 75 octets, échappement), import .ics ; tests `tests/agenda.test.js` et `tests/agenda.py`.
 - [ ] **V10-05 — Visionneuse universelle** : images, e-mails .eml et .msg, archives, avec conversion en PDF.
 
 ### Assistant local

@@ -70,6 +70,7 @@ jobs:
           node outils/version.js --check
           node outils/readme.js --check
           node tests/version_update.js
+          node tests/splash_video_sw.js
           node tests/scanner_geometry.js
           node tests/grammaire.js
           node outils/sbom.js --check
@@ -83,6 +84,7 @@ jobs:
             sleep 1
           done
           export PLUME_URL=http://127.0.0.1:8767
+          python tests/splash_video.py
           python tests/pdf_orientation.py
           python tests/document_scanner.py
           python tests/ocr_guide.py
@@ -109,7 +111,11 @@ jobs:
           python tests/scanner_reprise.py
           python tests/scanner_lots.py
           python tests/anciens_formats.py
+          python tests/publipostage_docx.py
+          python tests/formulaire_cree.py
           python tests/fidelite_word.py
+          python tests/agenda.py
+          python tests/carnet.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

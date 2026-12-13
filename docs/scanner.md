@@ -1,4 +1,4 @@
-# Scanner documentaire de Plume 5.5
+# Scanner documentaire de Plume
 
 Depuis la carte **Scanner un document** :
 

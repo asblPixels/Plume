@@ -1,6 +1,6 @@
 # État du travail (sauvegarde du 13/12/2026)
 
-Branche de travail : `claude/fin-v8-v9` (rien de publié ; ne pas fusionner sans accord).
+Branche de travail : `v8-1` (rien de publié ; ne pas fusionner sans accord).
 
 ## En ligne (main)
 - Plume Online **7.6.0** : Ctrl+S avec tous les formats, anciens formats lus par Plume (`js/anciens.js`), nouvel écran d’ouverture, Rendre lisible, Explique-moi, mode école, aide intégrée, scanner (lots, reprise), OCR guidé.
