@@ -146,7 +146,7 @@
   }
   async function ouvrir() { return afficher(await texteOuvert()); }
 
-  const api = { analyser, enClair, afficher, ouvrir };
+  const api = { analyser, enClair, afficher, ouvrir, texteOuvert };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Courrier = api;
 })(typeof window !== 'undefined' ? window : globalThis);

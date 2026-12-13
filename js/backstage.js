@@ -178,6 +178,8 @@ const Backstage = {
         const lost = App.keepLocal() && docs.find(d => d.unsaved && d.id !== App.docId);
         if (lost) main.insertBefore(el('div', { class: 'bs-recup', role: 'status' }, [icon('save'), el('span', {}, [el('b', {}, [lost.name || 'Un document']), ' n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.']),
           el('button', { class: 'btn primary', title: 'Rouvre la copie de secours de ce document.', onclick: () => { this.close(); App.openStored(lost.id); } }, ['Le récupérer'])]), main.children[2]);
+        const rappel = window.PenseBete && PenseBete.encadreAccueil(() => this.close());
+        if (rappel) main.insertBefore(rappel, main.children[2]);
         if (App.keepLocal()) main.append(await this.fichiers(8));
         else if (docs.length) main.append(el('h2', {}, ['Copies gardées sur cet appareil par une version précédente']), await this.recent(8),
           el('button', { class: 'btn', onclick: async () => { await App.purgeLocal(); toast('Copies effacées de cet appareil.'); this.open('home'); } }, [icon('trash-2'), ' Tout effacer de cet appareil']));

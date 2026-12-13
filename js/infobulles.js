@@ -153,6 +153,7 @@ const TIPS_CMD = {
   shade: 'Colore le fond de la cellule actuelle.',
   guide: 'Montre en quelques étapes comment utiliser Plume.',
   shortcuts: 'Affiche la liste des raccourcis clavier.',
+  penseBete: 'Repère les dates limites du document et les garde dans une liste sur cet appareil ; Plume vous les rappelle au démarrage. Sans compte, rien n’est envoyé.',
   explain: 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Calculé sur l’appareil, rien n’est envoyé.',
   readingRuler: 'Une bande claire suit la ligne que vous lisez, le reste de la page est voilé : on ne perd plus sa ligne.',
   visite: 'Présente Plume en quatre étapes, à l’écran : Fichier, le ruban, la recherche et l’aide.',
@@ -381,7 +382,7 @@ Object.assign(TIPS_PDF, {
   'forms.detect': 'Trouve automatiquement les zones à remplir d’un PDF ordinaire.', 'forms.import': 'Remplit le formulaire depuis un fichier (JSON, CSV, FDF, XFDF).',
   'forms.export': 'Enregistre les réponses du formulaire dans un fichier.', 'forms.clear': 'Vide toutes les réponses du formulaire.',
   'forms.flatten': 'Fige les réponses dans la page : le formulaire n’est plus modifiable.', 'forms.printnf': 'Imprime le PDF sans afficher les champs.',
-  'po.ocr': 'Reconnaît le texte d’un document scanné pour pouvoir le rechercher et le copier.', 'po.speak': 'Lit le texte du PDF à voix haute.', 'po.explain': 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Rien n’est envoyé.',
+  'po.ocr': 'Reconnaît le texte d’un document scanné pour pouvoir le rechercher et le copier.', 'po.speak': 'Lit le texte du PDF à voix haute.', 'po.penseBete': 'Repère les dates limites du PDF et les garde dans votre pense-bête, rappelé au démarrage de Plume.', 'po.explain': 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Rien n’est envoyé.',
   'po.read': 'Affiche le PDF en plein écran pour le lire.', 'po.protect': 'Protège le PDF par un mot de passe.', 'po.unprotect': 'Retire le mot de passe du PDF.',
   'po.sanitize': 'Supprime les informations cachées (auteur, historique, scripts…).', 'po.sign': 'Ajoute une signature numérique avec certificat.',
   'po.compress': 'Réduit la taille du fichier PDF.', 'po.meta': 'Modifie le titre, l’auteur et le sujet du PDF.', 'po.pdfa': 'Prépare le PDF pour l’archivage (PDF/A).',
@@ -585,6 +586,14 @@ const Tips = {
     if (e.matches('.pe-th')) return out(this.labelOf(e), 'Affiche cette page ; glissez la miniature pour réorganiser les pages.', '', 'pdf');
     // V9 : démarches belges (courriers, pense-bête, classement, comparaison, publipostage)
     if (e.matches('.mdl-card')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis0(), (ds.tipSrc || '') + ' Vous remplissez quelques cases, Plume met en page la lettre.', '', 'label');
+    if (e.matches('.pb-fait')) return out('Démarche faite', 'Cochez quand la démarche est faite : elle ne sera plus rappelée.', '', 'label');
+    if (e.matches('.pb-suppr')) return out('Supprimer', 'Retire cette démarche du pense-bête.', '', 'label');
+    if (e.matches('.pb-trouve input[type=checkbox]')) return out('Ajouter cette échéance', 'Cochez les dates à garder dans le pense-bête.', '', 'label');
+    if (e.matches('.pb-titre, .pb-quoi')) return out('Ce qu’il faut faire', 'Quelques mots pour vous rappeler la démarche (ex. : renvoyer le formulaire au CPAS).', '', 'label');
+    if (e.matches('.pb-date')) return out('Date limite', 'Date à laquelle la démarche doit être faite.', '', 'label');
+    if (e.matches('.pb-ajouter')) return out('Ajouter au pense-bête', 'Garde les dates cochées dans votre liste, sur cet appareil.', '', 'label');
+    if (e.matches('.pb-ajout-main')) return out('Ajouter', 'Ajoute cette démarche à votre liste.', '', 'label');
+    if (e.closest('.bs-rappel') && e.matches('button')) return out('Voir le pense-bête', 'Ouvre la liste de vos démarches et de leurs dates limites.', '', 'label');
     // libellés connus (écran Fichier, dialogues…)
     const vis = this.visibleText(e), lab = this.labelOf(e);
     const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];

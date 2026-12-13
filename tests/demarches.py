@@ -23,13 +23,8 @@ MAJ['courriers'].append({'id': 'nouveau-test', 'organisme': 'CPAS', 'nom': 'Cour
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
-        ctx = await b.new_context(viewport={'width': 1400, 'height': 900}, bypass_csp=True)
+        ctx = await b.new_context(viewport={'width': 1400, 'height': 900}, bypass_csp=True, service_workers='block')
         await ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
-        # le site de Plume est simulé : jamais de vrai réseau pendant le test
-        async def site(route):
-            if route.request.url.endswith('modeles-courriers.json'): await route.fulfill(status=200, content_type='application/json', body=json.dumps(MAJ))
-            else: await route.fulfill(status=404, body='')
-        await ctx.route('https://asblpixels.github.io/**', site)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         ev = pg.evaluate
@@ -54,12 +49,37 @@ async def main():
         check('CPAS de Boussu' in doc and 'une aide pour ma facture de chauffage' in doc and 'Ana Dupont' in doc, 'lettre créée avec destinataire et demande remplis')
         check('n° national' not in doc, 'partie facultative vide retirée de l’objet')
         print('— V9-01 Mise à jour depuis le site (sans nouvelle version)')
+        # le fichier de modèles publié sur le site est remplacé par une version plus récente
+        async def site(route): await route.fulfill(status=200, content_type='application/json', body=json.dumps(MAJ))
+        await pg.route('**/js/modeles-courriers.json', site)
+        check(await ev("CourriersBE.version") == MAJ['version'] - 1, 'au démarrage : bibliothèque du site, même version que la copie embarquée')
         v = await ev("CourriersBE.charger().then(l => l.version)")
         check(v == MAJ['version'], 'bibliothèque plus récente lue sur le site (version %s)' % v)
         await ev("void Modeles.choisir()"); await pg.wait_for_timeout(300)
         check(await ev("!!document.querySelector('[data-modele=\"be-nouveau-test\"]')"), 'le nouveau courrier apparaît dans la liste')
         await ev(CLOSE)
         check(await ev("!!localStorage.getItem('plume-courriers-be')"), 'gardée sur l’appareil pour le mode hors ligne')
+
+        print('— V9-03 Pense-bête des démarches')
+        await ev("localStorage.removeItem('plume-pense-bete'); Ed.editor.innerHTML = '<p>CPAS de Boussu</p><p>Merci de nous faire parvenir vos fiches de paie avant le 15/01/2099.</p>'")
+        await pg.click('#tabbar .tab[data-tab=revision]')
+        await pg.click('#ribbon [data-cmd=penseBete]'); await pg.wait_for_timeout(400)
+        t = await ev("document.querySelector('.dlg .pense-bete')?.innerText || ''")
+        check('Date limite : 15 janvier 2099' in t, 'date limite du document repérée')
+        await pg.click('.pb-ajouter'); await pg.wait_for_timeout(200)
+        check(await ev("document.querySelectorAll('.pb-item').length") == 1, 'ajoutée à « Mes démarches »')
+        await pg.fill('.pb-date', '2000-01-01'); await pg.fill('.pb-quoi', 'Renvoyer le formulaire'); await pg.click('.pb-ajout-main'); await pg.wait_for_timeout(200)
+        check(await ev("document.querySelectorAll('.pb-item').length") == 2 and await ev("!!document.querySelector('.pb-item.retard')"), 'ajout à la main ; démarche en retard signalée')
+        gaps = await ev("Tips.audit(document.querySelector('.dlg'))")
+        check(not gaps, 'info-bulles dans la fenêtre du pense-bête %s' % [g['html'][:80] for g in gaps])
+        await ev(CLOSE)
+        check(len(json.loads(await ev("localStorage.getItem('plume-pense-bete')"))) == 2, 'liste gardée sur l’appareil (sans compte)')
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        bar = await ev("(() => { const b = document.getElementById('infoBar'); return b && !b.hidden ? b.innerText : ''; })()")
+        check('Renvoyer le formulaire' in bar and 'en retard' in bar, 'rappel au démarrage de Plume : ' + bar.replace('\n', ' ')[:90])
+        await ev("Backstage.open('home')"); await pg.wait_for_timeout(300)
+        check(await ev("!!document.querySelector('.bs-rappel')"), 'rappel aussi sur l’écran d’accueil')
+        await ev("Backstage.close()")
 
         check(not errs, 'aucune erreur JavaScript' + (': ' + '; '.join(errs) if errs else ''))
         await b.close()

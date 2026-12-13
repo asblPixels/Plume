@@ -76,6 +76,8 @@ const App = {
       if (lost) this.infoBar({ icon: 'save', html: `<b>${htmlEsc(lost.name || 'Un document')}</b> n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.`, action: { label: 'Le récupérer', run: () => { Backstage.close(); this.openStored(lost.id); } } });
     }
 
+    // V9-03 : démarches dont l'échéance approche (liste gardée sur cet appareil)
+    if (window.PenseBete) PenseBete.rappelDemarrage();
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
     // V9-01 : courriers belges ; une bibliothèque plus récente peut venir du site (sauf mises à jour manuelles)

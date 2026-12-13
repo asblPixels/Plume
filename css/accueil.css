@@ -419,3 +419,22 @@ html[data-theme="dark"] .bs-recup { background: rgba(255,176,64,.14); color: #FF
 /* V9-01 : démarches belges dans « Écrire une lettre » */
 .mdl-titre { margin: 18px 0 4px; font-size: 16px; }
 .mdl-org { margin: 12px 0 6px; font-size: 13px; font-weight: 650; color: var(--ui-fg-2); text-transform: uppercase; letter-spacing: .04em; }
+/* V9-03 : pense-bête des démarches */
+.pense-bete h3 { margin: 14px 0 6px; font-size: 14px; }
+.pense-bete h3:first-child { margin-top: 4px; }
+.pb-note { margin: 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--ui-fg-2); }
+.pb-trouve { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--ui-border); }
+.pb-trouve span { display: grid; gap: 2px; }
+.pb-trouve small, .pb-txt small { color: var(--ui-fg-2); font-size: 12px; line-height: 1.4; }
+.pb-trouve .pb-titre { grid-column: 2; }
+.pb-titre, .pb-quoi, .pb-date { font: inherit; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-fg); }
+.pb-ajouter { margin-top: 8px; }
+.pb-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pb-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--ui-border); }
+.pb-item.retard { border-color: #C42B1C; }
+.pb-item.proche { border-color: #C98A00; }
+.pb-item.fait .pb-txt b { text-decoration: line-through; color: var(--ui-fg-2); }
+.pb-txt { flex: 1; display: grid; gap: 2px; }
+.pb-vide { color: var(--ui-fg-2); font-size: 13px; }
+.pb-main { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-main .pb-quoi { flex: 1; min-width: 200px; }
