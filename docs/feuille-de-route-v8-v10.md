@@ -80,7 +80,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-08 — Interface multilingue** : français, néerlandais, allemand, anglais ; textes dans des fichiers séparés.
 - [ ] **V9-09 — Dictée vocale hors ligne** : reconnaissance locale (modèle léger), ponctuation à la voix.
 - [ ] **V9-10 — Lecteurs d’écran** : NVDA, Narrateur, TalkBack ; audit WCAG 2.1 AA de l’interface.
-- [ ] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix.
+- [x] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix. *Fait : Affichage › Lecture facilitée (police OpenDyslexic, Andika, Atkinson ou Lexend, espacement large ou très large, syllabes colorées sans toucher au texte, règle d’une ou trois lignes), mémorisé sur l’appareil, jamais dans le fichier exporté ni imprimé ; `tests/lecture_facilitee.py`.*
 - [ ] **V9-12 — Traduction locale** d’un document (langues de base), sans service en ligne.
 
 ### Organisations (base des éditions commerciales)

@@ -21,6 +21,7 @@ const App = {
     this.initTheme();
     this.initStatus();
     Prefs.appliquer();
+    Lecture.init();
     if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces();   // fenêtre fermée sans « Quitter » la dernière fois
     this.initCmdSearch();
     this.initNav();
@@ -463,7 +464,7 @@ const App = {
     Ed.props.title = Ed.props.title || this.name();
     return { editor: Ed.editor, headerEl: Ed.headerEl(), footerEl: Ed.footerEl(), page: Ed.page, props: Ed.props, settings: Ed.settings, source: Ed.source ? Ed.source.zip : null };
   },
-  async buildDocx() { return Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx())); },
+  async buildDocx() { return (typeof Lecture !== 'undefined' ? Lecture : { sansAffichage: f => f() }).sansAffichage(() => Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx()))); },
   fileName(ext) { return this.name().replace(/[\\/:*?"<>|]/g, '_') + '.' + ext; },
   /** Le document ouvert contient-il des macros VBA (conservées, jamais exécutées) ? */
   hasMacros() { return !!(Ed.source && DocxExport.hasMacros(Ed.source.zip)); },

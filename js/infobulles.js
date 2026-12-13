@@ -155,6 +155,8 @@ const TIPS_CMD = {
   shortcuts: 'Affiche la liste des raccourcis clavier.',
   explain: 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Calculé sur l’appareil, rien n’est envoyé.',
   readingRuler: 'Une bande claire suit la ligne que vous lisez, le reste de la page est voilé : on ne perd plus sa ligne.',
+  lectureFacile: 'Police adaptée à la dyslexie, espacement, syllabes colorées, règle de lecture : à l’écran seulement, le fichier ne change pas.',
+  syllabes: 'Colore une syllabe sur deux (bleu, rouge) pour aider à déchiffrer les mots. Affichage seulement.',
   visite: 'Présente Plume en quatre étapes, à l’écran : Fichier, le ruban, la recherche et l’aide.',
   nouveautes: 'Affiche ce qui a changé dans cette version de Plume.',
   about: 'Affiche la version de Plume, ses auteurs et ses licences.',
