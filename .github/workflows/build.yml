@@ -111,6 +111,8 @@ jobs:
           python tests/scanner_reprise.py
           python tests/scanner_lots.py
           python tests/anciens_formats.py
+          python tests/publipostage_docx.py
+          python tests/formulaire_cree.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

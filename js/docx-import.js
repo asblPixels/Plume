@@ -1277,6 +1277,9 @@ const DocxImport = (() => {
       return { open, close };
     }
     function fieldSpan(instr) {
+      // champ de fusion Word (MERGEFIELD Nom ou MERGEFIELD "Nom composé") : champ de fusion Plume
+      const mf = instr.match(/^MERGEFIELD\s+(?:"([^"]+)"|([^\s\\]+))/i);
+      if (mf) { const nom = (mf[1] || mf[2]).trim(); return `<span class="pl-merge" contenteditable="false" data-merge="${xmlEsc(nom)}">«${xmlEsc(nom)}»</span>`; }
       const m = instr.match(/^(PAGE|NUMPAGES|SECTIONPAGES)\b/i);
       if (!m) return null;
       const f = m[1].toUpperCase() === 'PAGE' ? 'page' : 'numpages';
