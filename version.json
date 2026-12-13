@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8065,
-   "sha256": "5b18535ce52c27bda7de4e3def83bd5d9002b16874fcf7dcc2e1b4b1ac2f6336"
+   "size": 8106,
+   "sha256": "3e7342180f7e0f64de15b54db2068826eea73df6378ec7b4733da86c9aacc335"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -64,8 +64,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 93117,
-   "sha256": "56804b45930601cc0fe68dc3beb517d61fb4fc8a3856a48b18cf261374f31566"
+   "size": 93427,
+   "sha256": "869dc33d52f7833ebfa18886ced7789c2634aa75ee70c9cd9b3d336a2e4d4a06"
   },
   {
    "path": "js/backstage.js",
@@ -119,8 +119,8 @@
   },
   {
    "path": "js/editor.js",
-   "size": 97672,
-   "sha256": "cebd3565e2b4478c2c02b784138b25b8d3eb0535ac356db304f1032767c33294"
+   "size": 98209,
+   "sha256": "de98907e45ba7aa333bdb9c0b09374c3398ab24b6f7e26fbe279c9daf29989ae"
   },
   {
    "path": "js/embed-fonts.js",
@@ -194,18 +194,18 @@
   },
   {
    "path": "js/pdf-annots.js",
-   "size": 95781,
-   "sha256": "1c8ebe7c387a97c9c15ccdc5e817275e6beebd461a6dc4ca632d59dbadd36465"
+   "size": 96148,
+   "sha256": "2ecada7d137433240ba9a71369b7c868d0fe726f9c3820f66788e8f3a5182fe4"
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 56636,
-   "sha256": "991eb2742f76fa29c6e35eee151f2f307e62b5088a9f1f3c039473b1335b0059"
+   "size": 56926,
+   "sha256": "3292976560d98bfc1d0d5b47ace135c140f0268feedb84e1db91f077817def50"
   },
   {
    "path": "js/pdf-export.js",
-   "size": 25092,
-   "sha256": "8ceef5509017f71a3b3f341df1f1c8146c168239ab95f808f3268694540d8343"
+   "size": 26316,
+   "sha256": "36c35e9a85dab6383179bd43847dbb9ceefcdf9f2a3751e2a9054af942ce3915"
   },
   {
    "path": "js/pdf-forms.js",
@@ -219,8 +219,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 86745,
-   "sha256": "deb32b6b99051255bf125121f87e5791d826f7ff7b0696678be0270c4695826f"
+   "size": 98242,
+   "sha256": "d2adcbb6ea89d0c6ccea76ceba5ce03cf34e1660492b77194dd5cf3d120ea1cf"
   },
   {
    "path": "js/pdf-pages.js",
@@ -246,6 +246,11 @@
    "path": "js/publipostage.js",
    "size": 3563,
    "sha256": "aab5007de018722f778fda6748c5d055baeded87db664be8c11d0b9d18eb9bfd"
+  },
+  {
+   "path": "js/ressources.js",
+   "size": 5337,
+   "sha256": "ef426c490f5a239a2e3d34b62631e3feceaab9fb18a20222e095b16de50b31e9"
   },
   {
    "path": "js/ribbon.js",
@@ -709,8 +714,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 24697,
-   "sha256": "6fb1d57b8934dddb2b3d2c072f59832700cc5bc036afb25268556346cf0c1d9c"
+   "size": 27054,
+   "sha256": "b78654e9362026e7d53e2ed0c2090b756555f4cfe056e23ac2b1ae3fbebd45c2"
   },
   {
    "path": "docs/fidelite-word.md",
