@@ -1,6 +1,6 @@
 # Feuille de route Plume V8 → V10
 
-Plume 7.0.1 est publiée. Cette feuille de route regroupe **tous** les chantiers encore ouverts dans la V8, puis prévoit une V9 aussi dense et une V10 plus large encore. Elle décrit des travaux proposés : rien n’est livré tant que la case n’est pas cochée et que le critère n’est pas vérifié.
+Plume 8.0.0 est la version en cours. Cette feuille de route suit les chantiers encore ouverts de la V8, puis la V9 et la V10. Elle décrit des travaux proposés : rien n’est livré tant que la case n’est pas cochée et que le critère n’est pas vérifié.
 
 Principes valables pour chaque version : traitement local par défaut, aucune régression sur l’ouverture et l’enregistrement des documents, tests automatisés pour chaque fonction, recette sur appareils réels avant publication, licences et crédits tenus à jour.
 
@@ -77,7 +77,7 @@ Les identifiants d’origine des anciens points sont indiqués entre parenthèse
 
 ### Accessibilité et langues
 
-- [ ] **V9-08 — Interface multilingue** : français, néerlandais, allemand, anglais ; textes dans des fichiers séparés.
+- [x] **V9-08 — Interface multilingue** : français, néerlandais, allemand, anglais ; textes dans des fichiers séparés. *Fait : `js/langue.js` + `lang/nl.json`, `lang/de.json`, `lang/en.json` (texte français exact → traduction) ; textes, title, placeholder, aria-label et info-bulles de l’interface traduits, y compris ce qui apparaît ensuite (MutationObserver), jamais le document ni les pages PDF ; choix dans Fichier › Options (par défaut langue du navigateur si nl/de/en, sinon français) ; ruban, menu Fichier et accueil entièrement traduits ; `node outils/langues.js --check` liste les textes sans traduction (autres fenêtres encore en partie en français) ; `tests/langues.test.js`, `tests/langues.py`.*
 - [ ] **V9-09 — Dictée vocale hors ligne** : reconnaissance locale (modèle léger), ponctuation à la voix.
 - [ ] **V9-10 — Lecteurs d’écran** : NVDA, Narrateur, TalkBack ; audit WCAG 2.1 AA de l’interface.
 - [x] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix. *Fait : Affichage › Lecture facilitée (police OpenDyslexic, Andika, Atkinson ou Lexend, espacement large ou très large, syllabes colorées sans toucher au texte, règle d’une ou trois lignes), mémorisé sur l’appareil, jamais dans le fichier exporté ni imprimé ; `tests/lecture_facilitee.py`.*

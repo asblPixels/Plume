@@ -20,7 +20,10 @@ const Prefs = {
   LANGUES: {
     fr: { nom: 'Français', correcteur: 'fr-BE', ocr: 'fra' },
     en: { nom: 'Anglais', correcteur: 'en-GB', ocr: 'eng' },
-    'fr-en': { nom: 'Français et anglais', correcteur: 'fr-BE', ocr: 'fra+eng' }
+    'fr-en': { nom: 'Français et anglais', correcteur: 'fr-BE', ocr: 'fra+eng' },
+    nl: { nom: 'Néerlandais', correcteur: 'nl-BE', ocr: 'nld' },
+    'fr-nl': { nom: 'Français et néerlandais', correcteur: 'fr-BE', ocr: 'fra+nld' },
+    de: { nom: 'Allemand', correcteur: 'de-BE', ocr: 'deu' }
   },
 
   /* V8-06 Enregistrement d'un nouveau document : format (Word, PDF ou les deux) et dossier proposé (application de bureau). */
@@ -82,7 +85,7 @@ const Prefs = {
       if (sb) sb.textContent = l.nom;
     }
   },
-  /** Langues de l'OCR (fra, eng ou fra+eng), proposées par défaut dans l'outil OCR et le scanner. */
+  /** Langues de l'OCR (fra, eng, nld, deu ou une combinaison), proposées par défaut dans l'outil OCR et le scanner. */
   ocr() { return this.LANGUES[this.get('langue')].ocr; },
 
   /* ---------- Ordinateur partagé ---------- */
@@ -119,6 +122,7 @@ const Prefs = {
         el('p', { class: 'pref-aide' }, ['Agrandit les boutons, les menus et les fenêtres. Le document garde son propre zoom.']),
         choix('Taille de l’interface', tailles, p.taille, k => this.set('taille', k))
       ]),
+      typeof Langue !== 'undefined' ? Langue.bloc() : null,   // V9-08 langue de l'interface
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Langue de vos documents']),
         el('p', { class: 'pref-aide' }, ['Utilisée par le correcteur d’orthographe et par la reconnaissance du texte (OCR) des scans et des PDF.']),

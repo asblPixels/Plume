@@ -562,7 +562,7 @@ const Tips = {
     }
     if (e.matches('.cmd-results button, #cmdResults button')) return out('', `Lance la commande « ${this.visibleText(e).replace(/(Ctrl|Alt|F\d).*$/, '').trim()} ».`, '', 'menu');
     if (e.matches('.pref-opt')) {
-      const g = e.closest('.pref-choix'), nom = g ? g.getAttribute('aria-label') : '';
+      const g = e.closest('.pref-choix'), nom = g ? (window.Langue ? Langue.fr(g.getAttribute('aria-label')) : g.getAttribute('aria-label')) : '';
       const t = this.visibleText(e);
       return out(t, /Taille/.test(nom) ? `Affiche les boutons, menus et fenêtres en taille « ${t.toLowerCase()} ».`
         : /Format/.test(nom) ? (ds.pref === 'docx+pdf' ? 'Un nouveau document est enregistré en Word (à modifier) et en PDF (à envoyer), côte à côte.' : `Un nouveau document est enregistré en ${t}.`)

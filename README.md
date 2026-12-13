@@ -104,8 +104,8 @@ La qualité dépend de la netteté, de l’orientation, de la langue et de la mi
 
 ### Limites à connaître
 
-- La retouche de texte peut superposer un nouveau texte tout en conservant l’ancien. Elle ne constitue pas un effacement confidentiel.
-- Pour un caviardage, utilisez la fonction dédiée et contrôlez le fichier exporté, y compris par recherche et copie de texte, avant diffusion.
+- « Modifier le texte » est une retouche visuelle : l’ancien texte reste dans le fichier, sous le nouveau. Ce n’est pas un effacement confidentiel.
+- Pour retirer une information, utilisez « Masquer » (masquage définitif) puis « Assainir », et contrôlez le fichier exporté, y compris par recherche et copie de texte, avant diffusion.
 - La signature proposée est **visuelle**. La signature par certificat, sa validation et la signature électronique qualifiée ne sont pas annoncées comme disponibles.
 - Les PDF protégés et les documents complexes peuvent limiter l’édition. La conversion PDF vers un document modifiable ne garantit pas la conservation de la mise en page.
 - La conformité complète **PDF/A** ou **PDF/UA** n’est pas garantie. Les intégrations envisagées ne sont pas des fonctions livrées.
@@ -118,7 +118,7 @@ Consultez le [fonctionnement et les limites PDF](docs/pdf-fidelite.md).
 |---|---|---|---|
 | DOCX | Oui | Oui | Vérifier les documents complexes et les objets non pris en charge. |
 | DOCM, DOTX, DOTM | Prise en charge | Prise en charge | Les macros ne sont jamais exécutées. Voir le périmètre de conservation OOXML. |
-| DOC ancien format | Texte et mise en forme de base | Non | Conversion partielle ; privilégier DOCX pour poursuivre le travail. |
+| DOC (Word 97-2003) | Texte et mise en forme de base | Oui, au format texte enrichi compatible Word 97-2003 | Word ouvre le fichier normalement ; privilégier DOCX pour poursuivre le travail. |
 | ODT, OTT, FODT | Oui | ODT | Des écarts peuvent apparaître lors des conversions. |
 | RTF | Oui | Oui | Contrôler les mises en page complexes. |
 | PDF | Lecture et outils d’édition dédiés | Oui | L’édition d’un PDF diffère de celle d’un document texte. |
@@ -204,7 +204,16 @@ Version publiée **en ligne et pour Windows**. Les applications installées se m
 
 - **OCR guidé** : nettoyage de l’image, pages à l’envers remises à l’endroit, mots à relire signalés.
 - **Convertir en document texte** convertit réellement le PDF en document Plume.
+- Les trois actions sont désormais clairement distinguées : **Modifier le texte** est une retouche visuelle (l’ancien texte reste dans le fichier), **Masquer** retire définitivement une zone, **Assainir** supprime les informations cachées.
 - **Vérifier la structure du PDF** (application pour ordinateur) explique clairement le résultat.
+
+### Windows sans installation
+
+- En plus de l’installateur, une **version portable** (archive .zip) : décompressez-la et lancez Plume.exe. Les réglages et documents récents restent dans le dossier « Donnees-Plume » à côté du programme, rien n’est écrit ailleurs sur l’ordinateur.
+
+### Reconnaissance du texte en néerlandais et en allemand
+
+- L’OCR lit maintenant le **néerlandais** et l’**allemand**, en plus du français et de l’anglais (Options › Langue, ou dans l’outil OCR : par exemple « Français + néerlandais »).
 
 ### Écoles, EPN et organisations
 

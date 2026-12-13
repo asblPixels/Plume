@@ -117,6 +117,7 @@ jobs:
           python tests/agenda.py
           python tests/carnet.py
           python tests/visionneuse.py
+          python tests/langues.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
@@ -218,6 +219,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory -Force ..\out | Out-Null
           Copy-Item "dist\Plume-Setup-$v-x64.exe" ..\out\
+
+      - name: Version portable (archive zip, sans installation)
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $v = node -p "require('./package.json').version"
+          Set-Content -Path dist\win-unpacked\plume-portable -Value "Données dans Donnees-Plume, à côté de Plume.exe."
+          Compress-Archive -Path dist\win-unpacked\* -DestinationPath "..\out\Plume-$v-x64-portable.zip" -Force
+          Remove-Item dist\win-unpacked\plume-portable
 
       # --- Signature 2/2 : l'installateur Plume-Setup ---
       - name: Envoi de l'installateur à signer

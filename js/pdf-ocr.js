@@ -30,7 +30,7 @@
     opts = opts || {};
     if (!global.Tesseract) throw new Error('Tesseract.js non chargé (vendor/tesseract/tesseract.min.js)');
     var lang = opts.lang || 'fra+eng';
-    if (!/^(fra|eng)(\+(fra|eng))?$/.test(lang)) throw new Error('Langue OCR indisponible : choisissez français, anglais ou les deux.');
+    if (!/^(fra|eng|nld|deu)(\+(fra|eng|nld|deu)){0,2}$/.test(lang)) throw new Error('Langue OCR indisponible : choisissez le français, l’anglais, le néerlandais ou l’allemand.');
     if (!canvas || !canvas.width || !canvas.height) throw new Error('La page OCR est vide.');
     var worker = await getWorker(lang, opts.onProgress);
     var res;

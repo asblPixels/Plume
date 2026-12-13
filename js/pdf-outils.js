@@ -316,7 +316,7 @@
   /** Qualité d'une lecture : confiance moyenne des mots de plus d'une lettre (0 si presque rien n'est lu). */
   function ocrQualite(words) { const v = words.filter(w => w.text && w.text.trim().length > 1); return v.length < 3 ? 0 : v.reduce((s, w) => s + w.conf, 0) / v.length; }
   async function cmdOcr() {
-    const n = S.pages.length, pages = pageInput(S.pages.length > 1 ? 'toutes' : '1'), lang = sel([['fra+eng', 'Français + anglais'], ['fra', 'Français'], ['eng', 'Anglais']], window.Prefs ? Prefs.ocr() : 'fra+eng');
+    const n = S.pages.length, pages = pageInput(S.pages.length > 1 ? 'toutes' : '1'), lang = sel([['fra+eng', 'Français + anglais'], ['fra', 'Français'], ['fra+nld', 'Français + néerlandais'], ['nld', 'Néerlandais'], ['deu', 'Allemand'], ['eng', 'Anglais']], window.Prefs ? Prefs.ocr() : 'fra+eng');
     const resolution = sel([['150', 'Rapide · 150 ppp'], ['200', 'Équilibré · 200 ppp'], ['300', 'Détaillé · 300 ppp']], '200');
     const ignorerTexte = chk('Ignorer les pages qui contiennent déjà du texte');
     // V8-12 OCR guidé : nettoyage de l'image lue (le PDF n'est pas modifié) et pages à l'envers redressées

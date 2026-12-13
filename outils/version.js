@@ -12,7 +12,7 @@ const walk = rel => {
   const data = fs.readFileSync(abs);
   files.push({ path: rel, size: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex') });
 };
-for (const item of ['index.html', 'Plume_Introduction_FX.mp4', 'manifest.webmanifest', 'css', 'js', 'vendor', 'icons', 'docs', 'LICENSE']) walk(item);
+for (const item of ['index.html', 'Plume_Introduction_FX.mp4', 'manifest.webmanifest', 'css', 'js', 'vendor', 'icons', 'docs', 'LICENSE', 'lang']) walk(item);
 const out = { app: 'Plume', version, files };
 // le service worker change de nom de cache à chaque version : les navigateurs installent la nouvelle
 const swPath = path.join(root, 'sw.js');
