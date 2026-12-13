@@ -397,6 +397,8 @@ const App = {
     finally { this._opening = false; }
   },
   async _openFile(file, handle, desktopPath, opts) {
+    // V10-05 : images, e-mails et archives s'affichent dans la visionneuse (le document ouvert reste intact)
+    if (window.Visionneuse && Visionneuse.genre(file.name)) { if ($('#backstage').classList.contains('open')) Backstage.close(); return Visionneuse.ouvrir(file); }
     if (await this.isPdf(file)) {
       let mode = opts.pdfMode;
       if (!mode) {

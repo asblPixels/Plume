@@ -13,8 +13,9 @@
 
 const LegacyDoc = (() => {
 
-  /** Lecture d'un fichier composé OLE2 → { nom: Uint8Array } */
-  function readCfb(buf, names = null) {
+  /** Lecture d'un fichier composé OLE2 → { nom: Uint8Array }
+      chemins : clés « stockage/flux » (flux de même nom dans des stockages différents, ex. pièces jointes .msg) */
+  function readCfb(buf, names = null, chemins = false) {
     const b = new Uint8Array(buf);
     const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
     const sig = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
@@ -68,21 +69,34 @@ const LegacyDoc = (() => {
       const nameLen = ddv.getUint16(o + 0x40, true);
       let name = '';
       for (let i = 0; i < Math.max(0, nameLen / 2 - 1); i++) name += String.fromCharCode(ddv.getUint16(o + i * 2, true));
-      entries.push({ name, type: dir[o + 0x42], start: ddv.getUint32(o + 0x74, true), size: ddv.getUint32(o + 0x78, true) });
+      entries.push({ name, type: dir[o + 0x42], left: ddv.getUint32(o + 0x44, true), right: ddv.getUint32(o + 0x48, true), child: ddv.getUint32(o + 0x4C, true), start: ddv.getUint32(o + 0x74, true), size: ddv.getUint32(o + 0x78, true) });
     }
     const root = entries[0];
+    if (chemins && root) {
+      const vu = new Set();
+      const parcourir = (id, avant) => {
+        if (id >= entries.length || vu.has(id)) return;
+        vu.add(id);
+        const e = entries[id];
+        parcourir(e.left, avant); parcourir(e.right, avant);
+        e.chemin = avant + e.name;
+        if (e.type === 1) parcourir(e.child, e.chemin + '/');
+      };
+      parcourir(root.child, '');
+    }
     const ministream = root ? readChain(root.start, root.size) : new Uint8Array(0);
     const minifat = [];
     if (nMiniFat) { const m = readChain(firstMiniFat); const mdv = new DataView(m.buffer); for (let i = 0; i < m.length / 4; i++) minifat.push(mdv.getUint32(i * 4, true)); }
     const files = Object.create(null);
     for (const e of entries) {
-      if (e.type !== 2 || (names && !names.has(e.name))) continue;
+      const cle = chemins ? e.chemin : e.name;
+      if (e.type !== 2 || !cle || (names && !names.has(cle))) continue;
       if (e.size < cutoff) {
         if (e.size > ministream.length) throw new Error('Flux OLE tronqué.');
         const out = new Uint8Array(e.size); let pos = 0;
         for (const s of chain(e.start, minifat)) { const n = Math.min(mssz, e.size - pos); if (n <= 0) break; out.set(ministream.subarray(s * mssz, s * mssz + n), pos); pos += n; }
-        files[e.name] = out;
-      } else files[e.name] = readChain(e.start, e.size);
+        files[cle] = out;
+      } else files[cle] = readChain(e.start, e.size);
     }
     return files;
   }
@@ -598,3 +612,4 @@ const LegacyDoc = (() => {
 
   return { importDoc, isOle, readCfb, parseDoc };
 })();
+if (typeof module !== 'undefined' && module.exports) module.exports = LegacyDoc;

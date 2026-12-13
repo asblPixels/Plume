@@ -120,7 +120,7 @@ Les identifiants d’origine des anciens points sont indiqués entre parenthèse
 - [ ] **V10-02 — Présentations simples** : diapositives, modèles, export PDF, ouverture .pptx et .odp de base.
 - [x] **V10-03 — Prise de notes et carnet** : notes rapides, listes à cocher, recherche, rangement par dossier. Fait : `js/carnet.js` (carte « Carnet de notes » de l’accueil) : notes et listes à cocher, recherche sans accents, dossiers du classement V9-04, gardé sur l’appareil (IndexedDB, rien sur un ordinateur partagé), « En faire un document » ; tests `tests/carnet.test.js` et `tests/carnet.py`.
 - [x] **V10-04 — Agenda des démarches** relié au pense-bête V9-03, export vers les agendas du téléphone. Fait : `js/agenda.js` (bouton « Agenda et téléphone » du pense-bête) : vue du mois, export .ics d’une démarche ou de toutes avec rappel la veille (RFC 5545 : CRLF, pliage à 75 octets, échappement), import .ics ; tests `tests/agenda.test.js` et `tests/agenda.py`.
-- [ ] **V10-05 — Visionneuse universelle** : images, e-mails .eml et .msg, archives, avec conversion en PDF.
+- [x] **V10-05 — Visionneuse universelle** : images, e-mails .eml et .msg, archives, avec conversion en PDF. Fait : `js/visionneuse.js`, branchée sur « Ouvrir » (Formats) : images JPG, PNG, WebP, GIF, BMP et TIFF (non compressé, PackBits, LZW), e-mails .eml (MIME, en-têtes encodés, HTML assaini dans un cadre isolé sans script ni ressource distante, pièces jointes ouvrables) et .msg Outlook (conteneur OLE lu par `legacy.js`), archives .zip (liste, ouverture d’un fichier, extraction limitée contre les archives piégées), « Convertir en PDF » et « Ouvrir comme document » ; tests `tests/visionneuse.test.js` et `tests/visionneuse.py`.
 
 ### Assistant local
 
