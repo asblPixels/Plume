@@ -46,6 +46,23 @@ def flux(data):
     return out + [deesc(x) for x in out]
 
 
+def dechiffre(data, mdp):
+    """Copie déchiffrée de TOUS les objets (même orphelins) : chaînes et flux décodés concaténés."""
+    from pypdf.generic import IndirectObject, StreamObject
+    r = PdfReader(io.BytesIO(data)); r.decrypt(mdp); out = []
+    for gen, ids in r.xref.items():
+        for num in ids:
+            try:
+                o = r.get_object(IndirectObject(num, gen, r))
+                out.append(repr(o).encode('utf-8', 'replace'))
+                if isinstance(o, StreamObject): out.append(o.get_data())
+            except Exception: pass
+    for num in list(getattr(r, 'xref_objStm', {}) or {}):
+        try: out.append(repr(r.get_object(num)).encode('utf-8', 'replace'))
+        except Exception: pass
+    return b'\n'.join(out)
+
+
 def formes(s):
     a = s.encode('latin-1')
     u = s.encode('utf-16-be')
@@ -146,6 +163,27 @@ async def main():
         f = fuites(out, tous)
         check(not f, 'sans mot de passe : aucun secret lisible dans les octets ni les flux (%s)' % (', '.join(f) or '%d vérifiés' % len(tous)))
         check(r.decrypt('ouvre') != 0 and 'Jean Dupont' in r.pages[0].extract_text(), 'avec le mot de passe : le document se relit')
+
+        # ---------- 4. Chaîne complète : masquer → assainir → protéger, puis déchiffrement ----------
+        print('— Chaîne complète (masquer, assainir, protéger)')
+        await ouvre()
+        await pg.evaluate("z=>{PdfEd.annots.add({type:'redact',page:0,...z});PdfEd.history.commit('Zone');}", zone)
+        tache = asyncio.ensure_future(pg.evaluate("PdfEd.applyRedactions()")); await pg.wait_for_timeout(500)
+        await pg.click('.dlg .btn.primary'); await tache; await pg.wait_for_timeout(800)
+        await cmd('po.sanitize')
+        for cb in await pg.locator('.dlg input[type=checkbox]').all():
+            if not await cb.is_checked(): await cb.check()
+        await pg.click('.dlg .btn:has-text("Assainir")'); await pg.wait_for_timeout(1500)
+        await cmd('po.protect')
+        pws = pg.locator('.dlg input[type=password]'); await pws.nth(0).fill('ouvre'); await pws.nth(1).fill('ouvre'); await pws.nth(2).fill('chef')
+        async with pg.expect_download() as d: await pg.click('.dlg .btn:has-text("Enregistrer la copie protégée")')
+        dl = await d.value; chaine = os.environ.get('PLUME_TMP', '/tmp') + '/sensible-chaine.pdf'; await dl.save_as(chaine)
+        out = open(chaine, 'rb').read(); clair = dechiffre(out, 'ouvre')
+        check(b'Page deux publique' in clair, 'déchiffrement de contrôle effectif (le texte public est retrouvé en clair)')
+        f = [k for k in tous if any(x in clair for x in formes(SECRETS[k])) or fuites(out, [k], 'ouvre')]
+        check(not f, 'chaîne complète, une fois déchiffrée : plus aucun secret dans aucun objet (%s)' % (', '.join(f) or '%d vérifiés' % len(tous)))
+        r = PdfReader(io.BytesIO(out)); r.decrypt('ouvre')
+        check('Jean Dupont' in r.pages[0].extract_text() and len(r.pages) == 2, 'chaîne complète : le texte public reste lisible')
 
         import shutil, subprocess
         if shutil.which('qpdf'):

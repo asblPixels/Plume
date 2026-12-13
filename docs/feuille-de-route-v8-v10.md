@@ -35,7 +35,7 @@ Les identifiants d’origine des anciens points sont indiqués entre parenthèse
 
 ### PDF et documents
 
-- [ ] **V8-16 — Contre-expertise PDF sensible** (V6-04) : masquage, chiffrement et export vérifiés sur un corpus avec objets, couches, formulaires, pièces jointes.
+- [x] **V8-16 — Contre-expertise PDF sensible** (V6-04) : masquage, chiffrement et export vérifiés sur un corpus avec objets, couches, formulaires, pièces jointes. *Fait : corpus généré `tests/fixtures/pdf/sensible.pdf` (`generer-pdf.py sensible`, 15 secrets : texte à caviarder, calque OCG éteint, champ de formulaire avec apparence et script, pièces jointes document et annotation, Info et XMP, scripts nommé / ouverture / page / lien, commentaire, signet, miniature). `tests/pdf_sensible.py` (CI, ≈ 30 s) : « Masquer », « Assainir », « Protéger » et la chaîne des trois ; recherche par extraction pypdf et dans les octets, tous les flux décompressés et tous les objets (même orphelins, après déchiffrement), en ASCII, hexadécimal et UTF-16. Fuites corrigées : texte d’un calque masqué réinjecté en texte invisible lors du masquage, objets détachés (XMP, fichiers joints, anciennes apparences) laissés dans le fichier, scripts des liens et des champs, valeur et apparence des champs, calques masqués (nouvelle case dans « Assainir »).*
 - [ ] **V8-17 — PDF/A et accessibilité PDF** (V6-15) : validation réelle, balises, ordre de lecture, textes alternatifs.
 - [ ] **V8-18 — Signatures numériques par certificat** (V6-16) : signature et validation avec des bibliothèques éprouvées ; gestion des modifications après signature.
 - [ ] **V8-19 — Édition PDF approfondie** (V6-17) : texte multiligne, polices, paragraphes, images et tableaux, sans abîmer le contenu non modifié.
