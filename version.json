@@ -175,8 +175,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 85471,
-   "sha256": "3bd14c7cc018c938e7e5999240904527090ee4fa40c51bf72e1e9ea5fd0aac10"
+   "size": 83570,
+   "sha256": "8739a26d1cfb7bd6e50865254b4124e5305d07039bef1e54362a9169142d755e"
   },
   {
    "path": "js/pdf-pages.js",
@@ -675,8 +675,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 17345,
-   "sha256": "888f2b3b87e95ba513d789b98774d4929934cdcf4949e256844171d54e95bb4b"
+   "size": 17658,
+   "sha256": "dd61e992cf7d1ce82aa0233519fd6c37a1ce6a63a41cb7d5932c643c1db4919a"
   },
   {
    "path": "docs/licence-et-credits.md",

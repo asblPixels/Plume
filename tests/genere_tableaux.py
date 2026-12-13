@@ -8,7 +8,7 @@ from docx.oxml import parse_xml
 from docx.oxml.ns import qn
 from docx.enum.text import WD_BREAK
 
-TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+TEST = os.environ.get('PLUME_TEST_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'corpus'))  # corpus du dépôt (tests/fixtures/genere_corpus.py)
 OUT = sys.argv[1] if len(sys.argv) > 1 else TEST + '/tab'
 os.makedirs(OUT, exist_ok=True)
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
