@@ -22,7 +22,9 @@ const Formats = (() => {
     abw: 'AbiWord (.abw)', zabw: 'AbiWord (.zabw)', lwp: 'Lotus Word Pro (.lwp)', hwp: 'Hangul (.hwp)', wri: 'Write (.wri)', xml: 'Word 2003 XML (.xml)',
     epub: 'Livre numérique (.epub)', mw: 'MacWrite', cwk: 'ClarisWorks (.cwk)', sdw: 'StarWriter (.sdw)', uot: 'Uniform Office (.uot)', '602': 'T602 (.602)', pdb: 'Palm (.pdb)'
   };
-  const ALL_EXT = [...Object.keys(OPEN), ...Object.keys(CONVERT)];
+  /** V10-05 : fichiers affichés par la visionneuse (js/visionneuse.js), sans devenir un document */
+  const VIEW = { jpg: 'Image JPEG', jpeg: 'Image JPEG', jfif: 'Image JPEG', png: 'Image PNG', gif: 'Image GIF', webp: 'Image WebP', bmp: 'Image BMP', tif: 'Image TIFF', tiff: 'Image TIFF', eml: 'E-mail (.eml)', msg: 'E-mail Outlook (.msg)', zip: 'Archive (.zip)' };
+  const ALL_EXT = [...Object.keys(OPEN), ...Object.keys(CONVERT), ...Object.keys(VIEW)];
   const ACCEPT = ALL_EXT.map(e => '.' + e).join(',') + ',.gdoc';
 
   /* ---------- Formats d'export ---------- */
@@ -356,5 +358,5 @@ const Formats = (() => {
     return pdf.output('blob');
   }
 
-  return { rasterPdf, loadPdfJs, OPEN, CONVERT, EXPORT, SAVABLE, WORD_XML, ACCEPT, ALL_EXT, extOf, open, build, converterAvailable, importPdf };
+  return { rasterPdf, loadPdfJs, OPEN, CONVERT, VIEW, EXPORT, SAVABLE, WORD_XML, ACCEPT, ALL_EXT, extOf, open, build, converterAvailable, importPdf };
 })();
