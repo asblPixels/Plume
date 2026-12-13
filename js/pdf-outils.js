@@ -313,13 +313,17 @@
      OCR
      ===================================================================== */
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Chargement impossible : ' + src)); document.head.append(s); });
+  /** Qualité d'une lecture : confiance moyenne des mots de plus d'une lettre (0 si presque rien n'est lu). */
+  function ocrQualite(words) { const v = words.filter(w => w.text && w.text.trim().length > 1); return v.length < 3 ? 0 : v.reduce((s, w) => s + w.conf, 0) / v.length; }
   async function cmdOcr() {
     const n = S.pages.length, pages = pageInput(S.pages.length > 1 ? 'toutes' : '1'), lang = sel([['fra+eng', 'Français + anglais'], ['fra', 'Français'], ['eng', 'Anglais']], window.Prefs ? Prefs.ocr() : 'fra+eng');
     const resolution = sel([['150', 'Rapide · 150 ppp'], ['200', 'Équilibré · 200 ppp'], ['300', 'Détaillé · 300 ppp']], '200');
     const ignorerTexte = chk('Ignorer les pages qui contiennent déjà du texte');
+    // V8-12 OCR guidé : nettoyage de l'image lue (le PDF n'est pas modifié) et pages à l'envers redressées
+    const nettoyer = chk('Nettoyer l’image avant la lecture (ombres, fond gris)', true), orienter = chk('Redresser les pages à l’envers', true);
     const body = el('div', {}, [
       note('Rend un PDF <b>scanné</b> recherchable et sélectionnable : le texte reconnu est ajouté en couche <b>invisible</b>, alignée sur chaque mot. L’image d’origine n’est pas modifiée. La reconnaissance se fait <b>sur votre appareil</b>, sans envoi.'),
-      fld('Pages', pages, `1 à ${n}`), fld('Langue du document', lang), fld('Résolution', resolution, 'La résolution est ajustée sur les pages très grandes pour préserver la mémoire.'), ignorerTexte.row]);
+      fld('Pages', pages, `1 à ${n}`), fld('Langue du document', lang), fld('Résolution', resolution, 'La résolution est ajustée sur les pages très grandes pour préserver la mémoire.'), ignorerTexte.row, nettoyer.row, orienter.row]);
     let idx;
     if (!(await ask('Reconnaissance de texte (OCR)', body, 'Lancer l’OCR', 520, () => { try { idx = parsePages(pages.value, n); } catch (e) { P.toast(esc(e.message), 4000); return false; } }))) return;
     const documentOcr = S.doc;
@@ -341,13 +345,23 @@
         const sc = Math.min(Number(resolution.value) / 72, Math.sqrt(16000000 / surface));
         pr.set(k / idx.length, `Page ${i + 1} (${k + 1} sur ${idx.length})…`);
         const cv = await P.renderPageToCanvas(i, sc, { unrotated: true, background: '#fff' });
-        let r;
+        let r, flip = false;
         try {
+          if (nettoyer.i.checked && window.ScannerImage) { const c2 = cv.getContext('2d'), im = c2.getImageData(0, 0, cv.width, cv.height); ScannerImage.clean(im.data, cv.width, cv.height); c2.putImageData(im, 0, 0); }
           r = await PdfOcr.recognize(cv, { lang: lang.value, onProgress: p => pr.set((k + p) / idx.length) });
+          // lecture peu sûre : la page est peut-être à l'envers ; on garde le sens le mieux lu
+          if (orienter.i.checked && ocrQualite(r.words) < 60) {
+            const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height;
+            const tc = t.getContext('2d'); tc.translate(t.width, t.height); tc.rotate(Math.PI); tc.drawImage(cv, 0, 0);
+            const r2 = await PdfOcr.recognize(t, { lang: lang.value });
+            t.width = t.height = 0;
+            if (ocrQualite(r2.words) > ocrQualite(r.words) + 15) { r = r2; flip = true; }
+          }
+          var W = cv.width, H = cv.height;
         } finally {
           cv.width = 0; cv.height = 0;
         }
-        results.push({ i, k: sc, words: r.words.filter(w => w.text && w.text.trim() && w.conf > 10) });
+        results.push({ i, k: sc, flip, W, H, words: r.words.filter(w => w.text && w.text.trim() && w.conf > 10) });
         if (pr.cancelled) break;
       }
       if (pr.cancelled) { P.toast('OCR annulé : le fichier n’a pas été modifié.', 4000); return; }
@@ -361,17 +375,32 @@
         for (const r of results) {
           const page = doc.getPage(r.i), v = P.state.pages[r.i].view;
           page.setFont(font);
+          if (r.flip) page.setRotation(L().degrees((((page.getRotation().angle + 180) % 360) + 360) % 360));
           for (const w of r.words) {
             const t = [...w.text].map(c => cs.has(c.codePointAt(0)) ? c : '?').join(''); if (!t.trim()) continue;
             const size = Math.max(2, w.h / r.k * .8), w1 = font.widthOfTextAtSize(t, size), wt = w.w / r.k;
             const tz = Math.max(10, Math.min(400, 100 * wt / (w1 || 1)));
+            // page à l'envers : mot lu sur l'image retournée, écrit retourné dans le repère de la page (puis la page pivote de 180°)
+            const pos = r.flip
+              ? PDFOperator.of('Tm', [-1, 0, 0, -1, v[0] + (r.W - w.x) / r.k, v[3] - (r.H - w.y - w.h + w.h * .22) / r.k].map(x => PDFNumber.of(x)))
+              : moveText(v[0] + w.x / r.k, v[3] - (w.y + w.h) / r.k + w.h / r.k * .22);
             page.pushOperators(pushGraphicsState(), beginText(), setFontAndSize(page.fontKey, size), PDFOperator.of('Tr', [PDFNumber.of(3)]), PDFOperator.of('Tz', [PDFNumber.of(tz)]),
-              moveText(v[0] + w.x / r.k, v[3] - (w.y + w.h) / r.k + w.h / r.k * .22), showText(font.encodeText(t)), endText(), popGraphicsState());
+              pos, showText(font.encodeText(t)), endText(), popGraphicsState());
             total++;
           }
         }
       });
-      ok(`OCR terminé : ${total} mot(s) reconnu(s) sur ${results.length} page(s), ${ignorees} page(s) déjà textuelle(s) ignorée(s). Le texte est maintenant recherchable (Ctrl+F).`);
+      const retournees = results.filter(r => r.flip).map(r => r.i + 1);
+      const doutes = results.flatMap(r => r.words.filter(w => w.conf < 60 && w.text.trim().length > 1).map(w => ({ page: r.i, mot: w.text.trim(), conf: Math.round(w.conf) })));
+      const resume = `OCR terminé : ${total} mot(s) reconnu(s) sur ${results.length} page(s), ${ignorees} page(s) déjà textuelle(s) ignorée(s). Le texte est maintenant recherchable (Ctrl+F).`
+        + (retournees.length ? ` Page(s) à l’envers redressée(s) : ${retournees.join(', ')}.` : '');
+      if (!doutes.length) { ok(resume); return; }
+      // zones incertaines : mots mal lus, page par page, à relire sur l'image
+      const parPage = new Map(); for (const d of doutes) { if (!parPage.has(d.page)) parPage.set(d.page, []); parPage.get(d.page).push(d); }
+      const liste = el('ul', { class: 'ocr-doutes' }, [...parPage].map(([pg, ds]) => el('li', {}, [
+        el('button', { class: 'btn', type: 'button', onclick: () => { document.querySelectorAll('.dlg-back').forEach(d => d.remove()); P.goToPage(pg, true); } }, ['Aller à la page ' + (pg + 1)]),
+        ' ' + ds.slice(0, 12).map(d => `« ${d.mot} »`).join(', ') + (ds.length > 12 ? ` et ${ds.length - 12} autre(s)` : '')])));
+      dialog({ title: 'OCR terminé : mots à relire', width: 560, body: el('div', {}, [note(esc(resume)), note(`<b>${doutes.length} mot(s) mal assuré(s)</b> : vérifiez-les sur l’image avant d’utiliser le texte (copie, recherche).`), liste]), buttons: [{ label: 'Fermer', primary: true }] });
     } catch (e) { fail(e, 'OCR impossible'); } finally { pr.close(); }
   }
 
