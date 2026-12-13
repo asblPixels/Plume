@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8027,
-   "sha256": "d9031caa4f19765fcd8aa462068a6025b7ae2ebd9a81c91a027aa24f6cfd3b1b"
+   "size": 8028,
+   "sha256": "6153fb20c175cfed4ecc7583c1f5b98dee8e36ec895036b425343c3e0281358b"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -24,8 +24,8 @@
   },
   {
    "path": "css/bureau.css",
-   "size": 4147,
-   "sha256": "3a4ae9f1e70f2240ad1f82999ce09bbb4a0cf33f9c5aea94548c6cb3c17b0f2a"
+   "size": 5967,
+   "sha256": "b4e7c037cc052244814aa494edae796da49ddd011b6ec086082d8902f84853f7"
   },
   {
    "path": "css/document-scanner.css",
@@ -64,8 +64,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 92843,
-   "sha256": "b5321f019285d39cb2c6e83d3624027af7313d20d54ba12dca97a584df812cbf"
+   "size": 93117,
+   "sha256": "56804b45930601cc0fe68dc3beb517d61fb4fc8a3856a48b18cf261374f31566"
   },
   {
    "path": "js/backstage.js",
@@ -74,8 +74,8 @@
   },
   {
    "path": "js/carnet.js",
-   "size": 10232,
-   "sha256": "f69c31f4f0a09c0e066fbea4bc10db79e2ad0158d49dfc006d478815a3108f2f"
+   "size": 10250,
+   "sha256": "625b74e34e1dabe5c5a8cd2018285320f89dee07d983b5b91e45492041ba2aa2"
   },
   {
    "path": "js/classement.js",
@@ -129,8 +129,8 @@
   },
   {
    "path": "js/formats.js",
-   "size": 23414,
-   "sha256": "b152c19df6a6f7466fbfdf9f68fb9534a5bc3381ec5449dd1f7bb82e177a850a"
+   "size": 23810,
+   "sha256": "1e793d4392b46872c984dbf1d506562f40a77acd83b6ffd7ec0ae8e271e2beb2"
   },
   {
    "path": "js/grammaire.js",
@@ -149,8 +149,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 63653,
-   "sha256": "ee8cba7c2eac0d300a48650b19affd1829a5267505659c0e639fdb7c9357aeb0"
+   "size": 64359,
+   "sha256": "80d3e32f96e875a651b22228a0d90a250cea1db3292cb33881eb79a0a252c668"
   },
   {
    "path": "js/lecture.js",
@@ -159,8 +159,8 @@
   },
   {
    "path": "js/legacy.js",
-   "size": 31079,
-   "sha256": "939116ac4f2cae00d2f7964ba7b7e2beea7707a7156a5fbc73661387c3523e15"
+   "size": 31864,
+   "sha256": "0151df31588703e113248e1054f922d3911f92b367933ddbc51744ec52d528cd"
   },
   {
    "path": "js/markdown.js",
@@ -281,6 +281,11 @@
    "path": "js/vba.js",
    "size": 6047,
    "sha256": "ad36edad95fee96f80c71736aab7dfe38572c79ab3e52cb4eaf2d1d3e9600c03"
+  },
+  {
+   "path": "js/visionneuse.js",
+   "size": 32275,
+   "sha256": "34cfc477000b74dd1155bede87b49df53dc09e486d7b453844a829a6a9642d96"
   },
   {
    "path": "vendor/fontkit.umd.min.js",
@@ -689,13 +694,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 23595,
-   "sha256": "383dcee21f0d76d0ac34b9e13fbc6d995f8c044810267c3dc1b86a0cd9337db0"
-  },
-  {
-   "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 23740,
-   "sha256": "ffb97e0b4a06484c88ee712aafd06a59a61d190d362db0e4be3e285cf9ca8192"
+   "size": 24140,
+   "sha256": "13818c44d12c1f7b87b833aa936e55e8e117f8c9fd99d6f0ca4cba49adebd7a8"
   },
   {
    "path": "docs/fidelite-word.md",
