@@ -397,6 +397,9 @@ const App = {
     finally { this._opening = false; }
   },
   async _openFile(file, handle, desktopPath, opts) {
+    // V8-25 : fichier trop lourd refusé avant toute lecture
+    try { if (window.Ressources) Ressources.verifierFichier(file); }
+    catch (e) { dialog({ title: 'Fichier trop volumineux', body: `<p style="line-height:1.55">${e.userMessage}</p>`, buttons: [{ label: 'OK', primary: true }] }); return false; }
     if (await this.isPdf(file)) {
       let mode = opts.pdfMode;
       if (!mode) {

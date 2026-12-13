@@ -641,9 +641,13 @@
     if (!(await ask('Images vers PDF', body, 'Créer', 540, () => { if (!files.length) { P.toast('Choisissez au moins une image.', 3000); return false; } }))) return;
     try {
       P.busy(true, 'Création du PDF…');
+      let reduites = 0;
+      const plus = () => reduites ? ` ${reduites} image(s) très grande(s) réduite(s) à ${Ressources.LIMITES.imageCote} pixels de côté.` : '';
       const build = async doc => {
         const mg = (+margin.value || 0) / 25.4 * 72;
-        for (const f of files) {
+        for (let f of files) {
+          // V8-25 : image démesurée refusée (message clair), très grande image réduite avant le décodage par pdf-lib
+          if (window.Ressources) { const r = await Ressources.preparerImage(f); if (r.reduite) { reduites++; f = new File([r.blob], f.name, { type: r.blob.type }); } }
           const raw = new Uint8Array(await f.arrayBuffer()); let img;
           const isJpg = raw[0] === 0xFF && raw[1] === 0xD8, isPng = raw[0] === 0x89 && raw[1] === 0x50;
           if (isJpg) img = await doc.embedJpg(raw); else if (isPng) img = await doc.embedPng(raw);
@@ -654,9 +658,9 @@
           page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
         }
       };
-      if (dest.value === 'add') { const before = S.pages.length; await P.exec('Images vers PDF', async doc => { await build(doc); return { map: [...Array(before).keys(), ...files.map(() => null)] }; }); ok(`${files.length} page(s) ajoutée(s).`); }
-      else { await P.ensureLibs(); const doc = await L().PDFDocument.create(); await build(doc); const out = await doc.save(); save(blobOf(out), 'images.pdf'); ok(`PDF créé : ${files.length} page(s), ${ko(out.length)}.`); }
-    } catch (e) { fail(e, 'Création impossible'); } finally { P.busy(false); }
+      if (dest.value === 'add') { const before = S.pages.length; await P.exec('Images vers PDF', async doc => { await build(doc); return { map: [...Array(before).keys(), ...files.map(() => null)] }; }); ok(`${files.length} page(s) ajoutée(s).` + plus()); }
+      else { await P.ensureLibs(); const doc = await L().PDFDocument.create(); await build(doc); const out = await doc.save(); save(blobOf(out), 'images.pdf'); ok(`PDF créé : ${files.length} page(s), ${ko(out.length)}.` + plus()); }
+    } catch (e) { if (e.userMessage) P.toast(e.userMessage.replace(/<br>/g, ' '), 9000); else fail(e, 'Création impossible'); } finally { P.busy(false); }
   }
 
   /* =====================================================================
