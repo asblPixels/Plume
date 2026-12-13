@@ -126,11 +126,13 @@ async def main():
         check(await p2.evaluate("App.keepLocal()") is False, 'retour au mode « ne rien garder »')
         check('désactivée' in await p2.evaluate("document.querySelector('#backstage .bs-privacy').innerText"), 'accueil : simple rappel du réglage, sans case à recocher')
         await p2.evaluate("Backstage.close(); window.showSaveFilePicker = undefined")
-        async with p2.expect_download(): await p2.evaluate("App.saveAs('txt')")
+        async with p2.expect_download():   # fenêtre « Enregistrer sous » de Plume (nom + type), puis Enregistrer
+            await p2.evaluate("App.saveAs('txt'); 0"); await p2.click('.dlg .btn.primary')
         await p2.wait_for_timeout(300)
         check('emportez ce fichier' in await p2.evaluate("document.body.innerText"), 'conseil à l’enregistrement : ordinateur partagé, emporter le fichier')
         await p2.wait_for_timeout(7200)
-        async with p2.expect_download(): await p2.evaluate("App.saveAs('txt')")
+        async with p2.expect_download():   # fenêtre « Enregistrer sous » de Plume (nom + type), puis Enregistrer
+            await p2.evaluate("App.saveAs('txt'); 0"); await p2.click('.dlg .btn.primary')
         await p2.wait_for_timeout(300)
         check('emportez ce fichier' not in await p2.evaluate("document.body.innerText"), 'conseil donné une seule fois (pas invasif)')
         await ctx2.close()
