@@ -1,0 +1,25 @@
+/* Plume — modules « bureau » de la V10 : agenda des démarches, carnet de notes, visionneuse */
+
+/* V10-04 : agenda des démarches */
+.agenda h3 { margin: 12px 0 6px; font-size: 14px; }
+.ag-barre { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ag-titre { font-size: 16px; min-width: 150px; text-align: center; }
+.ag-aujourdhui { margin-left: auto; }
+.ag-grille { display: grid; gap: 4px; }
+.ag-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ag-entete span { text-align: center; font-size: 12px; color: var(--ui-fg-2); text-transform: uppercase; letter-spacing: .04em; }
+.ag-case { position: relative; min-height: 44px; padding: 4px 6px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-fg); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+.ag-case.hors { opacity: .45; }
+.ag-case.auj .ag-num { font-weight: 700; color: var(--ac); }
+.ag-case.on { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-ring); }
+.ag-case:hover, .ag-case:focus-visible { border-color: var(--ac); outline: none; }
+.ag-num { font-size: 13px; }
+.ag-pastille { align-self: flex-end; min-width: 20px; padding: 0 6px; border-radius: 999px; font-size: 12px; text-align: center; background: var(--ac); color: #fff; }
+.ag-case.faite .ag-pastille { background: var(--ui-fg-2); }
+.ag-jour { margin-top: 6px; }
+.ag-dem { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 8px; margin-bottom: 4px; }
+.ag-dem > span { flex: 1; display: grid; gap: 2px; }
+.ag-dem small { color: var(--ui-fg-2); font-size: 12px; }
+.ag-dem.fait b { text-decoration: line-through; color: var(--ui-fg-2); }
+.ag-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.ag-actions .btn .ic, .ag-dem .btn .ic { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
