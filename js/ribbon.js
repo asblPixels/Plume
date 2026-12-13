@@ -170,6 +170,8 @@ function registerCommands() {
   const ST = [['p', 'Normal'], ['h1', 'Titre 1', 'Ctrl+Alt+1'], ['h2', 'Titre 2', 'Ctrl+Alt+2'], ['h3', 'Titre 3', 'Ctrl+Alt+3'], ['h1.title', 'Titre'], ['p.subtitle', 'Sous-titre'], ['blockquote', 'Citation'], ['pre', 'Code']];
   ST.forEach(([k, l, kb]) => cmd('style:' + k, 'Style ' + l, 'heading', () => { const [t, c] = k.split('.'); E.setStyle(t, c || ''); }, { kbd: kb }));
   Ribbon.STYLES = ST;
+  // V9-06 : formulaire PDF remplissable à partir du document
+  cmd('formPdf', 'Créer un formulaire PDF', 'text-cursor-input', () => FormulairePdf.depuisDocument());
 }
 
 /* ---------- Construction du ruban ---------- */
@@ -198,7 +200,8 @@ const Ribbon = {
         G('Liens', [{ big: 'link' }, { col: ['bookmark'] }]),
         G('En-tête et pied', [{ col: ['header', 'footer', 'pageNum'] }]),
         G('Texte', [{ col: ['textbox', 'hr', 'date'] }]),
-        G('Symboles', [{ big: 'equation' }, { bigMenu: 'symbol', menu: 'symbols' }])
+        G('Symboles', [{ big: 'equation' }, { bigMenu: 'symbol', menu: 'symbols' }]),
+        G('Formulaire', [{ big: 'formPdf' }])
       ]),
       T('creation', 'Création', [
         G('Mise en forme du document', [{ bigMenu: 'docFont', menu: 'docFonts' }, { bigMenu: 'docSpacing', menu: 'docSpacings' }, { bigMenu: 'docHeading', menu: 'headingColors' }]),
