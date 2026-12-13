@@ -695,6 +695,7 @@ const App = {
       const st = await Ed.getState();
       await Store.putDoc({ id: this.docId, name: this.name(), ...st, format: this.format || 'docx', source: Ed.source ? Ed.source.bytes : null, updated: Date.now(), unsaved: !!this.dirty });
       this.savedLocally = true;
+      if (window.Classement) Classement.noter(this.docId, Ed.editor.textContent);   // V9-04 : dossier proposé d'après le contenu
       if (!force) this.setSaveState('Copie de secours', Date.now());
     } catch (e) { console.warn('Autosauvegarde impossible', e); this.savedLocally = false; }
   },

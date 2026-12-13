@@ -137,11 +137,11 @@ const Backstage = {
     for (const d of docs) {
       const epingle = pins.includes(d.id);
       const row = el('button', { class: 'rec', onclick: () => { this.close(); App.openStored(d.id); } }, [icon('file-text'),
-        el('span', { class: 'rec-nom' }, [el('b', {}, [d.name || 'Sans titre']), el('small', {}, ['Sur cet appareil'])]), el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
+        el('span', { class: 'rec-nom' }, [el('b', {}, [d.name || 'Sans titre']), el('small', {}, ['Sur cet appareil'])]), window.Classement ? Classement.etiquette(d.id, d.name) : null, el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
       const pin = el('span', { class: 'pin' + (epingle ? ' on' : ''), role: 'button', tabindex: '0', title: epingle ? 'Détacher de la liste' : 'Épingler en haut de la liste', 'aria-pressed': epingle, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } },
         onclick: e => { e.stopPropagation(); const p = this.epingles(), i = p.indexOf(d.id); if (i >= 0) p.splice(i, 1); else p.unshift(d.id); localStorage.setItem('plume-epingles', JSON.stringify(p.slice(0, 50))); list.replaceWith(el('div')); this.open('home'); } }, [icon('pin')]);
       row.append(pin);
-      const del = el('span', { class: 'del', title: 'Retirer de la liste', onclick: async e => { e.stopPropagation(); if (d.id === App.docId) { toast('Document ouvert : impossible de le retirer'); return; } await Store.delDoc(d.id); row.remove(); } }, [icon('trash-2')]);
+      const del = el('span', { class: 'del', title: 'Retirer de la liste', onclick: async e => { e.stopPropagation(); if (d.id === App.docId) { toast('Document ouvert : impossible de le retirer'); return; } await Store.delDoc(d.id); if (window.Classement) Classement.oublier(d.id); row.remove(); } }, [icon('trash-2')]);
       row.append(del);
       list.append(row);
     }
@@ -235,6 +235,7 @@ const Backstage = {
         const title = el('input', { value: Ed.props.title || '' }); title.addEventListener('change', () => { Ed.props.title = title.value; Ed.changed(false); });
         const author = el('input', { value: Ed.props.author || '' }); author.addEventListener('change', () => { Ed.props.author = author.value; App.setUser(author.value); Ed.changed(false); });
         row('Titre', title); row('Auteur', author);
+        if (window.Classement && App.docId) row('Dossier', Classement.etiquette(App.docId, App.name()));
         row('Pages', String(s.pages)); row('Mots', String(s.words)); row('Caractères', String(s.chars));
         row('Format de page', `${U.pxToCm(Ed.page.w).toFixed(1)} × ${U.pxToCm(Ed.page.h).toFixed(1)} cm`);
         row('Enregistrement', App.fileHandle || App.desktopPath ? 'Fichier sur l’appareil (Ctrl+S réenregistre)' : App.keepLocal() ? 'Copie de secours automatique sur cet appareil ; enregistrez un fichier pour le garder' : 'Rien n’est gardé sur l’appareil : enregistrez le fichier (ordinateur ou clé USB)');

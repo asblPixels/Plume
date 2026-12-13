@@ -586,6 +586,8 @@ const Tips = {
     if (e.matches('.pe-th')) return out(this.labelOf(e), 'Affiche cette page ; glissez la miniature pour réorganiser les pages.', '', 'pdf');
     // V9 : démarches belges (courriers, pense-bête, classement, comparaison, publipostage)
     if (e.matches('.mdl-card')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis0(), (ds.tipSrc || '') + ' Vous remplissez quelques cases, Plume met en page la lettre.', '', 'label');
+    if (e.matches('.rec-dossier')) return out(ds.dossier ? 'Dossier ' + ds.dossier : 'Classer', ds.dossier ? (e.classList.contains('propose') ? 'Dossier proposé par Plume d’après le contenu du document. Cliquez pour en choisir un autre.' : 'Dossier choisi pour ce document. Cliquez pour le changer.') : 'Cliquez pour ranger ce document dans un dossier : Santé, Logement, Impôts, École…', '', 'label');
+    if (e.matches('.cl-opt')) return out(vis0(), ds.dossier ? `Range ce document dans le dossier « ${ds.dossier} ».` : 'Retire ce document de tout dossier.', '', 'label');
     if (e.matches('.pb-fait')) return out('Démarche faite', 'Cochez quand la démarche est faite : elle ne sera plus rappelée.', '', 'label');
     if (e.matches('.pb-suppr')) return out('Supprimer', 'Retire cette démarche du pense-bête.', '', 'label');
     if (e.matches('.pb-trouve input[type=checkbox]')) return out('Ajouter cette échéance', 'Cochez les dates à garder dans le pense-bête.', '', 'label');
