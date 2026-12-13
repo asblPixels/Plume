@@ -78,6 +78,8 @@ const App = {
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
+    // V9-01 : courriers belges ; une bibliothèque plus récente peut venir du site (sauf mises à jour manuelles)
+    if (window.CourriersBE) CourriersBE.charger({ reseau: Prefs.get('maj') !== 'manuel' });
     window.addEventListener('pagehide', () => { if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces(); });
     window.addEventListener('beforeunload', e => {
       if (this._quitAllowed) return;

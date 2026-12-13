@@ -67,7 +67,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 ### Démarches belges et quotidien
 
-- [ ] **V9-01 — Bibliothèque de courriers belges** : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école ; mise à jour sans nouvelle version.
+- [x] **V9-01 — Bibliothèque de courriers belges** : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école ; mise à jour sans nouvelle version. Fait : neuf courriers dans « Écrire une lettre » (section « Démarches en Belgique »), données dans `js/modeles-courriers.json` relues sur le site au démarrage (version plus récente gardée sur l’appareil, copie embarquée sinon) ; tests `tests/courriers-be.test.js` et `tests/demarches.py`.
 - [ ] **V9-02 — Signature avec la carte d’identité belge (eID)** : lecteur de carte, signature qualifiée d’un PDF, vérification. Critère : signature reconnue par les validateurs officiels.
 - [ ] **V9-03 — Pense-bête des démarches** : échéances extraites des courriers (date limite de réponse), rappel local, sans compte.
 - [ ] **V9-04 — Classement automatique** : dossiers « Santé », « Logement », « Impôts », « École »… proposés à partir du contenu, toujours modifiables.

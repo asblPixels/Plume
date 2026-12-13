@@ -503,6 +503,7 @@ const Tips = {
   resolve(e) {
     const ds = e.dataset;
     const cmdOf = id => (typeof CMD !== 'undefined' && CMD[id]) || null;
+    const vis0 = () => this.visibleText(e);
     const out = (title, desc, kbd, src) => ({ title: title || '', desc: desc || '', kbd: kbd || '', src });
     if (ds.tip) return out(ds.tipTitle || this.labelOf(e), ds.tip, ds.tipKbd, 'data-tip');
     // commandes du ruban, de la barre d'accès rapide, de la mini barre
@@ -582,6 +583,8 @@ const Tips = {
     if (e.id && TIPS_FIELD[e.id]) return out(this.labelOf(e), TIPS_FIELD[e.id], '', 'field');
     if (e.matches('.pe-tab')) return out('Onglet ' + this.visibleText(e), `Affiche les outils « ${this.visibleText(e)} » de l’éditeur PDF.`, '', 'tab');
     if (e.matches('.pe-th')) return out(this.labelOf(e), 'Affiche cette page ; glissez la miniature pour réorganiser les pages.', '', 'pdf');
+    // V9 : démarches belges (courriers, pense-bête, classement, comparaison, publipostage)
+    if (e.matches('.mdl-card')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis0(), (ds.tipSrc || '') + ' Vous remplissez quelques cases, Plume met en page la lettre.', '', 'label');
     // libellés connus (écran Fichier, dialogues…)
     const vis = this.visibleText(e), lab = this.labelOf(e);
     const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];
