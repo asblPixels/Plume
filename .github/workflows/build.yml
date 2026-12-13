@@ -5,8 +5,9 @@ name: Compilation
 on:
   schedule:
     - cron: '0 6 1 * *'
+  # Plus de compilation à chaque fusion sur main (le site se met à jour sans elle) :
+  # seulement à la publication d'une version (étiquette), une fois par mois, ou à la demande.
   push:
-    branches: [main, release/v1.4.1]
     tags: ['v*', 'V*']   # « V5.6.0 » est accepté et renommé en « v5.6.0 » à la publication
   workflow_dispatch:
     inputs:
@@ -28,7 +29,7 @@ env:
 jobs:
   etiquettes:
     name: Nettoyage des étiquettes en double (V majuscule)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     permissions:
       contents: write
     runs-on: ubuntu-latest
