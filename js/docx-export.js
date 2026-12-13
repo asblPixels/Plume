@@ -570,6 +570,12 @@ const DocxExport = (() => {
             out += `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${instr} \\* MERGEFORMAT </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t>${xmlEsc(n.textContent || '1')}</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
             continue;
           }
+          if (n.classList.contains('pl-champ') && n.dataset.instr) { // champ Word conservé (date, auteur…)
+            flush();
+            const rp = rPrXml(propsFor(n), b);
+            out += `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${xmlEsc(n.dataset.instr)} </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t xml:space="preserve">${xmlEsc(n.textContent)}</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
+            continue;
+          }
           if (n.classList.contains('pl-fn')) {
             flush();
             footnotes.push(n.dataset.note || '');
