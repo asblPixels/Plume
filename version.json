@@ -8,6 +8,11 @@
    "sha256": "7c20d977ee1c7c43d50945ad190eeaa764f399b768dd72938963f7282e3e56d9"
   },
   {
+   "path": "Plume_Introduction_FX.mp4",
+   "size": 1324341,
+   "sha256": "f0b43bd505770495bd230627bab388e329981acc73135c60c775077dc89679b1"
+  },
+  {
    "path": "manifest.webmanifest",
    "size": 3000,
    "sha256": "faef0b5cc11b3e8850d45ca5bf34cefa8e622f9a5f09edfd99f7e72219ff778e"
@@ -244,8 +249,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 3906,
-   "sha256": "0f16bce22ee2adeefa8ee058ace29d9b17c5bd738222e25fc7fa4316a094b058"
+   "size": 5414,
+   "sha256": "096e169030221bcf27de8ca8da9e3d162006b1fa4d2184efe9356f6d7a0038a6"
   },
   {
    "path": "js/table-styles.js",

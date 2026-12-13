@@ -70,6 +70,7 @@ jobs:
           node outils/version.js --check
           node outils/readme.js --check
           node tests/version_update.js
+          node tests/splash_video_sw.js
           node tests/scanner_geometry.js
           node tests/grammaire.js
           node outils/sbom.js --check
@@ -83,6 +84,7 @@ jobs:
             sleep 1
           done
           export PLUME_URL=http://127.0.0.1:8767
+          python tests/splash_video.py
           python tests/pdf_orientation.py
           python tests/document_scanner.py
           python tests/ocr_guide.py
