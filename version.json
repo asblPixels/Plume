@@ -175,8 +175,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 85380,
-   "sha256": "84c35d678ad242e2a8176232c16267a91fec3bfc3ff04849ea43fe984ee2be17"
+   "size": 85471,
+   "sha256": "3bd14c7cc018c938e7e5999240904527090ee4fa40c51bf72e1e9ea5fd0aac10"
   },
   {
    "path": "js/pdf-pages.js",
