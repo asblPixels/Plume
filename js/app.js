@@ -20,7 +20,9 @@ const App = {
     AutoCorrect.init();
     this.initTheme();
     this.initStatus();
+    await Config.charger();   // V9-16 configuration de l'établissement (bureau) ; en ligne : rien
     Prefs.appliquer();
+    Lecture.init();
     if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces();   // fenêtre fermée sans « Quitter » la dernière fois
     this.initCmdSearch();
     this.initNav();
@@ -90,6 +92,7 @@ const App = {
       if (window.plumeDesktop && !window.plumeDesktop.quit) setTimeout(() => this.requestQuit(), 0);
     });
     Ed.editor.focus();
+    try { performance.mark('plume-editeur-pret'); } catch { }   // V9-28 temps de démarrage (tests/temps_demarrage.py)
     // première visite : d'abord le choix de la copie de secours (expliqué une fois), puis le guide
     if (!navigator.webdriver) setTimeout(async () => {
       if (!localStorage.getItem('plume-memoire-vu')) await this.backupDialog(true);
@@ -325,7 +328,7 @@ const App = {
     this.nouveau = true; this.avecPdf = false; this.pdfHandle = null;
     this.infoBar(null);
     $('#docTitle').value = tpl === 'blank' ? this.nextDocName() : t.name;
-    Ed.load({ html: t.html, props: { author, created: new Date().toISOString() } });
+    Ed.load({ html: t.html, header: t.header || '', footer: t.footer || '', props: { author, created: new Date().toISOString() } });
     this.afterOpen();
     this.dirty = false; this.savedLocally = false; this._pristine = tpl === 'blank';
     this.setSaveState('');
@@ -462,7 +465,7 @@ const App = {
     Ed.props.title = Ed.props.title || this.name();
     return { editor: Ed.editor, headerEl: Ed.headerEl(), footerEl: Ed.footerEl(), page: Ed.page, props: Ed.props, settings: Ed.settings, source: Ed.source ? Ed.source.zip : null };
   },
-  async buildDocx() { return Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx())); },
+  async buildDocx() { return (typeof Lecture !== 'undefined' ? Lecture : { sansAffichage: f => f() }).sansAffichage(() => Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx()))); },
   fileName(ext) { return this.name().replace(/[\\/:*?"<>|]/g, '_') + '.' + ext; },
   /** Le document ouvert contient-il des macros VBA (conservées, jamais exécutées) ? */
   hasMacros() { return !!(Ed.source && DocxExport.hasMacros(Ed.source.zip)); },
@@ -1104,10 +1107,17 @@ const App = {
   /** Copie de secours des documents sur l'appareil. Sans choix explicite : activée dans l'application installée
       (ordinateur ou téléphone personnel), désactivée dans le navigateur (Plume Online, écoles, ordinateurs partagés). */
   keepLocal() {
+    if (typeof Config !== 'undefined' && Config.kiosque()) return false;   // V9-19 session d'invité : rien n'est gardé
+    if (typeof Config !== 'undefined' && Config.impose('copieDeSecours')) return !!Config.get('copieDeSecours');
     try { const v = localStorage.getItem('plume-memoire'); return v ? v === 'on' : this.personalDevice(); } catch { return false; }
   },
   /** Explication de la copie de secours et choix en un clic (au premier lancement, et depuis l'accueil) */
   async backupDialog(first) {
+    if (typeof Config !== 'undefined' && Config.copieImposee()) {
+      try { localStorage.setItem('plume-memoire-vu', '1'); } catch { }
+      if (!first) await dialog({ title: 'Copie de secours de vos documents', width: 520, body: el('p', {}, [(this.keepLocal() ? 'La copie de secours est activée' : 'Rien n’est gardé sur cet appareil') + ' : ce réglage est choisi par votre établissement.']) });
+      return null;
+    }
     let explicit = null; try { explicit = localStorage.getItem('plume-memoire'); } catch { }
     const perso = this.personalDevice(), on = this.keepLocal();
     const li = (ic, t) => el('li', {}, [icon(ic), el('span', { html: t })]);
@@ -1139,6 +1149,7 @@ const App = {
   // shortcut: « appareil personnel » = application installée ; un poste d'école avec l'application installée se règle par la case de l'accueil
   personalDevice() { return !!(window.plumeDesktop || (window.Native && Native.on)); },
   async setKeepLocal(on) {
+    if (typeof Config !== 'undefined' && Config.copieImposee()) return;
     try { localStorage.setItem('plume-memoire', on ? 'on' : 'off'); } catch { }
     if (on) { await this.flushAutosave(true); toast('Copie de secours <b>activée</b> sur cet appareil.'); }
     else { await this.purgeLocal(); toast('Mode confidentiel : <b>rien n’est gardé</b> sur cet appareil.'); }

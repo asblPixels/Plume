@@ -80,7 +80,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-08 — Interface multilingue** : français, néerlandais, allemand, anglais ; textes dans des fichiers séparés.
 - [ ] **V9-09 — Dictée vocale hors ligne** : reconnaissance locale (modèle léger), ponctuation à la voix.
 - [ ] **V9-10 — Lecteurs d’écran** : NVDA, Narrateur, TalkBack ; audit WCAG 2.1 AA de l’interface.
-- [ ] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix.
+- [x] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix. *Fait : Affichage › Lecture facilitée (police OpenDyslexic, Andika, Atkinson ou Lexend, espacement large ou très large, syllabes colorées sans toucher au texte, règle d’une ou trois lignes), mémorisé sur l’appareil, jamais dans le fichier exporté ni imprimé ; `tests/lecture_facilitee.py`.*
 - [ ] **V9-12 — Traduction locale** d’un document (langues de base), sans service en ligne.
 
 ### Organisations (base des éditions commerciales)
@@ -88,10 +88,10 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-13 — Éditions Plume, Pro et Établissement** dans un même programme ; fonctions débloquées par fichier de licence.
 - [ ] **V9-14 — Fichier de licence signé** vérifié hors ligne (Ed25519), expiration douce : les documents restent toujours ouvrables.
 - [ ] **V9-15 — Installateur MSI** et installation silencieuse ; déploiement par stratégie de groupe (GPO) ou Intune.
-- [ ] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement.
+- [x] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement. *Fait : `plume-config.json` à côté de Plume.exe ou dans un dossier commun (`desktop/config.js`, `js/config.js`), réglages verrouillés et expliqués dans les Préférences, ignoré en ligne ; `docs/configuration-etablissement.md`, `desktop/tests/config.test.js`, `tests/etablissement.py`.*
 - [ ] **V9-17 — Canal stable** : une version validée par trimestre pour les établissements, correctifs de sécurité seuls entre deux.
-- [ ] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration.
-- [ ] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers.
+- [x] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration. *Fait : « Courrier à en-tête » (logo, nom, adresse, pied) et modèles distribués dans l’accueil et Fichier › Nouveau ; le modèle n’est jamais écrasé.*
+- [x] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers. *Fait : `"kiosque": true` : aucune copie, repère « Session d’invité », effacement des documents, du nom, des réglages et du cache au démarrage et à la fermeture, enregistrement limité à `dossiersAutorises`.*
 
 ### Plateformes et diffusion
 
@@ -105,8 +105,8 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 - [ ] **V9-25 — Fidélité Word ≥ 90 %** sur le corpus de référence V8-21.
 - [ ] **V9-26 — Banc de test sur appareils réels** à l’atelier (PC anciens, smartphones, webcams).
-- [ ] **V9-27 — Nomenclature des composants (SBOM)** publiée à chaque version.
-- [ ] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015.
+- [x] **V9-27 — Nomenclature des composants (SBOM)** publiée à chaque version. *Fait : `outils/sbom.js` produit un SBOM CycloneDX 1.5 (vendor/, polices, données OCR, icônes, Electron) joint à chaque release (`Plume-<version>-sbom.cdx.json`) ; `--check` en CI, `tests/sbom.test.js`.*
+- [x] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015. *Fait : `tests/temps_demarrage.py` (CI) mesure l’éditeur prêt avec le processeur ralenti 4× (CDP), seuil 3 s : médiane ≈ 0,8 s, aucune optimisation nécessaire. À confirmer sur un vrai PC de 2015 (recette V8-24).*
 
 **Critère de sortie V9** : éditions et déploiement testés chez au moins trois établissements pilotes ; interface disponible en français et néerlandais.
 

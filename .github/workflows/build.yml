@@ -72,6 +72,7 @@ jobs:
           node tests/version_update.js
           node tests/scanner_geometry.js
           node tests/grammaire.js
+          node outils/sbom.js --check
           python tests/installer.py
           node --test desktop/tests/*.test.js tests/*.test.js
           python -m http.server 8767 --bind 127.0.0.1 > /tmp/plume-tests-server.log 2>&1 &
@@ -97,6 +98,9 @@ jobs:
           python tests/quoi_de_neuf.py
           python tests/mises_a_jour.py
           python tests/rendre_lisible.py
+          python tests/lecture_facilitee.py
+          python tests/etablissement.py
+          python tests/temps_demarrage.py
           python tests/explique.py
           python tests/pratiques.py
           python tests/mode_ecole.py
@@ -400,6 +404,8 @@ jobs:
           for extension in exe; do
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
           done
+          # V9-27 nomenclature des composants (SBOM CycloneDX), jointe à la release
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) node outils/sbom.js --sortie "dist/Plume-$VERSION-sbom.cdx.json"
           (cd dist && sha256sum * > SHA256SUMS.txt)
           publish_release() {
             if ! gh release view "$TAG" >/dev/null 2>&1; then

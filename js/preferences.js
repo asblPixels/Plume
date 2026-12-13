@@ -39,10 +39,22 @@ const Prefs = {
     if (!this.DOSSIERS[p.dossier]) p.dossier = this.DEFAUT.dossier;
     if (!this.MAJ[p.maj]) p.maj = this.DEFAUT.maj;
     p.ecole = !!p.ecole; p.ecoleCode = /^\d{4}$/.test(p.ecoleCode) ? p.ecoleCode : '';
+    // V9-16 configuration centrale (application de bureau) : elle prime sur les choix faits ici
+    if (typeof Config !== 'undefined' && Config.data) {
+      if (Config.impose('misesAJour')) p.maj = Config.get('misesAJour');
+      if (Config.impose('dossier') && this.DOSSIERS[Config.get('dossier')]) p.dossier = Config.get('dossier');
+      if (Config.kiosque()) p.effacerEnQuittant = true;
+    }
     return p;
   },
   get(k) { return this.lire()[k]; },
+  /** Réglage imposé par la configuration de l'établissement (non modifiable) */
+  impose(k) {
+    if (typeof Config === 'undefined' || !Config.data) return false;
+    return k === 'maj' ? Config.impose('misesAJour') : k === 'dossier' ? Config.impose('dossier') : k === 'effacerEnQuittant' ? Config.kiosque() : false;
+  },
   set(k, val) {
+    if (this.impose(k)) return;
     const p = this.lire();
     p[k] = val;
     try { localStorage.setItem(this.KEY, JSON.stringify(p)); } catch { /* stockage indisponible : réglage pour cette session */ }
@@ -88,17 +100,20 @@ const Prefs = {
   ecran(main) {
     const p = this.lire();
     if (p.ecole) return this.ecranEcole(main, p);
-    const choix = (nom, options, actuel, onchange) => el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': nom },
+    const choix = (nom, options, actuel, onchange, verrou) => el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': nom, 'aria-disabled': verrou ? 'true' : null },
       Object.entries(options).map(([k, lib]) => el('button', {
-        class: 'pref-opt' + (k === actuel ? ' on' : ''), role: 'radio', 'aria-checked': String(k === actuel), 'data-pref': k,
+        class: 'pref-opt' + (k === actuel ? ' on' : ''), role: 'radio', 'aria-checked': String(k === actuel), 'data-pref': k, disabled: !!verrou,
         onclick: e => { onchange(k); e.currentTarget.parentNode.querySelectorAll('.pref-opt').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
       }, [lib])));
     const tailles = Object.fromEntries(Object.entries(this.TAILLES).map(([k, [n]]) => [k, n]));
     const langues = Object.fromEntries(Object.entries(this.LANGUES).map(([k, l]) => [k, l.nom]));
-    const quitter = el('input', { type: 'checkbox', id: 'prefEffacer', checked: p.effacerEnQuittant,
+    const etab = el('small', { class: 'pref-impose' }, [Config.NOTE]);
+    const dossierImpose = this.impose('dossier') && !this.DOSSIERS[Config.get('dossier')];
+    const quitter = el('input', { type: 'checkbox', id: 'prefEffacer', checked: p.effacerEnQuittant, disabled: this.impose('effacerEnQuittant'),
       onchange: e => { this.set('effacerEnQuittant', e.target.checked); toast(e.target.checked ? 'Plume effacera vos traces <b>en quittant</b>.' : 'Plume ne les effacera plus en quittant.'); } });
     main.append(
       el('h1', {}, ['Préférences']),
+      Config.blocPrefs(),
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Taille de l’interface']),
         el('p', { class: 'pref-aide' }, ['Agrandit les boutons, les menus et les fenêtres. Le document garde son propre zoom.']),
@@ -115,10 +130,12 @@ const Prefs = {
         choix('Format d’enregistrement', this.FORMATS, p.format, k => { this.set('format', k); toast('Nouveaux documents enregistrés en <b>' + htmlEsc(this.FORMATS[k]) + '</b>'); }),
         window.plumeDesktop && window.plumeDesktop.saveDialog
           ? el('div', {}, [el('p', { class: 'pref-aide' }, ['Dossier proposé dans la fenêtre « Enregistrer sous » :']),
-            choix('Dossier d’enregistrement', this.DOSSIERS, p.dossier, k => this.set('dossier', k))])
+            dossierImpose ? el('p', { class: 'pref-aide', id: 'prefDossierImpose' }, [el('b', {}, [Config.get('dossier')])])
+              : choix('Dossier d’enregistrement', this.DOSSIERS, p.dossier, k => this.set('dossier', k), this.impose('dossier')),
+            this.impose('dossier') ? etab.cloneNode(true) : null])
           : el('p', { class: 'pref-aide' }, ['Dans le navigateur, le dossier est choisi par votre navigateur (souvent « Téléchargements »). L’application Plume pour ordinateur propose Documents, Bureau ou le dernier dossier utilisé.'])
       ]),
-      this.blocEcole(),
+      Config.kiosque() ? null : this.blocEcole(),
       this.blocMaj(p),
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Ordinateur partagé']),
@@ -171,14 +188,15 @@ const Prefs = {
     return el('section', { class: 'pref-bloc' }, [
       el('h2', {}, ['Mises à jour']),
       el('p', { class: 'pref-aide' }, ['Automatiques : Plume vérifie à chaque démarrage et prépare la nouvelle version, appliquée au prochain lancement. Manuelles : rien n’est vérifié sans votre accord.']),
-      el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': 'Mises à jour' }, Object.entries(this.MAJ).map(([k, lib]) => el('button', {
-        class: 'pref-opt' + (k === p.maj ? ' on' : ''), role: 'radio', 'aria-checked': String(k === p.maj), 'data-pref': k,
+      el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': 'Mises à jour', 'aria-disabled': this.impose('maj') ? 'true' : null }, Object.entries(this.MAJ).map(([k, lib]) => el('button', {
+        class: 'pref-opt' + (k === p.maj ? ' on' : ''), role: 'radio', 'aria-checked': String(k === p.maj), 'data-pref': k, disabled: this.impose('maj'),
         onclick: e => {
           this.set('maj', k); if (typeof App !== 'undefined' && App.syncUpdatePref) App.syncUpdatePref();
           e.currentTarget.parentNode.querySelectorAll('.pref-opt').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
           toast(k === 'auto' ? 'Mises à jour <b>automatiques</b>.' : 'Mises à jour <b>manuelles</b> : utilisez « Mettre à jour maintenant ».');
         }
       }, [lib]))),
+      this.impose('maj') ? el('small', { class: 'pref-impose' }, [Config.NOTE]) : null,
       el('button', { class: 'btn', id: 'prefMajMaintenant', onclick: e => App.checkUpdatesNow(e.currentTarget) }, [icon('download'), ' Mettre à jour maintenant'])
     ]);
   }
