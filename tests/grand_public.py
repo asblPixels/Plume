@@ -29,7 +29,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
         ctx = await b.new_context(viewport={'width': 1300, 'height': 900}, accept_downloads=True)
-        await ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false}); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
+        await ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         ev = pg.evaluate
@@ -112,7 +112,7 @@ async def main():
 
         print('— Copie de secours expliquée en fenêtre')
         ctx2 = await b.new_context(viewport={'width': 1300, 'height': 900})
-        await ctx2.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false}); localStorage.setItem('plume-guide-vu','1');")
+        await ctx2.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');")
         p2 = await ctx2.new_page(); await p2.goto(BASE + '/'); await p2.wait_for_timeout(2000)
         t = await p2.evaluate("(() => { const d = document.querySelector('.dlg'); return d ? d.innerText : ''; })()")
         check('Copie de secours de vos documents' in t and 'jamais envoyée sur internet' in t and 'Ordinateur partagé' in t, 'fenêtre d’explication au premier lancement')
