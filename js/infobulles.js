@@ -637,6 +637,11 @@ const Tips = {
     if (e.matches('.cn-ajout-tache')) return out('Ajouter un élément', 'Ajoute une ligne à cocher (courses, papiers à rassembler…).', '', 'label');
     if (e.matches('.cn-document')) return out('En faire un document', 'Ouvre cette note comme un document Plume, à mettre en page, imprimer ou enregistrer.', '', 'label');
     if (e.matches('.cn-suppr')) return out('Supprimer la note', 'Efface cette note de cet appareil.', '', 'label');
+    // V10-05 : visionneuse universelle
+    if (e.matches('.vw-pdf')) return out('Convertir en PDF', 'Crée un fichier PDF à partir de ce que vous voyez, prêt à envoyer ou imprimer.', '', 'label');
+    if (e.matches('.vw-doc')) return out('Ouvrir comme document', 'Reprend cet e-mail dans un document Plume, pour le modifier, l’imprimer ou l’enregistrer.', '', 'label');
+    if (e.matches('.vw-ouvrir')) return out('Ouvrir ' + (ds.nom || ''), 'Affiche ce fichier (image, e-mail, archive) ou l’ouvre dans Plume (document, PDF).', '', 'label');
+    if (e.matches('.vw-enregistrer')) return out('Enregistrer ' + (ds.nom || ''), 'Enregistre une copie de ce fichier sur votre appareil.', '', 'label');
     // libellés connus (écran Fichier, dialogues…)
     const vis = this.visibleText(e), lab = this.labelOf(e);
     const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];

@@ -13,7 +13,7 @@ def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
-INIT = "Object.defineProperty(navigator,'webdriver',{get:()=>false}); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');"
+INIT = "Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');"
 BUREAU = INIT + """
 window.__maj = { auto: [], checks: 0, reponse: 'a-jour' };
 window.plumeDesktop = { platform: 'win32', onOpenFile: () => {}, onQuitRequested: () => {}, takeLaunchFiles: async () => [], update: {

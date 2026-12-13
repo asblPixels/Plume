@@ -52,3 +52,25 @@
 .cn-suppr { margin-left: auto; }
 .cn-note { grid-column: 1 / -1; }
 @media (max-width: 700px) { .carnet { grid-template-columns: 1fr; } }
+
+/* V10-05 : visionneuse universelle */
+.visionneuse { display: flex; flex-direction: column; gap: 10px; }
+.vw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vw-info { flex: 1; color: var(--ui-fg-2); font-size: 13px; }
+.vw-actions .btn .ic { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+.vw-image { display: flex; justify-content: center; align-items: center; background: repeating-conic-gradient(var(--ui-border) 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 8px; padding: 8px; }
+.vw-img { max-width: 100%; max-height: 62vh; object-fit: contain; }
+.vw-entetes { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13.5px; }
+.vw-entetes dt { color: var(--ui-fg-2); }
+.vw-entetes dd { margin: 0; overflow-wrap: anywhere; }
+.vw-corps { width: 100%; height: 48vh; border: 1px solid var(--ui-border); border-radius: 8px; background: #fff; }
+.vw-texte { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px; max-height: 48vh; overflow: auto; border: 1px solid var(--ui-border); border-radius: 8px; font: 14px/1.5 inherit; font-family: inherit; }
+.vw-bloque { display: flex; align-items: center; gap: 6px; }
+.vw-bloque .ic { width: 14px; height: 14px; }
+.visionneuse h3 { margin: 4px 0 0; font-size: 14px; }
+.vw-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
+.vw-liste li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 8px; }
+.vw-liste li > .ic { width: 16px; height: 16px; color: var(--ui-fg-2); }
+.vw-nom { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.vw-nom b { font-weight: 500; overflow-wrap: anywhere; }
+.vw-nom small { color: var(--ui-fg-2); font-size: 12px; }

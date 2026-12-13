@@ -42,7 +42,7 @@ async def main():
         csp = []
         pg = await b.new_page()
         pg.on('console', lambda m: 'Content Security Policy' in m.text and csp.append(m.text))
-        await pg.add_init_script("localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1')")
+        await pg.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1')")
         await pg.goto(BASE + '/'); await pg.wait_for_timeout(1500)
         check(await pg.evaluate("!!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')"), 'politique de sécurité (CSP) présente')
         check(not csp, f'aucune violation CSP au démarrage {csp[:2]}')

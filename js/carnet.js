@@ -97,7 +97,7 @@
           E('button', { type: 'button', class: 'btn cn-document', onclick: async () => {
             await ecrire(notes);
             fermer();
-            if (root.Backstage) Backstage.close();
+            if (typeof Backstage !== 'undefined') Backstage.close();
             await App.newDoc({ name: titreDe(cur), html: versHtml(cur) });
           } }, [root.icon('file-text'), 'En faire un document']),
           E('button', { type: 'button', class: 'btn cn-suppr', onclick: async () => {
