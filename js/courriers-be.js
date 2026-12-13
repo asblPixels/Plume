@@ -394,8 +394,11 @@
     try { cache = JSON.parse(root.localStorage.getItem(CLE_CACHE) || 'null'); } catch (e) { cache = null; }
     courante = plusRecente(courante, EMBARQUE, cache);
     if (!reseau || typeof fetch !== 'function') return courante;
+    // Plume en ligne : le fichier du site lui-même (toujours le plus récent) ;
+    // applications installées (bureau, téléphone) : le même fichier, lu sur le site de Plume
     const A = typeof App !== 'undefined' ? App : root.App;   // App : const globale, absente de window
-    const cible = url || ((A && A.ONLINE) || '') + FICHIER;
+    const installee = !!(root.plumeDesktop || (root.Native && root.Native.on));
+    const cible = url || (installee && A && A.ONLINE ? A.ONLINE : '') + FICHIER;
     try {
       const ctl = typeof AbortController === 'function' ? new AbortController() : null;
       const t = setTimeout(() => ctl && ctl.abort(), delai);
