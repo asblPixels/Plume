@@ -44,15 +44,20 @@ const Backstage = {
     bs.innerHTML = '';
     const side = el('div', { class: 'bs-side' });
     const main = el('div', { class: 'bs-main' });
-    const nav = [['home', 'Accueil', 'feather'], ['learn', 'Découvrir Plume', 'book-open'], ['new', 'Nouveau', 'file-plus'], ['open', 'Ouvrir', 'folder-open'], ['info', 'Informations', 'info'], ['prefs', 'Préférences', 'sliders-horizontal'],
-      ['save', 'Enregistrer', 'save'], ['export', 'Exporter / Télécharger', 'file-down'], ['print', 'Imprimer', 'printer'], ['quit', 'Quitter Plume', 'x']];
+    // même ordre que Word : Accueil, Nouveau, Ouvrir | Informations, Enregistrer, Enregistrer sous, Imprimer, Partager, Exporter | Options
+    const nav = [['home', 'Accueil', 'feather'], ['new', 'Nouveau', 'file-plus'], ['open', 'Ouvrir', 'folder-open'], ['info', 'Informations', 'info'],
+      ['save', 'Enregistrer', 'save'], ['saveas', 'Enregistrer sous', 'download'], ['print', 'Imprimer', 'printer'], ['share', 'Partager', 'send'], ['export', 'Exporter', 'file-down']];
     side.append(el('button', { class: 'bs-back', onclick: () => this.close(), title: 'Retour au document (Échap)' }, [icon('arrow-left'), el('span', { class: 't' }, ['Retour'])]));
     for (const [id, l, ic] of nav) {
       if (id === 'quit' && !App.canQuit()) continue;   // pas de bouton mort (onglet de navigateur, iPhone)
-      if (id === 'save') side.append(el('div', { class: 'bs-sep' }));
-      side.append(el('button', { class: section === id ? 'on' : '', onclick: () => this.go(id) }, [icon(ic), el('span', { class: 't' }, [l])]));
+      if (id === 'info') side.append(el('div', { class: 'bs-sep' }));
+      side.append(el('button', { class: section === id ? 'on' : '', 'data-bs': id, onclick: () => this.go(id) }, [icon(ic), el('span', { class: 't' }, [l])]));
     }
-    side.append(el('div', { class: 'sp' }), el('button', { class: section === 'about' ? 'on' : '', onclick: () => this.go('about') }, [icon('sparkles'), el('span', { class: 't' }, ['À propos'])]));
+    side.append(el('div', { class: 'sp' }));
+    for (const [id, l, ic] of [['learn', 'Découvrir Plume', 'book-open'], ['prefs', 'Options', 'sliders-horizontal'], ['about', 'À propos', 'sparkles'], ['quit', 'Quitter Plume', 'x']]) {
+      if (id === 'quit' && !App.canQuit()) continue;   // pas de bouton mort (onglet de navigateur, iPhone)
+      side.append(el('button', { class: section === id ? 'on' : '', 'data-bs': id, onclick: () => this.go(id) }, [icon(ic), el('span', { class: 't' }, [l])]));
+    }
     bs.append(side, main);
     bs.classList.add('open');
     this.render(section, main);
@@ -86,25 +91,56 @@ const Backstage = {
   go(id) {
     if (id === 'save') { this.close(); App.save(); return; }
     if (id === 'print') { this.close(); App.print(); return; }
+    if (id === 'saveas') { this.close(); App.save(true); return; }
+    if (id === 'share') { this.close(); App.send(); return; }
     if (id === 'quit') { this.close(); App.requestQuit(); return; }
     this.open(id);
   },
   close() { $('#backstage').classList.remove('open'); document.removeEventListener('keydown', this._esc); Ed.focus(); },
 
-  tplGrid() {
-    const g = el('div', { class: 'tpl-grid' });
-    for (const [k, t] of Object.entries(TEMPLATES)) {
+  tplGrid(max = 0) {
+    const g = el('div', { class: 'tpl-grid' + (max ? ' tpl-ligne' : '') });
+    for (const [k, t] of Object.entries(TEMPLATES).slice(0, max || undefined)) {
       const th = el('div', { class: 'thumb' }, [el('div', { class: 'np-tpl', html: t.html })]);
       g.append(el('button', { class: 'tpl', onclick: () => { this.close(); App.newDoc(k); } }, [th, t.name]));
     }
     return g;
   },
-  async recent(limit = 20) {
+  epingles() { try { return JSON.parse(localStorage.getItem('plume-epingles') || '[]'); } catch (e) { return []; } },
+  /** Récents / Épinglés façon Word : onglets, recherche, emplacement, date, épingle */
+  async fichiers(limit = 12) {
+    const box = el('section', { class: 'bs-fichiers', 'aria-label': 'Documents' });
+    const tabs = el('div', { class: 'bs-onglets', role: 'tablist' });
+    const champ = el('input', { type: 'search', class: 'bs-recherche', placeholder: 'Rechercher', 'aria-label': 'Rechercher un document récent' });
+    const zone = el('div');
+    let vue = 'recents';
+    const dessiner = async () => {
+      zone.innerHTML = '';
+      zone.append(await this.recent(limit, { epingles: vue === 'epingles', filtre: champ.value.trim().toLowerCase() }));
+      for (const b of tabs.children) { const on = b.dataset.vue === vue; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
+    };
+    for (const [v, l] of [['recents', 'Récents'], ['epingles', 'Épinglés']]) tabs.append(el('button', { type: 'button', role: 'tab', 'data-vue': v, onclick: () => { vue = v; dessiner(); } }, [l]));
+    champ.addEventListener('input', dessiner);
+    box.append(el('div', { class: 'bs-fichiers-tete' }, [tabs, el('label', { class: 'bs-recherche-wrap' }, [icon('search'), champ])]), zone);
+    await dessiner();
+    return box;
+  },
+  async recent(limit = 20, { epingles = false, filtre = '' } = {}) {
     const list = el('div', { class: 'recent-list' });
-    const docs = (await Store.listDocs().catch(() => [])).slice(0, limit);
-    if (!docs.length) list.append(el('div', { class: 'np-empty' }, ['Aucun document récent sur cet appareil.']));
+    const pins = this.epingles();
+    let docs = await Store.listDocs().catch(() => []);
+    docs = docs.filter(d => (!epingles || pins.includes(d.id)) && (!filtre || (d.name || '').toLowerCase().includes(filtre)));
+    docs.sort((a, b) => (pins.includes(b.id) - pins.includes(a.id)) || (b.updated - a.updated));
+    docs = docs.slice(0, limit);
+    if (!docs.length) list.append(el('div', { class: 'np-empty' }, [epingles ? 'Aucun document épinglé. Survolez un document récent et cliquez sur l’épingle pour le garder en haut de la liste.' : filtre ? 'Aucun document ne correspond à cette recherche.' : 'Aucun document récent sur cet appareil.']));
+    else list.append(el('div', { class: 'rec rec-tete', 'aria-hidden': 'true' }, [el('span', { class: 'rec-nom' }, ['Nom']), el('span', { class: 'meta' }, ['Date de modification'])]));
     for (const d of docs) {
-      const row = el('button', { class: 'rec', onclick: () => { this.close(); App.openStored(d.id); } }, [icon('file-text'), d.name || 'Sans titre', el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
+      const epingle = pins.includes(d.id);
+      const row = el('button', { class: 'rec', onclick: () => { this.close(); App.openStored(d.id); } }, [icon('file-text'),
+        el('span', { class: 'rec-nom' }, [el('b', {}, [d.name || 'Sans titre']), el('small', {}, ['Sur cet appareil'])]), el('span', { class: 'meta' }, [fmtDate(d.updated)])]);
+      const pin = el('span', { class: 'pin' + (epingle ? ' on' : ''), role: 'button', tabindex: '0', title: epingle ? 'Détacher de la liste' : 'Épingler en haut de la liste', 'aria-pressed': epingle, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } },
+        onclick: e => { e.stopPropagation(); const p = this.epingles(), i = p.indexOf(d.id); if (i >= 0) p.splice(i, 1); else p.unshift(d.id); localStorage.setItem('plume-epingles', JSON.stringify(p.slice(0, 50))); list.replaceWith(el('div')); this.open('home'); } }, [icon('pin')]);
+      row.append(pin);
       const del = el('span', { class: 'del', title: 'Retirer de la liste', onclick: async e => { e.stopPropagation(); if (d.id === App.docId) { toast('Document ouvert : impossible de le retirer'); return; } await Store.delDoc(d.id); row.remove(); } }, [icon('trash-2')]);
       row.append(del);
       list.append(row);
@@ -125,7 +161,7 @@ const Backstage = {
   async render(id, main) {
     switch (id) {
       case 'home':
-        main.append(el('h1', {}, ['Plume ' + App.VERSION]), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
+        main.append(el('h1', {}, [new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
           // trois gros boutons pour débuter ; le reste en dessous, plus discret
           el('div', { class: 'bs-actions bs-trois' }, [
             el('button', { class: 'bs-card bs-big', 'data-act': 'write-letter', onclick: () => { this.close(); Modeles.choisir(); } }, [el('span', { class: 'bs-ico' }, [icon('file-text', 'lg')]), el('b', {}, ['Rédiger']), el('span', { class: 'bs-desc' }, ['Réclamation, résiliation, attestation, CV… Vous remplissez des cases, Plume met en page.'])]),
@@ -136,12 +172,13 @@ const Backstage = {
             el('button', { class: 'bs-card bs-card-new', onclick: () => { this.close(); App.newDoc('blank'); } }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Document vierge']), el('span', { class: 'bs-desc' }, ['Une page blanche, prête à écrire.'])]),
             el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
           ]),
-          el('h2', {}, ['Modèles']), this.tplGrid());
+          el('div', { class: 'bs-titre-ligne' }, [el('h2', {}, ['Nouveau']), el('button', { type: 'button', class: 'bs-lien', onclick: () => this.go('new') }, ['Plus de modèles', icon('arrow-right')])]),
+          this.tplGrid(6));
         const docs = await Store.listDocs().catch(() => []);
         const lost = App.keepLocal() && docs.find(d => d.unsaved && d.id !== App.docId);
         if (lost) main.insertBefore(el('div', { class: 'bs-recup', role: 'status' }, [icon('save'), el('span', {}, [el('b', {}, [lost.name || 'Un document']), ' n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.']),
           el('button', { class: 'btn primary', title: 'Rouvre la copie de secours de ce document.', onclick: () => { this.close(); App.openStored(lost.id); } }, ['Le récupérer'])]), main.children[2]);
-        if (App.keepLocal()) main.append(el('h2', {}, ['Documents récents (sur cet appareil)']), await this.recent(8));
+        if (App.keepLocal()) main.append(await this.fichiers(8));
         else if (docs.length) main.append(el('h2', {}, ['Copies gardées sur cet appareil par une version précédente']), await this.recent(8),
           el('button', { class: 'btn', onclick: async () => { await App.purgeLocal(); toast('Copies effacées de cet appareil.'); this.open('home'); } }, [icon('trash-2'), ' Tout effacer de cet appareil']));
         main.append(
