@@ -570,6 +570,20 @@ const DocxExport = (() => {
             out += `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${instr} \\* MERGEFORMAT </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t>${xmlEsc(n.textContent || '1')}</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
             continue;
           }
+          if (n.classList.contains('pl-merge') && n.dataset.merge) {
+            // champ de fusion du publipostage : vrai champ MERGEFIELD Word
+            flush();
+            const rp = rPrXml(propsFor(n), b), nom = n.dataset.merge;
+            const instr = ' MERGEFIELD ' + (/[\s"\\]/.test(nom) ? '"' + nom.replace(/["\\]/g, '') + '"' : nom) + ' \\* MERGEFORMAT ';
+            out += `<w:fldSimple w:instr="${xmlEsc(instr)}"><w:r>${rp}<w:t xml:space="preserve">${xmlEsc('«' + nom + '»')}</w:t></w:r></w:fldSimple>`;
+            continue;
+          }
+          if (n.classList.contains('pl-champ') && n.dataset.instr) { // champ Word conservé (date, auteur…)
+            flush();
+            const rp = rPrXml(propsFor(n), b);
+            out += `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${xmlEsc(n.dataset.instr)} </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t xml:space="preserve">${xmlEsc(n.textContent)}</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
+            continue;
+          }
           if (n.classList.contains('pl-fn')) {
             flush();
             footnotes.push(n.dataset.note || '');

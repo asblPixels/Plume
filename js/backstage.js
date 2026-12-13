@@ -181,7 +181,8 @@ const Backstage = {
           ]),
           el('div', { class: 'bs-actions bs-autres' }, [
             el('button', { class: 'bs-card bs-card-new', onclick: () => { this.close(); App.newDoc('blank'); } }, [el('span', { class: 'bs-ico' }, [icon('file-plus', 'lg')]), el('b', {}, ['Document vierge']), el('span', { class: 'bs-desc' }, ['Une page blanche, prête à écrire.'])]),
-            el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])])
+            el('button', { class: 'bs-card bs-card-open', onclick: () => { this.close(); App.openPicker(); } }, [el('span', { class: 'bs-ico' }, [icon('folder-open', 'lg')]), el('b', {}, ['Ouvrir un fichier…']), el('span', { class: 'bs-desc' }, ['Word, OpenDocument, PDF, texte… depuis l’ordinateur ou une clé USB.'])]),
+            window.Carnet ? el('button', { class: 'bs-card bs-card-carnet', onclick: () => Carnet.ouvrir() }, [el('span', { class: 'bs-ico' }, [icon('notebook-pen', 'lg')]), el('b', {}, ['Carnet de notes']), el('span', { class: 'bs-desc' }, ['Notes rapides et listes à cocher, rangées par dossier.'])]) : null
           ]),
           el('div', { class: 'bs-titre-ligne' }, [el('h2', {}, ['Nouveau']), el('button', { type: 'button', class: 'bs-lien', onclick: () => this.go('new') }, ['Plus de modèles', icon('arrow-right')])]),
           this.tplGrid(6));
