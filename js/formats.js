@@ -1,7 +1,7 @@
 /* =====================================================================
    Plume — registre des formats de fichiers
    Détection (extension + signature), ouverture et export de tous les
-   formats pris en charge, module de conversion LibreOffice (bureau).
+   formats pris en charge, lecture native des anciens formats (anciens.js).
    ===================================================================== */
 'use strict';
 
@@ -16,7 +16,7 @@ const Formats = (() => {
     html: 'Page web (.html)', htm: 'Page web (.htm)', xhtml: 'Page web (.xhtml)',
     md: 'Markdown (.md)', markdown: 'Markdown (.markdown)', txt: 'Texte (.txt)', text: 'Texte', csv: 'Données CSV (.csv)'
   };
-  /** Formats confiés au module de conversion (LibreOffice, application de bureau) */
+  /** Anciens formats : lus par Plume (anciens.js), ou par le module de conversion du bureau s'il est présent */
   const CONVERT = {
     wpd: 'WordPerfect (.wpd)', wps: 'Microsoft Works (.wps)', pages: 'Apple Pages (.pages)', sxw: 'OpenOffice 1.x (.sxw)', stw: 'Modèle OpenOffice 1.x (.stw)',
     abw: 'AbiWord (.abw)', zabw: 'AbiWord (.zabw)', lwp: 'Lotus Word Pro (.lwp)', hwp: 'Hangul (.hwp)', wri: 'Write (.wri)', xml: 'Word 2003 XML (.xml)',
@@ -34,7 +34,7 @@ const Formats = (() => {
     docm: { label: 'Word avec macros (.docm)', desc: 'Conserve les macros du document d’origine (jamais exécutées par Plume).', mime: 'application/vnd.ms-word.document.macroEnabled.12', macros: true },
     dotx: { label: 'Modèle Word (.dotx)', desc: 'Modèle réutilisable : Word crée un nouveau document à chaque ouverture.', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.template' },
     dotm: { label: 'Modèle Word avec macros (.dotm)', desc: 'Modèle qui conserve les macros d’origine (jamais exécutées par Plume).', mime: 'application/vnd.ms-word.template.macroEnabled.12', macros: true },
-    doc: { label: 'Word 97-2003 (.doc)', desc: 'Pour les très anciennes versions de Word (application de bureau + LibreOffice).', mime: 'application/msword', desktop: true },
+    doc: { label: 'Word 97-2003 (.doc)', desc: 'Pour les anciennes versions de Word (97 à 2003).', mime: 'application/msword' },
     html: { label: 'Page web (.html)', desc: 'Un fichier unique, images incluses.', mime: 'text/html' },
     md: { label: 'Markdown (.md)', desc: 'Texte structuré pour le web et les wikis.', mime: 'text/markdown' },
     txt: { label: 'Texte brut (.txt)', desc: 'Uniquement le texte, sans mise en forme.', mime: 'text/plain' }
@@ -211,17 +211,27 @@ const Formats = (() => {
       case 'doc': case 'dot': {
         const conv = await convertWithOffice(buf, ext, 'docx');
         if (conv) { const r = await DocxImport.importDocx(conv, { registerImage: reg }); return { ...r, format: 'doc', bytes: new Uint8Array(conv) }; }
-        const r = LegacyDoc.importDoc(buf);
+        let r;
+        try { r = LegacyDoc.importDoc(buf); } catch (e) {
+          // Word 6 / Word 95 : texte lu directement par Plume
+          if (!/Word 6/.test(e.userMessage || '')) throw e;
+          const a = await Anciens.lire('doc', buf);
+          return { html: a.html, format: 'docx', partial: true, notice: '<b>Word 6 / Word 95</b> — Texte et paragraphes récupérés par Plume ; la mise en forme d’origine n’est pas reprise. Le document sera enregistré dans le format de votre choix.' };
+        }
         const miss = r.missing.length ? ` <b>Non repris :</b> ${r.missing.join(', ')}.` : '';
-        return { ...r, format: 'doc', partial: true, notice: `<b>Word 97-2003</b> — Ouverture dans le navigateur : texte, titres, listes, tableaux et mise en forme simple récupérés.${miss} Pour une conversion complète, utilisez l’application de bureau Plume avec LibreOffice installé (conversion automatique).` };
+        return { ...r, format: 'doc', partial: true, notice: `<b>Word 97-2003</b> — Texte, titres, listes, tableaux et mise en forme simple récupérés.${miss}` };
       }
       case 'txt': case 'text': case '': default: {
         if (CONVERT[ext]) {
           const conv = await convertWithOffice(buf, ext, 'docx');
-          if (conv) { const r = await DocxImport.importDocx(conv, { registerImage: reg }); return { ...r, format: 'docx', bytes: new Uint8Array(conv), notice: `${CONVERT[ext]} converti par le module LibreOffice. Il sera enregistré au format .docx.` }; }
-          const e = new Error('CONVERTER');
-          e.userMessage = `Le format <b>${htmlEsc(CONVERT[ext])}</b> nécessite le module de conversion.<br><br>Utilisez l’<b>application de bureau Plume</b> (Windows ou Linux) avec <a href="https://fr.libreoffice.org/download/telecharger-libreoffice/" target="_blank" rel="noopener">LibreOffice</a> installé (gratuit) : Plume l’utilise automatiquement pour convertir ces fichiers.`;
-          throw e;
+          if (conv) { const r = await DocxImport.importDocx(conv, { registerImage: reg }); return { ...r, format: 'docx', bytes: new Uint8Array(conv), notice: `${CONVERT[ext]} ouvert. Il sera enregistré dans le format de votre choix.` }; }
+          // lecture par Plume lui-même : rien à installer
+          const a = await Anciens.lire(ext, buf);
+          if (a.odt) return { ...(await Odt.importOdt(a.odt, { registerImage: reg })), format: 'docx', notice: `<b>${htmlEsc(CONVERT[ext])}</b> ouvert par Plume. Il sera enregistré dans le format de votre choix.` };
+          if (a.pdfBytes) return { pdfBytes: a.pdfBytes, format: 'pdf', notice: `<b>${htmlEsc(CONVERT[ext])}</b> : aperçu du document.` };
+          return { html: Sanitize.html(a.html), format: 'docx', partial: a.rendu === 'texte', notice: a.rendu === 'texte'
+            ? `<b>${htmlEsc(CONVERT[ext])}</b> — Texte récupéré par Plume ; la mise en forme d’origine n’est pas reprise. Relisez le document avant de l’enregistrer.`
+            : `<b>${htmlEsc(CONVERT[ext])}</b> ouvert par Plume (texte, titres, gras, italique, tableaux). Il sera enregistré dans le format de votre choix.` };
         }
         const t = decodeText(buf);
         if (/[\u0000-\u0008\u000E-\u001F]/.test(t.slice(0, 2000))) throw Object.assign(new Error('BIN'), { userMessage: 'Ce fichier n’est pas un document texte reconnu par Plume.' });
@@ -268,8 +278,8 @@ const Formats = (() => {
       case 'doc': {
         const docx = await DocxExport.exportDocx(ctx);
         const conv = await convertWithOffice(await docx.arrayBuffer(), 'docx', 'doc');
-        if (!conv) throw Object.assign(new Error('CONVERTER'), { userMessage: 'L’export Word 97-2003 (.doc) nécessite l’application de bureau Plume et LibreOffice. Le format .docx est lu par toutes les versions de Word depuis 2007.' });
-        return new Blob([conv], { type: EXPORT.doc.mime });
+        // sans module de conversion : texte enrichi, que Word 97 à 2003 ouvre directement sous le nom .doc
+        return new Blob([conv || await (await Rtf.exportRtf(ctx)).arrayBuffer()], { type: EXPORT.doc.mime });
       }
       case 'pdf': {
         if (typeof PdfEditor !== 'undefined' && PdfEditor.active) return PdfEditor.exportPdf();

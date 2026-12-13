@@ -7,8 +7,7 @@
    sauts de page, les liens et la mise en forme simple (gras, italique,
    souligné, barré, taille, couleur, police, exposant / indice).
    Non repris : images, en-têtes / pieds, notes, zones de texte.
-   Dans l'application de bureau, si LibreOffice est installé, le module
-   de conversion est utilisé à la place pour conserver toute la mise en forme.
+   Word 6 / Word 95 : texte récupéré par anciens.js.
    ===================================================================== */
 'use strict';
 
@@ -185,7 +184,7 @@ const LegacyDoc = (() => {
     if (!wd) throw new Error('Flux WordDocument introuvable : ce n’est pas un document Word.');
     const dv = new DataView(wd.buffer, wd.byteOffset, wd.byteLength);
     const ident = dv.getUint16(0, true);
-    if (ident !== 0xA5EC) throw Object.assign(new Error('Format Word non reconnu'), { userMessage: ident === 0xA5DC ? 'Ce document vient de Word 6 ou Word 95 : ce format très ancien n’est pas lisible dans le navigateur. Ouvrez-le dans l’application de bureau Plume avec LibreOffice installé.' : 'Format Word non reconnu (version antérieure à Word 97 ?).' });
+    if (ident !== 0xA5EC) throw Object.assign(new Error('Format Word non reconnu'), { userMessage: ident === 0xA5DC ? 'Ce document vient de Word 6 ou Word 95 : Plume en récupère le texte.' : 'Format Word non reconnu (version antérieure à Word 97 ?).' });
     const flags = dv.getUint16(0x0A, true);
     if (flags & 0x0100) throw Object.assign(new Error('Document protégé'), { userMessage: 'Ce document Word est protégé par un mot de passe : retirez la protection dans Word puis réessayez.' });
     const table = files[(flags & 0x0200) ? '1Table' : '0Table'];

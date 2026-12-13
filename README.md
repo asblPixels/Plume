@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 7.5.1
+# Plume 7.6
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -176,39 +176,47 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 7.5.1
+## Nouveautés de Plume 7.6
 
-### Préférences (Fichier › Préférences)
+Version publiée **en ligne** (Plume Online). Les applications installées sur Windows restent pour l’instant en 7.5.1.
 
-- **Taille de l’interface** : normale, grande ou très grande. Menus, infobulles, règle et éditeur PDF suivent ; rien n’est coupé en « très grande » sur un écran 1366×768.
-- **Format d’enregistrement d’un nouveau document** : Word, PDF ou les deux côte à côte. Sur Windows, la fenêtre d’enregistrement s’ouvre sur Documents, le Bureau ou le dernier dossier utilisé. Un fichier ouvert garde son format.
-- **Langue du correcteur et de l’OCR** : français, anglais ou les deux, réglée une seule fois.
-- **Ordinateur partagé** : case « Effacer mes traces en quittant Plume » et bouton « Effacer maintenant » (documents récents, copies de secours, nom). Si la fenêtre est fermée brutalement, l’effacement a lieu au démarrage suivant.
+### Enregistrer : tous les formats, tout de suite
 
-### Interface qui s’adapte à la fenêtre
+- **Ctrl+S ou la disquette** ouvrent directement la fenêtre « Enregistrer sous » avec la liste **Type** : Word (.docx), OpenDocument (.odt), PDF, texte enrichi (.rtf), modèle Word, Word 97-2003 (.doc), page web, Markdown, texte brut. Plus besoin de passer par « Exporter ».
+- Le fichier est enregistré dans le format choisi dans la liste.
+- Navigateurs sans fenêtre d’enregistrement du système : Plume affiche sa propre fenêtre (nom du fichier + type).
+- **Word 97-2003 (.doc)** est maintenant proposé partout.
 
-- **Les onglets ne disparaissent plus** : quand la fenêtre rétrécit, ils se resserrent et s’abrègent (« Publipo… »), avec le nom complet au survol ; l’onglet ouvert reste entier.
-- **Ruban** : boutons resserrés, puis en icônes seules (nom au survol) ; la galerie de styles défile sur place ; la molette fait défiler le ruban s’il dépasse encore.
-- Même comportement dans l’**éditeur PDF** (onglets et ruban).
-- La recherche de commande rétrécit au lieu de pousser le reste hors de l’écran.
+### Anciens documents : ouverts par Plume, rien à installer
 
-### Aide
+- **OpenOffice 1 (.sxw, .stw)**, **AbiWord (.abw, .zabw)**, **Word 2003 XML (.xml)** et **livres numériques (.epub)** s’ouvrent avec les titres, le gras, l’italique, les listes et les tableaux.
+- Pour **Word 6 et Word 95, Write (.wri), WordPerfect (.wpd), Palm (.pdb), Hangul (.hwp) et Pages**, Plume récupère le texte et les paragraphes.
+- Pour **Works, Lotus Word Pro, MacWrite, ClarisWorks, StarWriter, T602 et Uniform Office**, Plume récupère le texte lisible.
+- Quand seule une partie du document peut être reprise, un bandeau le dit clairement. Plume ne demande plus d’installer un autre logiciel.
 
-- **Chaque bouton a son aide** au survol : plus aucun élément sans explication.
+### Simple et guidé
 
-### Documentation
+- **Rendre lisible** (scanner) : redresse la photo, retire les ombres et le fond gris, puis propose la lecture du texte (OCR).
+- **Explique-moi ce courrier** (Révision › Comprendre, et dans l’éditeur PDF) : dit qui écrit, de quoi il s’agit, ce qu’il faut faire, les dates limites, les montants, l’IBAN et la communication. Tout reste sur l’appareil.
+- **Mode école** (Fichier › Préférences) : interface simplifiée et police lisible, avec un code à 4 chiffres pour en sortir.
+- **Règle de lecture** (Affichage) : une bande suit la ligne lue.
+- **Aide dans chaque groupe du ruban** : bouton « ? » et touche F1. Une **visite guidée** s’ouvre au premier lancement.
 
-- **Cahier des charges V8 → V10** : exigences mesurables et critères d’acceptation (simplicité, présentation, textes, rapidité, sécurité, « tout dans Plume »).
+### Scanner
 
-### Comprend aussi
-
-Toutes les nouveautés de la [7.0.1](v7.0.1.md) : Scan express, photo automatique fiable, enregistrement direct dans Documents\Plume sur Windows et audit de sécurité.
+- **Plusieurs documents à la suite** : « Nouveau document à partir de cette page », « Recto-verso : remettre dans l’ordre » et « Un PDF par document ».
+- **Reprise après une coupure** : si vous l’acceptez, les pages scannées sont retrouvées pendant 24 h.
 
 ### Validation
 
-Tests automatisés : préférences (32 vérifications, dont chaque écran en « très grande » taille sur 1366×768), redimensionnement de 420 à 1400 px dans l’éditeur de texte et l’éditeur PDF, infobulles, sécurité, scanner. Reste à vérifier sur appareils réels : tailles d’interface et ordinateur partagé sur Windows.
+Tests automatisés : anciens formats (lecture octet par octet et ouverture dans Plume), enregistrement avec choix du format, Rendre lisible, Explique-moi, mode école, aide, scanner (lots, reprise), préférences, infobulles, sécurité.
 
-[Notes de Plume 7.5.1](docs/notes-de-version/v7.5.1.md) · [Historique des versions](docs/notes-de-version)
+Reste à vérifier sur des fichiers réels :
+- WordPerfect et Works récents ;
+- le mode école en classe ;
+- la visite guidée avec une personne débutante.
+
+[Notes de Plume 7.6.0](docs/notes-de-version/v7.6.0.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -218,7 +226,7 @@ Tests automatisés : préférences (32 vérifications, dont chaque écran en « 
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 - [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.5.1.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 7.6.0.
 
 ## Aide, documentation et qualité
 

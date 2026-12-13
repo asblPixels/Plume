@@ -5,6 +5,16 @@ window.DocumentScanner = (() => {
   const MAX_WORK_BYTES = 80 * 1024 * 1024;
   let active = null;
   window.ICONS['document-scanner'] = '<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M8 5 10 2h4l2 3"/><circle cx="12" cy="12" r="4"/>';
+  /* V8-14 Reprise d'une numérisation interrompue : seulement si la personne l'accepte (case cochée),
+     pages gardées 24 h dans le navigateur (IndexedDB), effacées dès que le PDF est terminé ou sur demande. */
+  const SESSION_TTL = 24 * 3600 * 1000, GARDER = 'plume-scan-garder';
+  const sessionDb = () => new Promise((ok, ko) => { const r = indexedDB.open('plume-scanner', 1); r.onupgradeneeded = () => r.result.createObjectStore('session'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  async function sessionOp(mode, fn) { const db = await sessionDb(); try { return await new Promise((ok, ko) => { const tx = db.transaction('session', mode), st = tx.objectStore('session'), r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); } finally { db.close(); } }
+  const session = {
+    async lire() { try { const s = await sessionOp('readonly', st => st.get('derniere')); if (!s || !Array.isArray(s.pages) || !s.pages.length) return null; if (Date.now() - s.t > SESSION_TTL) { await this.effacer(); return null; } return s; } catch { return null; } },
+    async garder(pages, nom) { try { await sessionOp('readwrite', st => st.put({ t: Date.now(), pages, nom }, 'derniere')); } catch { /* stockage indisponible : rien n'est gardé */ } },
+    async effacer() { try { await sessionOp('readwrite', st => st.delete('derniere')); } catch { } }
+  };
   const node = (tag, text, props = {}) => Object.assign(document.createElement(tag), props, text == null ? {} : { textContent: text });
   // Dimensions contrôlées avant le décodage pour éviter les images démesurées.
   async function dimensions(file) {
@@ -119,7 +129,9 @@ window.DocumentScanner = (() => {
     function checkCancelled(){if(cancelled){const e=new Error('Traitement annulé. Les photos de travail sont conservées.');e.name='AbortError';throw e;}}
     function button(container, text, fn) { const b = node('button', text, {type:'button'}); b.onclick = () => Promise.resolve().then(fn).catch(e => {status.textContent = e.message || String(e);}); container.append(b); buttons.push(b); return b; }
     function stopCamera() { cameraGeneration++; if (stream) stream.getTracks().forEach(t => { t.onended=null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = true; capture.hidden = true; if (typeof autoLabel !== 'undefined') { autoLabel.hidden = true; clearTimeout(autoTimer); } if (typeof cameraButton !== 'undefined') cameraButton.textContent = 'Activer la caméra / webcam'; if (typeof torchButton !== 'undefined') { torch = false; torchButton.hidden = true; torchButton.textContent = 'Allumer le flash'; torchButton.setAttribute('aria-pressed','false'); } }
-    function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; }
+    function invalidate() { file = null; share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = true; garderPlusTard(); }
+    let garderTimer = null;
+    function garderPlusTard() { clearTimeout(garderTimer); garderTimer = setTimeout(() => { if (closed || !keepBox.checked) return; if (items.length) session.garder(items.slice(), name.value); else session.effacer(); }, 400); }
     function lock(value) { busy = value; buttons.forEach(b => b.disabled = value); name.disabled = value;
       cancelButton.hidden=!value;cancelButton.disabled=!value;
       paper.disabled=quality.disabled=value;
@@ -134,7 +146,8 @@ window.DocumentScanner = (() => {
         share.disabled = download.disabled = edit.disabled = ocrEdit.disabled = !file;
       } }
     async function task(fn) { if (busy || closed) return; cancelled=false;lock(true); try { await fn(); } catch(e){if(e.name!=='AbortError')throw e;await show();status.textContent=e.message;} finally { if (!closed) lock(false); } }
-    function release() { closed = true; generation++; stopCamera(); bitmap?.close(); bitmap = null; items = []; undo=[];redo=[];revokePreviews();file = null; dlg.remove(); active = null; document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', stopCamera); }
+    function release() { closed = true; clearTimeout(garderTimer); session.effacer();   // PDF terminé ou fermeture confirmée : rien n'est gardé
+    generation++; stopCamera(); bitmap?.close(); bitmap = null; items = []; undo=[];redo=[];revokePreviews();file = null; dlg.remove(); active = null; document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', stopCamera); }
     function visibility() { if (document.hidden) stopCamera(); }
     function close() { if (busy) { cancelled=true;status.textContent = 'Annulation demandée. Les photos seront conservées.'; return false; } if (items.length && !confirm('Fermer le scanner ? Les pages non enregistrées seront perdues.')) return false; dlg.close(); release(); return true; }
     // Scan express : caméra + flash + photo automatique + redressement, puis un clic pour enregistrer le PDF
@@ -149,11 +162,12 @@ window.DocumentScanner = (() => {
       const desk=window.plumeDesktop;
       if(desk&&desk.saveScan){   // Windows : directement dans Documents\Plume
         const saved=await desk.saveScan(file.name,new Uint8Array(await file.arrayBuffer()));
+        session.effacer();
         showFolder.hidden=false;showFolder.onclick=()=>desk.showInFolder(saved);
         status.textContent='PDF enregistré dans Documents › Plume : '+saved.split(/[\\/]/).pop()+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
         return;
       }
-      await downloadBlob(file,file.name);
+      await downloadBlob(file,file.name);session.effacer();
       status.textContent='PDF enregistré : '+file.name+'. Vous pouvez aussi le modifier dans Plume ou le partager.';
     }));finish.hidden=true;finish.className='scanner-express';
     const showFolder=button(tools,'Ouvrir le dossier',()=>{});showFolder.hidden=true;
@@ -247,7 +261,8 @@ window.DocumentScanner = (() => {
       tones.brightness.value=0;tones.contrast.value=100;toneControls.querySelectorAll('output').forEach((o,i)=>o.value=i?'100':'0');
       revokePreviews();pages.replaceChildren();
       cropInputs.x.value=cropInputs.y.value=0;cropInputs.w.value=cropInputs.h.value=100;
-      items.forEach((blob,i) => {const b = node('button',null,{type:'button'}),url=URL.createObjectURL(blob);urls.push(url);b.append(node('img',null,{src:url,alt:'',loading:'lazy'}),node('span','Page '+(i+1))); b.setAttribute('aria-pressed',String(i===selected)); b.onclick=()=>task(async()=>{selected=i; await show();}); pages.append(b);});
+      const plusieurs=items.some((x,i)=>i&&debuts.has(x));let docN=0;
+      items.forEach((blob,i) => {if(!i||debuts.has(blob))docN++;const b = node('button',null,{type:'button'}),url=URL.createObjectURL(blob);urls.push(url);b.append(node('img',null,{src:url,alt:'',loading:'lazy'}),node('span','Page '+(i+1)+(plusieurs?' · Doc '+docN:'')));if(i&&debuts.has(blob))b.classList.add('scanner-debut'); b.setAttribute('aria-pressed',String(i===selected)); b.onclick=()=>task(async()=>{selected=i; await show();}); pages.append(b);});
       if (!items.length) { canvas.width=700; canvas.height=250; draw(); return; }
       const image = await createImageBitmap(items[selected]);
       if (closed || token!==generation) { image.close(); return; }
@@ -273,7 +288,7 @@ window.DocumentScanner = (() => {
         else if(kind==='crop'){const s=bitmap.width/canvas.width; c.width=Math.round(selection.w*s);c.height=Math.round(selection.h*s);drawSource(ctx,selection.x*s,selection.y*s,selection.w*s,selection.h*s,0,0,c.width,c.height);}
         else if(kind==='clean'){c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);ScannerImage.clean(data.data,c.width,c.height);ctx.putImageData(data,0,0);}
         else {c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){let v=Math.round(.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2]);if(kind==='bw')v=v>160?255:0;data.data[i]=data.data[i+1]=data.data[i+2]=v;}ctx.putImageData(data,0,0);}
-        const next=await jpeg(c);checkCancelled();budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);items[selected]=next; invalidate(); await show();
+        const next=await jpeg(c);checkCancelled();budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);if(debuts.has(items[selected]))debuts.add(next);items[selected]=next; invalidate(); await show();
       } finally {c.width=c.height=1;}
     }
     button(edits,'90° horaire ↻',()=>task(()=>transform('rotate')));
@@ -303,6 +318,10 @@ window.DocumentScanner = (() => {
     button(edits,'Noir et blanc',()=>task(()=>transform('bw')));
     const beforeButton=button(edits,'Déplacer la page avant',()=>task(async()=>{if(selected>0){remember();[items[selected-1],items[selected]]=[items[selected],items[selected-1]];selected--;invalidate();await show();}}));
     const afterButton=button(edits,'Déplacer la page après',()=>task(async()=>{if(selected<items.length-1){remember();[items[selected+1],items[selected]]=[items[selected],items[selected+1]];selected++;invalidate();await show();}}));
+    const debutButton=button(edits,'Nouveau document à partir de cette page',()=>task(async()=>{if(!selected){status.textContent='La première page commence toujours le premier document.';return;}const b=items[selected];if(debuts.has(b))debuts.delete(b);else debuts.add(b);invalidate();await show();status.textContent=lots().length+' document(s) dans ce lot.';}));debutButton.id='scanner-debut';
+    const rectoVerso=button(edits,'Recto-verso : remettre dans l’ordre',()=>task(async()=>{
+      if(items.length<2||items.length%2)throw new Error('Scannez d’abord tous les rectos, puis tous les versos (du dernier au premier) : il faut un nombre pair de pages.');
+      remember();const n=items.length/2,rectos=items.slice(0,n),versos=items.slice(n).reverse();items=rectos.flatMap((r,i)=>[r,versos[i]]);selected=0;invalidate();await show();status.textContent='Pages remises dans l’ordre : recto 1, verso 1, recto 2…';}));rectoVerso.id='scanner-rectoverso';
     button(edits,'Supprimer la page',()=>task(async()=>{if(!items.length)return;remember();items.splice(selected,1);selected=Math.max(0,Math.min(selected,items.length-1));invalidate();await show();}));
     const output=node('div',null,{className:'scanner-toolbar'});
     const pdfSettings=node('div',null,{className:'scanner-pdf-settings'}),paper=node('select',null,{id:'scanner-paper'}),quality=node('select',null,{id:'scanner-quality'});
@@ -319,17 +338,23 @@ window.DocumentScanner = (() => {
       if(!items.length)throw new Error('Ajoutez au moins une photo.');
       if(perspective)throw new Error('Appliquez le redressement ou quittez le réglage de perspective avant de créer le PDF.');
       if(+tones.brightness.value!==0||+tones.contrast.value!==100)await transform('tone');
+      file=await pdfDe(items,nomPropre());status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
+    }
+    const nomPropre=()=>(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
+    async function pdfDe(pages,nom){
       checkCancelled();const doc=await PDFLib.PDFDocument.create();
-      for(let i=0;i<items.length;i++){
-        checkCancelled();status.textContent='Création du PDF : page '+(i+1)+' / '+items.length;
-        const blob=await imageForPdf(items[i]);checkCancelled();const img=await doc.embedJpg(await blob.arrayBuffer());
+      for(let i=0;i<pages.length;i++){
+        checkCancelled();status.textContent='Création du PDF : page '+(i+1)+' / '+pages.length;
+        const blob=await imageForPdf(pages[i]);checkCancelled();const img=await doc.embedJpg(await blob.arrayBuffer());
         const landscape=img.width>img.height,portrait=paper.value==='letter'?[612,792]:[595.28,841.89],size=landscape?[portrait[1],portrait[0]]:portrait;
         const p=doc.addPage(size),scale=Math.min((size[0]-24)/img.width,(size[1]-24)/img.height),w=img.width*scale,h=img.height*scale;
         p.drawImage(img,{x:(size[0]-w)/2,y:(size[1]-h)/2,width:w,height:h});
       }
-      const clean=(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
-      const bytes=await doc.save();checkCancelled();file=new File([bytes],clean+'.pdf',{type:'application/pdf'});status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
+      const bytes=await doc.save();checkCancelled();return new File([bytes],nom+'.pdf',{type:'application/pdf'});
     }
+    /* V8-13 Lots : documents séparés (début marqué sur une page), recto-verso, un PDF par document */
+    const debuts=new Set();
+    const lots=()=>{const out=[];items.forEach((b,i)=>{if(!i||debuts.has(b))out.push([]);out[out.length-1].push(b);});return out;};
     // V8-01 « Rendre lisible » : chaque page redressée si ses bords sont trouvés, passée en noir et blanc net, puis PDF et reconnaissance du texte
     const readable=button(output,'✨ Rendre lisible (redresser, nettoyer, reconnaître le texte)',()=>task(async()=>{
       if(!items.length)throw new Error('Ajoutez d’abord une photo.');
@@ -337,10 +362,19 @@ window.DocumentScanner = (() => {
       perspective=false;perspectiveControls.hidden=true;await buildPdf();
     }).then(()=>{if(file&&!busy)return openOcr();}));readable.classList.add('primary');readable.id='scanner-readable';
     button(output,'Créer le PDF',()=>task(buildPdf));
+    const parDoc=button(output,'Un PDF par document',()=>task(async()=>{
+      const l=lots();if(l.length<2)throw new Error('Marquez d’abord le début de chaque document avec « Nouveau document à partir de cette page ».');
+      if(perspective)throw new Error('Appliquez le redressement ou quittez le réglage de perspective avant de créer le PDF.');
+      const base=nomPropre(),fichiers=[];for(let i=0;i<l.length;i++)fichiers.push(await pdfDe(l[i],base+' - '+(i+1)));
+      const desk=window.plumeDesktop;
+      if(desk&&desk.saveScan){const noms=[];for(const f of fichiers)noms.push(await desk.saveScan(f.name,new Uint8Array(await f.arrayBuffer())));session.effacer();showFolder.hidden=false;showFolder.onclick=()=>desk.showInFolder(noms[0]);status.textContent=fichiers.length+' PDF enregistrés dans Documents › Plume : '+fichiers.map(f=>f.name).join(', ')+'.';return;}
+      const zip=new JSZip();for(const f of fichiers)zip.file(f.name,f);
+      await downloadBlob(await zip.generateAsync({type:'blob'}),base+'.zip');session.effacer();
+      status.textContent=fichiers.length+' PDF ('+fichiers.map(f=>f.name).join(', ')+') réunis dans '+base+'.zip.';}));parDoc.id='scanner-pardoc';
     const edit=button(output,'Modifier dans Plume',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();}catch(e){dlg.showModal();throw e;}});
     const ocrEdit=button(output,'Modifier et reconnaître le texte',()=>openOcr());
     async function openOcr(){if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}}
-    const download=button(output,'Télécharger le PDF',()=>{if(file)return downloadBlob(file,file.name);});
+    const download=button(output,'Télécharger le PDF',async()=>{if(!file)return;await downloadBlob(file,file.name);session.effacer();});
     const share=button(output,'Partager / Envoyer',async()=>{
       if(!file)return;
       if(!navigator.canShare?.({files:[file]})||!navigator.share){status.textContent='Le partage de fichiers n’est pas disponible ici. Téléchargez le PDF, puis joignez-le à votre message.';return;}
@@ -351,7 +385,22 @@ window.DocumentScanner = (() => {
     dlg.oncancel=e=>{e.preventDefault();close();};
     const workspace=node('div',null,{className:'scanner-workspace'}),sheet=node('div',null,{className:'scanner-sheet'}),footer=node('div',null,{className:'scanner-footer'});
     sheet.append(canvas,cropControls,perspectiveControls,toneControls);workspace.append(pages,sheet,edits);footer.append(label,pdfSettings,output,status);
-    dlg.append(heading,help,tools,gallery,cameraFile,video,workspace,footer);document.body.append(dlg);dlg.scannerRequestClose=close;dlg.scannerHasPages=()=>items.length>0;active=dlg;dlg.showModal();invalidate();lock(false);
+    // V8-14 consentement et reprise
+    const keepBox = node('input', null, {type:'checkbox', id:'scanner-keep', checked: localStorage.getItem(GARDER) === '1'});
+    const keepLabel = node('label', ' Garder les pages 24 h si le scanner se ferme par erreur', {htmlFor:'scanner-keep', className:'scanner-keep', title:'Les photos restent sur cet appareil, jamais envoyées. Elles sont effacées dès que le PDF est terminé, ou avec « Effacer ».'});
+    keepLabel.prepend(keepBox); tools.append(keepLabel);
+    keepBox.onchange = () => { try { localStorage.setItem(GARDER, keepBox.checked ? '1' : '0'); } catch { } if (keepBox.checked) garderPlusTard(); else session.effacer(); };
+    const resume = node('div', null, {className:'scanner-resume', hidden:true}); resume.setAttribute('role','region'); resume.setAttribute('aria-label','Numérisation interrompue');
+    session.lire().then(s => {
+      if (!s || closed || items.length) return;
+      const h = Math.max(1, Math.round((Date.now() - s.t) / 3600000));
+      resume.textContent = `${s.pages.length} page(s) d’une numérisation interrompue (il y a moins de ${h} h) sont gardées sur cet appareil. `;
+      const reprendre = node('button', 'Reprendre', {type:'button', className:'primary', id:'scanner-reprendre'}), effacer = node('button', 'Effacer', {type:'button', id:'scanner-effacer'});
+      reprendre.onclick = () => task(async () => { items = s.pages.slice(); for (const b of items) sources.set(b, b); selected = 0; if (s.nom) name.value = s.nom; keepBox.checked = true; resume.hidden = true; invalidate(); await show(); status.textContent = items.length + ' page(s) reprises.'; });
+      effacer.onclick = async () => { await session.effacer(); resume.hidden = true; status.textContent = 'Pages gardées effacées.'; };
+      resume.append(reprendre, ' ', effacer); resume.hidden = false;
+    });
+    dlg.append(heading,help,resume,tools,gallery,cameraFile,video,workspace,footer);document.body.append(dlg);dlg.scannerRequestClose=close;dlg.scannerHasPages=()=>items.length>0;active=dlg;dlg.showModal();invalidate();lock(false);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',stopCamera);
   }
   return {open, isOpen:()=>!!active, hasUnsaved:()=>!!active?.scannerHasPages(), requestClose:()=>!active||active.scannerRequestClose()};

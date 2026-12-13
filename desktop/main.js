@@ -214,8 +214,10 @@ function dossierPropose(choix) {
   }
   return app.getPath('documents');
 }
-ipcMain.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compagnon } = {}) => {
-  const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(dossierPropose(dossier), path.basename(String(name || 'document'))), filters: [{ name: label, extensions: [ext] }, { name: 'Tous les fichiers', extensions: ['*'] }] });
+ipcMain.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compagnon, formats } = {}) => {
+  // liste « Type » : tous les formats de sortie proposés par Plume (extensions courtes uniquement)
+  const types = (Array.isArray(formats) ? formats : [{ name: label, ext }]).filter(f => f && /^[a-z0-9]{1,5}$/.test(f.ext)).slice(0, 20).map(f => ({ name: String(f.name || f.ext).slice(0, 80), extensions: [f.ext] }));
+  const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(dossierPropose(dossier), path.basename(String(name || 'document'))), filters: types.length ? types : [{ name: 'Document', extensions: ['docx'] }] });
   if (r.canceled || !r.filePath) return null;
   allowWrite(r.filePath);
   // « Word et PDF » : le PDF du même nom, dans le même dossier, est autorisé avec le document choisi
