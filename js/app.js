@@ -401,6 +401,7 @@ const App = {
           buttons: [{ label: 'Annuler', value: null }, { label: 'Convertir en document texte', value: 'convert' }, { label: 'Modifier le PDF', primary: true, value: 'edit' }]
         });
         if (!mode) return false;
+        opts = { ...opts, pdfMode: mode };
       }
       if (mode === 'edit') {
         // le document texte en cours reste derrière l'éditeur PDF : rien n'est perdu
@@ -414,17 +415,15 @@ const App = {
     const base = file.name.replace(/\.[^.]+$/, '');
     try {
       this.setSaveState('Ouverture…');
-      const r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
-      if (r.pdfBytes) {
-        await PdfEditor.open(r.pdfBytes);
-        this.docId = uid(); this.format = 'pdf'; Ed.source = null; this.nouveau = false; this.avecPdf = false; this.pdfHandle = null;
-        this.fileHandle = handle; this.desktopPath = desktopPath;
-        $('#docTitle').value = base;
-        document.title = this.name() + ' — Plume PDF';
-        this.dirty = false; this.savedLocally = false;
-        this.setSaveState('PDF original');
-        this.infoBar({ icon: 'info', html: 'PDF affiché sans conversion. Les annotations conservent les pages originales. Modifier ou supprimer un texte aplatit uniquement sa page lors de l’export ; signatures numériques et éléments interactifs peuvent être affectés.' });
-        return true;
+      let r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
+      // V8-30 : un seul parcours PDF. « Convertir en document texte » convertit vraiment ;
+      // tout autre PDF (aperçu d'un ancien format) s'ouvre dans l'éditeur Plume PDF.
+      if (r.pdfBytes && opts.pdfMode === 'convert') {
+        r = { ...(await Formats.importPdf(r.pdfBytes)), format: 'docx', notice: 'PDF converti en document texte : la mise en page d’origine est simplifiée. Il sera enregistré dans le format de votre choix.' };
+        handle = null; desktopPath = null;   // ne jamais réécrire le PDF d'origine avec un document texte
+      } else if (r.pdfBytes) {
+        this.setSaveState('');
+        return (await PdfEd.open(new File([r.pdfBytes], base + '.pdf', { type: 'application/pdf' }), {})) !== false;
       }
       if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
       this._pristine = false;
