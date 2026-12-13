@@ -169,7 +169,8 @@ const TIPS_CMD = {
   'style:h1.title': 'Met ce paragraphe en grand titre du document.',
   'style:p.subtitle': 'Met ce paragraphe en sous-titre, sous le titre du document.',
   'style:blockquote': 'Présente ce paragraphe comme une citation.',
-  'style:pre': 'Présente ce paragraphe comme du code informatique.'
+  'style:pre': 'Présente ce paragraphe comme du code informatique.',
+  formPdf: 'Transforme ce document en PDF à remplir : ajoutez-y des cases de texte, des cases à cocher, des listes et un emplacement de signature.'
 };
 
 /* ---------- Textes : éléments fixes (par identifiant) ---------- */
@@ -400,7 +401,8 @@ Object.assign(TIPS_PDF, {
   'po.export': 'Enregistre le PDF en images, en texte ou en document Word.', 'po.img2pdf': 'Crée un PDF à partir de photos ou d’images.',
   'po.attach': 'Ajoute ou récupère des fichiers joints au PDF.', 'po.flatten': 'Fige les annotations dans la page.',
   'po.compare': 'Compare deux PDF et montre les différences.',
-  'po.qpdf': 'Contrôle la structure interne du PDF (application pour ordinateur) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.'
+  'po.qpdf': 'Contrôle la structure interne du PDF (application pour ordinateur) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.',
+  'forms.verify': 'Relit le PDF tel qu’il sera enregistré et vérifie que chaque champ existe, avec le bon type.'
 });
 /* ---------- Éditeur PDF : boutons des panneaux et de la barre d'état (par libellé) ---------- */
 const TIPS_PDF_LABEL = {

@@ -902,6 +902,37 @@ select.pf-c { padding: 0; }
   }
 
   /* =====================================================================
+     Vérifier : relit le PDF tel qu'il sera enregistré (pdf-lib) et contrôle
+     que chaque champ y existe, remplissable, avec le bon type (V9-06)
+     ===================================================================== */
+  const KIND = fld => { const L = PDFLib; return fld instanceof L.PDFTextField ? 'text' : fld instanceof L.PDFCheckBox ? 'check' : fld instanceof L.PDFRadioGroup ? 'radio' : fld instanceof L.PDFDropdown ? 'dropdown' : fld instanceof L.PDFOptionList ? 'list' : fld instanceof L.PDFSignature ? 'sig' : fld instanceof L.PDFButton ? 'button' : 'autre'; };
+  async function verifyBytes(bytes) {
+    await ensureInfo();
+    const doc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+    const fields = doc.getForm().getFields().map(fld => ({ name: fld.getName(), type: KIND(fld), required: fld.isRequired(), options: fld.getOptions ? fld.getOptions() : null }));
+    const seen = new Set(), missing = [];
+    for (const f of allFields()) {
+      if (seen.has(f.name)) continue; seen.add(f.name);
+      const want = f.type === 'date' ? 'text' : f.type, got = fields.find(x => x.name === f.name);
+      if (!got || got.type !== want || (f.required && !got.required)) missing.push({ name: f.name, type: want, found: got ? got.type : null });
+    }
+    return { fields, missing };
+  }
+  async function verifyDialog() {
+    if (!S.open) return;
+    let r; P.busy(true, 'Vérification du formulaire…');
+    try { r = await verifyBytes(await P.buildBytes()); } catch (e) { P.busy(false); P.toast('Vérification impossible : ' + htmlEsc(e.message || e)); return; }
+    P.busy(false);
+    const lab = t => (TYPES[t] || { label: t === 'autre' ? 'Autre' : t }).label;
+    const rows = r.fields.map(f => `<tr><td>${htmlEsc(f.name)}</td><td>${htmlEsc(lab(f.type))}</td><td>${f.required ? 'oui' : ''}</td><td>${f.options ? htmlEsc(f.options.join(', ')) : ''}</td></tr>`).join('');
+    const head = !r.fields.length ? '<p>Ce PDF ne contient aucun champ à remplir. Créez des champs avec les boutons « Créer un champ ».</p>'
+      : r.missing.length ? `<p><b>Attention :</b> ${r.missing.length} champ(s) ne sont pas correctement enregistrés : ${r.missing.map(m => htmlEsc(m.name)).join(', ')}.</p>`
+      : `<p>Le PDF enregistré contient <b>${r.fields.length}</b> champ(s) à remplir. Il pourra être rempli dans n’importe quel lecteur de PDF.</p>`;
+    dialog({ title: 'Vérifier le formulaire', width: 620, body: head + (rows ? `<div style="max-height:320px;overflow:auto"><table class="pf-verif" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Nom</th><th style="text-align:left">Type</th><th style="text-align:left">Obligatoire</th><th style="text-align:left">Choix</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''), buttons: [{ label: 'OK', primary: true, value: true }] });
+    return r;
+  }
+
+  /* =====================================================================
      Ruban
      ===================================================================== */
   const C = (id, label, icon, group, run, o = {}) => P.registerCommand({ id: 'forms.' + id, label, icon, tab: 'forms', group, run, enabled: () => S.open, ...o });
@@ -916,6 +947,7 @@ select.pf-c { padding: 0; }
   C('clear', 'Effacer le formulaire', 'x', 'Données', clearForm, { order: 62, short: 'Effacer' });
   C('flatten', 'Aplatir le formulaire', 'file-down', 'Données', flattenForm, { order: 63, short: 'Aplatir' });
   C('printnf', 'Imprimer sans les champs', 'printer', 'Impression', printNoFrames, { order: 70 });
+  C('verify', 'Vérifier le formulaire', 'spell-check', 'Données', verifyDialog, { order: 64, short: 'Vérifier' });
 
   /* ---------- Événements ---------- */
   P.on('pageactive', p => renderPage(p));
@@ -927,11 +959,32 @@ select.pf-c { padding: 0; }
     // PDF sans case à remplir (souvent un formulaire scanné ou imprimé) : proposer la détection en un clic
     setTimeout(async () => {
       try { await ensureInfo(); } catch { return; }
-      if (!S.open || allFields().length || S.pages.length > 20) return;
+      if (!S.open || allFields().length || S.pages.length > 20 || F.depuisDoc) return;
       P.hint('Ce PDF n’a pas de cases à remplir. <button type="button" class="pe-hint-act" title="Plume cherche les lignes, cadres et cases vides pour y placer des champs à remplir.">Trouver les cases à remplir</button>');
       const b = document.querySelector('.pe-hint .pe-hint-act'); if (b) b.onclick = () => { P.hint(null); detectDialog(); };
     }, 300);
   });
+
+  /* ---------- Formulaire créé depuis un document Plume (V9-06) ----------
+     Le document texte devient un PDF ouvert dans l'éditeur, onglet « Formulaires » :
+     on y pose cases de texte, cases à cocher, listes, signature, puis on enregistre un PDF remplissable. */
+  async function depuisDocument() {
+    if (P.isOpen && P.isOpen()) { P.toast('Un PDF est déjà ouvert : utilisez l’onglet <b>Formulaires</b>.'); return false; }
+    const nom = (App.name ? App.name() : 'Document').replace(/\.[^.]+$/, '') || 'Document';
+    let blob;
+    try { App.setSaveState('Création du PDF…'); blob = await Formats.build('pdf', App.exportCtx()); }
+    catch (e) { App.setSaveState(''); toast('Création du PDF impossible : ' + htmlEsc(e.message || e)); return false; }
+    App.setSaveState(App.dirty ? 'Modifié' : '');
+    F.depuisDoc = true;
+    try {
+      if ((await P.open(new File([blob], nom + ' - formulaire.pdf', { type: 'application/pdf' }), {})) === false) return false;
+      const t = [...document.querySelectorAll('.pe-tab')].find(b => b.textContent.trim() === 'Formulaires'); if (t) t.click();
+      P.showPanel('forms');
+      P.hint('<b>Créer le formulaire :</b> choisissez un type de champ (texte, case à cocher, liste, signature…), puis cliquez sur la page. Réglez le nom, « Obligatoire » et les choix dans le panneau <b>Champs</b>. Enregistrez ensuite : le PDF sera remplissable.');
+      return true;
+    } finally { setTimeout(() => { F.depuisDoc = false; }, 5000); }
+  }
+  window.FormulairePdf = { depuisDocument };
 
   /* ---------- API publique (tests, autres modules) ---------- */
   P.forms = {
@@ -943,6 +996,7 @@ select.pf-c { padding: 0; }
     exportData: async fmt => { await ensureInfo(); return serialize(fmt); }, importData, clear: async () => { await ensureInfo(); for (const f of allFields().filter(fillable)) setVal(f, emptyVal(f)); commit('Effacer le formulaire'); renderAll(); },
     flatten: async () => { await ensureInfo(); await P.exec('Aplatir le formulaire', async doc => { await applyToDoc(doc); const form = doc.getForm(); for (const fld of form.getFields()) if (fld instanceof PDFLib.PDFButton || fld instanceof PDFLib.PDFSignature) dropField(doc, form, fld); form.flatten({ updateFieldAppearances: false }); F.created = []; F.V = {}; F.sel = null; }); INFO = null; await ensureInfo(); renderAll(); },
     detect: detectFields, buildPrintBytes: async () => { F.noFrames = true; try { return await P.buildBytes(); } finally { F.noFrames = false; } },
+    verify: async () => verifyBytes(await P.buildBytes()), verifyBytes, verifyDialog,
     tabOrder: () => tabItems().map(t => t.f.name), applyFormat, parseDate, state: F
   };
 })();
