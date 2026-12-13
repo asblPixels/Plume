@@ -94,18 +94,18 @@
   },
   {
    "path": "js/docx-export.js",
-   "size": 77552,
-   "sha256": "5712c7999d299fedf4e5b65b73a8a7df48cb530f7e42bdf1c097405e6e926afb"
+   "size": 78678,
+   "sha256": "95036b96eb1a31e3256be5c573599d0c4e7c732d769a88280f229b8f7a3e8721"
   },
   {
    "path": "js/docx-import.js",
-   "size": 75525,
-   "sha256": "4543ec7fdd6bc0a5cc89ae7d83d9b0a7ad0d8aa16ed2ce07ea8d003128f2c386"
+   "size": 77039,
+   "sha256": "f72286ee8d34995423a4068ae84c4a2b0fd1b49ad071ae19fce722e360735b89"
   },
   {
    "path": "js/editor.js",
-   "size": 96892,
-   "sha256": "8f3bc6e64df2250d5d35f2c42a157665f14d2511ad156e2b945b8c8183e1a638"
+   "size": 97672,
+   "sha256": "cebd3565e2b4478c2c02b784138b25b8d3eb0535ac356db304f1032767c33294"
   },
   {
    "path": "js/embed-fonts.js",
@@ -134,8 +134,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 60264,
-   "sha256": "ef89c6d36fe888c9a0a4b9d2e753a95e50d5b7b0f7be4d0e8da6743cdfd2b031"
+   "size": 60533,
+   "sha256": "caff362748bf1c0b274f47f3b7dc70a49e9698c76e000ba04cc34b39beed9b3d"
   },
   {
    "path": "js/lecture.js",
@@ -194,8 +194,8 @@
   },
   {
    "path": "js/pdf-forms.js",
-   "size": 75092,
-   "sha256": "ea50fa2c066f8bf7f5fe22b99e80228849d457c96ff2040feed27b5ea6bf0147"
+   "size": 79842,
+   "sha256": "276f22e9324ab6a0418bb2a6d11a130484749a8d6499c5501a8b8bc8013398c7"
   },
   {
    "path": "js/pdf-ocr.js",
@@ -234,8 +234,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 50942,
-   "sha256": "cc3ebc065f6497355d205676ff866b64a479248f972df0df4db72ae0bf7779c6"
+   "size": 51157,
+   "sha256": "b20fd0ec2223eb02e602d05bc9b2c925928487596f0307c3c9f49cbca9212ce5"
   },
   {
    "path": "js/rtf.js",
@@ -729,8 +729,13 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 22058,
-   "sha256": "5a165ad865b29c2151d3c689601d037bbc407b69e7445c2dfb676012a2a42b98"
+   "size": 23167,
+   "sha256": "c152d245f812fd9d95effa19fc51c4603c9f6bc5d6a82ed1944dc2e5101fe0de"
+  },
+  {
+   "path": "docs/fidelite-word.md",
+   "size": 3196,
+   "sha256": "b415d816b521ac9930c13a7d5e6819f55a97b66b46fc28ba140f451d7071c7d2"
   },
   {
    "path": "docs/licence-et-credits.md",
