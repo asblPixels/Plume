@@ -17,7 +17,8 @@ const Langue = {
   NOMS: { fr: 'Français', nl: 'Nederlands', de: 'Deutsch', en: 'English' },
   ATTRS: ['title', 'placeholder', 'aria-label', 'alt', 'data-tip', 'data-tip-title', 'data-tip-src'],
   /* zones de contenu : jamais traduites */
-  SKIP: '#editor, #pagesLayer, #notesArea, .hf, #printHeader, #printFooter, .pe-pages, .pe-scroll, .pe-page, #npBody .np-item, .np-tpl, [contenteditable="true"], textarea, script, style, svg, #docTitle, [data-pas-traduire]',
+  /* .about-news : notes de version lues dans docs/, en français */
+  SKIP: '#editor, #pagesLayer, #notesArea, .hf, #printHeader, #printFooter, .pe-pages, .pe-scroll, .pe-page, #npBody .np-item, .np-tpl, [contenteditable="true"], textarea, script, style, svg, #docTitle, .about-news, [data-pas-traduire]',
   AIDE: { auto: 'Suit la langue de votre navigateur ou de votre ordinateur (néerlandais, allemand ou anglais), sinon le français.',
     fr: 'Affiche les menus, les boutons et les fenêtres de Plume en français.', nl: 'Affiche les menus, les boutons et les fenêtres de Plume en néerlandais.',
     de: 'Affiche les menus, les boutons et les fenêtres de Plume en allemand.', en: 'Affiche les menus, les boutons et les fenêtres de Plume en anglais.' },

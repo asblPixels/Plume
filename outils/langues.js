@@ -19,7 +19,7 @@ const SOURCES = ['index.html', 'js/ribbon.js', 'js/backstage.js', 'js/app.js', '
   'js/pdf-outils.js', 'js/pdf-forms.js', 'js/pdf-ocr.js', 'js/pratiques.js', 'js/native.js', 'js/splash.js', 'js/langue.js'];
 /* Priorité : ruban, menu Fichier (barre latérale, Accueil, Nouveau, Ouvrir) et barre d'état */
 const PRIO = ['js/ribbon.js', 'index.html', 'js/langue.js'];
-const PRIO_BACKSTAGE = /^\s*(const nav = |for \(const \[id, l, ic\] of|.*bs-(home|hero|title|recent|rec|new|open|card|tpl|empty|side|back|cta|start)|.*'(home|new|open)'\s*:)/;
+const PRIO_BACKSTAGE = /^\s*(const nav = |for \(const \[id, l, ic\] of|.*bs-(home|hero|title|sub|recent|rec|new|open|card|tpl|empty|side|back|cta|start)|.*'(home|new|open)'\s*:)/;
 
 /* Textes qui ne se traduisent pas : polices, unités, raccourcis, noms propres, formats */
 const IGNORE = [/^(Calibri|Aptos|Arial|Cambria|Georgia|Times New Roman|Verdana|Segoe UI|Trebuchet MS|Tahoma|Garamond|Courier New|Consolas|Comic Sans MS|Comic Neue|Liberation (Sans|Serif)|DejaVu Sans|Noto Sans|Open Sans|Roboto|Marelle|Borel|Playwrite FR (Moderne|Trad)|Andika|OpenDyslexic|Atkinson Hyperlegible|Lexend|Aptos Display|Calibri Light)$/,
