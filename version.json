@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8028,
-   "sha256": "6153fb20c175cfed4ecc7583c1f5b98dee8e36ec895036b425343c3e0281358b"
+   "size": 8065,
+   "sha256": "5b18535ce52c27bda7de4e3def83bd5d9002b16874fcf7dcc2e1b4b1ac2f6336"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -149,8 +149,13 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 64359,
-   "sha256": "80d3e32f96e875a651b22228a0d90a250cea1db3292cb33881eb79a0a252c668"
+   "size": 64419,
+   "sha256": "efc3590a176b4bad8da22b4ef8244f773a67b3b99bf02148fea0d0ef1abc0975"
+  },
+  {
+   "path": "js/langue.js",
+   "size": 10351,
+   "sha256": "6c8f6c8d9af294386a27bd6ad5e11a320df8e3ae8189088991414ab92be07349"
   },
   {
    "path": "js/lecture.js",
@@ -234,8 +239,8 @@
   },
   {
    "path": "js/preferences.js",
-   "size": 14405,
-   "sha256": "9f6837605b304f0f4230406647677a58ae6eeb19aae6acca8ba33a35652687e5"
+   "size": 14498,
+   "sha256": "a7587addae07749cafc7e1fb99f48999534606f15c168825a016b8c98fac1f8a"
   },
   {
    "path": "js/publipostage.js",
@@ -704,8 +709,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 24095,
-   "sha256": "d1d7512ff1ce4bba62a8690164804ea3290e08ea09717449ca337be3c8af44b6"
+   "size": 24697,
+   "sha256": "6fb1d57b8934dddb2b3d2c072f59832700cc5bc036afb25268556346cf0c1d9c"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -751,6 +756,21 @@
    "path": "LICENSE",
    "size": 1212,
    "sha256": "e538141a6dafb3e1380c4ac9d6fb202bcfe1f3b7e346b377de995517495c7246"
+  },
+  {
+   "path": "lang/de.json",
+   "size": 76579,
+   "sha256": "3cfebdba2681ca45d3d683a940df66cf5edebb98fd157ad76a9c405410f48ef5"
+  },
+  {
+   "path": "lang/en.json",
+   "size": 70753,
+   "sha256": "78f59da92cdb35140f195483c2b36da9e115eef4a99dc5599c8aee4fbdff1eb0"
+  },
+  {
+   "path": "lang/nl.json",
+   "size": 74582,
+   "sha256": "a1005b3761ff19ba2605a363de7add9e56ddd285c28bd9c0bbc88fd72981244f"
   }
  ]
 }
