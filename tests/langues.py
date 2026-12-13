@@ -15,7 +15,7 @@ def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
-INIT = "localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');"
+INIT = "sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');"
 TEXTE = ['Accueil', 'Fichier Ouvrir Imprimer', 'Enregistrer', 'Bonjour, voici mon courrier.']
 # textes de l'interface restés en français après traduction (sources d'origine), dans une zone
 RESTES = """(root) => {
@@ -53,7 +53,7 @@ async def main():
         check(await ev("!!document.querySelector('#prefLangueUi')"), 'réglage « Langue de l’interface » dans Options')
         noms = await ev("[...document.querySelectorAll('#prefLangueUi .pref-opt')].map(b => b.innerText.trim())")
         check(noms[1:] == ['Français', 'Nederlands', 'Deutsch', 'English'], f'langues proposées dans leur propre langue {noms}')
-        await pg.click('#prefLangueUi [data-pref=nl]'); await pg.wait_for_timeout(600)
+        await pg.click('#prefLangueUi [data-langue=nl]'); await pg.wait_for_timeout(600)
         check(await ev("Langue.code") == 'nl' and await ev("localStorage.getItem('plume-langue')") == 'nl', 'néerlandais choisi et gardé sur l’appareil')
         check(await ev("document.querySelector('#prefLangueUi h2').textContent") == 'Taal van de interface', 'l’écran Options est traduit aussitôt')
         await ev("Backstage.close()")
@@ -112,7 +112,7 @@ async def main():
 
         print('— Retour au français')
         await ev("Backstage.open('prefs')"); await pg.wait_for_timeout(300)
-        await pg.click('#prefLangueUi [data-pref=fr]'); await pg.wait_for_timeout(400)
+        await pg.click('#prefLangueUi [data-langue=fr]'); await pg.wait_for_timeout(400)
         await ev("Backstage.close()")
         check(await ev("[document.querySelector('#tabbar .tab.file').textContent, document.querySelector('[data-tab=accueil]').textContent, document.getElementById('cmdSearch').placeholder]") == ['Fichier', 'Accueil', 'Rechercher une commande (Alt+Q)'], 'interface revenue en français')
         check((await ev("[...document.querySelectorAll('[data-panel=accueil] .rgroup-label')].map(x => x.textContent)"))[:1] == ['Presse-papiers'], 'groupes du ruban en français')

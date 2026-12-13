@@ -177,7 +177,7 @@ const Langue = {
       el('h2', {}, ['Langue de l’interface']),
       el('p', { class: 'pref-aide' }, ['Langue des menus, des boutons et des fenêtres de Plume. Vos documents ne sont pas traduits.']),
       el('div', { class: 'pref-choix', role: 'radiogroup', 'aria-label': 'Langue de l’interface' }, opts.map(([k, lib]) => el('button', {
-        class: 'pref-opt' + (k === actuel ? ' on' : ''), role: 'radio', 'aria-checked': String(k === actuel), 'data-pref': k || 'auto',
+        class: 'pref-opt' + (k === actuel ? ' on' : ''), role: 'radio', 'aria-checked': String(k === actuel), 'data-langue': k || 'auto',
         'data-tip': this.AIDE[k || 'auto'],
         onclick: async e => {
           const b = e.currentTarget;
