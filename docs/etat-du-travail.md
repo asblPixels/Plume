@@ -12,6 +12,7 @@ Branche de travail : `claude/fin-v8-v9` (rien de publié ; ne pas fusionner sans
 - V8-28 `tests/vocabulaire.test.js` ; V8-32 `tests/licences.test.js`.
 
 ## Reste à faire (ordre proposé)
+0. **Priorité : accueil (menu Fichier) au plus près de Word** : colonne Accueil/Nouveau/Ouvrir/Informations/Enregistrer/Enregistrer sous/Imprimer/Partager/Exporter/Fermer/Options ; « Bonjour » + vignettes Nouveau (vierge, lettre, CV, courrier, scanner, PDF) ; onglets Récents/Épinglés (nom, emplacement, date), recherche, épingler. Identité Plume, sans marque Microsoft. Fichier : `js/backstage.js`.
 1. V8-20 documents pratiques (tickets, factures : extraction locale + export CSV, valeurs incertaines à confirmer).
 2. V8-22 ergonomie par tâche ; V8-26 composants externes (qpdf) ; V8-16/17/19/21/25 en partie ; V8-30.
 3. V8-12 : test automatique fiable de la page à l’envers (le test `ocr_guide.py` est sur la branche `claude/ocr-guide`).
