@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 7986,
-   "sha256": "5bde6cd9ceadf4ee96402aae3d98dc5edcbdd16735d65fb90dd2da3da009338f"
+   "size": 8027,
+   "sha256": "d9031caa4f19765fcd8aa462068a6025b7ae2ebd9a81c91a027aa24f6cfd3b1b"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -691,6 +691,11 @@
    "path": "docs/feuille-de-route-v8-v10.md",
    "size": 23595,
    "sha256": "383dcee21f0d76d0ac34b9e13fbc6d995f8c044810267c3dc1b86a0cd9337db0"
+  },
+  {
+   "path": "docs/feuille-de-route-v8-v10.md",
+   "size": 23740,
+   "sha256": "ffb97e0b4a06484c88ee712aafd06a59a61d190d362db0e4be3e285cf9ca8192"
   },
   {
    "path": "docs/fidelite-word.md",
