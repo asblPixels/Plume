@@ -331,7 +331,8 @@ const TIPS_LABEL = {
   'Comparer': 'Lance la comparaison des deux versions.',
   'Rapport HTML': 'Enregistre le rapport de comparaison en page web (.html), lisible dans tout navigateur.',
   'Rapport PDF': 'Ouvre le rapport dans Plume et l’enregistre en PDF.',
-  'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).'
+  'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).',
+  'Agenda et téléphone': 'Affiche vos démarches dans un calendrier du mois et les envoie vers l’agenda du téléphone (fichier .ics).'
 };
 
 /* ---------- Éditeur PDF : commandes principales ---------- */
@@ -611,6 +612,14 @@ const Tips = {
     if (e.matches('.pb-ajouter')) return out('Ajouter au pense-bête', 'Garde les dates cochées dans votre liste, sur cet appareil.', '', 'label');
     if (e.matches('.pb-ajout-main')) return out('Ajouter', 'Ajoute cette démarche à votre liste.', '', 'label');
     if (e.closest('.bs-rappel') && e.matches('button')) return out('Voir le pense-bête', 'Ouvre la liste de vos démarches et de leurs dates limites.', '', 'label');
+    // V10-04 : agenda des démarches
+    if (e.matches('.ag-case')) return out(e.getAttribute('aria-label'), 'Affiche les démarches de ce jour.', '', 'label');
+    if (e.matches('.ag-prec')) return out('Mois précédent', 'Affiche le mois d’avant.', '', 'label');
+    if (e.matches('.ag-suiv')) return out('Mois suivant', 'Affiche le mois d’après.', '', 'label');
+    if (e.matches('.ag-aujourdhui')) return out('Aujourd’hui', 'Revient au mois en cours.', '', 'label');
+    if (e.matches('.ag-export-un')) return out('Vers mon agenda', 'Enregistre cette démarche en fichier .ics : ouvrez-le pour l’ajouter à l’agenda du téléphone, avec un rappel la veille.', '', 'label');
+    if (e.matches('.ag-export-tout')) return out('Tout envoyer vers mon agenda', 'Enregistre toutes les démarches à faire dans un seul fichier .ics, avec un rappel la veille de chacune.', '', 'label');
+    if (e.matches('.ag-import')) return out('Importer un agenda', 'Ajoute au pense-bête les dates d’un fichier .ics (exporté d’un autre agenda).', '', 'label');
     // libellés connus (écran Fichier, dialogues…)
     const vis = this.visibleText(e), lab = this.labelOf(e);
     const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];

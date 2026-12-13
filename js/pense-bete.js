@@ -100,12 +100,13 @@
       ecrire(l); quoi.value = ''; rafraichir();
     } }, ['Ajouter'])]);
     rafraichir();
-    await root.dialog({ title: 'Pense-bête des démarches', width: 640, body: E('div', { class: 'pense-bete' }, [
+    const r = await root.dialog({ title: 'Pense-bête des démarches', width: 640, body: E('div', { class: 'pense-bete' }, [
       E('h3', {}, ['Dans ce document']), detect,
       E('h3', {}, ['Mes démarches']), liste,
       E('h3', {}, ['Ajouter à la main']), main,
       E('p', { class: 'pb-note', role: 'note' }, ['Liste gardée sur cet appareil seulement, sans compte. Plume vous la rappelle au démarrage quand une date approche. Vérifiez toujours les dates sur le courrier original.'])
-    ]), buttons: [{ label: 'Fermer', primary: true, value: true }] });
+    ]), buttons: [root.Agenda ? { label: 'Agenda et téléphone', value: 'agenda' } : null, { label: 'Fermer', primary: true, value: true }].filter(Boolean) });
+    if (r === 'agenda') root.Agenda.ouvrir();   // V10-04 : vue calendrier et export .ics
   }
   /** Phrase de rappel (null : rien à rappeler) */
   function phraseRappel(liste, aujourdhui = new Date()) {

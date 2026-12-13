@@ -119,7 +119,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V10-01 — Tableur simple** : budget, liste, calculs courants, ouverture et enregistrement .xlsx et .ods.
 - [ ] **V10-02 — Présentations simples** : diapositives, modèles, export PDF, ouverture .pptx et .odp de base.
 - [ ] **V10-03 — Prise de notes et carnet** : notes rapides, listes à cocher, recherche, rangement par dossier.
-- [ ] **V10-04 — Agenda des démarches** relié au pense-bête V9-03, export vers les agendas du téléphone.
+- [x] **V10-04 — Agenda des démarches** relié au pense-bête V9-03, export vers les agendas du téléphone. Fait : `js/agenda.js` (bouton « Agenda et téléphone » du pense-bête) : vue du mois, export .ics d’une démarche ou de toutes avec rappel la veille (RFC 5545 : CRLF, pliage à 75 octets, échappement), import .ics ; tests `tests/agenda.test.js` et `tests/agenda.py`.
 - [ ] **V10-05 — Visionneuse universelle** : images, e-mails .eml et .msg, archives, avec conversion en PDF.
 
 ### Assistant local
