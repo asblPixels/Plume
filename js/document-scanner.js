@@ -261,7 +261,8 @@ window.DocumentScanner = (() => {
       tones.brightness.value=0;tones.contrast.value=100;toneControls.querySelectorAll('output').forEach((o,i)=>o.value=i?'100':'0');
       revokePreviews();pages.replaceChildren();
       cropInputs.x.value=cropInputs.y.value=0;cropInputs.w.value=cropInputs.h.value=100;
-      items.forEach((blob,i) => {const b = node('button',null,{type:'button'}),url=URL.createObjectURL(blob);urls.push(url);b.append(node('img',null,{src:url,alt:'',loading:'lazy'}),node('span','Page '+(i+1))); b.setAttribute('aria-pressed',String(i===selected)); b.onclick=()=>task(async()=>{selected=i; await show();}); pages.append(b);});
+      const plusieurs=items.some((x,i)=>i&&debuts.has(x));let docN=0;
+      items.forEach((blob,i) => {if(!i||debuts.has(blob))docN++;const b = node('button',null,{type:'button'}),url=URL.createObjectURL(blob);urls.push(url);b.append(node('img',null,{src:url,alt:'',loading:'lazy'}),node('span','Page '+(i+1)+(plusieurs?' · Doc '+docN:'')));if(i&&debuts.has(blob))b.classList.add('scanner-debut'); b.setAttribute('aria-pressed',String(i===selected)); b.onclick=()=>task(async()=>{selected=i; await show();}); pages.append(b);});
       if (!items.length) { canvas.width=700; canvas.height=250; draw(); return; }
       const image = await createImageBitmap(items[selected]);
       if (closed || token!==generation) { image.close(); return; }
@@ -287,7 +288,7 @@ window.DocumentScanner = (() => {
         else if(kind==='crop'){const s=bitmap.width/canvas.width; c.width=Math.round(selection.w*s);c.height=Math.round(selection.h*s);drawSource(ctx,selection.x*s,selection.y*s,selection.w*s,selection.h*s,0,0,c.width,c.height);}
         else if(kind==='clean'){c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);ScannerImage.clean(data.data,c.width,c.height);ctx.putImageData(data,0,0);}
         else {c.width=bitmap.width;c.height=bitmap.height;drawSource(ctx,0,0);const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){let v=Math.round(.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2]);if(kind==='bw')v=v>160?255:0;data.data[i]=data.data[i+1]=data.data[i+2]=v;}ctx.putImageData(data,0,0);}
-        const next=await jpeg(c);checkCancelled();budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);items[selected]=next; invalidate(); await show();
+        const next=await jpeg(c);checkCancelled();budget(items.map((b,i)=>i===selected?next:b));remember();sources.set(next,sources.get(items[selected])||items[selected]);if(debuts.has(items[selected]))debuts.add(next);items[selected]=next; invalidate(); await show();
       } finally {c.width=c.height=1;}
     }
     button(edits,'90° horaire ↻',()=>task(()=>transform('rotate')));
@@ -317,6 +318,10 @@ window.DocumentScanner = (() => {
     button(edits,'Noir et blanc',()=>task(()=>transform('bw')));
     const beforeButton=button(edits,'Déplacer la page avant',()=>task(async()=>{if(selected>0){remember();[items[selected-1],items[selected]]=[items[selected],items[selected-1]];selected--;invalidate();await show();}}));
     const afterButton=button(edits,'Déplacer la page après',()=>task(async()=>{if(selected<items.length-1){remember();[items[selected+1],items[selected]]=[items[selected],items[selected+1]];selected++;invalidate();await show();}}));
+    const debutButton=button(edits,'Nouveau document à partir de cette page',()=>task(async()=>{if(!selected){status.textContent='La première page commence toujours le premier document.';return;}const b=items[selected];if(debuts.has(b))debuts.delete(b);else debuts.add(b);invalidate();await show();status.textContent=lots().length+' document(s) dans ce lot.';}));debutButton.id='scanner-debut';
+    const rectoVerso=button(edits,'Recto-verso : remettre dans l’ordre',()=>task(async()=>{
+      if(items.length<2||items.length%2)throw new Error('Scannez d’abord tous les rectos, puis tous les versos (du dernier au premier) : il faut un nombre pair de pages.');
+      remember();const n=items.length/2,rectos=items.slice(0,n),versos=items.slice(n).reverse();items=rectos.flatMap((r,i)=>[r,versos[i]]);selected=0;invalidate();await show();status.textContent='Pages remises dans l’ordre : recto 1, verso 1, recto 2…';}));rectoVerso.id='scanner-rectoverso';
     button(edits,'Supprimer la page',()=>task(async()=>{if(!items.length)return;remember();items.splice(selected,1);selected=Math.max(0,Math.min(selected,items.length-1));invalidate();await show();}));
     const output=node('div',null,{className:'scanner-toolbar'});
     const pdfSettings=node('div',null,{className:'scanner-pdf-settings'}),paper=node('select',null,{id:'scanner-paper'}),quality=node('select',null,{id:'scanner-quality'});
@@ -333,17 +338,23 @@ window.DocumentScanner = (() => {
       if(!items.length)throw new Error('Ajoutez au moins une photo.');
       if(perspective)throw new Error('Appliquez le redressement ou quittez le réglage de perspective avant de créer le PDF.');
       if(+tones.brightness.value!==0||+tones.contrast.value!==100)await transform('tone');
+      file=await pdfDe(items,nomPropre());status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
+    }
+    const nomPropre=()=>(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
+    async function pdfDe(pages,nom){
       checkCancelled();const doc=await PDFLib.PDFDocument.create();
-      for(let i=0;i<items.length;i++){
-        checkCancelled();status.textContent='Création du PDF : page '+(i+1)+' / '+items.length;
-        const blob=await imageForPdf(items[i]);checkCancelled();const img=await doc.embedJpg(await blob.arrayBuffer());
+      for(let i=0;i<pages.length;i++){
+        checkCancelled();status.textContent='Création du PDF : page '+(i+1)+' / '+pages.length;
+        const blob=await imageForPdf(pages[i]);checkCancelled();const img=await doc.embedJpg(await blob.arrayBuffer());
         const landscape=img.width>img.height,portrait=paper.value==='letter'?[612,792]:[595.28,841.89],size=landscape?[portrait[1],portrait[0]]:portrait;
         const p=doc.addPage(size),scale=Math.min((size[0]-24)/img.width,(size[1]-24)/img.height),w=img.width*scale,h=img.height*scale;
         p.drawImage(img,{x:(size[0]-w)/2,y:(size[1]-h)/2,width:w,height:h});
       }
-      const clean=(name.value.trim()||'Document numérisé').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\.pdf$/i,'');
-      const bytes=await doc.save();checkCancelled();file=new File([bytes],clean+'.pdf',{type:'application/pdf'});status.textContent='PDF prêt. Ouvrez-le dans Plume pour annoter ou lancer l’OCR depuis Outils.';
+      const bytes=await doc.save();checkCancelled();return new File([bytes],nom+'.pdf',{type:'application/pdf'});
     }
+    /* V8-13 Lots : documents séparés (début marqué sur une page), recto-verso, un PDF par document */
+    const debuts=new Set();
+    const lots=()=>{const out=[];items.forEach((b,i)=>{if(!i||debuts.has(b))out.push([]);out[out.length-1].push(b);});return out;};
     // V8-01 « Rendre lisible » : chaque page redressée si ses bords sont trouvés, passée en noir et blanc net, puis PDF et reconnaissance du texte
     const readable=button(output,'✨ Rendre lisible (redresser, nettoyer, reconnaître le texte)',()=>task(async()=>{
       if(!items.length)throw new Error('Ajoutez d’abord une photo.');
@@ -351,6 +362,15 @@ window.DocumentScanner = (() => {
       perspective=false;perspectiveControls.hidden=true;await buildPdf();
     }).then(()=>{if(file&&!busy)return openOcr();}));readable.classList.add('primary');readable.id='scanner-readable';
     button(output,'Créer le PDF',()=>task(buildPdf));
+    const parDoc=button(output,'Un PDF par document',()=>task(async()=>{
+      const l=lots();if(l.length<2)throw new Error('Marquez d’abord le début de chaque document avec « Nouveau document à partir de cette page ».');
+      if(perspective)throw new Error('Appliquez le redressement ou quittez le réglage de perspective avant de créer le PDF.');
+      const base=nomPropre(),fichiers=[];for(let i=0;i<l.length;i++)fichiers.push(await pdfDe(l[i],base+' - '+(i+1)));
+      const desk=window.plumeDesktop;
+      if(desk&&desk.saveScan){const noms=[];for(const f of fichiers)noms.push(await desk.saveScan(f.name,new Uint8Array(await f.arrayBuffer())));session.effacer();showFolder.hidden=false;showFolder.onclick=()=>desk.showInFolder(noms[0]);status.textContent=fichiers.length+' PDF enregistrés dans Documents › Plume : '+fichiers.map(f=>f.name).join(', ')+'.';return;}
+      const zip=new JSZip();for(const f of fichiers)zip.file(f.name,f);
+      await downloadBlob(await zip.generateAsync({type:'blob'}),base+'.zip');session.effacer();
+      status.textContent=fichiers.length+' PDF ('+fichiers.map(f=>f.name).join(', ')+') réunis dans '+base+'.zip.';}));parDoc.id='scanner-pardoc';
     const edit=button(output,'Modifier dans Plume',async()=>{if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();}catch(e){dlg.showModal();throw e;}});
     const ocrEdit=button(output,'Modifier et reconnaître le texte',()=>openOcr());
     async function openOcr(){if(!file)return;stopCamera();dlg.close();try{const opened=await App.openFile(file,null,null,{pdfMode:'edit'});if(opened===false){dlg.showModal();return;}release();await PdfEd.commands.get('po.ocr').run();}catch(e){if(!closed)dlg.showModal();throw e;}}

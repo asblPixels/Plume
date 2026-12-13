@@ -19,8 +19,8 @@
   },
   {
    "path": "css/document-scanner.css",
-   "size": 5067,
-   "sha256": "df0a9356c68760ed54a5c4039f63b4601956389818ca9b59b2fb705a562b2433"
+   "size": 5133,
+   "sha256": "380dc1c85f3e0492b9836093f3ca49a2fb51729fde06852a37e6934c1b063abf"
   },
   {
    "path": "css/fonts.css",
@@ -59,8 +59,8 @@
   },
   {
    "path": "js/document-scanner.js",
-   "size": 40093,
-   "sha256": "5fbb83125242ca0e0d48344099d331af16d1cb31903cfd55533cd2adc8a975f7"
+   "size": 42849,
+   "sha256": "11b22ffd54b592b9c5fff6635642d70f6e4c8d4b72145659a220341bab1739d7"
   },
   {
    "path": "js/docx-export.js",
@@ -669,8 +669,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 16978,
-   "sha256": "21612abec8e094f127730e95545ac3c393f60e98581bf6397d24b7c0796e7514"
+   "size": 17345,
+   "sha256": "888f2b3b87e95ba513d789b98774d4929934cdcf4949e256844171d54e95bb4b"
   },
   {
    "path": "docs/licence-et-credits.md",
