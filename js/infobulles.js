@@ -123,12 +123,12 @@ const TIPS_CMD = {
   myFonts: 'Affiche et gère les polices que vous avez ajoutées.',
   caption: 'Ajoute une légende numérotée sous une image ou un tableau.',
   watermark: 'Écrit un texte en transparence sur chaque page (ex. : BROUILLON).',
-  mergeRecipients: 'Choisit la liste des destinataires (fichier CSV) pour un courrier en série.',
+  mergeRecipients: 'Choisit la liste des destinataires (fichier CSV ou tableur enregistré en CSV). Les champs tapés dans le texte, comme {Nom}, sont reconnus.',
   mergeField: 'Insère un champ (nom, adresse…) remplacé pour chaque destinataire.',
   mergePreview: 'Affiche le courrier avec les données d’un vrai destinataire.',
   mergePrev: 'Affiche le destinataire précédent.',
   mergeNext: 'Affiche le destinataire suivant.',
-  mergeFinish: 'Crée un courrier pour chaque destinataire, dans un seul document.',
+  mergeFinish: 'Crée un courrier pour chaque destinataire : un seul document, un seul PDF ou un document Word par personne (.zip).',
   finalView: 'Masque les marques de révision pour voir le document final.',
   reading: 'Affiche le document en plein écran, pour lire sans être dérangé.',
   ruler: 'Affiche ou masque la règle au-dessus de la page.',
@@ -589,6 +589,7 @@ const Tips = {
     if (e.matches('.pe-tab')) return out('Onglet ' + this.visibleText(e), `Affiche les outils « ${this.visibleText(e)} » de l’éditeur PDF.`, '', 'tab');
     if (e.matches('.pe-th')) return out(this.labelOf(e), 'Affiche cette page ; glissez la miniature pour réorganiser les pages.', '', 'pdf');
     // V9 : démarches belges (courriers, pense-bête, classement, comparaison, publipostage)
+    if (e.matches('.pp-mode')) return out(e.querySelector('b').textContent, e.querySelector('span').textContent, '', 'label');
     if (e.matches('.mdl-card')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis0(), (ds.tipSrc || '') + ' Vous remplissez quelques cases, Plume met en page la lettre.', '', 'label');
     if (e.matches('.rec-dossier')) return out(ds.dossier ? 'Dossier ' + ds.dossier : 'Classer', ds.dossier ? (e.classList.contains('propose') ? 'Dossier proposé par Plume d’après le contenu du document. Cliquez pour en choisir un autre.' : 'Dossier choisi pour ce document. Cliquez pour le changer.') : 'Cliquez pour ranger ce document dans un dossier : Santé, Logement, Impôts, École…', '', 'label');
     if (e.matches('.cl-opt')) return out(vis0(), ds.dossier ? `Range ce document dans le dossier « ${ds.dossier} ».` : 'Retire ce document de tout dossier.', '', 'label');

@@ -136,6 +136,28 @@ async def main():
         check('même texte' in t and n > 50, 'PDF lu et comparé (%d caractères) : %s' % (n, t.splitlines()[0] if t else ''))
         await ev(CLOSE)
 
+        print('— V9-05 Publipostage')
+        await ev("Ed.editor.innerHTML = '<p>Bonjour {Prénom} {Nom},</p><p>Rendez-vous à «Ville» le 3 mars.</p>'; document.getElementById('docTitle').value = 'Invitation'")
+        n = await ev("Merge.charger('Nom;Prénom;Ville\\nDupont;Ana;Boussu\\nMartin;Léo;Mons\\n') && Merge.convertir() === 0 && document.querySelectorAll('#editor .pl-merge').length")
+        check(n == 3, 'champs tapés {Prénom} {Nom} «Ville» reconnus comme champs de fusion (%s)' % n)
+        await ev("void Merge.finish()"); await pg.wait_for_timeout(300)
+        modes = await ev("[...document.querySelectorAll('.pp-mode')].map(b => b.dataset.mode)")
+        check(modes == ['doc', 'pdf', 'zip'], 'choix : un document, un PDF, un document par destinataire')
+        gaps = await ev("Tips.audit(document.querySelector('.dlg'))")
+        check(not gaps, 'info-bulles dans la fenêtre « Fusionner » %s' % [g['html'][:80] for g in gaps])
+        async with pg.expect_download() as dl:
+            await pg.click('.pp-mode[data-mode=zip]')
+        import zipfile, io
+        z = zipfile.ZipFile(await (await dl.value).path())
+        noms = sorted(z.namelist())
+        check(noms == ['Invitation - Dupont Ana.docx', 'Invitation - Martin Léo.docx'], 'ZIP : un .docx par destinataire %s' % noms)
+        xml = zipfile.ZipFile(io.BytesIO(z.read('Invitation - Martin Léo.docx'))).read('word/document.xml').decode()
+        check('Léo' in xml and 'Martin' in xml and 'Mons' in xml and 'Dupont' not in xml, 'chaque .docx contient les valeurs de son destinataire')
+        check(await ev("App.name()") == 'Invitation' and await ev("document.querySelectorAll('#editor .pl-merge').length") == 3, 'le document modèle reste ouvert, avec ses champs')
+        await ev("Merge.finish('doc')"); await pg.wait_for_timeout(800)
+        t = await ev("Ed.editor.innerText")
+        check('Bonjour Ana Dupont' in t and 'Bonjour Léo Martin' in t and 'à Mons' in t, 'un seul document : une lettre par destinataire')
+
         check(not errs, 'aucune erreur JavaScript' + (': ' + '; '.join(errs) if errs else ''))
         await b.close()
     print(f'\n{ok} ok, {fail} échec(s)'); sys.exit(1 if fail else 0)
