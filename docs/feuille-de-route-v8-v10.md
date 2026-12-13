@@ -28,7 +28,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 - [ ] **V8-10 — Bords et cadrage automatiques fiabilisés** (V6-07) : détection mesurée sur un corpus de photos réelles. Critère : coins justes sur au moins 80 % du corpus, correction manuelle toujours possible.
 - [ ] **V8-11 — Capture guidée** (V6-08) : netteté, exposition, reflets, ombres, stabilité ; déclenchement automatique réglé sur appareils réels. *En partie livré (7.0.1) : Scan express avec flash, photo automatique tolérante et redressement ; reste le réglage sur appareils réels.*
-- [ ] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire.
+- [ ] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire. *Fait, en ligne depuis 7.6.0 : nettoyage, pages à l’envers redressées, mots mal assurés listés par page ; reste un test automatique fiable de la page à l’envers.*
 - [x] **V8-13 — Lots, recto-verso et dossiers** (V6-10) : plusieurs documents d’un coup, séparation, ordre, noms cohérents, export individuel ou groupé. *Livré : « Recto-verso : remettre dans l’ordre » (tous les rectos puis tous les versos), « Nouveau document à partir de cette page » (vignettes « Page n · Doc k »), « Un PDF par document » nommés « Nom - 1.pdf »… (Documents › Plume sur Windows, un .zip dans le navigateur) ; « Créer le PDF » garde l’export groupé. `tests/scanner_lots.py`.*
 - [x] **V8-14 — Récupération de session scanner** (V6-03) : conservation locale sur consentement, durée limitée, effacement explicite. *Livré : case « Garder les pages 24 h si le scanner se ferme par erreur » (décochée par défaut, choix mémorisé) ; au retour, « Reprendre » ou « Effacer » ; pages effacées dès que le PDF est terminé, à la fermeture confirmée, après 24 h et par « Effacer mes traces ». `tests/scanner_reprise.py`.*
 - [ ] **V8-15 — Scanners matériels Windows** (V6-19) : WIA/TWAIN et chargeurs recto-verso, testés sur matériel réel.
@@ -53,11 +53,11 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 ### Qualité et nettoyage
 
-- [ ] **V8-28** — Harmoniser les documents contradictoires et les termes « complet », « intégral », « conforme ».
-- [ ] **V8-29** — Fixtures de test reproductibles dans le dépôt (plus aucun fichier d’exemple externe, ex. `complexe.docx`).
+- [x] **V8-28** — Harmoniser les documents contradictoires et les termes « complet », « intégral », « conforme ». *Livré : `tests/vocabulaire.test.js` refuse toute promesse absolue (« 100 % compatible », « conforme PDF/A »…) dans l’interface, le README et les notes de version.*
+- [x] **V8-29** — Fixtures de test reproductibles dans le dépôt (plus aucun fichier d’exemple externe, ex. `complexe.docx`). *Livré : `tests/fixtures/genere_corpus.py` génère `tests/fixtures/corpus/fmt/` (docx, odt, rtf, md, html), lu par défaut par les tests.*
 - [ ] **V8-30** — Consolider les parcours PDF existants avant de retirer un moteur encore chargé.
 - [x] **V8-31** — Aides manquantes de `tests/infobulles.py` complétées (objectif : zéro élément sans aide). *Livré : zéro élément sans aide ; le test tourne désormais dans la CI.*
-- [ ] **V8-32** — Préserver licences, crédits, releases et données de référence.
+- [x] **V8-32** — Préserver licences, crédits, releases et données de référence. *Livré : `tests/licences.test.js` vérifie qu’aucune police ni bibliothèque n’est distribuée sans licence ni crédit.*
 
 **Critère de sortie V8** : toutes les cases ci-dessus cochées ou explicitement reportées, recette physique V8-24 réussie.
 

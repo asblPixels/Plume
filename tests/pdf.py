@@ -1,7 +1,7 @@
 import asyncio, base64
 from playwright.async_api import async_playwright
 import os
-TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+TEST = os.environ.get('PLUME_TEST_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'corpus'))  # corpus du dépôt (tests/fixtures/genere_corpus.py)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')

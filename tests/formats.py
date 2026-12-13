@@ -1,15 +1,15 @@
 import asyncio, base64, os, sys, json
 from playwright.async_api import async_playwright
-TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+TEST = os.environ.get('PLUME_TEST_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'corpus'))  # corpus du dépôt (tests/fixtures/genere_corpus.py)
 D=TEST + '/fmt/'; OUT=TEST + '/fmt/out/'; os.makedirs(OUT, exist_ok=True)
 files=sys.argv[1:] or sorted(f for f in os.listdir(D) if os.path.isfile(D+f) and not f.endswith('.png'))
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        b=await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
         for f in files:
             pg=await b.new_page(viewport={'width':1400,'height':900})
             errs=[]; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
-            await pg.goto('http://localhost:8765/?new=1'); await pg.wait_for_timeout(600)
+            await pg.goto(os.environ.get('PLUME_URL', 'http://localhost:8765') + '/?new=1'); await pg.wait_for_timeout(600)
             data=base64.b64encode(open(D+f,'rb').read()).decode()
             await pg.evaluate("""async ([d,n])=>{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));App.dirty=false;await App.openFile(new File([b],n));}""", [data,f])
             await pg.wait_for_timeout(900)

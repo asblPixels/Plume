@@ -6,7 +6,7 @@ ok = fail = 0
 def check(c, m):
     global ok, fail
     print(('  OK   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
-TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+TEST = os.environ.get('PLUME_TEST_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'corpus'))  # corpus du dépôt (tests/fixtures/genere_corpus.py)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')

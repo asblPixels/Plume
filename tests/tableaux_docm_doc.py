@@ -4,7 +4,7 @@
 import asyncio, base64, io, json, os, re, subprocess, sys, zipfile
 from playwright.async_api import async_playwright
 
-TEST = os.environ.get('PLUME_TEST_DIR', '/tmp/plume-test')  # corpus local, hors dépôt
+TEST = os.environ.get('PLUME_TEST_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'corpus'))  # corpus du dépôt (tests/fixtures/genere_corpus.py)
 D = sys.argv[1] if len(sys.argv) > 1 else TEST + '/tab'
 OUT = os.path.join(D, 'out'); os.makedirs(OUT, exist_ok=True)
 URL = f"http://localhost:{os.environ.get('PLUME_PORT', '8765')}/?new=1"
