@@ -39,7 +39,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V8-17 — PDF/A et accessibilité PDF** (V6-15) : validation réelle, balises, ordre de lecture, textes alternatifs.
 - [ ] **V8-18 — Signatures numériques par certificat** (V6-16) : signature et validation avec des bibliothèques éprouvées ; gestion des modifications après signature.
 - [ ] **V8-19 — Édition PDF approfondie** (V6-17) : texte multiligne, polices, paragraphes, images et tableaux, sans abîmer le contenu non modifié.
-- [ ] **V8-20 — Documents pratiques** (V6-18) : tickets, factures, formulaires ; extraction locale structurée, modèles et export CSV.
+- [x] **V8-20 — Documents pratiques** (V6-18) : tickets, factures, formulaires ; extraction locale structurée, modèles et export CSV. *Fait : `js/pratiques.js`, éditeur PDF › Outils › « Ticket / facture » (texte du PDF ou de l’OCR) : fournisseur, date, numéro, total, TVA, IBAN et communication structurée (contrôles modulo 97), valeurs modifiables et « À vérifier », liste locale et export CSV Excel (« ; », UTF-8 BOM). Tests : `tests/pratiques.test.js`, `tests/pratiques.py`. Formulaires : non couverts ici (voir l’atelier Formulaires).*
 - [ ] **V8-21 — Corpus Word mesurable** (V6-11) : styles, listes, sections, en-têtes et pieds, tableaux, champs, graphiques ; taux de fidélité publié.
 
 ### Ergonomie, appareils et diffusion
