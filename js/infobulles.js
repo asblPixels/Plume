@@ -620,6 +620,21 @@ const Tips = {
     if (e.matches('.ag-export-un')) return out('Vers mon agenda', 'Enregistre cette démarche en fichier .ics : ouvrez-le pour l’ajouter à l’agenda du téléphone, avec un rappel la veille.', '', 'label');
     if (e.matches('.ag-export-tout')) return out('Tout envoyer vers mon agenda', 'Enregistre toutes les démarches à faire dans un seul fichier .ics, avec un rappel la veille de chacune.', '', 'label');
     if (e.matches('.ag-import')) return out('Importer un agenda', 'Ajoute au pense-bête les dates d’un fichier .ics (exporté d’un autre agenda).', '', 'label');
+    // V10-03 : carnet de notes
+    if (e.matches('.bs-card-carnet')) return out('Carnet de notes', 'Notes rapides et listes à cocher, rangées par dossier et gardées sur cet appareil.', '', 'label');
+    if (e.matches('.cn-nouvelle')) return out('Nouvelle note', 'Commence une note vide.', '', 'label');
+    if (e.matches('.cn-cherche')) return out('Rechercher', 'Tapez un ou plusieurs mots : seules les notes qui les contiennent restent affichées.', '', 'label');
+    if (e.matches('.cn-filtre')) return out('Dossier affiché', 'N’affiche que les notes d’un dossier (Santé, Logement, Impôts…).', '', 'label');
+    if (e.matches('.cn-item')) return out(e.querySelector('b').textContent, 'Ouvre cette note.', '', 'label');
+    if (e.matches('.cn-titre')) return out('Titre de la note', 'Quelques mots pour retrouver la note.', '', 'label');
+    if (e.matches('.cn-dossier')) return out('Dossier', 'Range la note dans un dossier, comme vos documents.', '', 'label');
+    if (e.matches('.cn-texte')) return out('Texte de la note', 'Écrivez librement ; tout est gardé au fur et à mesure.', '', 'label');
+    if (e.matches('.cn-coche')) return out('Fait', 'Cochez quand cet élément est fait.', '', 'label');
+    if (e.matches('.cn-tache')) return out('Élément de la liste', 'Texte de cet élément ; Entrée ajoute l’élément suivant.', '', 'label');
+    if (e.matches('.cn-retirer')) return out('Retirer', 'Retire cet élément de la liste.', '', 'label');
+    if (e.matches('.cn-ajout-tache')) return out('Ajouter un élément', 'Ajoute une ligne à cocher (courses, papiers à rassembler…).', '', 'label');
+    if (e.matches('.cn-document')) return out('En faire un document', 'Ouvre cette note comme un document Plume, à mettre en page, imprimer ou enregistrer.', '', 'label');
+    if (e.matches('.cn-suppr')) return out('Supprimer la note', 'Efface cette note de cet appareil.', '', 'label');
     // libellés connus (écran Fichier, dialogues…)
     const vis = this.visibleText(e), lab = this.labelOf(e);
     const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];
