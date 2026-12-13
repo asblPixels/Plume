@@ -180,6 +180,10 @@ Consultez les [mentions légales et informations de confidentialité](docs/menti
 
 Version publiée **en ligne** (Plume Online). Les applications installées sur Windows restent pour l’instant en 7.5.1.
 
+### Nouvel écran d’ouverture
+
+- Une feuille apparaît en fondu, « Plume » s’écrit à la main sous la plume, puis la plume s’écarte. Sobre, sans décor saisonnier ; un clic ou une touche le passe.
+
 ### Enregistrer : tous les formats, tout de suite
 
 - **Ctrl+S ou la disquette** ouvrent directement la fenêtre « Enregistrer sous » avec la liste **Type** : Word (.docx), OpenDocument (.odt), PDF, texte enrichi (.rtf), modèle Word, Word 97-2003 (.doc), page web, Markdown, texte brut. Plus besoin de passer par « Exporter ».

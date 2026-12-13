@@ -1,77 +1,78 @@
 /* Plume — écran d'ouverture.
-   Du 1er décembre au 6 janvier : quelques flocons discrets, sans accessoire sur le logo.
-   Apparition et disparition douces, identité visuelle préservée.
-   Une fois par session, ~4 s ; un clic ou une touche le passe ; rien si « réduire les animations ». */
+   Une feuille apparaît en fondu, « Plume » s'écrit à la main sous la plume du logo, puis la plume s'écarte.
+   Sobre, toute l'année. Une fois par session, ~4 s ; un clic ou une touche le passe ; rien si « réduire les animations ». */
 (function () {
-  const d = new Date(), h = location.hash;
-  const NOEL = h === '#noel' || (h !== '#classique' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)));
-  if (NOEL) document.documentElement.classList.add('noel');
-
   let vu = false;
   try { vu = sessionStorage.getItem('plume-splash') === '1'; sessionStorage.setItem('plume-splash', '1'); } catch (e) {}
   if (vu || !window.requestAnimationFrame || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const release = document.querySelector('meta[name=application-version]')?.content || '';
-  const versionLabel = /^\d+\.\d+\.\d+$/.test(release) ? 'V ' + release : 'Chargement…';
-  const TEAL = '#26EFC5';
-  const logo = '<img src="icons/favicon.svg" class="ps-logo" alt="" aria-hidden="true">';
-  const css = '#plumeSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;cursor:pointer;overflow:hidden;'
-    + 'background:radial-gradient(60% 60% at 50% 45%,#12233F 0%,#0A0F16 55%,#05070A 100%);transition:opacity .6s ease;font-family:system-ui,-apple-system,"Segoe UI Variable Display","Segoe UI",sans-serif}'
-    + '#plumeSplash canvas{position:absolute;inset:0;width:100%;height:100%}'
-    + '#plumeSplash .ps-centre{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}'
-    + '#plumeSplash .ps-boite{position:relative;width:132px;height:132px;animation:psPop .9s ease both}'
-    + '#plumeSplash .ps-logo{width:100%;height:100%;filter:drop-shadow(0 0 28px rgba(38,239,197,.45)) drop-shadow(0 10px 30px rgba(24,90,189,.5))}'
-    + '#plumeSplash .ps-nom{font-size:64px;font-weight:800;letter-spacing:-1px;color:#fff;margin-top:8px;animation:psMonte .7s .35s ease both;'
-    + 'background:linear-gradient(90deg,#fff 0%,#fff 40%,' + TEAL + ' 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;'
-    + 'animation:psMonte .7s .35s ease both,psReflet 2.2s 1.2s ease-in-out both}'
-    + '#plumeSplash .ps-ruban{margin-top:2px;padding:8px 20px;font-size:16px;font-weight:600;letter-spacing:1.5px;color:#DBF5F1;'
-    + 'border:1px solid rgba(173,224,234,.25);border-radius:999px;background:rgba(255,255,255,.06);animation:psMonte .7s .7s ease both}'
-    + '#plumeSplash .ps-sous{font-size:15px;color:rgba(255,255,255,.72);animation:psMonte .6s 1.7s ease both}'
-    + '#plumeSplash .ps-sous b{color:' + TEAL + ';font-weight:600}'
-    + '@keyframes psPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}'
-    + '@keyframes psMonte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'
-    + '@keyframes psReflet{from{background-position:100% 0}to{background-position:-50% 0}}'
-    + '';
+  const versionLabel = /^\d+\.\d+\.\d+$/.test(release) ? 'Version ' + release : '';
+  const css = '@font-face{font-family:"Plume Manuscrite";src:url(vendor/fonts/playwrite-fr-moderne-latin-400-normal.woff2) format("woff2");font-display:block}'
+    + '#plumeSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;cursor:pointer;overflow:hidden;'
+    + 'background:linear-gradient(160deg,#EEF2F6 0%,#DDE4EC 100%);transition:opacity .6s ease;font-family:system-ui,-apple-system,"Segoe UI Variable Display","Segoe UI",sans-serif}'
+    + '#plumeSplash .ps-feuille{position:relative;width:min(560px,88vw);aspect-ratio:1.414/1;background:#fff;border-radius:6px;'
+    + 'box-shadow:0 1px 2px rgba(16,32,56,.08),0 18px 48px rgba(16,32,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;'
+    + 'opacity:0;transform:translateY(10px) scale(.985);transition:opacity .8s ease,transform .8s ease}'
+    + '#plumeSplash.ps-on .ps-feuille{opacity:1;transform:none}'
+    + '#plumeSplash svg.ps-ecriture{width:78%;height:auto;overflow:visible}'
+    + '#plumeSplash .ps-texte{font-family:"Plume Manuscrite",cursive;font-size:150px;fill:#14243C}'
+    + '#plumeSplash .ps-plume{position:absolute;left:0;top:0;width:90px;height:96px;pointer-events:none;opacity:0;'
+    + 'transform-origin:5% 95%;filter:drop-shadow(0 4px 6px rgba(16,32,56,.18));transition:opacity .4s ease}'
+    + '#plumeSplash .ps-bas{margin-top:6px;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}'
+    + '#plumeSplash .ps-bas.ps-on{opacity:1;transform:none}'
+    + '#plumeSplash .ps-sous{font-size:15px;color:#4A5A70;letter-spacing:.2px}'
+    + '#plumeSplash .ps-version{margin-top:6px;font-size:12px;color:#7D8A9C;letter-spacing:1px;text-transform:uppercase}';
 
-  document.body.insertAdjacentHTML('beforeend', '<div id="plumeSplash" aria-hidden="true"><style>' + css + '</style><canvas></canvas>'
-    + '<div class="ps-centre"><div class="ps-boite">' + logo + '</div>'
-    + '<div class="ps-nom">Plume</div>'
-    + '<div class="ps-ruban" id="psVersion">' + versionLabel + '</div>'
-    + '<div class="ps-sous">' + (NOEL ? 'Joyeuses fêtes · ' : '') + '<b>Écrire, modifier, signer</b> — Word et PDF, gratuitement</div></div></div>');
-  const el = document.getElementById('plumeSplash'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
-  // Version réelle lue dans version.json (V majeure.mineure)
+  document.body.insertAdjacentHTML('beforeend', '<div id="plumeSplash" aria-hidden="true"><style>' + css + '</style>'
+    + '<div class="ps-feuille">'
+    + '<svg class="ps-ecriture" viewBox="0 0 600 200"><defs><clipPath id="psClip"><rect id="psMasque" x="0" y="0" width="0" height="200"/></clipPath></defs>'
+    + '<text class="ps-texte" x="300" y="150" text-anchor="middle" clip-path="url(#psClip)">Plume</text></svg>'
+    + '<svg class="ps-plume" viewBox="110 100 300 320"><defs><linearGradient id="psPl" x2=".3" y2="1"><stop stop-color="#1E4A7A"/><stop offset="1" stop-color="#0C172D"/></linearGradient></defs>'
+    + '<path d="M127 382C147 334 148 280 187 239L181 271C196 231 222 201 254 180L248 215C290 158 346 163 382 119C397 190 363 253 309 273L345 266C322 297 282 312 250 314L276 329C227 330 195 349 161 373L126 403L138 377Z" fill="url(#psPl)"/>'
+    + '<path d="M139 377C199 292 279 230 345 176C298 230 210 316 139 377Z" fill="#26C9A8"/></svg>'
+    + '<div class="ps-bas"><div class="ps-sous">Écrire, modifier, signer — Word et PDF</div>'
+    + '<div class="ps-version" id="psVersion">' + versionLabel + '</div></div></div></div>');
+  const el = document.getElementById('plumeSplash'), feuille = el.querySelector('.ps-feuille'), svg = el.querySelector('svg'),
+    texte = el.querySelector('.ps-texte'), masque = el.querySelector('#psMasque'), plume = el.querySelector('.ps-plume'), bas = el.querySelector('.ps-bas');
+  // version en ligne réelle (version.json)
   fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
-    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v.web || v.version || ''); const r = document.getElementById('psVersion');
-    if (m && r) r.textContent = 'V ' + m[1] + '.' + m[2] + '.' + m[3];
+    const m = /^\d+\.\d+\.\d+$/.exec(v.web || v.version || ''); if (m) document.getElementById('psVersion').textContent = 'Version ' + m[0];
   }).catch(() => {});
 
-  // Particules légères ; aucun décor ne recouvre le logo.
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  let W, H, t0 = 0, fini = false, flocons = [];
-  function taille() { const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); }
-  taille();
-  for (let i = 0; i < (NOEL ? 32 : 12); i++) flocons.push({ x: Math.random(), y: Math.random(), r: rnd(0.7, 2.4), v: rnd(0.02, 0.06), p: rnd(0, 6) });
+  let fini = false, t0 = 0, box = null;
+  const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  requestAnimationFrame(() => el.classList.add('ps-on'));
+  // écriture : le masque s'ouvre de gauche à droite, la pointe de la plume suit le trait, puis la plume s'écarte
   function image(now) {
     if (fini) return;
-    if (!t0) t0 = now;
-    const t = now - t0;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fff';
-    for (const f of flocons) {
-      const y = ((f.y + t * f.v / 1000) % 1.05 + 1.05) % 1.05 - 0.02;
-      ctx.globalAlpha = 0.25 + f.r / 5; ctx.beginPath();
-      ctx.arc((f.x + Math.sin(t / 1000 + f.p) * 0.012) * W, y * H, f.r, 0, Math.PI * 2); ctx.fill();
+    if (!t0) { t0 = now; box = texte.getBBox(); }
+    const t = now - t0, ECRIT = 600, DUREE = 1700, ECART = ECRIT + DUREE;
+    const p = ease(Math.min(1, Math.max(0, (t - ECRIT) / DUREE)));
+    const x = box.x + box.width * p;
+    masque.setAttribute('width', String(x + 4));
+    const r = svg.getBoundingClientRect(), f = feuille.getBoundingClientRect(), k = r.width / 600;
+    const px = r.left - f.left + x * k, py = r.top - f.top + (box.y + box.height * (0.55 + 0.18 * Math.sin(t / 70))) * k;
+    if (t < ECART) {
+      plume.style.opacity = t > ECRIT - 200 ? '1' : '0';
+      plume.style.transform = `translate(${px - 5}px,${py - 91}px) rotate(${-6 + 4 * Math.sin(t / 90)}deg)`;
+    } else {
+      const q = ease(Math.min(1, (t - ECART) / 700));
+      plume.style.transform = `translate(${px - 5 + 90 * q}px,${py - 91 - 70 * q}px) rotate(${-6 + 24 * q}deg)`;
+      plume.style.opacity = String(1 - q);
+      if (!bas.classList.contains('ps-on')) bas.classList.add('ps-on');
     }
-    ctx.globalAlpha = 1;
-    if (t > 3600 && el.style.opacity !== '0') el.style.opacity = '0';
-    if (t > 4200) return fin();
+    if (t > 3700 && el.style.opacity !== '0') el.style.opacity = '0';
+    if (t > 4300) return fin();
     requestAnimationFrame(image);
   }
   function fin() {
     if (fini) return; fini = true;
     el.style.opacity = '0'; setTimeout(() => el.remove(), 620);
-    removeEventListener('keydown', fin); removeEventListener('resize', taille);
+    removeEventListener('keydown', fin);
   }
-  el.addEventListener('click', fin); addEventListener('keydown', fin); addEventListener('resize', taille);
-  requestAnimationFrame(image);
+  el.addEventListener('click', fin); addEventListener('keydown', fin);
+  // l'écriture commence quand la police manuscrite est prête (au plus 600 ms d'attente)
+  const pret = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('150px "Plume Manuscrite"'), new Promise(r => setTimeout(r, 600))]) : Promise.resolve();
+  pret.then(() => requestAnimationFrame(image));
 })();
