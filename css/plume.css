@@ -1239,3 +1239,19 @@ html.page-dark body.pdf-export .hf { color: #444; }
 .scanner-resume button { margin-left: 6px; }
 .scanner-keep { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
 
+
+/* V8-20 Documents pratiques : ticket ou facture */
+.pratiques .pr-intro { margin: 0 0 12px; line-height: 1.5; color: var(--ui-fg-2); }
+.pratiques .pr-grille { display: grid; gap: 8px; }
+.pratiques .pr-ligne { display: grid; grid-template-columns: 190px 1fr auto; gap: 10px; align-items: center; }
+.pratiques .pr-ligne label { font-weight: 600; }
+.pratiques .pr-val { width: 100%; box-sizing: border-box; }
+.pratiques .pr-val.pr-incertain { border-color: #d97706; box-shadow: 0 0 0 1px #d97706 inset; }
+.pratiques .pr-verif { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d97706; background: #fff7e0; color: #5c4400; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.pratiques .pr-verif[hidden] { display: none; }
+.pratiques .pr-verif .ic svg { width: 14px; height: 14px; }
+.pratiques .pr-liste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--ui-border); }
+.pratiques .pr-liste[hidden] { display: none; }
+.pratiques .pr-avert { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fff7e0; color: #5c4400; font-size: 13px; }
+:root[data-theme=dark] .pratiques .pr-verif, :root[data-theme=dark] .pratiques .pr-avert { background: #3a2f10; color: #f5dc9a; }
+@media (max-width: 560px) { .pratiques .pr-ligne { grid-template-columns: 1fr auto; } .pratiques .pr-ligne label { grid-column: 1 / -1; } }

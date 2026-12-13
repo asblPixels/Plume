@@ -96,6 +96,7 @@ jobs:
           python tests/mises_a_jour.py
           python tests/rendre_lisible.py
           python tests/explique.py
+          python tests/pratiques.py
           python tests/mode_ecole.py
           python tests/aide.py
           python tests/scanner_reprise.py
