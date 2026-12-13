@@ -43,3 +43,14 @@ Les travaux d'amélioration graphique, de code et d'outils PDF de Plume n'auraie
 ## Contrôle PDF externe
 
 Le contrôle qpdf de l’application de bureau utilise un exécutable installé sur le poste ou fourni dans les ressources du paquet. Les versions modernes de qpdf sont sous Apache 2.0. Les composants LibreOffice, Poppler, veraPDF et Ghostscript envisagés pour l’installation personnalisée ne sont pas encore distribués ni intégrés par ce changement. Leurs licences et obligations devront être vérifiées sur les versions effectivement retenues.
+
+### Ce qu’il faut pour fournir qpdf avec Plume pour Windows (V8-26, non fait)
+
+Aujourd’hui, `desktop/main.js` cherche `qpdf/qpdf.exe` dans les ressources du paquet, sinon `qpdf` sur le poste ; rien n’est embarqué. La commande « Vérifier la structure du PDF » n’apparaît que dans l’application pour ordinateur ; si le composant manque, une fenêtre l’explique simplement (sans nom d’outil). `desktop/tests/qpdf.test.js` vérifie la détection et le refus des fichiers non PDF. Pour l’embarquer réellement :
+
+1. **Provenance** : prendre l’archive Windows 64 bits officielle d’une version publiée de qpdf (page des releases du projet qpdf sur GitHub), jamais un exécutable trouvé ailleurs ; noter le numéro de version.
+2. **Empreinte** : écrire la somme SHA-256 attendue de l’archive dans le dépôt (ex. `desktop/qpdf.sha256`) ; la CI télécharge l’archive au moment de la compilation, vérifie l’empreinte et échoue si elle diffère. Aucun binaire n’est commité dans le dépôt.
+3. **Paquet** : copier `bin/` de l’archive (qpdf.exe et ses DLL) dans `desktop/qpdf/`, puis ajouter à `build` de `desktop/package.json` : `"extraResources": [{ "from": "qpdf", "to": "qpdf" }]` (chemin attendu par `main.js`).
+4. **Licence** : joindre `LICENSE.txt` et `NOTICE` d’Apache 2.0 de qpdf dans le paquet, mettre à jour « À propos » et `tests/licences.test.js` avec la version.
+5. **Taille et état final** : mesurer l’espace ajouté à l’installateur (quelques Mo), vérifier après installation que `--version` répond (détection au démarrage) et qu’une désinstallation retire le dossier.
+6. **Signature** : signer `qpdf.exe` avec le reste de l’application (SignPath) ou documenter qu’il garde la signature d’origine.

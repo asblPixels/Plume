@@ -423,18 +423,39 @@ const Merge = {
   async pickRecipients() {
     const fi = $('#fileInput');
     fi.accept = '.csv,.txt,.tsv';
-    App.fileInputCb = async f => {
-      const text = await f.text();
-      const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) { toast('Le fichier doit contenir une ligne d’en-têtes et au moins un destinataire.'); return; }
-      const sep = lines[0].includes('\t') ? '\t' : (lines[0].split(';').length > lines[0].split(',').length ? ';' : ',');
-      const parse = l => { const o = []; let c = '', q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '"' && l[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; } else if (ch === '"') q = true; else if (ch === sep) { o.push(c); c = ''; } else c += ch; } o.push(c); return o.map(x => x.trim()); };
-      this.data = { cols: parse(lines[0]), rows: lines.slice(1).map(parse) };
-      this.index = 0;
-      toast(`<b>${this.data.rows.length}</b> destinataires chargés (${this.data.cols.length} champs)`);
-      Ribbon.refresh();
-    };
+    App.fileInputCb = async f => this.charger(await f.text());
     fi.click();
+  },
+  /** Liste des destinataires (texte CSV) ; les champs tapés « {Nom} » ou « «Nom» » deviennent des champs de fusion */
+  charger(texte) {
+    const d = Publipostage.lireCsv(texte);
+    if (!d) { toast('Le fichier doit contenir une ligne d’en-têtes et au moins un destinataire.'); return false; }
+    this.data = d;
+    this.index = 0;
+    const n = this.convertir();
+    toast(`<b>${d.rows.length}</b> destinataires chargés (${d.cols.length} champs)` + (n ? ` ; <b>${n}</b> champ${n > 1 ? 's' : ''} du texte reconnu${n > 1 ? 's' : ''}` : ''));
+    Ribbon.refresh();
+    return true;
+  },
+  /** V9-05 : « {Nom} » ou « «Nom» » écrits dans le document deviennent des champs de fusion (si la colonne existe) */
+  convertir() {
+    if (!this.data) return 0;
+    const w = document.createTreeWalker(Ed.editor, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.pl-merge') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    let n = 0;
+    for (const t of noeuds) {
+      const champs = Publipostage.champsDansTexte(t.data, this.data.cols);
+      if (!champs.length) continue;
+      const frag = document.createDocumentFragment(); let pos = 0;
+      for (const c of champs) {
+        frag.append(t.data.slice(pos, c.index), el('span', { class: 'pl-merge', contenteditable: 'false', 'data-merge': c.col }, ['«' + c.col + '»']));
+        pos = c.index + c.longueur; n++;
+      }
+      frag.append(t.data.slice(pos));
+      t.replaceWith(frag);
+    }
+    if (n) { Ed.afterCmd(); if (this.preview) this.render(); }
+    return n;
   },
   insertField(name) {
     if (!name) return;
@@ -462,10 +483,42 @@ const Merge = {
     this.preview = true; this.render(); Ribbon.refresh();
     toast(`Destinataire <b>${this.index + 1}</b> sur ${this.data.rows.length}`, 1200);
   },
-  /** Fusionne : un exemplaire du document par destinataire, séparés par des sauts de page */
-  async finish() {
+  /** Terminer : un seul document, un seul PDF, ou un document Word par destinataire (dans un ZIP) */
+  async finish(mode) {
     if (!this.data) { toast('Choisissez d’abord les destinataires (fichier CSV)'); return; }
-    if (!$('.pl-merge', Ed.editor)) { toast('Insérez d’abord des champs de fusion dans le document'); return; }
+    this.convertir();
+    if (!$('.pl-merge', Ed.editor)) { toast('Insérez d’abord des champs de fusion dans le document, ou tapez-les : {Nom}'); return; }
+    if (!mode) {
+      const n = this.data.rows.length;
+      const opt = (v, titre, desc) => el('button', { type: 'button', class: 'mdl-card pp-mode', 'data-mode': v, onclick: ev => { mode = v; ev.currentTarget.closest('.dlg').querySelector('.dlg-h button').click(); } }, [el('b', {}, [titre]), el('span', {}, [desc])]);
+      await dialog({ title: 'Fusionner pour ' + n + ' destinataire' + (n > 1 ? 's' : ''), width: 640, body: el('div', { class: 'mdl-grid' }, [
+        opt('doc', 'Un seul document', 'Toutes les lettres à la suite, une par page, à relire ou imprimer.'),
+        opt('pdf', 'Un seul PDF', 'Toutes les lettres dans un fichier PDF, prêt à imprimer ou envoyer.'),
+        opt('zip', 'Un document par destinataire', 'Un fichier Word (.docx) par personne, réunis dans un dossier compressé (.zip).')]),
+        buttons: [{ label: 'Annuler', value: null }] });
+      if (!mode) return;
+    }
+    if (mode === 'zip') return this.parDestinataire();
+    await this.unSeul();
+    if (mode === 'pdf') await App.saveAs('pdf');
+  },
+  /** Un fichier .docx par destinataire, dans un ZIP (le document modèle reste ouvert, inchangé) */
+  async parDestinataire() {
+    // l'export Word ignore les champs (éléments non modifiables) : chaque exemplaire reçoit du texte simple
+    const zip = new JSZip(), deja = new Set(), base = App.name(), modele = Ed.editor.innerHTML;
+    try {
+      for (const row of this.data.rows) {
+        Ed.editor.innerHTML = modele;
+        $$('.pl-merge', Ed.editor).forEach(s => { const k = this.data.cols.indexOf(s.dataset.merge); s.replaceWith(document.createTextNode(k >= 0 ? row[k] || '' : '')); });
+        zip.file(Publipostage.nomFichier(base, this.data.cols, row, deja), await App.buildDocx());
+      }
+    } finally { Ed.editor.innerHTML = modele; this.render(); Ribbon.refresh(); }
+    await downloadBlob(await zip.generateAsync({ type: 'blob' }), App.fileName('zip').replace(/\.zip$/, ' - publipostage.zip'));
+    toast(`<b>${this.data.rows.length}</b> documents Word créés (fichier .zip).`, 5000);
+    return deja.size;
+  },
+  /** Un exemplaire du document par destinataire, séparés par des sauts de page, dans un nouveau document */
+  async unSeul() {
     const tpl = Ed.editor.cloneNode(true);
     $$('.pl-merge', tpl).forEach(s => { s.textContent = `«${s.dataset.merge}»`; });
     const parts = this.data.rows.map(row => {

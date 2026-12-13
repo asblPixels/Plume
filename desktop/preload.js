@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('plumeDesktop', {
   showInFolder: p => ipcRenderer.invoke('plume:show-in-folder', p),
   saveDialog: (name, ext, label, opts = {}) => ipcRenderer.invoke('plume:save-dialog', { name, ext, label, dossier: opts.dossier, compagnon: opts.compagnon, formats: opts.formats }),
   printToPdf: () => ipcRenderer.invoke('plume:print-pdf'),
+  config: () => ipcRenderer.invoke('plume:config'),
   update: {
     state: () => ipcRenderer.invoke('plume:update-state'),
     onReady: cb => ipcRenderer.on('plume:update-ready', (e, v) => cb(v)),

@@ -27,6 +27,7 @@
       "release-update.js",
       "scan-save.js",
       "qpdf.js",
+      "config.js",
       "preload.js",
       "app/**/*"
     ],

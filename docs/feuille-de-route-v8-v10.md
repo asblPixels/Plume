@@ -28,7 +28,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 - [ ] **V8-10 — Bords et cadrage automatiques fiabilisés** (V6-07) : détection mesurée sur un corpus de photos réelles. Critère : coins justes sur au moins 80 % du corpus, correction manuelle toujours possible.
 - [ ] **V8-11 — Capture guidée** (V6-08) : netteté, exposition, reflets, ombres, stabilité ; déclenchement automatique réglé sur appareils réels. *En partie livré (7.0.1) : Scan express avec flash, photo automatique tolérante et redressement ; reste le réglage sur appareils réels.*
-- [ ] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire. *Fait, en ligne depuis 7.6.0 : nettoyage, pages à l’envers redressées, mots mal assurés listés par page ; reste un test automatique fiable de la page à l’envers.*
+- [x] **V8-12 — OCR guidé** (V6-09) : orientation automatique, nettoyage adapté, choix des pages et zones incertaines à relire. *Fait : nettoyage de l’image lue, pages à l’envers redressées (rotation 180°, texte invisible dans le bon sens), mots mal assurés listés par page avec « Aller à la page ». `tests/ocr_guide.py` (OCR local réel, quelques secondes, dans la CI) : page à l’envers redressée, page droite laissée telle quelle, dialogue des mots à relire. L’ancien test se bloquait car il attendait la promesse de `PdfEd.run('po.ocr')`, qui ne se termine qu’à la fin de l’OCR.*
 - [x] **V8-13 — Lots, recto-verso et dossiers** (V6-10) : plusieurs documents d’un coup, séparation, ordre, noms cohérents, export individuel ou groupé. *Livré : « Recto-verso : remettre dans l’ordre » (tous les rectos puis tous les versos), « Nouveau document à partir de cette page » (vignettes « Page n · Doc k »), « Un PDF par document » nommés « Nom - 1.pdf »… (Documents › Plume sur Windows, un .zip dans le navigateur) ; « Créer le PDF » garde l’export groupé. `tests/scanner_lots.py`.*
 - [x] **V8-14 — Récupération de session scanner** (V6-03) : conservation locale sur consentement, durée limitée, effacement explicite. *Livré : case « Garder les pages 24 h si le scanner se ferme par erreur » (décochée par défaut, choix mémorisé) ; au retour, « Reprendre » ou « Effacer » ; pages effacées dès que le PDF est terminé, à la fermeture confirmée, après 24 h et par « Effacer mes traces ». `tests/scanner_reprise.py`.*
 - [ ] **V8-15 — Scanners matériels Windows** (V6-19) : WIA/TWAIN et chargeurs recto-verso, testés sur matériel réel.
@@ -39,7 +39,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V8-17 — PDF/A et accessibilité PDF** (V6-15) : validation réelle, balises, ordre de lecture, textes alternatifs.
 - [ ] **V8-18 — Signatures numériques par certificat** (V6-16) : signature et validation avec des bibliothèques éprouvées ; gestion des modifications après signature.
 - [ ] **V8-19 — Édition PDF approfondie** (V6-17) : texte multiligne, polices, paragraphes, images et tableaux, sans abîmer le contenu non modifié.
-- [ ] **V8-20 — Documents pratiques** (V6-18) : tickets, factures, formulaires ; extraction locale structurée, modèles et export CSV.
+- [x] **V8-20 — Documents pratiques** (V6-18) : tickets, factures, formulaires ; extraction locale structurée, modèles et export CSV. *Fait : `js/pratiques.js`, éditeur PDF › Outils › « Ticket / facture » (texte du PDF ou de l’OCR) : fournisseur, date, numéro, total, TVA, IBAN et communication structurée (contrôles modulo 97), valeurs modifiables et « À vérifier », liste locale et export CSV Excel (« ; », UTF-8 BOM). Tests : `tests/pratiques.test.js`, `tests/pratiques.py`. Formulaires : non couverts ici (voir l’atelier Formulaires).*
 - [ ] **V8-21 — Corpus Word mesurable** (V6-11) : styles, listes, sections, en-têtes et pieds, tableaux, champs, graphiques ; taux de fidélité publié.
 
 ### Ergonomie, appareils et diffusion
@@ -48,14 +48,14 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V8-23 — Transfert smartphone → PC** (V6-14) : appairage explicite par QR temporaire, expiration, confirmation du destinataire, sans cloud.
 - [ ] **V8-24 — Recette physique** (V6-02) : Windows 10/11, plusieurs webcams, Android et iPhone, permissions acceptées ou refusées, réseau coupé.
 - [ ] **V8-25 — Ressources mesurées** (V6-06) : limites de décodage, annulation et traitement par pages sur PC modestes (4 Go de RAM). Critère : aucun plantage sur le corpus de référence.
-- [ ] **V8-26 — Composants externes maîtrisés** (V6-13) : détection et installation guidée des moteurs nécessaires, dont qpdf.
+- [ ] **V8-26 — Composants externes maîtrisés** (V6-13) : détection et installation guidée des moteurs nécessaires, dont qpdf. *En partie : « Vérifier la structure du PDF » n’apparaît que dans l’application pour ordinateur, détecte le composant avant usage et explique simplement son absence, sans nom d’outil ; verdict en clair, détail technique replié. `desktop/tests/qpdf.test.js`. Reste à embarquer qpdf dans l’installateur Windows : étapes (provenance, empreinte vérifiée par la CI, licence, taille, signature) décrites dans `docs/licence-et-credits.md`.*
 - [ ] **V8-27 — Distribution vérifiable** (V6-05) : installateur Windows signé, sommes de contrôle publiées et vérifiées, procédure documentée.
 
 ### Qualité et nettoyage
 
 - [x] **V8-28** — Harmoniser les documents contradictoires et les termes « complet », « intégral », « conforme ». *Livré : `tests/vocabulaire.test.js` refuse toute promesse absolue (« 100 % compatible », « conforme PDF/A »…) dans l’interface, le README et les notes de version.*
 - [x] **V8-29** — Fixtures de test reproductibles dans le dépôt (plus aucun fichier d’exemple externe, ex. `complexe.docx`). *Livré : `tests/fixtures/genere_corpus.py` génère `tests/fixtures/corpus/fmt/` (docx, odt, rtf, md, html), lu par défaut par les tests.*
-- [ ] **V8-30** — Consolider les parcours PDF existants avant de retirer un moteur encore chargé.
+- [x] **V8-30** — Consolider les parcours PDF existants avant de retirer un moteur encore chargé. *Fait : « Convertir en document texte » (fenêtre d’ouverture et éditeur PDF) convertit vraiment le PDF en document Plume au lieu d’ouvrir l’ancienne visionneuse, sans réécrire le PDF d’origine ; l’aperçu PDF d’un ancien format s’ouvre dans l’éditeur Plume PDF. Plus aucun parcours n’utilise `js/pdf-fidele.js` (PdfEditor), qui peut être retiré dans une version suivante. `tests/parcours_pdf.py`.*
 - [x] **V8-31** — Aides manquantes de `tests/infobulles.py` complétées (objectif : zéro élément sans aide). *Livré : zéro élément sans aide ; le test tourne désormais dans la CI.*
 - [x] **V8-32** — Préserver licences, crédits, releases et données de référence. *Livré : `tests/licences.test.js` vérifie qu’aucune police ni bibliothèque n’est distribuée sans licence ni crédit.*
 
@@ -67,11 +67,11 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 ### Démarches belges et quotidien
 
-- [ ] **V9-01 — Bibliothèque de courriers belges** : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école ; mise à jour sans nouvelle version.
+- [x] **V9-01 — Bibliothèque de courriers belges** : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école ; mise à jour sans nouvelle version. Fait : neuf courriers dans « Écrire une lettre » (section « Démarches en Belgique »), données dans `js/modeles-courriers.json` relues sur le site au démarrage (version plus récente gardée sur l’appareil, copie embarquée sinon) ; tests `tests/courriers-be.test.js` et `tests/demarches.py`.
 - [ ] **V9-02 — Signature avec la carte d’identité belge (eID)** : lecteur de carte, signature qualifiée d’un PDF, vérification. Critère : signature reconnue par les validateurs officiels.
-- [ ] **V9-03 — Pense-bête des démarches** : échéances extraites des courriers (date limite de réponse), rappel local, sans compte.
-- [ ] **V9-04 — Classement automatique** : dossiers « Santé », « Logement », « Impôts », « École »… proposés à partir du contenu, toujours modifiables.
-- [ ] **V9-05 — Publipostage** : une lettre, une liste (CSV ou tableur), autant de documents ou un seul PDF.
+- [x] **V9-03 — Pense-bête des démarches** : échéances extraites des courriers (date limite de réponse), rappel local, sans compte. Fait : Révision › Pense-bête (et éditeur PDF) : dates limites et délais repérés dans le document ouvert, liste gardée sur l’appareil, rappel au démarrage (bandeau et accueil) ; tests `tests/pense-bete.test.js` et `tests/demarches.py`.
+- [x] **V9-04 — Classement automatique** : dossiers « Santé », « Logement », « Impôts », « École »… proposés à partir du contenu, toujours modifiables. Fait : dossier proposé par mots-clés à chaque copie de secours, affiché dans les documents récents et dans Fichier › Informations, modifiable d’un clic (un choix manuel n’est jamais remplacé) ; tests `tests/classement.test.js` et `tests/demarches.py`.
+- [x] **V9-05 — Publipostage** : une lettre, une liste (CSV ou tableur), autant de documents ou un seul PDF. Fait : onglet Publipostage complété : champs tapés dans le texte (`{Nom}` ou `«Nom»`) reconnus, « Fusionner » propose un seul document, un seul PDF ou un .docx par destinataire (dans un .zip) ; tests `tests/publipostage.test.js` et `tests/demarches.py`.
 - [ ] **V9-06 — Formulaires PDF créés dans Plume** : cases, cases à cocher, listes, signature ; export d’un PDF remplissable.
 - [ ] **V9-07 — Comparaison de documents** : Word ou PDF, différences surlignées, export du rapport.
 
@@ -80,7 +80,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-08 — Interface multilingue** : français, néerlandais, allemand, anglais ; textes dans des fichiers séparés.
 - [ ] **V9-09 — Dictée vocale hors ligne** : reconnaissance locale (modèle léger), ponctuation à la voix.
 - [ ] **V9-10 — Lecteurs d’écran** : NVDA, Narrateur, TalkBack ; audit WCAG 2.1 AA de l’interface.
-- [ ] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix.
+- [x] **V9-11 — Lecture facilitée** : syllabes colorées, espacement réglable, masque de lecture, police dyslexie par défaut au choix. *Fait : Affichage › Lecture facilitée (police OpenDyslexic, Andika, Atkinson ou Lexend, espacement large ou très large, syllabes colorées sans toucher au texte, règle d’une ou trois lignes), mémorisé sur l’appareil, jamais dans le fichier exporté ni imprimé ; `tests/lecture_facilitee.py`.*
 - [ ] **V9-12 — Traduction locale** d’un document (langues de base), sans service en ligne.
 
 ### Organisations (base des éditions commerciales)
@@ -88,10 +88,10 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-13 — Éditions Plume, Pro et Établissement** dans un même programme ; fonctions débloquées par fichier de licence.
 - [ ] **V9-14 — Fichier de licence signé** vérifié hors ligne (Ed25519), expiration douce : les documents restent toujours ouvrables.
 - [ ] **V9-15 — Installateur MSI** et installation silencieuse ; déploiement par stratégie de groupe (GPO) ou Intune.
-- [ ] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement.
+- [x] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement. *Fait : `plume-config.json` à côté de Plume.exe ou dans un dossier commun (`desktop/config.js`, `js/config.js`), réglages verrouillés et expliqués dans les Préférences, ignoré en ligne ; `docs/configuration-etablissement.md`, `desktop/tests/config.test.js`, `tests/etablissement.py`.*
 - [ ] **V9-17 — Canal stable** : une version validée par trimestre pour les établissements, correctifs de sécurité seuls entre deux.
-- [ ] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration.
-- [ ] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers.
+- [x] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration. *Fait : « Courrier à en-tête » (logo, nom, adresse, pied) et modèles distribués dans l’accueil et Fichier › Nouveau ; le modèle n’est jamais écrasé.*
+- [x] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers. *Fait : `"kiosque": true` : aucune copie, repère « Session d’invité », effacement des documents, du nom, des réglages et du cache au démarrage et à la fermeture, enregistrement limité à `dossiersAutorises`.*
 
 ### Plateformes et diffusion
 
@@ -105,8 +105,8 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 
 - [ ] **V9-25 — Fidélité Word ≥ 90 %** sur le corpus de référence V8-21.
 - [ ] **V9-26 — Banc de test sur appareils réels** à l’atelier (PC anciens, smartphones, webcams).
-- [ ] **V9-27 — Nomenclature des composants (SBOM)** publiée à chaque version.
-- [ ] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015.
+- [x] **V9-27 — Nomenclature des composants (SBOM)** publiée à chaque version. *Fait : `outils/sbom.js` produit un SBOM CycloneDX 1.5 (vendor/, polices, données OCR, icônes, Electron) joint à chaque release (`Plume-<version>-sbom.cdx.json`) ; `--check` en CI, `tests/sbom.test.js`.*
+- [x] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015. *Fait : `tests/temps_demarrage.py` (CI) mesure l’éditeur prêt avec le processeur ralenti 4× (CDP), seuil 3 s : médiane ≈ 0,8 s, aucune optimisation nécessaire. À confirmer sur un vrai PC de 2015 (recette V8-24).*
 
 **Critère de sortie V9** : éditions et déploiement testés chez au moins trois établissements pilotes ; interface disponible en français et néerlandais.
 

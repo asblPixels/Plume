@@ -20,7 +20,9 @@ const App = {
     AutoCorrect.init();
     this.initTheme();
     this.initStatus();
+    await Config.charger();   // V9-16 configuration de l'établissement (bureau) ; en ligne : rien
     Prefs.appliquer();
+    Lecture.init();
     if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces();   // fenêtre fermée sans « Quitter » la dernière fois
     this.initCmdSearch();
     this.initNav();
@@ -76,8 +78,12 @@ const App = {
       if (lost) this.infoBar({ icon: 'save', html: `<b>${htmlEsc(lost.name || 'Un document')}</b> n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.`, action: { label: 'Le récupérer', run: () => { Backstage.close(); this.openStored(lost.id); } } });
     }
 
+    // V9-03 : démarches dont l'échéance approche (liste gardée sur cet appareil)
+    if (window.PenseBete) PenseBete.rappelDemarrage();
     if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.plumeDesktop && !(window.Native && Native.on)) navigator.serviceWorker.register('sw.js').catch(() => { });
     this.initUpdates();
+    // V9-01 : courriers belges ; une bibliothèque plus récente peut venir du site (sauf mises à jour manuelles)
+    if (window.CourriersBE) CourriersBE.charger({ reseau: Prefs.get('maj') !== 'manuel' });
     window.addEventListener('pagehide', () => { if (Prefs.get('effacerEnQuittant')) Prefs.effacerTraces(); });
     window.addEventListener('beforeunload', e => {
       if (this._quitAllowed) return;
@@ -90,6 +96,7 @@ const App = {
       if (window.plumeDesktop && !window.plumeDesktop.quit) setTimeout(() => this.requestQuit(), 0);
     });
     Ed.editor.focus();
+    try { performance.mark('plume-editeur-pret'); } catch { }   // V9-28 temps de démarrage (tests/temps_demarrage.py)
     // première visite : d'abord le choix de la copie de secours (expliqué une fois), puis le guide
     if (!navigator.webdriver) setTimeout(async () => {
       if (!localStorage.getItem('plume-memoire-vu')) await this.backupDialog(true);
@@ -325,7 +332,7 @@ const App = {
     this.nouveau = true; this.avecPdf = false; this.pdfHandle = null;
     this.infoBar(null);
     $('#docTitle').value = tpl === 'blank' ? this.nextDocName() : t.name;
-    Ed.load({ html: t.html, props: { author, created: new Date().toISOString() } });
+    Ed.load({ html: t.html, header: t.header || '', footer: t.footer || '', props: { author, created: new Date().toISOString() } });
     this.afterOpen();
     this.dirty = false; this.savedLocally = false; this._pristine = tpl === 'blank';
     this.setSaveState('');
@@ -401,6 +408,7 @@ const App = {
           buttons: [{ label: 'Annuler', value: null }, { label: 'Convertir en document texte', value: 'convert' }, { label: 'Modifier le PDF', primary: true, value: 'edit' }]
         });
         if (!mode) return false;
+        opts = { ...opts, pdfMode: mode };
       }
       if (mode === 'edit') {
         // le document texte en cours reste derrière l'éditeur PDF : rien n'est perdu
@@ -414,17 +422,15 @@ const App = {
     const base = file.name.replace(/\.[^.]+$/, '');
     try {
       this.setSaveState('Ouverture…');
-      const r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
-      if (r.pdfBytes) {
-        await PdfEditor.open(r.pdfBytes);
-        this.docId = uid(); this.format = 'pdf'; Ed.source = null; this.nouveau = false; this.avecPdf = false; this.pdfHandle = null;
-        this.fileHandle = handle; this.desktopPath = desktopPath;
-        $('#docTitle').value = base;
-        document.title = this.name() + ' — Plume PDF';
-        this.dirty = false; this.savedLocally = false;
-        this.setSaveState('PDF original');
-        this.infoBar({ icon: 'info', html: 'PDF affiché sans conversion. Les annotations conservent les pages originales. Modifier ou supprimer un texte aplatit uniquement sa page lors de l’export ; signatures numériques et éléments interactifs peuvent être affectés.' });
-        return true;
+      let r = await Formats.open(file, { registerImage: b => Ed.registerImage(b) });
+      // V8-30 : un seul parcours PDF. « Convertir en document texte » convertit vraiment ;
+      // tout autre PDF (aperçu d'un ancien format) s'ouvre dans l'éditeur Plume PDF.
+      if (r.pdfBytes && opts.pdfMode === 'convert') {
+        r = { ...(await Formats.importPdf(r.pdfBytes)), format: 'docx', notice: 'PDF converti en document texte : la mise en page d’origine est simplifiée. Il sera enregistré dans le format de votre choix.' };
+        handle = null; desktopPath = null;   // ne jamais réécrire le PDF d'origine avec un document texte
+      } else if (r.pdfBytes) {
+        this.setSaveState('');
+        return (await PdfEd.open(new File([r.pdfBytes], base + '.pdf', { type: 'application/pdf' }), {})) !== false;
       }
       if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
       this._pristine = false;
@@ -463,7 +469,7 @@ const App = {
     Ed.props.title = Ed.props.title || this.name();
     return { editor: Ed.editor, headerEl: Ed.headerEl(), footerEl: Ed.footerEl(), page: Ed.page, props: Ed.props, settings: Ed.settings, source: Ed.source ? Ed.source.zip : null };
   },
-  async buildDocx() { return Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx())); },
+  async buildDocx() { return (typeof Lecture !== 'undefined' ? Lecture : { sansAffichage: f => f() }).sansAffichage(() => Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx()))); },
   fileName(ext) { return this.name().replace(/[\\/:*?"<>|]/g, '_') + '.' + ext; },
   /** Le document ouvert contient-il des macros VBA (conservées, jamais exécutées) ? */
   hasMacros() { return !!(Ed.source && DocxExport.hasMacros(Ed.source.zip)); },
@@ -691,6 +697,7 @@ const App = {
       const st = await Ed.getState();
       await Store.putDoc({ id: this.docId, name: this.name(), ...st, format: this.format || 'docx', source: Ed.source ? Ed.source.bytes : null, updated: Date.now(), unsaved: !!this.dirty });
       this.savedLocally = true;
+      if (window.Classement) Classement.noter(this.docId, Ed.editor.textContent);   // V9-04 : dossier proposé d'après le contenu
       if (!force) this.setSaveState('Copie de secours', Date.now());
     } catch (e) { console.warn('Autosauvegarde impossible', e); this.savedLocally = false; }
   },
@@ -1105,10 +1112,17 @@ const App = {
   /** Copie de secours des documents sur l'appareil. Sans choix explicite : activée dans l'application installée
       (ordinateur ou téléphone personnel), désactivée dans le navigateur (Plume Online, écoles, ordinateurs partagés). */
   keepLocal() {
+    if (typeof Config !== 'undefined' && Config.kiosque()) return false;   // V9-19 session d'invité : rien n'est gardé
+    if (typeof Config !== 'undefined' && Config.impose('copieDeSecours')) return !!Config.get('copieDeSecours');
     try { const v = localStorage.getItem('plume-memoire'); return v ? v === 'on' : this.personalDevice(); } catch { return false; }
   },
   /** Explication de la copie de secours et choix en un clic (au premier lancement, et depuis l'accueil) */
   async backupDialog(first) {
+    if (typeof Config !== 'undefined' && Config.copieImposee()) {
+      try { localStorage.setItem('plume-memoire-vu', '1'); } catch { }
+      if (!first) await dialog({ title: 'Copie de secours de vos documents', width: 520, body: el('p', {}, [(this.keepLocal() ? 'La copie de secours est activée' : 'Rien n’est gardé sur cet appareil') + ' : ce réglage est choisi par votre établissement.']) });
+      return null;
+    }
     let explicit = null; try { explicit = localStorage.getItem('plume-memoire'); } catch { }
     const perso = this.personalDevice(), on = this.keepLocal();
     const li = (ic, t) => el('li', {}, [icon(ic), el('span', { html: t })]);
@@ -1140,6 +1154,7 @@ const App = {
   // shortcut: « appareil personnel » = application installée ; un poste d'école avec l'application installée se règle par la case de l'accueil
   personalDevice() { return !!(window.plumeDesktop || (window.Native && Native.on)); },
   async setKeepLocal(on) {
+    if (typeof Config !== 'undefined' && Config.copieImposee()) return;
     try { localStorage.setItem('plume-memoire', on ? 'on' : 'off'); } catch { }
     if (on) { await this.flushAutosave(true); toast('Copie de secours <b>activée</b> sur cet appareil.'); }
     else { await this.purgeLocal(); toast('Mode confidentiel : <b>rien n’est gardé</b> sur cet appareil.'); }

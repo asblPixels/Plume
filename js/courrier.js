@@ -136,7 +136,7 @@
       const n = P.pageCount(), parts = [];
       for (let i = 0; i < n; i++) {
         const items = await P.getTextItems(i); let y = null, l = '';
-        for (const it of items) { const yy = it.transform ? Math.round(it.transform[5]) : null; if (y !== null && yy !== null && Math.abs(yy - y) > 2) { parts.push(l); l = ''; } l += (l && !l.endsWith(' ') ? ' ' : '') + it.str; y = yy; }
+        for (const it of items) { const yy = it.base != null ? Math.round(it.base) : it.transform ? Math.round(it.transform[5]) : null;  if (y !== null && yy !== null && Math.abs(yy - y) > 2) { parts.push(l); l = ''; } l += (l && !l.endsWith(' ') ? ' ' : '') + it.str; y = yy; }
         parts.push(l);
       }
       return parts.join('\n');
@@ -146,7 +146,7 @@
   }
   async function ouvrir() { return afficher(await texteOuvert()); }
 
-  const api = { analyser, enClair, afficher, ouvrir };
+  const api = { analyser, enClair, afficher, ouvrir, texteOuvert };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Courrier = api;
 })(typeof window !== 'undefined' ? window : globalThis);

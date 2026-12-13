@@ -262,6 +262,8 @@ const Formats = (() => {
     const neutral = ['docx', 'odt', 'rtf', 'md', 'doc'].includes(format);
     if (neutral) document.body.classList.add('exporting-doc');
     try {
+      // V9-11 lecture facilitée : l'export lit la mise en forme du document, pas celle de l'affichage
+      if (typeof Lecture !== 'undefined' && !Lecture._pause && Lecture.actif()) return await Lecture.sansAffichage(() => build(format, ctx));
       // exports : document « propre » (sans artefacts de pagination ni décalages d'affichage)
       if (format !== 'pdf' && typeof Ed !== 'undefined' && ctx.editor === Ed.editor) return await Ed.withCleanDom(() => buildRaw(format, ctx));
       return await buildRaw(format, ctx);
