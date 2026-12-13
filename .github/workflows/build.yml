@@ -103,6 +103,7 @@ jobs:
           python tests/temps_demarrage.py
           python tests/explique.py
           python tests/pratiques.py
+          python tests/demarches.py
           python tests/mode_ecole.py
           python tests/aide.py
           python tests/scanner_reprise.py

@@ -100,6 +100,8 @@ function registerCommands() {
   cmd('wordCount', 'Statistiques', 'hash', () => Dialogs.stats());
   cmd('speak', 'Lis-moi ce texte', 'volume-2', () => App.speak());
   cmd('explain', 'Explique-moi ce courrier', 'messages-square', () => Courrier.ouvrir());
+  cmd('compare', 'Comparer deux documents', 'columns-2', () => Comparer.ouvrir(), { short: 'Comparer' });
+  cmd('penseBete', 'Pense-bête des démarches', 'calendar', () => PenseBete.ouvrir(), { short: 'Pense-bête' });
   cmd('grammar', 'Grammaire', 'text-quote', () => Grammaire.open());
   cmd('comment', 'Nouveau commentaire', 'message-square-plus', () => Comments.add(), { kbd: 'Ctrl+Alt+M' });
   cmd('showComments', 'Afficher les commentaires', 'messages-square', () => App.openNav('comments'), { short: 'Afficher' });
@@ -224,7 +226,8 @@ const Ribbon = {
         G('Suivi', [{ big: 'track' }, { bigMenu: 'revView', menu: 'revViews' }, { col: ['userName'] }]),
         G('Modifications', [{ bigMenu: 'acceptBtn', menu: 'acceptMenu' }, { bigMenu: 'rejectBtn', menu: 'rejectMenu' }, { col: ['prevRev', 'nextRev'] }]),
         G('Protéger', [{ big: 'protect' }]),
-        G('Comprendre', [{ big: 'explain' }]),
+        G('Comparer', [{ big: 'compare' }]),
+        G('Comprendre', [{ big: 'explain' }, { big: 'penseBete' }]),
         G('Voix', [{ big: 'speak' }]),
         G('Langue', [{ bigMenu: 'language', menu: 'langs' }])
       ]),

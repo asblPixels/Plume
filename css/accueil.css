@@ -445,3 +445,51 @@ html[data-theme="dark"] .bs-lieu-ico { color: #7DB4FF; }
 .recent-list .rec.rec-tete { padding-left: 12px; min-height: 0; }
 .recent-list .rec-tete .cale { visibility: hidden; }
 .bs-main .bs-fichiers-titre { margin: 0; padding: 10px 0; font-size: 17px; color: var(--ui-fg); letter-spacing: -.01em; }
+/* V9-01 : démarches belges dans « Écrire une lettre » */
+.mdl-titre { margin: 18px 0 4px; font-size: 16px; }
+.mdl-org { margin: 12px 0 6px; font-size: 13px; font-weight: 650; color: var(--ui-fg-2); text-transform: uppercase; letter-spacing: .04em; }
+/* V9-03 : pense-bête des démarches */
+.pense-bete h3 { margin: 14px 0 6px; font-size: 14px; }
+.pense-bete h3:first-child { margin-top: 4px; }
+.pb-note { margin: 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--ui-fg-2); }
+.pb-trouve { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--ui-border); }
+.pb-trouve span { display: grid; gap: 2px; }
+.pb-trouve small, .pb-txt small { color: var(--ui-fg-2); font-size: 12px; line-height: 1.4; }
+.pb-trouve .pb-titre { grid-column: 2; }
+.pb-titre, .pb-quoi, .pb-date { font: inherit; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-fg); }
+.pb-ajouter { margin-top: 8px; }
+.pb-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pb-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--ui-border); }
+.pb-item.retard { border-color: #C42B1C; }
+.pb-item.proche { border-color: #C98A00; }
+.pb-item.fait .pb-txt b { text-decoration: line-through; color: var(--ui-fg-2); }
+.pb-txt { flex: 1; display: grid; gap: 2px; }
+.pb-vide { color: var(--ui-fg-2); font-size: 13px; }
+.pb-main { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-main .pb-quoi { flex: 1; min-width: 200px; }
+/* V9-04 : classement automatique */
+.rec-dossier { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--ui-border); color: var(--ui-fg-2); cursor: pointer; }
+.rec-dossier .ic { width: 14px; height: 14px; }
+.rec-dossier.propose { border-style: dashed; }
+.rec-dossier.manuel { background: var(--ac-ring, rgba(11,122,100,.12)); color: var(--ui-fg); }
+.rec-dossier.vide { opacity: 0; }
+.rec:hover .rec-dossier.vide, .rec-dossier.vide:focus-visible { opacity: 1; }
+.rec-dossier:hover, .rec-dossier:focus-visible { border-color: var(--ac); outline: none; }
+.cl-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 8px 0; }
+.cl-opt { padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-bg); color: var(--ui-fg); font: inherit; cursor: pointer; text-align: left; }
+.cl-opt.on { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-ring); }
+.bs-rappel > .ic { flex: none; }
+.bs-rappel > span:not(.ic) { text-align: left; }
+/* V9-07 : comparaison de documents */
+.comparer { display: grid; gap: 12px; }
+.cmp-choix { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: 10px; }
+.cmp-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cmp-nom { color: var(--ui-fg-2); font-size: 13px; }
+.cmp-opt { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.cmp-resume { margin: 0 0 6px; line-height: 1.5; }
+.cmp-resume small { color: var(--ui-fg-2); }
+.cmp-legende { margin: 0 0 8px; font-size: 13px; }
+.cmp-ajout { background: #C6EFCE; color: #006100; text-decoration: underline; padding: 0 1px; }
+.cmp-suppr { background: #FFC7CE; color: #9C0006; text-decoration: line-through; padding: 0 1px; }
+.cmp-vue { max-height: 56vh; overflow: auto; padding: 12px 16px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-bg); line-height: 1.6; }
+.cmp-vue p { margin: 0 0 6px; }

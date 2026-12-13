@@ -932,6 +932,7 @@
   C('po.qpdf', 'Vérifier la structure du PDF', 'po-shield', 'Document', cmdQpdf, { short: 'Vérifier PDF', order: 4, hidden: !moteurStructure() });
   C('po.ocr', 'OCR (texte invisible)', 'po-scan', 'Reconnaissance', cmdOcr, { short: 'OCR', order: 0 });
   C('po.explain', 'Explique-moi ce courrier', 'messages-square', 'Reconnaissance', () => Courrier.ouvrir(), { short: 'Expliquer', order: 2, enabled: () => S.open });
+  C('po.penseBete', 'Pense-bête des démarches', 'calendar', 'Reconnaissance', () => PenseBete.ouvrir(), { short: 'Pense-bête', order: 3, enabled: () => S.open });
   C('po.speak', 'Lire à voix haute', 'volume-2', 'Reconnaissance', cmdSpeak, { short: 'Lire', order: 1, enabled: () => S.open, active: () => speaking });
   C('po.read', 'Mode lecture', 'sun', 'Affichage', null, { short: 'Lecture', order: 0, enabled: () => S.open, active: () => readMode !== 'normal', menu: () => [{ label: 'Normal', checked: readMode === 'normal', run: () => setRead('normal') }, { label: 'Sombre', icon: 'moon', checked: readMode === 'dark', run: () => setRead('dark') }, { label: 'Sépia', icon: 'sun', checked: readMode === 'sepia', run: () => setRead('sepia') }] });
   C('po.protect', 'Protéger par mot de passe', 'lock', 'Protection', cmdProtect, { short: 'Protéger', order: 0 });

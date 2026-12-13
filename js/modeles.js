@@ -75,9 +75,15 @@ const Modeles = (() => {
     const g = el('div', { class: 'mdl-grid' });
     let choix = null;
     const prendre = (m, ev) => { choix = m; ev.currentTarget.closest('.dlg').querySelector('.dlg-h button').click(); };
-    for (const m of LIST) g.append(el('button', { class: 'mdl-card', type: 'button', title: m.desc, onclick: ev => prendre(m, ev) }, [el('b', {}, [m.nom]), el('span', {}, [m.desc])]));
+    const carte = m => el('button', { class: 'mdl-card', type: 'button', title: m.desc, 'data-modele': m.id, onclick: ev => prendre(m, ev) }, [el('b', {}, [m.nom]), el('span', {}, [m.desc])]);
+    for (const m of LIST) g.append(carte(m));
     g.append(el('button', { class: 'mdl-card', type: 'button', title: 'Une lettre libre avec les blocs déjà placés.', onclick: ev => prendre('letter', ev) }, [el('b', {}, ['Lettre libre']), el('span', {}, ['Je préfère écrire moi-même.'])]));
-    await dialog({ title: 'Écrire une lettre', body: el('div', {}, [el('p', { class: 'mdl-intro' }, ['Choisissez votre courrier. Vous remplissez quelques cases, Plume s’occupe de la mise en page.']), g]), buttons: [{ label: 'Annuler', value: null }], width: 720 });
+    // V9-01 : démarches belges, regroupées par organisme (bibliothèque mise à jour depuis le site)
+    const be = typeof CourriersBE !== 'undefined' ? CourriersBE.modeles(lettre) : [];
+    const gBe = el('div', { class: 'mdl-be' });
+    for (const org of [...new Set(be.map(m => m.organisme))]) gBe.append(el('h3', { class: 'mdl-org' }, [org]), el('div', { class: 'mdl-grid' }, be.filter(m => m.organisme === org).map(carte)));
+    await dialog({ title: 'Écrire une lettre', body: el('div', {}, [el('p', { class: 'mdl-intro' }, ['Choisissez votre courrier. Vous remplissez quelques cases, Plume s’occupe de la mise en page.']), g,
+      be.length ? el('h2', { class: 'mdl-titre' }, ['Démarches en Belgique']) : null, be.length ? gBe : null]), buttons: [{ label: 'Annuler', value: null }], width: 760 });
     if (!choix) return false;
     if (choix === 'letter') return App.newDoc('letter');
     return remplir(choix);
@@ -98,5 +104,5 @@ const Modeles = (() => {
     return App.newDoc({ name: m.fichier, html: m.html(v) });
   }
 
-  return { LIST, choisir, remplir };
+  return { LIST, lettre, choisir, remplir };
 })();

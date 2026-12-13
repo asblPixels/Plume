@@ -123,12 +123,12 @@ const TIPS_CMD = {
   myFonts: 'Affiche et gère les polices que vous avez ajoutées.',
   caption: 'Ajoute une légende numérotée sous une image ou un tableau.',
   watermark: 'Écrit un texte en transparence sur chaque page (ex. : BROUILLON).',
-  mergeRecipients: 'Choisit la liste des destinataires (fichier CSV) pour un courrier en série.',
+  mergeRecipients: 'Choisit la liste des destinataires (fichier CSV ou tableur enregistré en CSV). Les champs tapés dans le texte, comme {Nom}, sont reconnus.',
   mergeField: 'Insère un champ (nom, adresse…) remplacé pour chaque destinataire.',
   mergePreview: 'Affiche le courrier avec les données d’un vrai destinataire.',
   mergePrev: 'Affiche le destinataire précédent.',
   mergeNext: 'Affiche le destinataire suivant.',
-  mergeFinish: 'Crée un courrier pour chaque destinataire, dans un seul document.',
+  mergeFinish: 'Crée un courrier pour chaque destinataire : un seul document, un seul PDF ou un document Word par personne (.zip).',
   finalView: 'Masque les marques de révision pour voir le document final.',
   reading: 'Affiche le document en plein écran, pour lire sans être dérangé.',
   ruler: 'Affiche ou masque la règle au-dessus de la page.',
@@ -153,6 +153,8 @@ const TIPS_CMD = {
   shade: 'Colore le fond de la cellule actuelle.',
   guide: 'Montre en quelques étapes comment utiliser Plume.',
   shortcuts: 'Affiche la liste des raccourcis clavier.',
+  compare: 'Compare deux versions d’un document (Word, OpenDocument, PDF ou texte) : ajouts surlignés en vert, suppressions en rouge ; rapport en HTML ou en PDF.',
+  penseBete: 'Repère les dates limites du document et les garde dans une liste sur cet appareil ; Plume vous les rappelle au démarrage. Sans compte, rien n’est envoyé.',
   explain: 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Calculé sur l’appareil, rien n’est envoyé.',
   readingRuler: 'Une bande claire suit la ligne que vous lisez, le reste de la page est voilé : on ne perd plus sa ligne.',
   lectureFacile: 'Police adaptée à la dyslexie, espacement, syllabes colorées, règle de lecture : à l’écran seulement, le fichier ne change pas.',
@@ -326,6 +328,9 @@ const TIPS_LABEL = {
   'Texte de la légende': 'Texte écrit après le numéro de la légende.',
   'Nom du signet (sans espaces)': 'Nom de ce repère ; utilisez-le ensuite dans un lien « #nom ».',
   'Numéro de page': 'Numéro de la page à afficher.',
+  'Comparer': 'Lance la comparaison des deux versions.',
+  'Rapport HTML': 'Enregistre le rapport de comparaison en page web (.html), lisible dans tout navigateur.',
+  'Rapport PDF': 'Ouvre le rapport dans Plume et l’enregistre en PDF.',
   'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).'
 };
 
@@ -388,7 +393,7 @@ Object.assign(TIPS_PDF, {
   'forms.detect': 'Trouve automatiquement les zones à remplir d’un PDF ordinaire.', 'forms.import': 'Remplit le formulaire depuis un fichier (JSON, CSV, FDF, XFDF).',
   'forms.export': 'Enregistre les réponses du formulaire dans un fichier.', 'forms.clear': 'Vide toutes les réponses du formulaire.',
   'forms.flatten': 'Fige les réponses dans la page : le formulaire n’est plus modifiable.', 'forms.printnf': 'Imprime le PDF sans afficher les champs.',
-  'po.ocr': 'Reconnaît le texte d’un document scanné pour pouvoir le rechercher et le copier.', 'po.speak': 'Lit le texte du PDF à voix haute.', 'po.pratique': 'Relève le fournisseur, la date, le total, la TVA et la communication structurée d’un ticket ou d’une facture, puis les exporte en CSV pour Excel. Rien n’est envoyé.', 'po.explain': 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Rien n’est envoyé.',
+  'po.ocr': 'Reconnaît le texte d’un document scanné pour pouvoir le rechercher et le copier.', 'po.speak': 'Lit le texte du PDF à voix haute.', 'po.pratique': 'Relève le fournisseur, la date, le total, la TVA et la communication structurée d’un ticket ou d’une facture, puis les exporte en CSV pour Excel. Rien n’est envoyé.', 'po.penseBete': 'Repère les dates limites du PDF et les garde dans votre pense-bête, rappelé au démarrage de Plume.', 'po.explain': 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Rien n’est envoyé.',
   'po.read': 'Affiche le PDF en plein écran pour le lire.', 'po.protect': 'Protège le PDF par un mot de passe.', 'po.unprotect': 'Retire le mot de passe du PDF.',
   'po.sanitize': 'Supprime les informations cachées (auteur, historique, scripts…).', 'po.sign': 'Ajoute une signature numérique avec certificat.',
   'po.compress': 'Réduit la taille du fichier PDF.', 'po.meta': 'Modifie le titre, l’auteur et le sujet du PDF.', 'po.pdfa': 'Prépare le PDF pour l’archivage (PDF/A).',
@@ -510,6 +515,7 @@ const Tips = {
   resolve(e) {
     const ds = e.dataset;
     const cmdOf = id => (typeof CMD !== 'undefined' && CMD[id]) || null;
+    const vis0 = () => this.visibleText(e);
     const out = (title, desc, kbd, src) => ({ title: title || '', desc: desc || '', kbd: kbd || '', src });
     if (ds.tip) return out(ds.tipTitle || this.labelOf(e), ds.tip, ds.tipKbd, 'data-tip');
     // commandes du ruban, de la barre d'accès rapide, de la mini barre
@@ -589,6 +595,22 @@ const Tips = {
     if (e.id && TIPS_FIELD[e.id]) return out(this.labelOf(e), TIPS_FIELD[e.id], '', 'field');
     if (e.matches('.pe-tab')) return out('Onglet ' + this.visibleText(e), `Affiche les outils « ${this.visibleText(e)} » de l’éditeur PDF.`, '', 'tab');
     if (e.matches('.pe-th')) return out(this.labelOf(e), 'Affiche cette page ; glissez la miniature pour réorganiser les pages.', '', 'pdf');
+    // V9 : démarches belges (courriers, pense-bête, classement, comparaison, publipostage)
+    if (e.matches('.pp-mode')) return out(e.querySelector('b').textContent, e.querySelector('span').textContent, '', 'label');
+    if (e.matches('.mdl-card')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis0(), (ds.tipSrc || '') + ' Vous remplissez quelques cases, Plume met en page la lettre.', '', 'label');
+    if (e.matches('.rec-dossier')) return out(ds.dossier ? 'Dossier ' + ds.dossier : 'Classer', ds.dossier ? (e.classList.contains('propose') ? 'Dossier proposé par Plume d’après le contenu du document. Cliquez pour en choisir un autre.' : 'Dossier choisi pour ce document. Cliquez pour le changer.') : 'Cliquez pour ranger ce document dans un dossier : Santé, Logement, Impôts, École…', '', 'label');
+    if (e.matches('.cl-opt')) return out(vis0(), ds.dossier ? `Range ce document dans le dossier « ${ds.dossier} ».` : 'Retire ce document de tout dossier.', '', 'label');
+    if (e.matches('.cmp-parcourir')) return out('Choisir un fichier', e.closest('.cmp-avant') ? 'Choisit la version d’origine du document (avant les modifications).' : 'Choisit la version modifiée du document (après les modifications).', '', 'label');
+    if (e.matches('.cmp-radio-doc')) return out('Le document ouvert', 'Compare avec le document ouvert dans Plume.', '', 'label');
+    if (e.matches('.cmp-radio-fichier')) return out('Un autre fichier', 'Compare avec un autre fichier de votre appareil.', '', 'label');
+    if (e.matches('.pb-fait')) return out('Démarche faite', 'Cochez quand la démarche est faite : elle ne sera plus rappelée.', '', 'label');
+    if (e.matches('.pb-suppr')) return out('Supprimer', 'Retire cette démarche du pense-bête.', '', 'label');
+    if (e.matches('.pb-trouve input[type=checkbox]')) return out('Ajouter cette échéance', 'Cochez les dates à garder dans le pense-bête.', '', 'label');
+    if (e.matches('.pb-titre, .pb-quoi')) return out('Ce qu’il faut faire', 'Quelques mots pour vous rappeler la démarche (ex. : renvoyer le formulaire au CPAS).', '', 'label');
+    if (e.matches('.pb-date')) return out('Date limite', 'Date à laquelle la démarche doit être faite.', '', 'label');
+    if (e.matches('.pb-ajouter')) return out('Ajouter au pense-bête', 'Garde les dates cochées dans votre liste, sur cet appareil.', '', 'label');
+    if (e.matches('.pb-ajout-main')) return out('Ajouter', 'Ajoute cette démarche à votre liste.', '', 'label');
+    if (e.closest('.bs-rappel') && e.matches('button')) return out('Voir le pense-bête', 'Ouvre la liste de vos démarches et de leurs dates limites.', '', 'label');
     // libellés connus (écran Fichier, dialogues…)
     const vis = this.visibleText(e), lab = this.labelOf(e);
     const known = TIPS_LABEL[lab] || TIPS_LABEL[vis] || (e.placeholder && TIPS_LABEL[e.placeholder]) || TIPS_LABEL[(e.querySelector && e.querySelector('b') ? e.querySelector('b').textContent.trim() : '')];
