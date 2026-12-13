@@ -150,12 +150,14 @@ const Backstage = {
 
   /** Mode confidentiel : réglage visible sur l'accueil */
   privacyBox() {
+    if (Config.kiosque()) return Config.bandeauInvite();   // V9-19 espace public numérique
     // le choix est fait une fois (fenêtre au premier lancement) ; ici, simple rappel + « Modifier »
     const on = App.keepLocal();
     return el('div', { class: 'bs-privacy', role: 'status' }, [icon(on ? 'save' : 'lock'), el('span', {}, [
       el('b', {}, ['Copie de secours : ' + (on ? 'activée' : 'désactivée')]), ' — ',
-      on ? 'votre travail est protégé sur cet appareil.' : 'rien n’est gardé sur cet appareil (ordinateur partagé).']),
-      el('button', { type: 'button', class: 'btn bs-privacy-mod', onclick: async () => { if (await App.backupDialog(false)) this.open('home'); } }, ['Modifier'])]);
+      on ? 'votre travail est protégé sur cet appareil.' : 'rien n’est gardé sur cet appareil (ordinateur partagé).',
+      Config.copieImposee() ? ' ' + Config.NOTE : '']),
+      Config.copieImposee() ? null : el('button', { type: 'button', class: 'btn bs-privacy-mod', onclick: async () => { if (await App.backupDialog(false)) this.open('home'); } }, ['Modifier'])]);
   },
 
   async render(id, main) {
@@ -174,6 +176,8 @@ const Backstage = {
           ]),
           el('div', { class: 'bs-titre-ligne' }, [el('h2', {}, ['Nouveau']), el('button', { type: 'button', class: 'bs-lien', onclick: () => this.go('new') }, ['Plus de modèles', icon('arrow-right')])]),
           this.tplGrid(6));
+        const etab = Config.bloc();   // V9-18 modèles de l'établissement
+        if (etab) main.append(etab);
         const docs = await Store.listDocs().catch(() => []);
         const lost = App.keepLocal() && docs.find(d => d.unsaved && d.id !== App.docId);
         if (lost) main.insertBefore(el('div', { class: 'bs-recup', role: 'status' }, [icon('save'), el('span', {}, [el('b', {}, [lost.name || 'Un document']), ' n’avait pas été enregistré. Plume en a gardé une copie sur cet appareil.']),
@@ -218,7 +222,7 @@ const Backstage = {
         );
         break;
       }
-      case 'new': main.append(el('h1', {}, ['Nouveau']), this.tplGrid()); break;
+      case 'new': main.append(el('h1', {}, ['Nouveau']), Config.bloc() || '', this.tplGrid()); break;
       case 'prefs': Prefs.ecran(main); break;
       case 'open':
         main.append(el('h1', {}, ['Ouvrir']),

@@ -1196,6 +1196,10 @@ html.page-dark body.pdf-export .hf { color: #444; }
 .pref-check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; cursor: pointer; }
 .pref-check input { margin-top: 3px; width: 18px; height: 18px; }
 .pref-check small { color: var(--ui-fg-2); }
+.pref-impose { display: block; margin-top: 8px; color: var(--ui-fg-2); }
+.pref-opt:disabled { cursor: not-allowed; opacity: .6; }
+.pref-erreur { color: #b3261e; }
+#prefEtab ul { margin: 0; padding-left: 20px; line-height: 1.6; }
 @media print { html { zoom: 1 !important; } }
 
 /* V8-02 « Explique-moi ce courrier » */

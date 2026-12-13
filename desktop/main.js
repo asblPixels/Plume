@@ -18,6 +18,19 @@ require('./qpdf').register(ipcMain, fs.existsSync(qpdfBinary) ? qpdfBinary : 'qp
 
 const BUNDLED_DIR = path.join(__dirname, 'app');
 
+/* ---------- V9-16 Configuration centrale (plume-config.json de l'établissement) ----------
+   Lue une fois au démarrage ; elle prime sur les préférences de la personne. */
+const Config = require('./config');
+const CENTRALE = Config.charger();
+const CONF = (CENTRALE && CENTRALE.config) || {};
+if (CENTRALE) console.log('Configuration centrale :', CENTRALE.fichier, CENTRALE.erreurs.length ? CENTRALE.erreurs.join(' ; ') : '');
+let confPage = null;
+ipcMain.handle('plume:config', () => {
+  if (!CENTRALE) return null;
+  if (!confPage) confPage = Config.pourPage(CENTRALE);
+  return confPage;
+});
+
 /* ---------- Mises à jour automatiques de l'application ----------
    La version en ligne (GitHub Pages) publie version.json : liste des fichiers avec empreintes.
    Si elle est plus récente, ses fichiers sont téléchargés et vérifiés dans le dossier de
@@ -46,7 +59,7 @@ let updateState = { current: readVer(APP_DIR), available: null, ready: false };
 /* V8-09 Mises à jour automatiques (par défaut) ou manuelles : choix gardé dans le dossier de l'utilisateur,
    lu ici au démarrage, avant que la page soit chargée. */
 const UPDATE_PREF = path.join(app.getPath('userData'), 'mises-a-jour.json');
-const autoUpdates = () => { try { return JSON.parse(fs.readFileSync(UPDATE_PREF, 'utf8')).auto !== false; } catch { return true; } };
+const autoUpdates = () => { if (CONF.misesAJour) return CONF.misesAJour === 'auto'; try { return JSON.parse(fs.readFileSync(UPDATE_PREF, 'utf8')).auto !== false; } catch { return true; } };
 let checking = null;
 const checkOnce = () => checking || (checking = checkUpdate().finally(() => { checking = null; }));
 
@@ -89,7 +102,7 @@ async function checkUpdate() {
 }
 ipcMain.handle('plume:update-state', () => updateState);
 ipcMain.handle('plume:update-auto', (e, v) => {
-  if (typeof v === 'boolean') fs.writeFileSync(UPDATE_PREF, JSON.stringify({ auto: v }));
+  if (typeof v === 'boolean' && !CONF.misesAJour) fs.writeFileSync(UPDATE_PREF, JSON.stringify({ auto: v }));
   return autoUpdates();
 });
 // « Mettre à jour maintenant » : nouvelle version de Plume (fichiers vérifiés), puis nouvel installateur Windows éventuel
@@ -142,7 +155,9 @@ function createWindow() {
   ses.setPermissionCheckHandler((wc, perm, origin) => ALLOWED.has(perm) && fromPlume(origin));
   const langs = ['fr', 'fr-FR', 'fr-BE', 'nl', 'en-GB'].filter(l => ses.availableSpellCheckerLanguages.includes(l));
   if (langs.length) ses.setSpellCheckerLanguages(langs.slice(0, 3));
-  win.loadURL('plume://app/index.html');
+  // V9-19 kiosque : chaque session démarre vide (même après une coupure de courant)
+  if (CONF.kiosque) { effacerSession().finally(() => win.loadURL('plume://app/index.html')); try { fs.rmSync(DERNIER_DOSSIER, { force: true }); } catch { } }
+  else win.loadURL('plume://app/index.html');
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   // rechargement de la page : elle redemandera ses fichiers
   win.webContents.on('did-start-loading', () => { rendererReady = false; });
@@ -191,9 +206,22 @@ else {
     }
   });
   app.on('window-all-closed', () => app.quit());
+  // V9-19 kiosque : à la fermeture, tout ce que Plume a gardé (copies, récents, réglages, cache) est effacé
+  let efface = false;
+  app.on('before-quit', e => {
+    if (!CONF.kiosque || efface) return;
+    e.preventDefault();
+    effacerSession().finally(() => { efface = true; app.quit(); });
+  });
 }
 
 /* ---------- Démarrage et fermeture ---------- */
+function effacerSession() {
+  const { session } = require('electron');
+  const ses = session.defaultSession;
+  try { fs.rmSync(DERNIER_DOSSIER, { force: true }); } catch { }
+  return Promise.all([ses.clearStorageData(), ses.clearCache()]).catch(e => console.error('Effacement de la session :', e));
+}
 // La page est prête : elle reçoit d'un coup les fichiers demandés au lancement
 ipcMain.handle('plume:launch-files', () => { rendererReady = true; return pending.splice(0); });
 // La page a confirmé la fermeture (modifications enregistrées ou abandonnées)
@@ -208,6 +236,9 @@ ipcMain.handle('plume:write-file', async (e, { path: p, data } = {}) => {
 // Dossier proposé (Préférences, V8-06) : Documents, Bureau ou le dernier dossier utilisé (mémorisé sur l'appareil)
 const DERNIER_DOSSIER = path.join(app.getPath('userData'), 'dernier-dossier.txt');
 function dossierPropose(choix) {
+  // dossier imposé par l'établissement : un chemin complet, ou documents / bureau / dernier
+  if (CONF.dossier && path.isAbsolute(CONF.dossier)) { try { if (fs.statSync(CONF.dossier).isDirectory()) return CONF.dossier; } catch { /* dossier absent : repli */ } }
+  else if (CONF.dossier) choix = CONF.dossier;
   if (choix === 'bureau') return app.getPath('desktop');
   if (choix === 'dernier') {
     try { const d = fs.readFileSync(DERNIER_DOSSIER, 'utf8').trim(); if (d && fs.statSync(d).isDirectory()) return d; } catch { /* aucun dossier mémorisé */ }
@@ -219,16 +250,21 @@ ipcMain.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compa
   const types = (Array.isArray(formats) ? formats : [{ name: label, ext }]).filter(f => f && /^[a-z0-9]{1,5}$/.test(f.ext)).slice(0, 20).map(f => ({ name: String(f.name || f.ext).slice(0, 80), extensions: [f.ext] }));
   const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(dossierPropose(dossier), path.basename(String(name || 'document'))), filters: types.length ? types : [{ name: 'Document', extensions: ['docx'] }] });
   if (r.canceled || !r.filePath) return null;
+  // V9-19 kiosque : l'enregistrement reste dans les dossiers autorisés par l'établissement
+  if (!Config.cheminAutorise(r.filePath, CONF.dossiersAutorises)) {
+    await dialog.showMessageBox(win, { type: 'warning', title: 'Dossier non autorisé', message: 'Sur cet ordinateur, enregistrez dans : ' + CONF.dossiersAutorises.join(' ou ') + '.', buttons: ['OK'] });
+    return null;
+  }
   allowWrite(r.filePath);
   // « Word et PDF » : le PDF du même nom, dans le même dossier, est autorisé avec le document choisi
   if (compagnon === 'pdf') allowWrite(r.filePath.replace(/\.[^.\\/]+$/, '') + '.pdf');
-  try { fs.writeFileSync(DERNIER_DOSSIER, path.dirname(r.filePath)); } catch { /* mémorisation facultative */ }
+  if (!CONF.kiosque) try { fs.writeFileSync(DERNIER_DOSSIER, path.dirname(r.filePath)); } catch { /* mémorisation facultative */ }
   return r.filePath;
 });
 // Scan express : PDF enregistré directement dans Documents\Plume, sans fenêtre « Enregistrer sous »
 const savedScans = new Set();
 ipcMain.handle('plume:save-scan', (e, { name, data } = {}) => {
-  const p = saveScan(path.join(app.getPath('documents'), 'Plume'), name, data);
+  const p = saveScan(path.join(CONF.dossier && path.isAbsolute(CONF.dossier) && fs.existsSync(CONF.dossier) ? CONF.dossier : app.getPath('documents'), 'Plume'), name, data);
   savedScans.add(p); allowWrite(p);
   return p;
 });

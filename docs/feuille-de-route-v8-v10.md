@@ -88,10 +88,10 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-13 — Éditions Plume, Pro et Établissement** dans un même programme ; fonctions débloquées par fichier de licence.
 - [ ] **V9-14 — Fichier de licence signé** vérifié hors ligne (Ed25519), expiration douce : les documents restent toujours ouvrables.
 - [ ] **V9-15 — Installateur MSI** et installation silencieuse ; déploiement par stratégie de groupe (GPO) ou Intune.
-- [ ] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement.
+- [x] **V9-16 — Configuration centrale** : un fichier impose copie de secours, mises à jour, modèles, dossier d’enregistrement. *Fait : `plume-config.json` à côté de Plume.exe ou dans un dossier commun (`desktop/config.js`, `js/config.js`), réglages verrouillés et expliqués dans les Préférences, ignoré en ligne ; `docs/configuration-etablissement.md`, `desktop/tests/config.test.js`, `tests/etablissement.py`.*
 - [ ] **V9-17 — Canal stable** : une version validée par trimestre pour les établissements, correctifs de sécurité seuls entre deux.
-- [ ] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration.
-- [ ] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers.
+- [x] **V9-18 — Modèles d’établissement** : en-tête, logo et courriers partagés, distribués avec la configuration. *Fait : « Courrier à en-tête » (logo, nom, adresse, pied) et modèles distribués dans l’accueil et Fichier › Nouveau ; le modèle n’est jamais écrasé.*
+- [x] **V9-19 — Mode kiosque EPN** : session d’invité, effacement total à la fermeture, accès limité aux dossiers. *Fait : `"kiosque": true` : aucune copie, repère « Session d’invité », effacement des documents, du nom, des réglages et du cache au démarrage et à la fermeture, enregistrement limité à `dossiersAutorises`.*
 
 ### Plateformes et diffusion
 
