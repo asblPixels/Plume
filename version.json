@@ -205,8 +205,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 6189,
-   "sha256": "c40e3e7f52cf47ecdd195559121ff5bd2994970139d209f27a99a73801256ebb"
+   "size": 8241,
+   "sha256": "52aac6b33e8812de5db277bdf0b903bc0c561d6df93831511449123b1d283226"
   },
   {
    "path": "js/table-styles.js",
@@ -775,8 +775,8 @@
   },
   {
    "path": "docs/notes-de-version/v7.6.0.md",
-   "size": 3004,
-   "sha256": "4a53dc271f62234fdfc198061c441799b63a22f472ea6bfe98a1b2660b2bb424"
+   "size": 3089,
+   "sha256": "23bc33eee2b927ea62ddd49849233244d92471a555ce40facf8e0eb46caae959"
   },
   {
    "path": "docs/pdf-api.md",
