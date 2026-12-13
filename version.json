@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 7907,
-   "sha256": "7c20d977ee1c7c43d50945ad190eeaa764f399b768dd72938963f7282e3e56d9"
+   "size": 8027,
+   "sha256": "d9031caa4f19765fcd8aa462068a6025b7ae2ebd9a81c91a027aa24f6cfd3b1b"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -21,6 +21,11 @@
    "path": "css/accueil.css",
    "size": 37474,
    "sha256": "05622783e3225317e0fa84b5d83465dc592629117ab7a658553f4fc8d090de40"
+  },
+  {
+   "path": "css/bureau.css",
+   "size": 4147,
+   "sha256": "3a4ae9f1e70f2240ad1f82999ce09bbb4a0cf33f9c5aea94548c6cb3c17b0f2a"
   },
   {
    "path": "css/document-scanner.css",
@@ -43,6 +48,11 @@
    "sha256": "4ddc5c557de837c6e9d8021b481de6505764892b0a9cf063650464a9235fb46b"
   },
   {
+   "path": "js/agenda.js",
+   "size": 10258,
+   "sha256": "a7ac156701c23d4f1ccb8db90b645d93c883d94b259cc8fdf3dc6299cb228b90"
+  },
+  {
    "path": "js/aide.js",
    "size": 6535,
    "sha256": "5d8a5aa9bc8f1a1bb59723e5ba3f14f88d60ff194e1040ddea71be916fe58d7b"
@@ -59,8 +69,13 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 46564,
-   "sha256": "0d0468fa51bcf98adadbd132a3bc4eb50aa77d510bc4091e26437bba95ef0d1d"
+   "size": 46877,
+   "sha256": "4f695dfecbfc726ff1ce218499fbd0c644eeb1c2f3f7955cf7fb6c0a88bda6dc"
+  },
+  {
+   "path": "js/carnet.js",
+   "size": 10232,
+   "sha256": "f69c31f4f0a09c0e066fbea4bc10db79e2ad0158d49dfc006d478815a3108f2f"
   },
   {
    "path": "js/classement.js",
@@ -94,18 +109,18 @@
   },
   {
    "path": "js/docx-export.js",
-   "size": 77552,
-   "sha256": "5712c7999d299fedf4e5b65b73a8a7df48cb530f7e42bdf1c097405e6e926afb"
+   "size": 78660,
+   "sha256": "9eb4dd841bbdc05f0906727821ccf63cb7a77b704f00ec80062d1cd2d5d957fd"
   },
   {
    "path": "js/docx-import.js",
-   "size": 75525,
-   "sha256": "4543ec7fdd6bc0a5cc89ae7d83d9b0a7ad0d8aa16ed2ce07ea8d003128f2c386"
+   "size": 77039,
+   "sha256": "f72286ee8d34995423a4068ae84c4a2b0fd1b49ad071ae19fce722e360735b89"
   },
   {
    "path": "js/editor.js",
-   "size": 96892,
-   "sha256": "8f3bc6e64df2250d5d35f2c42a157665f14d2511ad156e2b945b8c8183e1a638"
+   "size": 97672,
+   "sha256": "cebd3565e2b4478c2c02b784138b25b8d3eb0535ac356db304f1032767c33294"
   },
   {
    "path": "js/embed-fonts.js",
@@ -134,8 +149,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 60264,
-   "sha256": "ef89c6d36fe888c9a0a4b9d2e753a95e50d5b7b0f7be4d0e8da6743cdfd2b031"
+   "size": 63653,
+   "sha256": "ee8cba7c2eac0d300a48650b19affd1829a5267505659c0e639fdb7c9357aeb0"
   },
   {
    "path": "js/lecture.js",
@@ -194,8 +209,8 @@
   },
   {
    "path": "js/pdf-forms.js",
-   "size": 75092,
-   "sha256": "ea50fa2c066f8bf7f5fe22b99e80228849d457c96ff2040feed27b5ea6bf0147"
+   "size": 79842,
+   "sha256": "276f22e9324ab6a0418bb2a6d11a130484749a8d6499c5501a8b8bc8013398c7"
   },
   {
    "path": "js/pdf-ocr.js",
@@ -214,8 +229,8 @@
   },
   {
    "path": "js/pense-bete.js",
-   "size": 9840,
-   "sha256": "a8aaf68192ec53a6189ed460192e48dca685e2334b9a8be3cbb4082a2956e4f1"
+   "size": 10030,
+   "sha256": "6d3593e2e8561e4d870b148e6b2da1a58da20ac29c36005ecd31fcf1979e21fd"
   },
   {
    "path": "js/pratiques.js",
@@ -234,8 +249,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 50942,
-   "sha256": "cc3ebc065f6497355d205676ff866b64a479248f972df0df4db72ae0bf7779c6"
+   "size": 51157,
+   "sha256": "b20fd0ec2223eb02e602d05bc9b2c925928487596f0307c3c9f49cbca9212ce5"
   },
   {
    "path": "js/rtf.js",
@@ -729,8 +744,13 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 22058,
-   "sha256": "5a165ad865b29c2151d3c689601d037bbc407b69e7445c2dfb676012a2a42b98"
+   "size": 23740,
+   "sha256": "ffb97e0b4a06484c88ee712aafd06a59a61d190d362db0e4be3e285cf9ca8192"
+  },
+  {
+   "path": "docs/fidelite-word.md",
+   "size": 3196,
+   "sha256": "b415d816b521ac9930c13a7d5e6819f55a97b66b46fc28ba140f451d7071c7d2"
   },
   {
    "path": "docs/licence-et-credits.md",

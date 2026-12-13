@@ -822,6 +822,7 @@ const DocxImport = (() => {
                 const instr = (n.getAttribute('w:instr') || '').trim();
                 const f = fieldSpan(instr);
                 if (f) pushRaw(f);
+                else if (otherField(instr)) pushRaw(keptField(instr, n.textContent));
                 else if (/^HYPERLINK/.test(instr)) {
                   const prev = link; link = hyperlinkFromInstr(instr); await walk(n); flush(); link = prev;
                 } else await walk(n);
@@ -936,9 +937,11 @@ const DocxImport = (() => {
                   const fs = fieldSpan(instr);
                   if (fs) { flush(); pushRaw(fs); f.skip = true; }
                   else if (/^HYPERLINK/.test(instr)) { flush(); f.href = hyperlinkFromInstr(instr); }
+                  else if (otherField(instr)) { flush(); f.skip = true; f.keep = instr; f.text = ''; }
                 }
               } else if (t === 'end') {
                 const f = fields.pop();
+                if (f && f.keep != null) pushRaw(keptField(f.keep, f.text));
                 if (f && f.phase === 'instr') { // champ sans résultat
                   const fs = fieldSpan(f.instr.trim());
                   if (fs) pushRaw(fs);
@@ -948,6 +951,7 @@ const DocxImport = (() => {
               continue;
             }
             if (nm === 'w:instrText') { const f = fields[fields.length - 1]; if (f && f.phase === 'instr') f.instr += c.textContent; continue; }
+            if (nm === 'w:t' && !inInstr()) { const f = fields[fields.length - 1]; if (f && f.keep != null && f.phase === 'result') { f.text += c.textContent; continue; } }
             if (inInstr() || skipping()) continue;
             switch (nm) {
               case 'w:t': case 'w:delText': if (c.textContent) pushText(xmlEsc(c.textContent), rp); break;
@@ -1277,11 +1281,17 @@ const DocxImport = (() => {
       return { open, close };
     }
     function fieldSpan(instr) {
+      // champ de fusion Word (MERGEFIELD Nom ou MERGEFIELD "Nom composé") : champ de fusion Plume
+      const mf = instr.match(/^MERGEFIELD\s+(?:"([^"]+)"|([^\s\\]+))/i);
+      if (mf) { const nom = (mf[1] || mf[2]).trim(); return `<span class="pl-merge" contenteditable="false" data-merge="${xmlEsc(nom)}">«${xmlEsc(nom)}»</span>`; }
       const m = instr.match(/^(PAGE|NUMPAGES|SECTIONPAGES)\b/i);
       if (!m) return null;
       const f = m[1].toUpperCase() === 'PAGE' ? 'page' : 'numpages';
       return `<span class="pl-field" contenteditable="false" data-field="${f}">${f === 'page' ? '1' : '1'}</span>`;
     }
+    // Autres champs simples (date, auteur, titre…) : résultat affiché tel quel, code du champ conservé pour l'export Word
+    function otherField(instr) { return /^(DATE|TIME|CREATEDATE|SAVEDATE|PRINTDATE|AUTHOR|TITLE|SUBJECT|FILENAME|USERNAME|DOCPROPERTY|NUMWORDS)\b/i.test(instr); }
+    function keptField(instr, text) { return `<span class="pl-champ" contenteditable="false" data-instr="${xmlEsc(instr)}">${xmlEsc(text || '')}</span>`; }
     function hyperlinkFromInstr(instr) {
       const m = instr.match(/HYPERLINK\s+(?:\\l\s+)?"([^"]+)"/);
       if (!m) return null;
@@ -1345,9 +1355,14 @@ const DocxImport = (() => {
         const xml = await read(x.part);
         if (xml) page.first[x.tag === 'w:headerReference' ? 'header' : 'footer'] = await convertStory(x.part, parseXml(xml).documentElement);
       }
+      // Word : une section sans en-tête/pied reprend celui de la section précédente → on remonte les sections
+      const sects = [...body.getElementsByTagName('w:sectPr')].reverse();
       const pick = tag => {
-        const refs = kids(sect, tag);
-        return refs.find(r => r.getAttribute('w:type') === 'default') || refs[0];
+        for (const sp of sects) {
+          const refs = kids(sp, tag);
+          const r = refs.find(r => r.getAttribute('w:type') === 'default') || (sp === sect ? refs[0] : null);
+          if (r) return r;
+        }
       };
       for (const [tag, set] of [['w:headerReference', v => headerHtml = v], ['w:footerReference', v => footerHtml = v]]) {
         const ref = pick(tag);

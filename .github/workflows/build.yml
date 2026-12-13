@@ -111,6 +111,11 @@ jobs:
           python tests/scanner_reprise.py
           python tests/scanner_lots.py
           python tests/anciens_formats.py
+          python tests/publipostage_docx.py
+          python tests/formulaire_cree.py
+          python tests/fidelite_word.py
+          python tests/agenda.py
+          python tests/carnet.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
