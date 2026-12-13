@@ -12,7 +12,7 @@ const walk = rel => {
   const data = fs.readFileSync(abs);
   files.push({ path: rel, size: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex') });
 };
-for (const item of ['index.html', 'manifest.webmanifest', 'css', 'js', 'vendor', 'icons', 'docs', 'LICENSE']) walk(item);
+for (const item of ['index.html', 'manifest.webmanifest', 'css', 'js', 'vendor', 'icons', 'docs', 'LICENSE', 'lang']) walk(item);
 // Canal bureau : tant que canal-bureau.json existe, les applications installées (Windows…) restent sur la version
 // qu'il indique (« version ») ; la version en ligne est annoncée à part (« web »). Supprimer le fichier pour publier aussi le bureau.
 const canalPath = path.join(root, 'canal-bureau.json');

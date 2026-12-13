@@ -119,6 +119,7 @@ const Prefs = {
         el('p', { class: 'pref-aide' }, ['Agrandit les boutons, les menus et les fenêtres. Le document garde son propre zoom.']),
         choix('Taille de l’interface', tailles, p.taille, k => this.set('taille', k))
       ]),
+      typeof Langue !== 'undefined' ? Langue.bloc() : null,   // V9-08 langue de l'interface
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Langue de vos documents']),
         el('p', { class: 'pref-aide' }, ['Utilisée par le correcteur d’orthographe et par la reconnaissance du texte (OCR) des scans et des PDF.']),
