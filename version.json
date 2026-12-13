@@ -64,8 +64,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 93874,
-   "sha256": "3c027cf1ff2924b4d810e1875fb0097d23318d74eb2418aab0ebfc90ce6880de"
+   "size": 92843,
+   "sha256": "b5321f019285d39cb2c6e83d3624027af7313d20d54ba12dca97a584df812cbf"
   },
   {
    "path": "js/backstage.js",
@@ -201,11 +201,6 @@
    "path": "js/pdf-export.js",
    "size": 25092,
    "sha256": "8ceef5509017f71a3b3f341df1f1c8146c168239ab95f808f3268694540d8343"
-  },
-  {
-   "path": "js/pdf-fidele.js",
-   "size": 22419,
-   "sha256": "286bd9431d56ec605d092464f9738d7b79ac291c84dc5a841d85a60542d81ece"
   },
   {
    "path": "js/pdf-forms.js",
@@ -648,11 +643,6 @@
    "sha256": "3d21cdc11c5cd283f942aafd596be1325d350a9a608e2d45e9ffc421dd306a23"
   },
   {
-   "path": "docs/bilan-plume-1.0-5.5.md",
-   "size": 16327,
-   "sha256": "483d37107f0dbcf6f2116041ec4a0ea7ef895b2c7bb24915862e331b79082a87"
-  },
-  {
    "path": "docs/cahier-des-charges-v8-v10.md",
    "size": 12220,
    "sha256": "8bd3055506e9873fefc95739b384067e4743a0ab02bab991f3ec66edbd9ff20d"
@@ -663,44 +653,9 @@
    "sha256": "658f7bed31fb02bd9a7f4026c4ba1743363265fc37bd243bb6c09d241bc92df9"
   },
   {
-   "path": "docs/captures/pdf-formulaires-onglet.png",
-   "size": 319112,
-   "sha256": "4c0565abdf89268a3ff0448a944ef7182db9734ca3e9db34c9156dfa1e9b155d"
-  },
-  {
-   "path": "docs/captures/pdf-formulaires.png",
-   "size": 184871,
-   "sha256": "9f225872a12503c77daf8f11c91c7e95a43e5df3faa533e6c6278b38ad6109b7"
-  },
-  {
-   "path": "docs/captures/pdf-outils.png",
-   "size": 346530,
-   "sha256": "c650179aab4734ea135f74f49b942471bc1ee171b9923f8900e18dbd3df224f8"
-  },
-  {
-   "path": "docs/captures/pdf-pages.png",
-   "size": 342825,
-   "sha256": "855b03d9a3da1a81de862231a3e9c548abf7a21f5c10927ef88b72b10abf25fa"
-  },
-  {
-   "path": "docs/captures/plume-accueil.png",
-   "size": 829088,
-   "sha256": "62189a355cf5ee47c8456573e44e73486b50998343cf7859c2e9fb654b07a13b"
-  },
-  {
    "path": "docs/captures/plume-editeur.png",
    "size": 170384,
    "sha256": "b97bd71e6673e92ab9ad796a36c18e1c9677351c495b798c09da2139d5b13c8a"
-  },
-  {
-   "path": "docs/captures/plume-mobile.png",
-   "size": 807192,
-   "sha256": "8a44e87cd97843ae7f52000d8227a7b848495faefeb4cc7ebed409e0ce5a3604"
-  },
-  {
-   "path": "docs/captures/plume-sombre.png",
-   "size": 171212,
-   "sha256": "9a31ade7bfc28adfe34360b44943ade177a41c26f0c8a939b53ff408fe5337a9"
   },
   {
    "path": "docs/captures/scanner-document.png",
@@ -729,18 +684,13 @@
   },
   {
    "path": "docs/etat-du-travail.md",
-   "size": 2078,
-   "sha256": "7ead2148ef77fc43811fc4823a17f75ee6ce3825ffbe27263e2d4be39bb7feb6"
+   "size": 2066,
+   "sha256": "ea3e82ed123ba1dc8555f8d106c49eae02ca54d42305a11765658934add06e4a"
   },
   {
-   "path": "docs/feuille-de-route-grand-public.md",
-   "size": 5937,
-   "sha256": "92698e28c8d1968da6f4420d7af0bb5716953bcc31f94794be2b79ca889ae5f6"
-  },
-  {
-   "path": "docs/feuille-de-route-v6.md",
-   "size": 9609,
-   "sha256": "1827480bb0a9cf675e2d97e0ed9ad642899de4c72c28cdecee88e6fa13acc9f3"
+   "path": "docs/feuille-de-route-v8-v10.md",
+   "size": 23595,
+   "sha256": "383dcee21f0d76d0ac34b9e13fbc6d995f8c044810267c3dc1b86a0cd9337db0"
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
@@ -763,96 +713,6 @@
    "sha256": "ae53103948365100b5f2fb76be9801111167f858daf53a80fd0b154597b334a4"
   },
   {
-   "path": "docs/notes-de-version/v1.3.0.md",
-   "size": 1789,
-   "sha256": "6c1f8c8ddddc69d3d5186b55c49321f024e4cfcc83eafc7fdf15484dae0fdfd0"
-  },
-  {
-   "path": "docs/notes-de-version/v1.4.0.md",
-   "size": 2040,
-   "sha256": "73dc237a771841b84436384c77f51a96b753d366e5803f18a833df30fc4cb7fc"
-  },
-  {
-   "path": "docs/notes-de-version/v1.4.1.md",
-   "size": 1029,
-   "sha256": "0c555e74f4f69ae05f55a6c5d3ecaabfee0938272c390a3073b23ccd6945fc9a"
-  },
-  {
-   "path": "docs/notes-de-version/v1.5.0.md",
-   "size": 1140,
-   "sha256": "71746beea71ac4d2b3dfe718d8e7761f52844b5fde895327b785b229cf3b3002"
-  },
-  {
-   "path": "docs/notes-de-version/v1.5.1.md",
-   "size": 918,
-   "sha256": "8b67e117846fd0b66ffc2e1c166c28d6e322368c59a920f59bd9802b23ef03b2"
-  },
-  {
-   "path": "docs/notes-de-version/v1.5.2.md",
-   "size": 864,
-   "sha256": "70018ad94d6d813a602572d0fe4f89b1b88933fe94ef5d587e95785dfcce13eb"
-  },
-  {
-   "path": "docs/notes-de-version/v1.6.0.md",
-   "size": 2832,
-   "sha256": "6514ae20552343c0654e3ae5b004ff12e1975a8a616cbe4a022cec8d2c6f9062"
-  },
-  {
-   "path": "docs/notes-de-version/v1.6.1.md",
-   "size": 351,
-   "sha256": "0068ded3fc157ebc0cf5682225840ec9956aee799b2c94b78a1130a89484eb48"
-  },
-  {
-   "path": "docs/notes-de-version/v4.0.0.md",
-   "size": 706,
-   "sha256": "ed4d48cfdddf42b67c814a8f9ba23f94dde16229ddac3d760630648b7dc18872"
-  },
-  {
-   "path": "docs/notes-de-version/v4.0.1.md",
-   "size": 654,
-   "sha256": "55d2f41b9e83134bfd65fcf290ba636e21bdabcbf9df75d999bb26923270b2bd"
-  },
-  {
-   "path": "docs/notes-de-version/v4.0.2.md",
-   "size": 2115,
-   "sha256": "ffdfafd1d095bb20f8b557f07250d35b9755b886a2c95bb771a9e96e8b0d15d8"
-  },
-  {
-   "path": "docs/notes-de-version/v5.0.0.md",
-   "size": 2546,
-   "sha256": "b74a981c07f92e8110eaec1d2009b875243084bc06f87b827ac1e19b09403a75"
-  },
-  {
-   "path": "docs/notes-de-version/v5.5.0.md",
-   "size": 1808,
-   "sha256": "7c4206a77041d5c411f9fc053cd30e73be5422932c62733ab38f8ac5ac29e90e"
-  },
-  {
-   "path": "docs/notes-de-version/v5.6.0.md",
-   "size": 2369,
-   "sha256": "bead858f69388f3fc1f14455ab8e86bf6cfc50c11e74015e0ed112a7df60fa15"
-  },
-  {
-   "path": "docs/notes-de-version/v7.0.0.md",
-   "size": 1646,
-   "sha256": "2de5f59b100cdd6d39693c82edb39469fbeb06683689cbc1850f9b40215a4946"
-  },
-  {
-   "path": "docs/notes-de-version/v7.0.1.md",
-   "size": 1459,
-   "sha256": "ca487b8d85e4557e96963a5d08ca1c94af004d9bbb031def0ba97e21cfc15ee7"
-  },
-  {
-   "path": "docs/notes-de-version/v7.5.1.md",
-   "size": 2217,
-   "sha256": "f0d90aa1c457cecc87a9ecbd2efbba52f92269240497e25bdcd43686fe8d0b30"
-  },
-  {
-   "path": "docs/notes-de-version/v7.6.0.md",
-   "size": 3089,
-   "sha256": "23bc33eee2b927ea62ddd49849233244d92471a555ce40facf8e0eb46caae959"
-  },
-  {
    "path": "docs/notes-de-version/v8.0.0.md",
    "size": 3007,
    "sha256": "23b31c15adda8feacf0a97e863c204c4a8d271db683224805cd87b3b3009c92a"
@@ -868,9 +728,9 @@
    "sha256": "bc3fb5c5e4c4d7bfec9b285057c0f959953d23ce143046f1e78b649cc80c4fbe"
   },
   {
-   "path": "docs/scanner-v5.md",
-   "size": 3841,
-   "sha256": "c8f0a89b8f18dbc4c8cc0caf2de4e72eacd5a5cb7b277723571fd1ed88397a65"
+   "path": "docs/scanner.md",
+   "size": 3837,
+   "sha256": "e7c435fbc380f684e1e887dd65356e80c1baccf85da6ae68490bad3cc663cc24"
   },
   {
    "path": "docs/signature-windows.md",

@@ -48,7 +48,7 @@ Le **menu Aide** donne accès au guide intégré. Conservez votre original lors 
 
 Le partage dépend du navigateur et du système. S’il n’est pas disponible, téléchargez le PDF et joignez-le à votre message. Plume ne transfère pas automatiquement les documents entre un téléphone et un ordinateur. Les photos sont traitées localement ; aucun serveur Plume ne les reçoit.
 
-[Guide du scanner et limites](docs/scanner-v5.md)
+[Guide du scanner et limites](docs/scanner.md)
 
 ### Nouveautés du scanner 5.5
 
@@ -224,8 +224,6 @@ Reste à vérifier sur des PC réels : configuration d’établissement et mode 
 
 ## Historique et prochaines évolutions
 
-- [Bilan des versions, améliorations et nettoyage conseillé](docs/bilan-plume-1.0-5.5.md)
-- [Feuille de route V6 : priorités, fonctions à prévoir et critères de validation](docs/feuille-de-route-v6.md)
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 - [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 

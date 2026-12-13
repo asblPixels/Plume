@@ -324,7 +324,6 @@ const App = {
     // la page blanche du démarrage, encore intacte, sert directement (pas de « Document2 » inutile)
     if (!silent && tpl === 'blank' && this._pristine && !this.dirty && !(window.PdfEd && PdfEd.isOpen())) { Ed.focus(); return true; }
     if (!silent && !(await this.confirmDiscard('nouveau'))) return false;
-    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
     if (!silent && window.PdfEd && PdfEd.isOpen()) PdfEd.forceClose();
     const author = await this.user();
     const t = typeof tpl === 'object' ? tpl : TEMPLATES[tpl] || TEMPLATES.blank;   // objet : courrier rempli (js/modeles.js)
@@ -346,7 +345,6 @@ const App = {
   },
   async openStored(id, silent) {
     if (id !== this.docId && !silent && !(await this.confirmDiscard('ouvrir'))) return false;
-    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
     const d = await Store.getDoc(id).catch(() => null);
     if (!d) return false;
     this._pristine = false;
@@ -432,7 +430,6 @@ const App = {
         this.setSaveState('');
         return (await PdfEd.open(new File([r.pdfBytes], base + '.pdf', { type: 'application/pdf' }), {})) !== false;
       }
-      if (typeof PdfEditor !== 'undefined' && PdfEditor.active) PdfEditor.close();
       this._pristine = false;
       Ed.source = r.source ? { zip: r.source, bytes: r.bytes || null } : null;
       this.docId = uid();
@@ -547,7 +544,7 @@ const App = {
   /** Ctrl+S : même format que le fichier ouvert s'il est réinscriptible, sinon .docx.
       Nouveau document jamais enregistré : format choisi dans les Préférences (Word, PDF ou les deux, V8-06). */
   async save(asNew = false) {
-    const pdfMode = typeof PdfEditor !== 'undefined' && PdfEditor.active;
+    const pdfMode = false;
     if (!pdfMode && !asNew && this.nouveau && !this.desktopPath && !this.fileHandle && typeof Prefs !== 'undefined') {
       const pref = Prefs.get('format');
       if (pref === 'pdf') return this.saveAs('pdf', true);
@@ -589,10 +586,6 @@ const App = {
     return r ? { fmt: type.value, nom: (nom.value.trim() || this.name()).replace(/[\\/:*?"<>|]/g, '_') } : null;
   },
   async saveAs(fmt = 'docx', asNew = true) {
-    if (typeof PdfEditor !== 'undefined' && PdfEditor.active && fmt !== 'pdf') {
-      dialog({ title: 'Document PDF', body: '<p>Ce document PDF conserve sa structure originale. Seul l’enregistrement au format PDF est disponible dans ce mode.</p>', buttons: [{ label: 'OK', primary: true }] });
-      return;
-    }
     // macros : un .docx ou .dotx ne peut pas les contenir → avertissement et choix
     if ((fmt === 'docx' || fmt === 'dotx') && this.hasMacros()) {
       const keep = fmt === 'dotx' ? 'dotm' : 'docm';
@@ -605,7 +598,7 @@ const App = {
       if (r !== fmt) { fmt = r; asNew = true; }
     }
     // Fenêtre « Enregistrer sous » : tous les formats de sortie dans la liste « Type », comme Word (Ctrl+S, disquette, F12)
-    const pdfMode = typeof PdfEditor !== 'undefined' && PdfEditor.active;
+    const pdfMode = false;
     const reecrire = !asNew && ((this.desktopPath && window.plumeDesktop) || this.fileHandle);
     let cible = null;
     if (!reecrire) {
@@ -624,7 +617,7 @@ const App = {
       // PDF vectoriel (application de bureau) : rendu d'impression ; PDF direct : pages affichées telles quelles
       const vector = fmt === 'pdf' && !pdfMode && window.plumeDesktop && window.plumeDesktop.printToPdf;
       if (vector) this.preparePrint();
-      const blob = pdfMode ? await PdfEditor.exportPdf() : await Formats.build(fmt, this.exportCtx());
+      const blob = await Formats.build(fmt, this.exportCtx());
       if (vector) this.endPrint();
       let fname = this.fileName(fmt);
       if (reecrire && this.desktopPath && window.plumeDesktop) {
@@ -690,7 +683,6 @@ const App = {
     if (!this.docId) return;
     // En mode PDF, la source et ses modifications restent en mémoire : aucune
     // copie de secours simplifiée susceptible de détruire la mise en page.
-    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) { this.savedLocally = false; return; }
     // mode confidentiel (par défaut) : rien n'est écrit sur l'appareil
     if (!this.keepLocal()) { this.savedLocally = false; return; }
     try {
@@ -711,10 +703,10 @@ const App = {
     const name = this.sendName();
     try {
       this.setSaveState('Création du PDF…');
-      const vector = !(typeof PdfEditor !== 'undefined' && PdfEditor.active) && window.plumeDesktop && window.plumeDesktop.printToPdf;
+      const vector = window.plumeDesktop && window.plumeDesktop.printToPdf;
       if (vector) this.preparePrint();
       let blob;
-      try { blob = typeof PdfEditor !== 'undefined' && PdfEditor.active ? await PdfEditor.exportPdf() : await Formats.build('pdf', this.exportCtx()); }
+      try { blob = await Formats.build('pdf', this.exportCtx()); }
       finally { if (vector) this.endPrint(); }
       const file = new File([blob], name, { type: 'application/pdf' });
       this.setSaveState(this.dirty ? 'Modifié' : '');
@@ -802,7 +794,6 @@ const App = {
     Comments.highlight();
   },
   print() {
-    if (typeof PdfEditor !== 'undefined' && PdfEditor.active) { window.print(); return; }
     if (Native.on) { dialog({ title: 'Imprimer', body: '<p style="line-height:1.55">Sur téléphone ou tablette, créez un <b>PDF</b> puis utilisez le bouton <b>Partager</b> pour l’envoyer à une imprimante ou à une autre application.</p>', buttons: [{ label: 'Créer le PDF', primary: true, onClick: () => { App.saveAs('pdf'); } }, { label: 'Fermer' }] }); return; }
     this.preparePrint();
     setTimeout(() => { window.print(); this.endPrint(); }, 50);

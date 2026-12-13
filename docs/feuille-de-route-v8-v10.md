@@ -6,7 +6,7 @@ Principes valables pour chaque version : traitement local par défaut, aucune r�
 
 Exigences de qualité et critères d’acceptation : [cahier des charges V8 → V10](cahier-des-charges-v8-v10.md).
 
-Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public](feuille-de-route-grand-public.md). Leurs points ouverts sont repris ci-dessous ; leurs identifiants d’origine sont indiqués entre parenthèses.
+Les identifiants d’origine des anciens points sont indiqués entre parenthèses.
 
 ---
 
