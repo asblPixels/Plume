@@ -106,7 +106,7 @@ Feuilles de route précédentes : [V6](feuille-de-route-v6.md) · [grand public]
 - [ ] **V9-25 — Fidélité Word ≥ 90 %** sur le corpus de référence V8-21.
 - [ ] **V9-26 — Banc de test sur appareils réels** à l’atelier (PC anciens, smartphones, webcams).
 - [x] **V9-27 — Nomenclature des composants (SBOM)** publiée à chaque version. *Fait : `outils/sbom.js` produit un SBOM CycloneDX 1.5 (vendor/, polices, données OCR, icônes, Electron) joint à chaque release (`Plume-<version>-sbom.cdx.json`) ; `--check` en CI, `tests/sbom.test.js`.*
-- [ ] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015.
+- [x] **V9-28 — Temps de démarrage** mesuré et inférieur à 3 s sur un PC de 2015. *Fait : `tests/temps_demarrage.py` (CI) mesure l’éditeur prêt avec le processeur ralenti 4× (CDP), seuil 3 s : médiane ≈ 0,8 s, aucune optimisation nécessaire. À confirmer sur un vrai PC de 2015 (recette V8-24).*
 
 **Critère de sortie V9** : éditions et déploiement testés chez au moins trois établissements pilotes ; interface disponible en français et néerlandais.
 

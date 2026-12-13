@@ -97,6 +97,7 @@ jobs:
           python tests/rendre_lisible.py
           python tests/lecture_facilitee.py
           python tests/etablissement.py
+          python tests/temps_demarrage.py
           python tests/explique.py
           python tests/mode_ecole.py
           python tests/aide.py

@@ -92,6 +92,7 @@ const App = {
       if (window.plumeDesktop && !window.plumeDesktop.quit) setTimeout(() => this.requestQuit(), 0);
     });
     Ed.editor.focus();
+    try { performance.mark('plume-editeur-pret'); } catch { }   // V9-28 temps de démarrage (tests/temps_demarrage.py)
     // première visite : d'abord le choix de la copie de secours (expliqué une fois), puis le guide
     if (!navigator.webdriver) setTimeout(async () => {
       if (!localStorage.getItem('plume-memoire-vu')) await this.backupDialog(true);
