@@ -667,12 +667,49 @@
      PDF/A-1b (basique)
      ===================================================================== */
   const ICC = 'AAACTGxjbXMEQAAAbW50clJHQiBYWVogB+oACwAdAAkAOgAGYWNzcEFQUEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1sY21zAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALZGVzYwAAAQgAAAA2Y3BydAAAAUAAAABMd3RwdAAAAYwAAAAUY2hhZAAAAaAAAAAsclhZWgAAAcwAAAAUYlhZWgAAAeAAAAAUZ1hZWgAAAfQAAAAUclRSQwAAAggAAAAgZ1RSQwAAAggAAAAgYlRSQwAAAggAAAAgY2hybQAAAigAAAAkbWx1YwAAAAAAAAABAAAADGVuVVMAAAAaAAAAHABzAFIARwBCACAAYgB1AGkAbAB0AC0AaQBuAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAADAAAAAcAE4AbwAgAGMAbwBwAHkAcgBpAGcAaAB0ACwAIAB1AHMAZQAgAGYAcgBlAGUAbAB5WFlaIAAAAAAAAPbWAAEAAAAA0y1zZjMyAAAAAAABDEIAAAXe///zJQAAB5MAAP2Q///7of///aIAAAPcAADAblhZWiAAAAAAAABvoAAAOPUAAAOQWFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKnAAANWQAAE9AAAApbY2hybQAAAAAAAwAAAACj1wAAVHsAAEzNAACZmgAAJmYAAA9c';
+  /** Fichier marqué PDF/A : met la date XMP au même instant que l'Info (exigence PDF/A) ; renvoie true si PDF/A */
+  P.pdfaSync = (doc, now) => {
+    const { PDFName, PDFRawStream, decodePDFRawStream } = L(), N = PDFName.of, ctx = doc.context;
+    const ref = doc.catalog.get(N('Metadata')), s = ref && ctx.lookup(ref);
+    if (!(s instanceof PDFRawStream) && !(s && s.getContents)) return false;
+    let x; try { x = new TextDecoder().decode(s instanceof PDFRawStream ? decodePDFRawStream(s).decode() : s.getContents()); } catch (e) { return false; }
+    if (!/pdfaid:part/.test(x)) return false;
+    const iso = now.toISOString().replace(/\.\d+Z$/, 'Z');
+    x = x.replace(/<xmp:ModifyDate>[^<]*<\/xmp:ModifyDate>/, `<xmp:ModifyDate>${iso}</xmp:ModifyDate>`);
+    ctx.assign(ref, ctx.stream(enc.encode(x), { Type: 'Metadata', Subtype: 'XML' }));
+    return true;
+  };
+  /** Polices non incorporées (pages, formulaires XObject, apparences d'annotations) : liste de noms */
+  function policesNonIncorporees(doc) {
+    const { PDFName, PDFDict, PDFArray, PDFRawStream } = L(), N = PDFName.of, ctx = doc.context, out = new Set(), vus = new Set();
+    const res = r => {
+      const d = ctx.lookupMaybe(r, PDFDict); if (!d || vus.has(d)) return; vus.add(d);
+      const fonts = d.lookupMaybe(N('Font'), PDFDict);
+      if (fonts) for (const [, v] of fonts.entries()) {
+        const f = ctx.lookupMaybe(v, PDFDict); if (!f) continue;
+        const st = f.lookup(N('Subtype'))?.toString(); if (st === '/Type3') continue;
+        let desc = f; if (st === '/Type0') { const df = f.lookupMaybe(N('DescendantFonts'), PDFArray); desc = df ? ctx.lookupMaybe(df.get(0), PDFDict) : null; }
+        const fd = desc && desc.lookupMaybe(N('FontDescriptor'), PDFDict);
+        if (!fd || !['FontFile', 'FontFile2', 'FontFile3'].some(k => fd.get(N(k)))) out.add((f.lookup(N('BaseFont'))?.toString() || '/?').slice(1).replace(/^[A-Z]{6}\+/, ''));
+      }
+      const xo = d.lookupMaybe(N('XObject'), PDFDict);
+      if (xo) for (const [, v] of xo.entries()) { const s = ctx.lookup(v); if (s instanceof PDFRawStream && s.dict.lookup(N('Subtype'))?.toString() === '/Form') res(s.dict.get(N('Resources'))); }
+    };
+    for (const pg of doc.getPages()) {
+      res(pg.node.get(N('Resources')));
+      const an = pg.node.lookupMaybe(N('Annots'), PDFArray);
+      if (an) for (let i = 0; i < an.size(); i++) { const a = ctx.lookupMaybe(an.get(i), PDFDict), ap = a && a.lookupMaybe(N('AP'), PDFDict), n = ap && ctx.lookup(ap.get(N('N'))); if (n instanceof PDFRawStream) res(n.dict.get(N('Resources'))); }
+    }
+    return [...out].sort();
+  }
   async function cmdPdfA() {
     if (!(await ask('PDF/A-1b (basique)', el('div', {}, [
       note('Ajoute les métadonnées <b>XMP</b> « PDF/A-1b » et un <b>profil de sortie sRGB</b>, et retire le chiffrement s’il y en avait.'),
       note('<b>Attention — conformité non certifiée.</b> Plume ne vérifie pas le fichier : les polices non incorporées (Helvetica, Times, Courier standard), les transparences, les couleurs hors sRGB ou les contenus interdits peuvent rendre le fichier non conforme. Pour un archivage officiel, validez le résultat avec un outil comme veraPDF.', true)]), 'Appliquer', 540))) return;
     try {
+      let polices = [];
       await P.exec('PDF/A-1b', async doc => {
+        polices = policesNonIncorporees(doc);
         const { PDFName, PDFString, PDFHexString } = L(), ctx = doc.context, N = PDFName.of, now = new Date();
         if (!doc.getTitle()) doc.setTitle(base());
         doc.setProducer('Plume PDF'); doc.setCreationDate(doc.getCreationDate() || now); doc.setModificationDate(now);
@@ -686,7 +723,9 @@
         doc.catalog.delete(N('OpenAction')); doc.catalog.delete(N('AA'));
         const nm = doc.catalog.lookupMaybe(N('Names'), L().PDFDict); if (nm) { nm.delete(N('JavaScript')); nm.delete(N('EmbeddedFiles')); }
       });
-      P.hint('PDF/A-1b <b>basique</b> appliqué : conformité <b>non certifiée</b> (polices non incorporées possibles). Validez avec veraPDF avant tout dépôt officiel.', 'warn');
+      P.hint('PDF/A-1b <b>basique</b> appliqué : conformité <b>non certifiée</b>. ' + (polices.length
+        ? `<b>Polices non incorporées</b> (le fichier ne sera pas accepté comme PDF/A) : ${polices.map(esc).join(', ')}. Pour les incorporer, recréez le PDF depuis le document d’origine avec ces polices incorporées.`
+        : 'Toutes les polices sont incorporées.') + ' Validez avec veraPDF avant tout dépôt officiel.', 'warn');
       ok('Métadonnées PDF/A-1b et profil sRGB ajoutés.');
     } catch (e) { fail(e, 'PDF/A impossible'); }
   }

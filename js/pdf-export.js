@@ -219,8 +219,10 @@
       try { await drawAnnot(ctx, pg, v, a); } catch (e) { console.error('Export de l’annotation', a.type, e); throw e; }
     }
     for (const h of P._exportHooks) if (h.when !== 'before') await h.fn(doc, ctx);
-    doc.setModificationDate(new Date());
-    return await doc.save();
+    const now = new Date(); doc.setModificationDate(now);
+    // PDF/A-1b : date XMP identique à celle du dictionnaire Info, et ni flux d'objets ni xref compressée (PDF 1.4)
+    const pdfa = P.pdfaSync ? P.pdfaSync(doc, now) : false;
+    return await doc.save(pdfa ? { useObjectStreams: false } : undefined);
   };
 
   /* =====================================================================
