@@ -1,7 +1,6 @@
 {
  "app": "Plume",
- "version": "7.5.1",
- "web": "7.6.0",
+ "version": "7.6.0",
  "files": [
   {
    "path": "index.html",
@@ -175,8 +174,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 85471,
-   "sha256": "3bd14c7cc018c938e7e5999240904527090ee4fa40c51bf72e1e9ea5fd0aac10"
+   "size": 83570,
+   "sha256": "8739a26d1cfb7bd6e50865254b4124e5305d07039bef1e54362a9169142d755e"
   },
   {
    "path": "js/pdf-pages.js",
