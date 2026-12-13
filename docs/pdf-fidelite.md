@@ -2,54 +2,27 @@
 
 ## Ouverture sans dégradation
 
-Un PDF est lu comme un véritable PDF par PDF.js ; le moteur de traitement
-de texte n'en reconstruit pas les paragraphes. Les pages, polices, positions,
-dessins et images sont affichés à partir des instructions du PDF d'origine.
+Un PDF est affiché par PDF.js à partir de ses propres instructions : pages, polices, positions, dessins et images d'origine. Plume n'en reconstruit pas les paragraphes. Un PDF enregistré sans modification garde son contenu d'origine.
 
-Un document **non modifié** est réenregistré avec ses octets exacts : aucune
-conversion, repagination ni reconstruction n'est effectuée.
+## Trois actions différentes, à ne pas confondre
 
-## Édition
+| Action | Ce que fait Plume | Ce qui reste dans le fichier | À utiliser pour |
+|---|---|---|---|
+| **Modifier le texte** (retouche visuelle) | L'ancien texte est recouvert d'un rectangle de la couleur du fond, puis le nouveau texte est écrit par-dessus avec la police la plus proche. La page reste vectorielle. | **L'ancien texte reste présent** sous le nouveau : il peut être retrouvé par recherche, copie ou extraction. | Corriger une faute, une date ou un nom sur un document non confidentiel. |
+| **Masquer** (masquage définitif, caviardage) | Les pages touchées sont converties en image (environ 200 ppp) ; le texte hors des zones masquées est remis en texte invisible pour la recherche. Un élément de texte qui touche une zone masquée est retiré en entier. | Rien de ce qui était sous les zones masquées. Les pages touchées ne sont plus vectorielles et le fichier peut grossir. | Retirer définitivement une information avant de partager le document. |
+| **Assainir** (informations cachées) | Retire auteur, historique, métadonnées, scripts et pièces jointes. | Le contenu visible des pages, inchangé. | Compléter un masquage, ou nettoyer un document avant envoi. |
 
-- **Lire et sélectionner** : rendu des pages d'origine et couche de sélection
-  des fragments de texte, lorsque le texte est extractible.
-- **Annoter et surligner** : ajout dans le PDF avec pdf-lib ; les pages
-  non touchées ne sont pas rasterisées.
-- **Modifier ou supprimer du texte** : le fragment choisi est remplacé
-  visuellement. Une zone rectangulaire peut aussi être effacée à la souris, y compris sur un PDF scanné sans texte extractible. Pour ne pas laisser du texte accessible sous une zone blanche,
-  **la page modifiée est convertie en image** lors de l'export. Les pages
-  non concernées restent des pages PDF natives.
+Avant de diffuser un document confidentiel : utilisez **Masquer** (jamais la simple modification du texte), puis **Assainir**, et vérifiez le fichier exporté par une recherche et une copie de texte.
 
-La page reconstruite reçoit une couche de sélection et de recherche pour les
-fragments extractibles hors des zones effacées et le texte ajouté, lorsque
-l’encodage de la police PDF le permet. Les fragments qui chevauchent une zone
-effacée sont exclus de cette couche. Le rendu de la page reste une image.
-Le texte ajouté peut différer de l’original par sa police et son espacement,
-et n’entraîne aucun déplacement du texte voisin.
+## Autres effets d'une modification
 
-Les PDF signés numériquement perdent leur validité de signature après une
-édition ; des formulaires, signets ou métadonnées complexes peuvent aussi
-ne pas être intégralement conservés après la reconstruction d'une page.
+- Une signature numérique (par certificat) n'est plus valable après toute modification du PDF.
+- Les annotations ajoutées (surlignage, notes, formes, signature visuelle) sont des objets PDF ; les pages non touchées ne sont pas transformées en image.
+- Les annotations déjà présentes, créées par un autre logiciel, sont affichées mais pas modifiables. Les PDF protégés par mot de passe ne sont pas modifiables.
+- La conformité complète PDF/A ou PDF/UA n'est pas garantie.
 
-Ne pas considérer la suppression de texte comme une procédure de caviardage
-confidentiel certifiée : inspecter le résultat avant partage, et ne pas
-utiliser cette fonction seule pour masquer des données très sensibles.
+## Confidentialité
 
-## Fiabilité et confidentialité
+Le PDF reste sur l'appareil : il n'est envoyé à aucun serveur. pdf-lib (MIT) et PDF.js (Apache 2.0) sont embarqués et fonctionnent hors ligne.
 
-La source reste en mémoire et n'est pas envoyée vers un serveur. Aucun
-enregistrement automatique de la version PDF n'est effectué. Les actions
-« Nouveau » et « Ouvrir » signalent les modifications non enregistrées.
-La sauvegarde sans modification restitue l'original.
-
-Le moteur pdf-lib 1.17.1 est embarqué hors ligne, avec sa licence MIT, et
-PDF.js conserve sa licence Apache 2.0.
-
-## Vérifications de non-régression
-
-```sh
-node --check js/pdf-editor.js
-node tests/pdf_editor.test.cjs
-node tests/pdf_native_real.test.cjs
-node outils/version.js --check
-```
+Détails techniques et API d'extension : [pdf-api.md](pdf-api.md).

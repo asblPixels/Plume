@@ -20,7 +20,7 @@ Le nom **Plume**, le logotype (P turquoise #26EFC5 + « lume », police Outfit),
 | [pdf-lib](https://pdf-lib.js.org/) | Andrew Dillon et contributeurs | MIT | `vendor/pdf-lib.min.js`, `vendor/pdf-lib-LICENSE.md` |
 | [fontkit](https://github.com/foliojs/fontkit) (via `@pdf-lib/fontkit`) | Devon Govett et contributeurs | MIT | `vendor/fontkit.umd.min.js` |
 | [tesseract.js](https://github.com/naptha/tesseract.js) et tesseract.js-core | Jerome Wu, Kevin Kwok, Guillermo Webster et contributeurs | Apache 2.0 | `vendor/tesseract/` (`LICENSE`) |
-| [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) et données `tessdata_fast` (français, anglais) | Google, communauté Tesseract | Apache 2.0 | `vendor/tesseract/` |
+| [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) et données `tessdata_fast` (français, anglais, néerlandais, allemand) | Google, communauté Tesseract | Apache 2.0 | `vendor/tesseract/` |
 | Polices Marelle et Borel (via [Fontsource](https://fontsource.org)) | Leurs auteurs respectifs | SIL OFL 1.1 | `vendor/fonts/`, textes dans `vendor/fonts/licences/` |
 
 ## Outils de compilation et de test (non distribués dans l'application)

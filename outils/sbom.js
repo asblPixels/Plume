@@ -34,7 +34,9 @@ const BIBLIOTHEQUES = [
 ];
 const DONNEES = [
   { fichier: 'vendor/tesseract/fra.traineddata.gz', nom: 'tessdata_fast-fra', desc: 'Données de reconnaissance du texte (OCR) : français' },
-  { fichier: 'vendor/tesseract/eng.traineddata.gz', nom: 'tessdata_fast-eng', desc: 'Données de reconnaissance du texte (OCR) : anglais' }
+  { fichier: 'vendor/tesseract/eng.traineddata.gz', nom: 'tessdata_fast-eng', desc: 'Données de reconnaissance du texte (OCR) : anglais' },
+  { fichier: 'vendor/tesseract/nld.traineddata.gz', nom: 'tessdata_fast-nld', desc: 'Données de reconnaissance du texte (OCR) : néerlandais' },
+  { fichier: 'vendor/tesseract/deu.traineddata.gz', nom: 'tessdata_fast-deu', desc: 'Données de reconnaissance du texte (OCR) : allemand' }
 ];
 const COEUR_OCR = ['vendor/tesseract/tesseract-core-lstm.wasm.js', 'vendor/tesseract/tesseract-core-simd-lstm.wasm.js'];
 // fichiers de licence : pas des composants

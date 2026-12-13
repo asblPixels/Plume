@@ -209,13 +209,13 @@
   },
   {
    "path": "js/pdf-ocr.js",
-   "size": 2924,
-   "sha256": "78465a2723ff7867dcf5c84af850e85e1c2e8573590827c6ca14f74d4afb7819"
+   "size": 2972,
+   "sha256": "6630a81a3f110aeb4b071ed04dcd04de7a05b713600b3f5d1bcf422791eb44f6"
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 86658,
-   "sha256": "73dc8e5db4941468bd10668e051b7b5699596ed258a34dda19e7da2d174d7e40"
+   "size": 86745,
+   "sha256": "deb32b6b99051255bf125121f87e5791d826f7ff7b0696678be0270c4695826f"
   },
   {
    "path": "js/pdf-pages.js",
@@ -234,8 +234,8 @@
   },
   {
    "path": "js/preferences.js",
-   "size": 14171,
-   "sha256": "d60fcb837bd6f418ec01f2b7eec49e235aaafd2f41870af7e1c664f3aa416267"
+   "size": 14405,
+   "sha256": "9f6837605b304f0f4230406647677a58ae6eeb19aae6acca8ba33a35652687e5"
   },
   {
    "path": "js/publipostage.js",
@@ -568,6 +568,11 @@
    "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
   },
   {
+   "path": "vendor/tesseract/deu.traineddata.gz",
+   "size": 853415,
+   "sha256": "e4888b3bd6569d1bc21f45b517f006716c47cee6f11007dde689aa2a99af3d4d"
+  },
+  {
    "path": "vendor/tesseract/eng.traineddata.gz",
    "size": 1976296,
    "sha256": "d8e0cb939eba1d1e9f89a3e14e7ab22d5d0b6380d9e9d37c7399bfa8bc1d882b"
@@ -576,6 +581,11 @@
    "path": "vendor/tesseract/fra.traineddata.gz",
    "size": 608477,
    "sha256": "f7542f81ca6c6172d3bded26ee7d7307a4748e39589a248a41ecedea3d102666"
+  },
+  {
+   "path": "vendor/tesseract/nld.traineddata.gz",
+   "size": 2978213,
+   "sha256": "33a304bedecc823a1e5f6c14998c9b97cd6c5f4aa45cc68d60e02c22e44d5217"
   },
   {
    "path": "vendor/tesseract/tesseract-core-lstm.wasm.js",
@@ -694,8 +704,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 24140,
-   "sha256": "13818c44d12c1f7b87b833aa936e55e8e117f8c9fd99d6f0ca4cba49adebd7a8"
+   "size": 24095,
+   "sha256": "d1d7512ff1ce4bba62a8690164804ea3290e08ea09717449ca337be3c8af44b6"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -704,8 +714,8 @@
   },
   {
    "path": "docs/licence-et-credits.md",
-   "size": 5655,
-   "sha256": "0d402869eabc1dade7ed11288a8c6b87baccdb27bc8040993c1a5f4cff76947e"
+   "size": 5679,
+   "sha256": "3baf24a241dfa4613bcfe8d000caaeb6d336f88db61a3d196514225aee5e60bd"
   },
   {
    "path": "docs/mentions-legales.html",
@@ -714,8 +724,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
-   "size": 3007,
-   "sha256": "23b31c15adda8feacf0a97e863c204c4a8d271db683224805cd87b3b3009c92a"
+   "size": 3803,
+   "sha256": "eaaf6fddef5442d3676db18d11b7427df59c0b2903c475b7c055c059b9ee5725"
   },
   {
    "path": "docs/pdf-api.md",
@@ -724,8 +734,8 @@
   },
   {
    "path": "docs/pdf-fidelite.md",
-   "size": 2631,
-   "sha256": "bc3fb5c5e4c4d7bfec9b285057c0f959953d23ce143046f1e78b649cc80c4fbe"
+   "size": 2536,
+   "sha256": "c31fa60340834f9bcf0feed24fa9239bdd75554d4240953aa9702009a7b3d238"
   },
   {
    "path": "docs/scanner.md",
