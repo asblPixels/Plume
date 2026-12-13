@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 7907,
-   "sha256": "7c20d977ee1c7c43d50945ad190eeaa764f399b768dd72938963f7282e3e56d9"
+   "size": 8027,
+   "sha256": "d9031caa4f19765fcd8aa462068a6025b7ae2ebd9a81c91a027aa24f6cfd3b1b"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -21,6 +21,11 @@
    "path": "css/accueil.css",
    "size": 37474,
    "sha256": "05622783e3225317e0fa84b5d83465dc592629117ab7a658553f4fc8d090de40"
+  },
+  {
+   "path": "css/bureau.css",
+   "size": 4147,
+   "sha256": "3a4ae9f1e70f2240ad1f82999ce09bbb4a0cf33f9c5aea94548c6cb3c17b0f2a"
   },
   {
    "path": "css/document-scanner.css",
@@ -43,6 +48,11 @@
    "sha256": "4ddc5c557de837c6e9d8021b481de6505764892b0a9cf063650464a9235fb46b"
   },
   {
+   "path": "js/agenda.js",
+   "size": 10258,
+   "sha256": "a7ac156701c23d4f1ccb8db90b645d93c883d94b259cc8fdf3dc6299cb228b90"
+  },
+  {
    "path": "js/aide.js",
    "size": 6535,
    "sha256": "5d8a5aa9bc8f1a1bb59723e5ba3f14f88d60ff194e1040ddea71be916fe58d7b"
@@ -59,8 +69,13 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 46564,
-   "sha256": "0d0468fa51bcf98adadbd132a3bc4eb50aa77d510bc4091e26437bba95ef0d1d"
+   "size": 46877,
+   "sha256": "4f695dfecbfc726ff1ce218499fbd0c644eeb1c2f3f7955cf7fb6c0a88bda6dc"
+  },
+  {
+   "path": "js/carnet.js",
+   "size": 10232,
+   "sha256": "f69c31f4f0a09c0e066fbea4bc10db79e2ad0158d49dfc006d478815a3108f2f"
   },
   {
    "path": "js/classement.js",
@@ -94,8 +109,8 @@
   },
   {
    "path": "js/docx-export.js",
-   "size": 78678,
-   "sha256": "95036b96eb1a31e3256be5c573599d0c4e7c732d769a88280f229b8f7a3e8721"
+   "size": 78660,
+   "sha256": "9eb4dd841bbdc05f0906727821ccf63cb7a77b704f00ec80062d1cd2d5d957fd"
   },
   {
    "path": "js/docx-import.js",
@@ -134,8 +149,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 60533,
-   "sha256": "caff362748bf1c0b274f47f3b7dc70a49e9698c76e000ba04cc34b39beed9b3d"
+   "size": 63653,
+   "sha256": "ee8cba7c2eac0d300a48650b19affd1829a5267505659c0e639fdb7c9357aeb0"
   },
   {
    "path": "js/lecture.js",
@@ -214,8 +229,8 @@
   },
   {
    "path": "js/pense-bete.js",
-   "size": 9840,
-   "sha256": "a8aaf68192ec53a6189ed460192e48dca685e2334b9a8be3cbb4082a2956e4f1"
+   "size": 10030,
+   "sha256": "6d3593e2e8561e4d870b148e6b2da1a58da20ac29c36005ecd31fcf1979e21fd"
   },
   {
    "path": "js/pratiques.js",
@@ -729,8 +744,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 23167,
-   "sha256": "c152d245f812fd9d95effa19fc51c4603c9f6bc5d6a82ed1944dc2e5101fe0de"
+   "size": 23740,
+   "sha256": "ffb97e0b4a06484c88ee712aafd06a59a61d190d362db0e4be3e285cf9ca8192"
   },
   {
    "path": "docs/fidelite-word.md",
