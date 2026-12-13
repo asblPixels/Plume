@@ -153,6 +153,7 @@ const TIPS_CMD = {
   shade: 'Colore le fond de la cellule actuelle.',
   guide: 'Montre en quelques étapes comment utiliser Plume.',
   shortcuts: 'Affiche la liste des raccourcis clavier.',
+  compare: 'Compare deux versions d’un document (Word, OpenDocument, PDF ou texte) : ajouts surlignés en vert, suppressions en rouge ; rapport en HTML ou en PDF.',
   penseBete: 'Repère les dates limites du document et les garde dans une liste sur cet appareil ; Plume vous les rappelle au démarrage. Sans compte, rien n’est envoyé.',
   explain: 'Résume le courrier en langage clair : qui écrit, ce qu’on vous demande, dates limites et montants. Calculé sur l’appareil, rien n’est envoyé.',
   readingRuler: 'Une bande claire suit la ligne que vous lisez, le reste de la page est voilé : on ne perd plus sa ligne.',
@@ -320,6 +321,9 @@ const TIPS_LABEL = {
   'Texte de la légende': 'Texte écrit après le numéro de la légende.',
   'Nom du signet (sans espaces)': 'Nom de ce repère ; utilisez-le ensuite dans un lien « #nom ».',
   'Numéro de page': 'Numéro de la page à afficher.',
+  'Comparer': 'Lance la comparaison des deux versions.',
+  'Rapport HTML': 'Enregistre le rapport de comparaison en page web (.html), lisible dans tout navigateur.',
+  'Rapport PDF': 'Ouvre le rapport dans Plume et l’enregistre en PDF.',
   'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).'
 };
 
@@ -588,6 +592,9 @@ const Tips = {
     if (e.matches('.mdl-card')) return out(e.querySelector('b') ? e.querySelector('b').textContent : vis0(), (ds.tipSrc || '') + ' Vous remplissez quelques cases, Plume met en page la lettre.', '', 'label');
     if (e.matches('.rec-dossier')) return out(ds.dossier ? 'Dossier ' + ds.dossier : 'Classer', ds.dossier ? (e.classList.contains('propose') ? 'Dossier proposé par Plume d’après le contenu du document. Cliquez pour en choisir un autre.' : 'Dossier choisi pour ce document. Cliquez pour le changer.') : 'Cliquez pour ranger ce document dans un dossier : Santé, Logement, Impôts, École…', '', 'label');
     if (e.matches('.cl-opt')) return out(vis0(), ds.dossier ? `Range ce document dans le dossier « ${ds.dossier} ».` : 'Retire ce document de tout dossier.', '', 'label');
+    if (e.matches('.cmp-parcourir')) return out('Choisir un fichier', e.closest('.cmp-avant') ? 'Choisit la version d’origine du document (avant les modifications).' : 'Choisit la version modifiée du document (après les modifications).', '', 'label');
+    if (e.matches('.cmp-radio-doc')) return out('Le document ouvert', 'Compare avec le document ouvert dans Plume.', '', 'label');
+    if (e.matches('.cmp-radio-fichier')) return out('Un autre fichier', 'Compare avec un autre fichier de votre appareil.', '', 'label');
     if (e.matches('.pb-fait')) return out('Démarche faite', 'Cochez quand la démarche est faite : elle ne sera plus rappelée.', '', 'label');
     if (e.matches('.pb-suppr')) return out('Supprimer', 'Retire cette démarche du pense-bête.', '', 'label');
     if (e.matches('.pb-trouve input[type=checkbox]')) return out('Ajouter cette échéance', 'Cochez les dates à garder dans le pense-bête.', '', 'label');

@@ -451,3 +451,16 @@ html[data-theme="dark"] .bs-recup { background: rgba(255,176,64,.14); color: #FF
 .cl-opt.on { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-ring); }
 .bs-rappel > .ic { flex: none; }
 .bs-rappel > span:not(.ic) { text-align: left; }
+/* V9-07 : comparaison de documents */
+.comparer { display: grid; gap: 12px; }
+.cmp-choix { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: 10px; }
+.cmp-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cmp-nom { color: var(--ui-fg-2); font-size: 13px; }
+.cmp-opt { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.cmp-resume { margin: 0 0 6px; line-height: 1.5; }
+.cmp-resume small { color: var(--ui-fg-2); }
+.cmp-legende { margin: 0 0 8px; font-size: 13px; }
+.cmp-ajout { background: #C6EFCE; color: #006100; text-decoration: underline; padding: 0 1px; }
+.cmp-suppr { background: #FFC7CE; color: #9C0006; text-decoration: line-through; padding: 0 1px; }
+.cmp-vue { max-height: 56vh; overflow: auto; padding: 12px 16px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-bg); line-height: 1.6; }
+.cmp-vue p { margin: 0 0 6px; }
