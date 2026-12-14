@@ -31,7 +31,7 @@ def check(c, msg):
 async def main():
     subprocess.run([sys.executable, ROOT + '/tests/fixtures/generer_gros.py', G], check=True, stdout=subprocess.DEVNULL)
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'), args=['--enable-precise-memory-info'])
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--enable-precise-memory-info'])
         ctx = await b.new_context(bypass_csp=True, viewport={'width': 1400, 'height': 900}, accept_downloads=True)
         await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
         pg = await ctx.new_page(); pg.set_default_timeout(120000); errs = []; telech = []

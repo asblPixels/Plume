@@ -219,7 +219,7 @@ async def aller_retour(fichiers):
     url = os.environ.get('PLUME_URL', 'http://127.0.0.1:8765')
     sorties, erreurs = {}, {}
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'))
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
         for f in fichiers:
             pg = await b.new_page(viewport={'width': 1300, 'height': 900})
             errs = []
