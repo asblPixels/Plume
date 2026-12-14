@@ -152,7 +152,7 @@ window.DocumentScanner = (() => {
     function close() { if (busy) { cancelled=true;status.textContent = 'Annulation demandée. Les photos seront conservées.'; return false; } if (items.length && !confirm('Fermer le scanner ? Les pages non enregistrées seront perdues.')) return false; dlg.close(); release(); return true; }
     // Scan express : caméra + flash + photo automatique + redressement, puis un clic pour enregistrer le PDF
     let express=false,torch=false;
-    const expressButton=button(tools,'⚡ Scan express',()=>{express=true;autoBox.checked=true;finish.hidden=false;status.textContent='Scan express : posez la page à plat et ne bougez plus, Plume prend la photo tout seul.';if(stream){autoStart();if(torchCapable())setTorch(true);return;}return startCamera();});
+    const expressButton=button(tools,'Scan express',()=>{express=true;autoBox.checked=true;finish.hidden=false;status.textContent='Scan express : posez la page à plat et ne bougez plus, Plume prend la photo tout seul.';if(stream){autoStart();if(torchCapable())setTorch(true);return;}return startCamera();});
     expressButton.className='scanner-express';expressButton.title='Photo automatique, redressement automatique et PDF enregistré en un clic';
     const finish=button(tools,'Terminer et enregistrer le PDF',()=>task(async()=>{
       if(!items.length)throw new Error('Aucune page pour l’instant : posez le document devant la caméra.');
