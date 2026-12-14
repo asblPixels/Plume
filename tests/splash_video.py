@@ -5,7 +5,8 @@ URL=os.environ.get('PLUME_URL','http://127.0.0.1:8780').rstrip('/')+'/'
 
 async def main():
  async with async_playwright() as p:
-  executable=shutil.which('chromium') or shutil.which('google-chrome')
+  # Chrome (codecs H264) d'abord : le Chromium libre des machines de compilation ne lit pas le MP4.
+  executable=shutil.which('google-chrome') or shutil.which('google-chrome-stable')
   browser=await p.chromium.launch(**({'executable_path':executable} if executable else {}))
   # Page minimale : le vrai splash et les vrais fichiers, sans dépendance au démarrage de l’éditeur.
   html='<meta charset="utf-8"><meta name="application-version" content="8.0.0"><body><div id="editor" contenteditable="true"></div><script src="js/splash.js"></script>'
@@ -17,7 +18,7 @@ async def main():
    page=await ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));await page.goto(URL+'splash-video-test.html')
    return ctx,page,errors
   ctx,page,errors=await scenario()
-  await page.wait_for_function("document.querySelector('#plumeSplash video').currentTime>.15")
+  await page.wait_for_function("(document.querySelector('#plumeSplash video')||{}).currentTime>.15")
   assert await page.locator('#plumeSplash video').evaluate('(v)=>v.muted&&v.playsInline&&v.videoWidth===1344')
   await page.get_by_role('button',name='Activer le son',exact=True).click()
   assert not await page.locator('video').evaluate('(v)=>v.muted')
@@ -34,7 +35,7 @@ async def main():
   ctx,page,errors=await scenario('reduce');assert await page.locator('#plumeSplash').count()==0;assert not errors,errors;await ctx.close()
   ctx=await browser.new_context();await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1');")
   page=await ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));await page.goto(URL)
-  await page.wait_for_function("document.querySelector('#plumeSplash video').currentTime>.15")
+  await page.wait_for_function("(document.querySelector('#plumeSplash video')||{}).currentTime>.15")
   await page.get_by_role('button',name='Passer la présentation',exact=True).click();await page.wait_for_selector('#plumeSplash',state='detached')
   await page.wait_for_function("typeof App!=='undefined' && !!App.docId");assert not errors,errors;await ctx.close()
   await browser.close();print('OK : lecture H264 réelle, son au clic, fin, session unique, passage, repli et animations réduites.')
