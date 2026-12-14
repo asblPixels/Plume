@@ -714,8 +714,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 27054,
-   "sha256": "b78654e9362026e7d53e2ed0c2090b756555f4cfe056e23ac2b1ae3fbebd45c2"
+   "size": 27123,
+   "sha256": "a2eeb7aee0b5cc0cfe058e1f7fb323d32e1c7882441616c75199cfd682cb3442"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -746,6 +746,11 @@
    "path": "docs/pdf-fidelite.md",
    "size": 2536,
    "sha256": "c31fa60340834f9bcf0feed24fa9239bdd75554d4240953aa9702009a7b3d238"
+  },
+  {
+   "path": "docs/recette-atelier.md",
+   "size": 8107,
+   "sha256": "a63f11003787f7cc0a1403ebab4f4623507a72e488ec1df08ad6aea0f61e03d3"
   },
   {
    "path": "docs/scanner.md",
