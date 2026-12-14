@@ -486,6 +486,19 @@
         const orig = doc.save.bind(doc); doc.save = o2 => orig({ ...(o2 || {}), useObjectStreams: ok2.i.checked });
       });
       const after = S.bytes.length;
+      if (email) {
+        // Taille e-mail : le PDF d'origine n'est jamais remplacé. Le document allégé devient une copie
+        // « nom-email.pdf » : « Enregistrer » demande toujours où l'écrire, sans écraser l'original.
+        const origine = S.name; S.path = null; S.handle = null; S.name = base() + '-email.pdf';
+        const nomAffiche = document.getElementById('peName'); if (nomAffiche) nomAffiche.textContent = S.name;
+        pr.close();
+        const leger = after < 5 * 1024 * 1024;
+        const choix = await dialog({ title: 'PDF allégé pour l’e-mail', width: 480,
+          body: `<p style="line-height:1.55"><b>${esc(ko(before))}</b> → <b>${esc(ko(after))}</b>. ${leger ? 'Assez léger pour un e-mail.' : '<b>Encore plus de 5 Mo</b> : envoyez-le en plusieurs parties (onglet Pages, Extraire) ou par un service de transfert.'}</p><p style="line-height:1.55">Votre fichier d’origine <b>${esc(origine)}</b> n’est pas modifié. La version allégée est enregistrée à part, sous le nom <b>${esc(S.name)}</b>.</p>`,
+          buttons: [{ label: 'Enregistrer la copie allégée', primary: true, value: true }, { label: 'Plus tard', value: false }] });
+        if (choix) await P.save(true);
+        return;
+      }
       ok(`Optimisation terminée : <b>${ko(before)}</b> → <b>${ko(after)}</b> (${nImg} image(s) recompressée(s)${after >= before ? ' ; ce fichier était déjà compact' : ''}).` + (email ? (after < 5 * 1024 * 1024 ? ' <b>✓ Assez léger pour un e-mail.</b>' : ' <b>Encore plus de 5 Mo</b> : envoyez-le en plusieurs parties (onglet Pages → Extraire) ou par un service de transfert.') : ''));
     } catch (e) { if (/annulée/.test(e.message)) P.toast('Optimisation annulée : rien n’a été modifié.', 4000); else fail(e, 'Optimisation impossible'); } finally { pr.close(); }
   }
