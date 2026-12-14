@@ -97,7 +97,7 @@ async def main():
     manq = set(tous) - set(fuites(src, tous))
     check(not manq, 'corpus : les %d secrets sont bien présents dans le fichier d’origine %s' % (len(tous), sorted(manq) or ''))
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'))
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
         ctx = await b.new_context(bypass_csp=True, viewport={'width': 1400, 'height': 900}, accept_downloads=True)
         await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
         pg = await ctx.new_page(); pg.set_default_timeout(30000); errs = []
