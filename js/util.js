@@ -100,6 +100,9 @@ function toast(msg, ms = 2600) {
  * Renvoie une promesse résolue avec la valeur du bouton (ou null si fermé).
  */
 function dialog({ title, body, buttons = [{ label: 'OK', primary: true, value: true }], onOpen, width }) {
+  // ordre Windows (CDC-E04) : action principale, autres choix, puis « Annuler » / « Fermer », alignés à droite
+  const annule = x => x.cancel || /^(Annuler|Fermer)$/.test(x.label);
+  buttons = [...buttons.filter(x => x.primary && !annule(x)), ...buttons.filter(x => !x.primary && !annule(x)), ...buttons.filter(annule)];
   return new Promise(resolve => {
     const back = el('div', { class: 'dlg-back' });
     const box = el('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', style: width ? { width: `min(${width}px, calc(100vw - 24px))` } : null });

@@ -1,0 +1,15 @@
+/* =====================================================================
+   Plume — mouvements doux (V8-22, CDC-E05)
+   Ouvertures de fenêtres, menus, ruban et survols : 150 à 250 ms.
+   Rien ne bouge si le système demande moins d'animations : voir la règle
+   « prefers-reduced-motion » de css/plume.css (et css/accueil.css).
+   ===================================================================== */
+:root { --t: 180ms; }
+#backstage, #pdfEd, .dlg-back { --t: 180ms; --ease: 180ms cubic-bezier(.2,.7,.3,1); }
+.dlg-back, .dlg, .pe-menu, .rpanel.active, .menu.open { animation-duration: 180ms; }
+/* dans l'accueil, l'éditeur PDF et les fenêtres, --ease contient déjà la durée : « var(--t) var(--ease) » devenait un retard */
+#backstage *, #pdfEd *, .dlg-back * { transition-delay: 0s; }
+.pl-tip { transition-duration: 160ms; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
