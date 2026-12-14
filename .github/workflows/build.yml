@@ -131,6 +131,7 @@ jobs:
           python tests/que_faire.py
           python tests/trois_clics.py
           python tests/fenetres.py
+          python tests/reduire_email.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

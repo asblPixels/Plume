@@ -139,12 +139,12 @@ async def main():
         await pg.click('#backstage .qf-puce[data-qf=reduire]')
         await pg.wait_for_selector('.dlg-f .btn:has-text("Optimiser")', timeout=20000)
         await pg.click('.dlg-f .btn:has-text("Optimiser")')
-        await pg.wait_for_function("PdfEd.isOpen() && !document.querySelector('.dlg-back') && document.querySelector('.pe-busy').hidden", timeout=30000)
-        await pg.wait_for_timeout(300)
-        await pg.click('#pdfEd [data-pe=save]')
+        # la version allégée est une copie « nom-email.pdf » : l'original n'est jamais remplacé
+        await pg.wait_for_selector('.dlg-f .btn:has-text("Enregistrer la copie allégée")', timeout=30000)
+        await pg.click('.dlg-f .btn:has-text("Enregistrer la copie allégée")')
         await pg.wait_for_function("window.__ecrits.length > 0", timeout=20000)
         e = await pg.evaluate("window.__ecrits[0]")
-        await bilan(pg, 'Réduire pour l’e-mail', errs, e['name'].endswith('.pdf') and e['size'] > 500)
+        await bilan(pg, 'Réduire pour l’e-mail', errs, e['name'].endswith('-email.pdf') and e['size'] > 500)
         await ctx.close()
 
         await b.close()
