@@ -176,7 +176,7 @@ const TIPS_CMD = {
 /* ---------- Textes : éléments fixes (par identifiant) ---------- */
 const TIPS_ID = {
   docTitle: ['Nom du document', 'Cliquez pour renommer le document ; ce nom sert aussi de nom de fichier.'],
-  cmdSearch: ['Rechercher une commande', 'Tapez ce que vous voulez faire (ex. : « tableau », « marge ») pour trouver la commande.', 'Alt+Q'],
+  cmdSearch: ['Que voulez-vous faire ?', 'Tapez un mot (« réduire », « signer », « Word », « tableau »…) : Plume trouve l’action ; Entrée la lance.', 'Alt+Q'],
   themeBtn: ['Thème clair / sombre', 'Passe l’interface en sombre ou en clair.'],
   quitBtn: ['Quitter Plume', 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.', 'Ctrl+Q'],
   ribbonToggle: ['Réduire le ruban', 'Masque ou affiche le ruban pour gagner de la place.', 'Ctrl+F1'],

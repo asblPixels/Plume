@@ -16,7 +16,7 @@ const LANGUES = ['nl', 'de', 'en'];
 const SOURCES = ['index.html', 'js/ribbon.js', 'js/backstage.js', 'js/app.js', 'js/preferences.js', 'js/infobulles.js', 'js/tools.js',
   'js/util.js', 'js/aide.js', 'js/lecture.js', 'js/pense-bete.js', 'js/classement.js', 'js/comparer.js', 'js/modeles.js', 'js/config.js',
   'js/editor.js', 'js/ilots.js', 'js/publipostage.js', 'js/document-scanner.js', 'js/pdf-editor.js', 'js/pdf-annots.js', 'js/pdf-pages.js',
-  'js/pdf-outils.js', 'js/pdf-forms.js', 'js/pdf-ocr.js', 'js/pratiques.js', 'js/native.js', 'js/splash.js', 'js/langue.js'];
+  'js/pdf-outils.js', 'js/pdf-forms.js', 'js/pdf-ocr.js', 'js/pratiques.js', 'js/native.js', 'js/splash.js', 'js/langue.js', 'js/que-faire.js'];
 /* Priorité : ruban, menu Fichier (barre latérale, Accueil, Nouveau, Ouvrir) et barre d'état */
 const PRIO = ['js/ribbon.js', 'index.html', 'js/langue.js'];
 const PRIO_BACKSTAGE = /^\s*(const nav = |for \(const \[id, l, ic\] of|.*bs-(home|hero|title|sub|recent|rec|new|open|card|tpl|empty|side|back|cta|start)|.*'(home|new|open)'\s*:)/;

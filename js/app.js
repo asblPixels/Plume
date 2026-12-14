@@ -1028,28 +1028,7 @@ const App = {
   }, 150),
 
   /* ---------- Recherche de commandes (Alt+Q) ---------- */
-  initCmdSearch() {
-    const inp = $('#cmdSearch'), res = $('#cmdResults');
-    let sel = 0, items = [];
-    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const render = () => {
-      const q = norm(inp.value.trim());
-      items = Object.values(CMD).filter(c => c.icon && !c.hidden && (!q || norm(c.label).includes(q))).slice(0, 12);
-      res.innerHTML = '';
-      items.forEach((c, i) => res.append(el('button', { class: i === sel ? 'sel' : '', onmousedown: e => e.preventDefault(), onclick: () => run(c) }, [icon(c.icon), c.label, c.kbd ? el('span', { class: 'kbd' }, [c.kbd]) : null])));
-      res.classList.toggle('open', items.length > 0);
-    };
-    const run = c => { res.classList.remove('open'); inp.value = ''; inp.blur(); Ed.focus(); c.run(); };
-    inp.addEventListener('input', () => { sel = 0; render(); });
-    inp.addEventListener('focus', () => { sel = 0; render(); });
-    inp.addEventListener('blur', () => setTimeout(() => res.classList.remove('open'), 150));
-    inp.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); render(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(); }
-      if (e.key === 'Enter' && items[sel]) { e.preventDefault(); run(items[sel]); }
-      if (e.key === 'Escape') { inp.blur(); Ed.focus(); }
-    });
-  },
+  initCmdSearch() { QueFaire.init(); },   // « Que voulez-vous faire ? » : js/que-faire.js
 
   /* ---------- Raccourcis clavier ---------- */
   initKeys() {
@@ -1058,7 +1037,7 @@ const App = {
       const k = e.key.toLowerCase();
       const inField = e.target.closest && e.target.closest('input,textarea,select') && !e.target.closest('#editor');
       const run = id => { e.preventDefault(); CMD[id].run(); };
-      if (e.altKey && k === 'q') { e.preventDefault(); $('#cmdSearch').focus(); return; }
+      if (e.altKey && k === 'q') { e.preventDefault(); QueFaire.focus(); return; }
       if (mod && !e.shiftKey && !e.altKey && k === 'q') { e.preventDefault(); this.requestQuit(); return; }
       if (e.key === 'F12') return run('saveAs');
       if (e.key === 'F11') return run('fullscreen');
