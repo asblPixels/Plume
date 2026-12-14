@@ -397,6 +397,9 @@ const App = {
     finally { this._opening = false; }
   },
   async _openFile(file, handle, desktopPath, opts) {
+    // V8-25 : fichier trop lourd refusé avant toute lecture
+    try { if (window.Ressources) Ressources.verifierFichier(file); }
+    catch (e) { dialog({ title: 'Fichier trop volumineux', body: `<p style="line-height:1.55">${e.userMessage}</p>`, buttons: [{ label: 'OK', primary: true }] }); return false; }
     // V10-05 : images, e-mails et archives s'affichent dans la visionneuse (le document ouvert reste intact)
     if (window.Visionneuse && Visionneuse.genre(file.name)) { if ($('#backstage').classList.contains('open')) Backstage.close(); return Visionneuse.ouvrir(file); }
     if (await this.isPdf(file)) {

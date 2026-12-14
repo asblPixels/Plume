@@ -715,7 +715,10 @@ const PdfEd = (() => {
     let bytes, name;
     if (src instanceof Uint8Array || src instanceof ArrayBuffer) { bytes = new Uint8Array(src); name = opts.name || 'document.pdf'; }
     else if (src && src.bytes && typeof src.bytes !== 'function') { bytes = new Uint8Array(src.bytes); name = src.name || 'document.pdf'; }
-    else { bytes = new Uint8Array(await src.arrayBuffer()); name = src.name || opts.name || 'document.pdf'; }
+    else {
+      try { if (window.Ressources) Ressources.verifierFichier(src); }   // V8-25 : refus avant lecture
+      catch (e) { dialog({ title: 'Fichier trop volumineux', body: `<p style="line-height:1.55">${e.userMessage}</p>`, buttons: [{ label: 'OK', primary: true }] }); return false; }
+      bytes = new Uint8Array(await src.arrayBuffer()); name = src.name || opts.name || 'document.pdf'; }
     if (S.open) { if (!(await confirmDiscard())) return; resetState(); }
     S.name = /\.pdf$/i.test(name) ? name : name.replace(/\.[^.]+$/, '') + '.pdf';
     S.bytes = bytes; S.handle = opts.handle || null; S.path = opts.path || null;

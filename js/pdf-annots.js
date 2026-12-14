@@ -1155,6 +1155,8 @@
   }
   /** Lit une image et la prépare pour pdf-lib (PNG ou JPEG) : { bytes, mime, w, h } */
   async function prepImage(file) {
+    // V8-25 : image démesurée refusée, très grande image réduite avant d'entrer dans le PDF
+    if (window.Ressources) { const r = await Ressources.preparerImage(file); if (r.reduite) { P.toast(Ressources.messageReduite(r), 6000); file = new File([r.blob], file.name || 'image', { type: r.blob.type }); } }
     const buf = new Uint8Array(await file.arrayBuffer());
     const isPng = buf[0] === 0x89 && buf[1] === 0x50, isJpg = buf[0] === 0xFF && buf[1] === 0xD8;
     const blob = new Blob([buf], { type: file.type || (isPng ? 'image/png' : 'image/jpeg') });
@@ -1173,7 +1175,7 @@
       const at = pt || viewCenter().pt;
       const a = A.add({ type: 'image', page: p.index, asset: id, w, h, x: clamp(at.x - w / 2, 0, Math.max(0, p.w - w)), y: clamp(at.y - h / 2, 0, Math.max(0, p.h - h)) });
       P.history.commit('Ajouter une image'); P.select([a.id], false);
-    } catch (e) { console.error(e); P.toast('Image illisible.', 4000); }
+    } catch (e) { console.error(e); P.toast(e.userMessage ? e.userMessage.replace(/<br>/g, ' ') : 'Image illisible.', 8000); }
   };
   P.addTextAnnot = txt => {
     const { p, pt } = viewCenter(); const a = A.add({ type: 'text', page: p.index, x: pt.x - 100, y: pt.y, w: 220, text: txt.slice(0, 2000) });
