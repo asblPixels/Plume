@@ -9,6 +9,10 @@ on:
   # seulement à la publication d'une version (étiquette), une fois par mois, ou à la demande.
   push:
     tags: ['v*', 'V*']   # « V5.6.0 » est accepté et renommé en « v5.6.0 » à la publication
+  # Chaque demande de fusion vers main passe par les mêmes tests et la même construction
+  # Windows qu'une publication (sans rien publier) : une erreur se voit avant l'étiquette.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       toutes_plateformes:
@@ -22,6 +26,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: compilation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: '22'
