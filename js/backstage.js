@@ -173,6 +173,7 @@ const Backstage = {
     switch (id) {
       case 'home':
         main.append(el('h1', {}, [new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
+          QueFaire.accueil(),   // V8-22 : « Que voulez-vous faire ? » et tâches courantes à un clic
           // trois gros boutons pour débuter ; le reste en dessous, plus discret
           el('div', { class: 'bs-actions bs-trois' }, [
             el('button', { class: 'bs-card bs-big', 'data-act': 'write-letter', onclick: () => { this.close(); Modeles.choisir(); } }, [el('span', { class: 'bs-ico' }, [icon('file-text', 'lg')]), el('b', {}, ['Rédiger']), el('span', { class: 'bs-desc' }, ['Réclamation, résiliation, attestation, CV… Vous remplissez des cases, Plume met en page.'])]),

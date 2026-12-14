@@ -1,0 +1,73 @@
+/* =====================================================================
+   Plume — « Que voulez-vous faire ? » (js/que-faire.js)
+   ===================================================================== */
+
+/* liste des résultats (barre du haut, accueil, éditeur PDF) */
+.cmd-results .qf-lab { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-results .qf-lieu { color: var(--ui-fg-2); font-size: 11px; white-space: nowrap; }
+.cmd-results .qf-vide { padding: 10px 12px; color: var(--ui-fg-2); line-height: 1.45; }
+.qf-res {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 80; display: none;
+  background: var(--ui-bg); color: var(--ui-fg); border: 1px solid var(--ui-border); border-radius: 10px;
+  box-shadow: var(--shadow); padding: 6px; max-height: calc(55vh / var(--uiz, 1)); overflow: auto;
+}
+.qf-res.open { display: block; }
+.qf-res button {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: inherit;
+  border: 0; background: transparent; padding: 9px 10px; border-radius: 6px; min-height: 40px; cursor: pointer;
+}
+.qf-res button.sel, .qf-res button:hover { background: var(--ui-active); }
+.qf-res .kbd { margin-left: auto; color: var(--ui-fg-2); font-size: 11px; }
+
+/* champ commun */
+.qf-champ {
+  width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--ui-border); background: var(--ui-bg);
+  color: var(--ui-fg); padding: 0 14px 0 42px; font: inherit; font-size: 15px;
+}
+.qf-champ::placeholder { color: var(--ui-fg-2); }
+.qf-champ:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-glow); }
+.qf-champ::-webkit-search-cancel-button { display: none; }
+
+/* accueil (menu Fichier) */
+.qf-accueil { margin: -8px 0 24px; max-width: 760px; }
+.qf-champ-wrap { position: relative; }
+.qf-champ-wrap > .ic { position: absolute; left: 14px; top: 13px; color: var(--ui-fg-2); pointer-events: none; }
+.qf-puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.qf-puce {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: 18px;
+  border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-fg); font: inherit; font-size: 13.5px; cursor: pointer;
+  transition: background-color .18s, border-color .18s;
+}
+.qf-puce:hover, .qf-puce:focus-visible { border-color: var(--brand); background: var(--ui-active); }
+.qf-puce .ic { color: var(--brand); }
+
+/* éditeur PDF : le champ prend la place libre de la barre de titre */
+#pdfEd .qf-pdf { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; position: relative; margin: 0 8px; }
+#pdfEd .qf-pdf .qf-champ { width: min(440px, 100%); height: 32px; font-size: 13px; padding-left: 34px; border-radius: 8px;
+  background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; }
+#pdfEd .qf-pdf .qf-champ::placeholder { color: rgba(255,255,255,.75); }
+#pdfEd .qf-pdf .qf-champ:focus { background: var(--ui-bg); color: var(--ui-fg); }
+#pdfEd .qf-pdf .qf-champ:focus::placeholder { color: var(--ui-fg-2); }
+#pdfEd .qf-pdf > .ic { position: absolute; left: calc(50% - min(220px, 50%) + 10px); top: 8px; color: rgba(255,255,255,.8); pointer-events: none; z-index: 1; }
+#pdfEd .qf-pdf:focus-within > .ic { color: var(--ui-fg-2); }
+#pdfEd .qf-pdf .qf-res { left: calc(50% - min(220px, 50%)); right: auto; width: min(440px, 100%); }
+
+/* petits écrans : la barre du haut ne montre que la loupe ; le champ s'ouvre en entier quand on le touche */
+@media (max-width: 760px) {
+  #cmdSearchWrap { display: flex; flex: 0 0 38px; justify-content: flex-start; }
+  #cmdSearch { width: 38px; padding: 0 0 0 36px; cursor: pointer; }
+  #cmdSearch::placeholder { color: transparent; }
+  #cmdSearchWrap > .ic { left: 10px; pointer-events: none; }
+  #cmdSearchWrap:focus-within { position: fixed; left: 8px; right: 8px; top: 7px; z-index: 70; }
+  #cmdSearchWrap:focus-within #cmdSearch { width: 100%; cursor: text; }
+  #cmdSearchWrap:focus-within #cmdSearch::placeholder { color: var(--ui-fg-2); }
+  #cmdResults { width: 100%; }
+  #pdfEd .qf-pdf { flex: 0 0 38px; justify-content: flex-start; margin: 0 auto 0 4px; }
+  #pdfEd .qf-pdf .qf-champ { width: 38px; padding: 0 0 0 36px; }
+  #pdfEd .qf-pdf .qf-champ::placeholder { color: transparent; }
+  #pdfEd .qf-pdf > .ic { left: 10px; }
+  #pdfEd .qf-pdf:focus-within { position: fixed; left: 8px; right: 8px; top: 7px; z-index: 70; }
+  #pdfEd .qf-pdf:focus-within .qf-champ { width: 100%; }
+  #pdfEd .qf-pdf .qf-res { left: 0; width: 100%; }
+  .qf-accueil { margin-top: -14px; }
+}

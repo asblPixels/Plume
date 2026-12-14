@@ -176,7 +176,7 @@ const TIPS_CMD = {
 /* ---------- Textes : éléments fixes (par identifiant) ---------- */
 const TIPS_ID = {
   docTitle: ['Nom du document', 'Cliquez pour renommer le document ; ce nom sert aussi de nom de fichier.'],
-  cmdSearch: ['Rechercher une commande', 'Tapez ce que vous voulez faire (ex. : « tableau », « marge ») pour trouver la commande.', 'Alt+Q'],
+  cmdSearch: ['Que voulez-vous faire ?', 'Tapez un mot (« réduire », « signer », « Word », « tableau »…) : Plume trouve l’action ; Entrée la lance.', 'Alt+Q'],
   themeBtn: ['Thème clair / sombre', 'Passe l’interface en sombre ou en clair.'],
   quitBtn: ['Quitter Plume', 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.', 'Ctrl+Q'],
   ribbonToggle: ['Réduire le ruban', 'Masque ou affiche le ruban pour gagner de la place.', 'Ctrl+F1'],
@@ -333,7 +333,9 @@ const TIPS_LABEL = {
   'Rapport HTML': 'Enregistre le rapport de comparaison en page web (.html), lisible dans tout navigateur.',
   'Rapport PDF': 'Ouvre le rapport dans Plume et l’enregistre en PDF.',
   'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).',
-  'Agenda et téléphone': 'Affiche vos démarches dans un calendrier du mois et les envoie vers l’agenda du téléphone (fichier .ics).'
+  'Agenda et téléphone': 'Affiche vos démarches dans un calendrier du mois et les envoie vers l’agenda du téléphone (fichier .ics).',
+  'Créer mon courrier': 'Met en page le courrier avec vos réponses ; vous pouvez encore le relire et le modifier.',
+  'Créer et enregistrer': 'Met en page le courrier et l’enregistre aussitôt sur votre appareil.'
 };
 
 /* ---------- Éditeur PDF : commandes principales ---------- */

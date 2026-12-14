@@ -42,7 +42,7 @@ async def main():
         await pg.evaluate(FAKE)
         await pg.evaluate("DocumentScanner.open()")
         dlg = pg.locator('.scanner-dialog')
-        await dlg.get_by_role('button', name='⚡ Scan express').click()
+        await dlg.get_by_role('button', name='Scan express').click()
         await pg.wait_for_function("document.querySelectorAll('.scanner-pages button').length>=1", timeout=20000)
         check(True, 'photo prise automatiquement')
         check(await pg.evaluate("window.__torch[0]===true"), 'flash allumé automatiquement')
@@ -70,7 +70,7 @@ async def main():
         check(took, 'photo automatique aussi quand la feuille remplit l’écran et que l’image tremble')
         # application Windows : enregistrement direct dans Documents\\Plume, sans fenêtre « Enregistrer sous »
         await pg2.evaluate("""()=>{window.plumeDesktop={saveScan:async(n,d)=>{window.__saved=[n,d.length,String.fromCharCode(...d.slice(0,5))];return 'C:\\\\Users\\\\x\\\\Documents\\\\Plume\\\\'+n;},showInFolder:async p=>{window.__shown=p;return true;}};}""")
-        await d2.get_by_role('button', name='⚡ Scan express').click()
+        await d2.get_by_role('button', name='Scan express').click()
         await d2.get_by_role('button', name='Terminer et enregistrer le PDF').click()
         await pg2.wait_for_function("!!window.__saved", timeout=15000)
         sv = await pg2.evaluate("window.__saved")

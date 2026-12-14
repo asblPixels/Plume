@@ -98,10 +98,13 @@ const Modeles = (() => {
       form.append(el('label', {}, [el('span', {}, [c.l]), i]));
     }
     form.append(el('p', { class: 'mdl-note' }, ['Les cases vides peuvent être complétées ensuite dans le document. Rien n’est envoyé sur internet.']));
-    const ok = await dialog({ title: m.nom, body: form, width: 620, buttons: [{ label: 'Annuler', value: false }, { label: 'Créer mon courrier', primary: true, value: true }] });
+    // V8-22 (CDC-P01) : « Créer et enregistrer » écrit et enregistre le courrier en un seul clic
+    const ok = await dialog({ title: m.nom, body: form, width: 620, buttons: [{ label: 'Annuler', value: false }, { label: 'Créer et enregistrer', value: 'enregistrer' }, { label: 'Créer mon courrier', primary: true, value: true }] });
     if (!ok) return false;
     const v = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value]));
-    return App.newDoc({ name: m.fichier, html: m.html(v) });
+    const fait = await App.newDoc({ name: m.fichier, html: m.html(v) });
+    if (fait && ok === 'enregistrer') await App.save();
+    return fait;
   }
 
   return { LIST, lettre, choisir, remplir };
