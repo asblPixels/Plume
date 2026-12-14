@@ -129,6 +129,7 @@ jobs:
           python tests/pdf_sensible.py
           python tests/pdfa_controle.py
           python tests/que_faire.py
+          python tests/trois_clics.py
 
   linux-base:
     if: github.event_name == 'schedule' || inputs.toutes_plateformes == true

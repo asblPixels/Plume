@@ -65,7 +65,7 @@ const QueFaire = (() => {
       run: surPdf(() => PdfEd.run('po.compress')) },
     { id: 'versPdf', label: 'Convertir un document en PDF', icon: 'file-down', mots: 'convertir transformer exporter word docx odt document vers pdf', cmd: ['exportPdf'], kbd: 'Ctrl+Maj+P',
       re: /(word|docx|doc|odt|document|texte|fichier)\b.*\bpdf|(convertir|transformer|exporter|enregistrer|creer|faire) (en |un )?pdf/,
-      run: () => pdfOuvert() ? toast('Ce document est déjà un PDF.') : contexte() === 'texte' ? App.saveAs('pdf') : choisir(docTexte(), {}, () => App.saveAs('pdf')) },
+      run: ctx => ctx === 'pdf' ? toast('Ce document est déjà un PDF.') : ctx === 'texte' ? App.saveAs('pdf') : choisir(docTexte(), {}, () => App.saveAs('pdf')) },
     { id: 'versWord', label: 'Convertir un PDF en Word', icon: 'pe-word', mots: 'convertir transformer pdf vers word docx modifiable', cle: 'word docx', re: /pdf\b.*\b(word|docx|modifiable|texte)/,
       run: () => pdfOuvert() ? PdfEd.run('toWord') : choisir('.pdf,application/pdf', { pdfMode: 'convert' }, () => App.saveAs('docx')) },
     { id: 'fusionner', label: 'Assembler plusieurs PDF', icon: 'files', mots: 'fusionner assembler combiner regrouper joindre plusieurs pdf', cle: 'fusionner assembler combiner regrouper',
@@ -147,8 +147,9 @@ const QueFaire = (() => {
   }
   /** Lance une action (ferme l'accueil si l'action se passe dans le document) */
   function lancer(e) {
-    if (!e.accueil && accueilOuvert() && e.genre !== 'pdf') Backstage.close();
-    try { const r = e.run(); if (r && r.catch) r.catch(err => console.error(err)); } catch (err) { console.error(err); toast('Action impossible ici : ' + htmlEsc(err.message || err)); }
+    const ctx = contexte();   // l'écran d'où l'action est demandée (accueil, document ou PDF)
+    if (!e.accueil && ctx === 'accueil') Backstage.close();
+    try { const r = e.run(ctx); if (r && r.catch) r.catch(err => console.error(err)); } catch (err) { console.error(err); toast('Action impossible ici : ' + htmlEsc(err.message || err)); }
   }
 
   /* ---------- Champ de recherche (barre du haut, accueil, PDF) ---------- */

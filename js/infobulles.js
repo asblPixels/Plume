@@ -333,7 +333,9 @@ const TIPS_LABEL = {
   'Rapport HTML': 'Enregistre le rapport de comparaison en page web (.html), lisible dans tout navigateur.',
   'Rapport PDF': 'Ouvre le rapport dans Plume et l’enregistre en PDF.',
   'Consulter les macros': 'Affiche les macros contenues dans le document (elles ne sont jamais exécutées).',
-  'Agenda et téléphone': 'Affiche vos démarches dans un calendrier du mois et les envoie vers l’agenda du téléphone (fichier .ics).'
+  'Agenda et téléphone': 'Affiche vos démarches dans un calendrier du mois et les envoie vers l’agenda du téléphone (fichier .ics).',
+  'Créer mon courrier': 'Met en page le courrier avec vos réponses ; vous pouvez encore le relire et le modifier.',
+  'Créer et enregistrer': 'Met en page le courrier et l’enregistre aussitôt sur votre appareil.'
 };
 
 /* ---------- Éditeur PDF : commandes principales ---------- */
