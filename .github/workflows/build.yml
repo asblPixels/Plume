@@ -61,7 +61,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Dépendances de test
         run: |
-          python -m pip install playwright pillow pypdf
+          python -m pip install playwright pillow pypdf cryptography
           python -m playwright install --with-deps chromium
       - name: Vérifications et tests locaux
         shell: bash
