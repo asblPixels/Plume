@@ -807,8 +807,12 @@ const PdfEd = (() => {
           const h = await showSaveFilePicker({ suggestedName: fname, types: [{ description: 'PDF (.pdf)', accept: { 'application/pdf': ['.pdf'] } }] });
           const w = await h.createWritable(); await w.write(blob); await w.close();
           S.handle = h; S.name = h.name; fname = h.name;
-        } catch (e) { if (e.name === 'AbortError') return false; throw e; }
-      } else downloadBlob(blob, fname);           // navigateur sans accès aux fichiers, ou mobile (Capacitor : Documents + partage)
+        } catch (e) {
+          if (e.name === 'AbortError') return false;
+          if (!['SecurityError', 'NotAllowedError'].includes(e.name)) throw e;
+          await downloadBlob(blob, fname);
+        }
+      } else await downloadBlob(blob, fname);           // navigateur sans accès aux fichiers, ou mobile (Capacitor : Documents + partage)
       api.history.markSaved();
       toast(`<b>${htmlEsc(fname)}</b> enregistré`);
       api.emit('save', { name: fname });

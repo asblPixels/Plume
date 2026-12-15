@@ -74,8 +74,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 92095,
-   "sha256": "81591a44a4c640ab1fb81b3e0e7c0ea8dd6abeb2d576b2880da175e333dbdca8"
+   "size": 92426,
+   "sha256": "bfe45398a82f0b8af8d77184029330d17e417fc2f50cf8c361aa645fde815f76"
   },
   {
    "path": "js/backstage.js",
@@ -219,8 +219,8 @@
   },
   {
    "path": "js/pdf-editor.js",
-   "size": 56926,
-   "sha256": "3292976560d98bfc1d0d5b47ace135c140f0268feedb84e1db91f077817def50"
+   "size": 57063,
+   "sha256": "7d4fb4dd277d8d36f0a27dbb10508cec8e94014fc6fade03d9e767094c17f272"
   },
   {
    "path": "js/pdf-export.js",
@@ -239,8 +239,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 102704,
-   "sha256": "39bac89eccc82fb6a57eff52d5ca355a82ebc498721921e40504ee4c0c1553fa"
+   "size": 102718,
+   "sha256": "bf30989157f32349de540d03059e4016c5dc2d9ae70d8c6dcd9d95160a5ca895"
   },
   {
    "path": "js/pdf-pages.js",
@@ -784,8 +784,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.1.0.md",
-   "size": 1598,
-   "sha256": "4ac991034363ed69fb51f6693ce09d8f61d6e46c9be7d8cca2495628ca1f1812"
+   "size": 1760,
+   "sha256": "c8b08631d51d83b41497f340b9e6286824d4fcd51d8f025c233e44eeddcd4600"
   },
   {
    "path": "docs/pdf-api.md",

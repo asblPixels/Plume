@@ -188,6 +188,7 @@ Consultez les [mentions légales et informations de confidentialité](docs/menti
 - **Précontrôle d’accessibilité** : titre, langue, balisage, structure et alternatives des figures balisées, avec limites expliquées.
 - **Windows : qpdf facultatif** dans la sélection des composants de l’installeur. Archive officielle épinglée et empreinte contrôlée avant extraction. Runtime Microsoft Visual C++ 2015–2022 x64 requis, non redistribué.
 - **Distribution Windows par installeur uniquement** : suppression de la génération ZIP portable réintroduite en 8.0. Les anciennes publications restent dans l’historique.
+- Enregistrement Online : quand le navigateur bloque le sélecteur système, le choix du téléchargement reste disponible ; annuler conserve le document ouvert.
 - Licences, crédits et nomenclature des composants actualisés.
 
 ### Vérifications et limites

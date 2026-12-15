@@ -23,6 +23,13 @@ async def main():
         await page.locator('.dlg select').select_option('verify')
         await page.locator('.dlg').last.get_by_role('button',name='Continuer',exact=True).click()
         await page.get_by_text('Aucune signature détectée.',exact=False).wait_for()
+        await page.locator('.dlg-f').last.get_by_role('button',name='OK',exact=True).click()
+        for error_name in ['SecurityError', 'NotAllowedError']:
+            await page.evaluate('''name=>{window.showSaveFilePicker=async()=>{throw new DOMException('Test de restriction',name)};window.targetDone=false;window.targetError=null;void App.choisirCible('docx',false).then(r=>{window.targetDone=true;window.targetResult=r}).catch(e=>window.targetError=String(e));}''', error_name)
+            await page.locator('#enregNom').wait_for()
+            await page.locator('.dlg-f').last.get_by_role('button',name='Annuler',exact=True).click()
+            await page.wait_for_function('window.targetDone')
+            assert await page.evaluate('window.targetResult===null && window.targetError===null')
         assert not errors, errors
         await browser.close()
     print('OK : précontrôle et vérification chargés à la demande dans le véritable éditeur PDF.')

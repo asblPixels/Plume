@@ -1096,7 +1096,7 @@
       let result;
       try { result = await PdfCertificates.sign(await P.buildBytes(), new Uint8Array(await file.files[0].arrayBuffer()), secret, { reason: reason.value }); }
       finally { secret = ''; }
-      save(blobOf(result.bytes), base() + '-signe.pdf');
+      await downloadBlob(blobOf(result.bytes), base() + '-signe.pdf');
       ok('Copie signée téléchargée. Confiance de chaîne inconnue ; aucune qualification attestée.');
     } catch (e) { fail(e, 'Signature ou vérification impossible'); }
     finally { password.value = ''; file.value = ''; P.busy(false); }
