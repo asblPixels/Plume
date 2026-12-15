@@ -47,7 +47,8 @@ if ($null -eq $entry -or $entry.Length -gt 50000000) { throw 'Invalid qpdf archi
     execFileSync(path.join(output, 'qpdf.exe'), ['--version'], { stdio: 'inherit' });
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.rmSync(destination, { recursive: true, force: true });
-    fs.renameSync(output, destination);
+    // Le dossier temporaire et le dépôt peuvent être sur C: et D: sur les runners Windows.
+    fs.cpSync(output, destination, { recursive: true });
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }
 if (require.main === module) prepare().catch(error => { console.error(error.message); process.exitCode = 1; });
