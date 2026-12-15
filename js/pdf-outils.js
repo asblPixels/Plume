@@ -1071,9 +1071,26 @@
     } catch (e) { fail(e, 'Précontrôle impossible'); }
     finally { P.busy(false); }
   }
+  function certificateJob(action, args) {
+    return new Promise((resolve, reject) => {
+      let worker, timer, progressBox, done = false;
+      const finish = (error, result) => {
+        if (done) return; done = true;
+        clearTimeout(timer); worker?.terminate(); progressBox?.close();
+        if (error) reject(error); else resolve(result);
+      };
+      try {
+        worker = new Worker('js/pdf-certificate-worker.js');
+        progressBox = progress(action === 'sign' ? 'Signature locale de la copie…' : 'Vérification cryptographique…',
+          () => finish(new DOMException('Opération annulée.', 'AbortError')));
+        timer = setTimeout(() => finish(new Error('Le traitement du certificat a dépassé 45 secondes. Aucun fichier n’a été remplacé.')), 45000);
+        worker.onmessage = ({ data }) => data.error ? finish(new Error(data.error)) : finish(null, data.result);
+        worker.onerror = event => { event.preventDefault(); finish(new Error('Le moteur de certificat n’a pas pu être chargé. Réessayez après rechargement de Plume.')); };
+        worker.postMessage({ action, args });
+      } catch (error) { finish(error); }
+    });
+  }
   async function cmdSignInfo() {
-    if (!window.forge) await loadScript('vendor/pdf-cert/forge.min.js');
-    if (!window.PdfCertificates) await loadScript('js/pdf-certificates.js');
     const mode = sel([['sign', 'Signer une copie'], ['verify', 'Vérifier le PDF ouvert']], 'sign');
     const file = inp('file'); file.accept = '.p12,.pfx';
     const password = inp('password'); password.autocomplete = 'off';
@@ -1082,23 +1099,23 @@
     try {
       if (!(await ask('Signature et certificat', body, 'Continuer', 560))) return;
       if (mode.value === 'verify') {
-        const report = PdfCertificates.verify(S.bytes);
+        const report = await certificateJob('verify', {data: S.bytes});
         const labels = { valid: 'intégrité vérifiée', invalid: 'signature invalide', unverified: 'vérification non prise en charge' };
         const lines = report.signatures.map((r, i) => esc('Signature ' + (i + 1) + ' : ' + labels[r.integrity] + '. ' + r.reason + (r.modifiedAfter ? ' Modifications ajoutées après signature.' : '')));
         await dialog({ title: 'Vérification cryptographique', width: 560, body: note((report.none ? 'Aucune signature détectée.' : lines.join('<br><br>')) + '<br><br>Confiance de chaîne inconnue. Signature qualifiée non attestée. Vérification du fichier ouvert avant les modifications en attente.'), buttons: [{ label: 'OK', primary: true }] });
         return;
       }
       if (!file.files[0]) throw new Error('Choisissez un certificat PKCS#12.');
-      if (!PdfCertificates.verify(S.bytes).none) throw new Error('Ce document est déjà signé ; la signature incrémentale n’est pas prise en charge.');
+      if (!(await certificateJob('verify', {data: S.bytes})).none) throw new Error('Ce document est déjà signé ; la signature incrémentale n’est pas prise en charge.');
       if (file.files[0].size > 4 * 1024 * 1024) throw new Error('Le certificat doit faire moins de 4 Mo.');
       P.busy(true, 'Signature locale de la copie…');
       let secret = password.value; password.value = '';
       let result;
-      try { result = await PdfCertificates.sign(await P.buildBytes(), new Uint8Array(await file.files[0].arrayBuffer()), secret, { reason: reason.value }); }
+      try { result = await certificateJob('sign', {data: await P.buildBytes(), pkcs12: new Uint8Array(await file.files[0].arrayBuffer()), password: secret, options: {reason: reason.value}}); }
       finally { secret = ''; }
       await downloadBlob(blobOf(result.bytes), base() + '-signe.pdf');
       ok('Copie signée téléchargée. Confiance de chaîne inconnue ; aucune qualification attestée.');
-    } catch (e) { fail(e, 'Signature ou vérification impossible'); }
+    } catch (e) { if (e.name === 'AbortError') ok('Opération annulée.'); else fail(e, 'Signature ou vérification impossible'); }
     finally { password.value = ''; file.value = ''; P.busy(false); }
   }
 

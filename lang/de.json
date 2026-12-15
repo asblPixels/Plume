@@ -962,5 +962,10 @@
  "signature invalide": "ungültige Signatur",
  "vérification non prise en charge": "Prüfung nicht unterstützt",
  "Modifications ajoutées après signature.": "Änderungen nach der Signatur hinzugefügt.",
- "PDF invalide ou supérieur à 128 Mo.": "Ungültiges PDF oder größer als 128 MB."
+ "PDF invalide ou supérieur à 128 Mo.": "Ungültiges PDF oder größer als 128 MB.",
+ "Vérification cryptographique…": "Kryptografische Prüfung…",
+ "Opération annulée.": "Vorgang abgebrochen.",
+ "Le traitement du certificat a dépassé 45 secondes. Aucun fichier n’a été remplacé.": "Die Zertifikatverarbeitung hat 45 Sekunden überschritten. Keine Datei wurde ersetzt.",
+ "Le moteur de certificat n’a pas pu être chargé. Réessayez après rechargement de Plume.": "Die Zertifikatskomponente konnte nicht geladen werden. Laden Sie Plume neu und versuchen Sie es erneut.",
+ "Une clé RSA de 2 048 à 8 192 bits est nécessaire.": "Ein RSA-Schlüssel mit 2.048 bis 8.192 Bit ist erforderlich."
 }

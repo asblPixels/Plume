@@ -962,5 +962,10 @@
  "signature invalide": "invalid signature",
  "vérification non prise en charge": "verification not supported",
  "Modifications ajoutées après signature.": "Changes added after signing.",
- "PDF invalide ou supérieur à 128 Mo.": "Invalid PDF or larger than 128 MB."
+ "PDF invalide ou supérieur à 128 Mo.": "Invalid PDF or larger than 128 MB.",
+ "Vérification cryptographique…": "Cryptographic verification…",
+ "Opération annulée.": "Operation cancelled.",
+ "Le traitement du certificat a dépassé 45 secondes. Aucun fichier n’a été remplacé.": "Certificate processing exceeded 45 seconds. No file was replaced.",
+ "Le moteur de certificat n’a pas pu être chargé. Réessayez après rechargement de Plume.": "The certificate engine could not be loaded. Reload Plume and try again.",
+ "Une clé RSA de 2 048 à 8 192 bits est nécessaire.": "An RSA key of 2,048 to 8,192 bits is required."
 }

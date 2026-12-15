@@ -962,5 +962,10 @@
  "signature invalide": "ongeldige handtekening",
  "vérification non prise en charge": "verificatie niet ondersteund",
  "Modifications ajoutées après signature.": "Wijzigingen toegevoegd na ondertekening.",
- "PDF invalide ou supérieur à 128 Mo.": "Ongeldige pdf of groter dan 128 MB."
+ "PDF invalide ou supérieur à 128 Mo.": "Ongeldige pdf of groter dan 128 MB.",
+ "Vérification cryptographique…": "Cryptografische verificatie…",
+ "Opération annulée.": "Bewerking geannuleerd.",
+ "Le traitement du certificat a dépassé 45 secondes. Aucun fichier n’a été remplacé.": "De verwerking van het certificaat duurde langer dan 45 seconden. Er is geen bestand vervangen.",
+ "Le moteur de certificat n’a pas pu être chargé. Réessayez après rechargement de Plume.": "De certificaatmodule kon niet worden geladen. Laad Plume opnieuw en probeer het nogmaals.",
+ "Une clé RSA de 2 048 à 8 192 bits est nécessaire.": "Een RSA-sleutel van 2.048 tot 8.192 bits is vereist."
 }

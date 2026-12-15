@@ -29,7 +29,7 @@ Détails techniques et API d'extension : [pdf-api.md](pdf-api.md).
 
 ## Signature par certificat et précontrôle d’accessibilité (8.1)
 
-Dans **Outils → Certificat**, choisissez « Signer une copie » et un fichier PKCS#12 (.p12 ou .pfx), puis saisissez son mot de passe. Le résultat est téléchargé sous un autre nom, sans remplacer le PDF ouvert. RSA 2 048 bits minimum, SHA-256, certificat dans sa période de validité ; PDF limité à 32 Mo, PKCS#12 à 4 Mo. Le mot de passe et la clé ne sont pas enregistrés par Plume.
+Dans **Outils → Certificat**, choisissez « Signer une copie » et un fichier PKCS#12 (.p12 ou .pfx), puis saisissez son mot de passe. Le résultat est téléchargé sous un autre nom, sans remplacer le PDF ouvert. Calcul isolé dans un worker annulable, interrompu après 45 secondes. RSA de 2 048 à 8 192 bits, SHA-256, certificat dans sa période de validité ; PDF limité à 32 Mo, PKCS#12 à 4 Mo. Le mot de passe et la clé ne sont pas enregistrés par Plume.
 
 « Vérifier le PDF ouvert » examine le fichier importé, avant les modifications en attente. L’intégrité vérifiée n’atteste ni l’identité du signataire, ni la confiance de la chaîne, ni l’absence de révocation, ni une qualification eIDAS. Les modifications ajoutées après signature sont signalées ; les PDF déjà signés ne sont pas resignés (signature incrémentale indisponible). Les algorithmes non pris en charge restent non vérifiés.
 

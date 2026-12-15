@@ -51,6 +51,7 @@ VIAddVersionKey "LegalCopyright" "© 2026 ${COMPANY}"
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer Plume"
 
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Plume fonctionne sans composant supplémentaire. Le contrôle PDF facultatif nécessite Microsoft Visual C++ 2015–2022 x64 sur votre ordinateur."
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES

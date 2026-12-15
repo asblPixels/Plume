@@ -612,16 +612,16 @@ const App = {
     const reecrire = !asNew && ((this.desktopPath && window.plumeDesktop) || this.fileHandle);
     let cible = null;
     try {
-    if (!reecrire) {
-      cible = await this.choisirCible(fmt, pdfMode);
-      if (!cible) { this.setSaveState('Modifié'); return; }
-      if (cible.fmt !== fmt && (cible.fmt === 'docx' || cible.fmt === 'dotx') && this.hasMacros()) {
-        const r = await dialog({ title: 'Ce document contient des macros', body: `<p style="line-height:1.55">Le format <b>.${cible.fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré.</p>`,
-          buttons: [{ label: 'Annuler', value: null }, { label: `Enregistrer en .${cible.fmt} sans macros`, primary: true, value: 1 }] });
-        if (!r) { this.setSaveState('Modifié'); return; }
+      if (!reecrire) {
+        cible = await this.choisirCible(fmt, pdfMode);
+        if (!cible) { this.setSaveState('Modifié'); return; }
+        if (cible.fmt !== fmt && (cible.fmt === 'docx' || cible.fmt === 'dotx') && this.hasMacros()) {
+          const r = await dialog({ title: 'Ce document contient des macros', body: `<p style="line-height:1.55">Le format <b>.${cible.fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré.</p>`,
+            buttons: [{ label: 'Annuler', value: null }, { label: `Enregistrer en .${cible.fmt} sans macros`, primary: true, value: 1 }] });
+          if (!r) { this.setSaveState('Modifié'); return; }
+        }
+        fmt = cible.fmt;
       }
-      fmt = cible.fmt;
-    }
       this.setSaveState('Enregistrement…');
       if (fmt === 'pdf' && !(window.plumeDesktop && window.plumeDesktop.printToPdf)) this.setSaveState('Création du PDF…');
       // PDF vectoriel (application de bureau) : rendu d'impression ; PDF direct : pages affichées telles quelles

@@ -17,7 +17,7 @@
     const keys=[...(p12.getBags({bagType:f.pki.oids.pkcs8ShroudedKeyBag})[f.pki.oids.pkcs8ShroudedKeyBag]||[]),...(p12.getBags({bagType:f.pki.oids.keyBag})[f.pki.oids.keyBag]||[])].map(b=>b.key).filter(Boolean);
     const certs=(p12.getBags({bagType:f.pki.oids.certBag})[f.pki.oids.certBag]||[]).map(b=>b.cert).filter(Boolean);
     for(const key of keys)for(const cert of certs)if(keyMatch(f,key,cert)){
-      if(key.n.bitLength()<2048)throw new Error('Une clé RSA de 2 048 bits minimum est nécessaire.');
+      if(key.n.bitLength()<2048||key.n.bitLength()>8192)throw new Error('Une clé RSA de 2 048 à 8 192 bits est nécessaire.');
       const usage=cert.getExtension('keyUsage');if(usage&&!usage.digitalSignature&&!usage.nonRepudiation)throw new Error('Ce certificat n’autorise pas une signature numérique.');
       const now=new Date();if(now<cert.validity.notBefore||now>cert.validity.notAfter)throw new Error('Ce certificat n’est pas actuellement dans sa période de validité.');
       return {key,cert,chain:certs,identity:identity(cert)};
@@ -82,4 +82,4 @@
     return {signatures:results,none:results.length===0,trust:'unknown',qualified:false};
   }
   root.PdfCertificates={sign,verify,inspectIdentity(data,password){const v=loadIdentity(data,password);const out=v.identity;v.key=null;v.chain=[];return out;}};
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);
