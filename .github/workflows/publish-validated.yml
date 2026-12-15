@@ -1,0 +1,87 @@
+name: Publier une compilation validée
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Étiquette existante (ex. v8.1.0)'
+        required: true
+      run_id:
+        description: 'Compilation réussie contenant l’artefact windows'
+        required: true
+      source_sha:
+        description: 'SHA source de cette compilation (40 caractères)'
+        required: true
+      exe_sha256:
+        description: 'SHA-256 vérifié de l’installateur (64 caractères)'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publication-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PLUME_TAG: ${{ inputs.tag }}
+      PLUME_RUN: ${{ inputs.run_id }}
+      PLUME_SOURCE: ${{ inputs.source_sha }}
+      PLUME_EXE_SHA256: ${{ inputs.exe_sha256 }}
+    steps:
+      - name: Valider les paramètres et la compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PLUME_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$PLUME_RUN" =~ ^[0-9]+$ ]]
+          [[ "$PLUME_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PLUME_EXE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PLUME_RUN" > "$RUNNER_TEMP/compilation.json"
+          jq -e --arg sha "$PLUME_SOURCE" '.status == "completed" and .conclusion == "success" and .head_sha == $sha' "$RUNNER_TEMP/compilation.json"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Vérifier la source publiée
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "$PLUME_SOURCE"
+          git diff --exit-code "$PLUME_SOURCE" HEAD -- .
+          version=$(node -p "require('./desktop/package.json').version")
+          test "v$version" = "$PLUME_TAG"
+          node outils/version.js --check
+          node outils/readme.js --check
+          node outils/sbom.js --check
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows
+          path: dist
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          repository: ${{ github.repository }}
+      - name: Vérifier et publier l’installateur
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${PLUME_TAG#v}"
+          exe="Plume-Setup-$version-x64.exe"
+          test "$(find dist -type f | wc -l)" -eq 1
+          test -s "dist/$exe"
+          printf '%s  %s\n' "$PLUME_EXE_SHA256" "dist/$exe" | sha256sum --check
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) node outils/sbom.js --sortie "dist/Plume-$version-sbom.cdx.json"
+          (cd dist && sha256sum *.exe *.json > SHA256SUMS.txt)
+          notes="docs/notes-de-version/$PLUME_TAG.md"
+          if ! gh release view "$PLUME_TAG" >/dev/null 2>&1; then
+            gh release create "$PLUME_TAG" --verify-tag --draft --title "Plume $version" --notes-file "$notes"
+          fi
+          gh release upload "$PLUME_TAG" dist/* --clobber
+          gh release edit "$PLUME_TAG" --draft=false --latest --title "Plume $version" --notes-file "$notes"
