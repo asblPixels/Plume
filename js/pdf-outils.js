@@ -1057,8 +1057,49 @@
       else { save(file, S.name); P.toast('Le partage n’est pas disponible ici : le fichier a été téléchargé à la place.', 5000); }
     } catch (e) { if (e && e.name !== 'AbortError') fail(e, 'Partage impossible'); } finally { P.busy(false); }
   }
-  function cmdSignInfo() {
-    dialog({ title: 'Signature et certificat', width: 480, body: note('Plume <b>ne crée pas de signature numérique à certificat</b> (type Adobe / eIDAS) : elle ne serait pas valable et ne doit pas être imitée.<br><br>Ce que Plume sait faire : la <b>signature visuelle</b> (dessinée, tapée ou image), à placer sur la page avec l’outil <b>Signature</b> de l’onglet Annoter. Elle n’a pas de valeur cryptographique.'), buttons: [{ label: 'OK', primary: true }] });
+  async function cmdAccessibility() {
+    try {
+      P.busy(true, 'Précontrôle d’accessibilité…');
+      if (!window.PdfAccessibility) await loadScript('js/pdf-accessibility.js');
+      const report = await PdfAccessibility.inspect(await P.buildBytes());
+      P.busy(false);
+      await dialog({title: 'Accessibilité du PDF', width: 580, body: el('div', {}, [
+        note(report.disclaimer), el('ul', {}, report.checks.map(c => el('li', {}, [
+          (c.status === 'pass' ? 'Détecté : ' : c.status === 'warning' ? 'À vérifier : ' : 'Non évalué : ') + c.message
+        ])))
+      ]), buttons: [{label: 'Fermer', primary: true}]});
+    } catch (e) { fail(e, 'Précontrôle impossible'); }
+    finally { P.busy(false); }
+  }
+  async function cmdSignInfo() {
+    if (!window.forge) await loadScript('vendor/pdf-cert/forge.min.js');
+    if (!window.PdfCertificates) await loadScript('js/pdf-certificates.js');
+    const mode = sel([['sign', 'Signer une copie'], ['verify', 'Vérifier le PDF ouvert']], 'sign');
+    const file = inp('file'); file.accept = '.p12,.pfx';
+    const password = inp('password'); password.autocomplete = 'off';
+    const reason = inp('text', 'Document signé dans Plume');
+    const body = el('div', {}, [note('Signature cryptographique locale RSA/SHA-256. La confiance de la chaîne et l’identité ne sont pas attestées par Plume. Aucune signature qualifiée ni horodatage qualifié. Toute modification ultérieure invalide la signature.'), fld('Action', mode), fld('Certificat avec clé privée (.p12 / .pfx)', file), fld('Mot de passe du certificat', password), fld('Motif', reason)]);
+    try {
+      if (!(await ask('Signature et certificat', body, 'Continuer', 560))) return;
+      if (mode.value === 'verify') {
+        const report = PdfCertificates.verify(S.bytes);
+        const labels = { valid: 'intégrité vérifiée', invalid: 'signature invalide', unverified: 'vérification non prise en charge' };
+        const lines = report.signatures.map((r, i) => esc('Signature ' + (i + 1) + ' : ' + labels[r.integrity] + '. ' + r.reason + (r.modifiedAfter ? ' Modifications ajoutées après signature.' : '')));
+        await dialog({ title: 'Vérification cryptographique', width: 560, body: note((report.none ? 'Aucune signature détectée.' : lines.join('<br><br>')) + '<br><br>Confiance de chaîne inconnue. Signature qualifiée non attestée. Vérification du fichier ouvert avant les modifications en attente.'), buttons: [{ label: 'OK', primary: true }] });
+        return;
+      }
+      if (!file.files[0]) throw new Error('Choisissez un certificat PKCS#12.');
+      if (!PdfCertificates.verify(S.bytes).none) throw new Error('Ce document est déjà signé ; la signature incrémentale n’est pas prise en charge.');
+      if (file.files[0].size > 4 * 1024 * 1024) throw new Error('Le certificat doit faire moins de 4 Mo.');
+      P.busy(true, 'Signature locale de la copie…');
+      let secret = password.value; password.value = '';
+      let result;
+      try { result = await PdfCertificates.sign(await P.buildBytes(), new Uint8Array(await file.files[0].arrayBuffer()), secret, { reason: reason.value }); }
+      finally { secret = ''; }
+      save(blobOf(result.bytes), base() + '-signe.pdf');
+      ok('Copie signée téléchargée. Confiance de chaîne inconnue ; aucune qualification attestée.');
+    } catch (e) { fail(e, 'Signature ou vérification impossible'); }
+    finally { password.value = ''; file.value = ''; P.busy(false); }
   }
 
   /* =====================================================================
@@ -1071,7 +1112,7 @@
   async function cmdQpdf() {
     const moteur = moteurStructure();
     if (!moteur || !await moteur.available()) {
-      await dialog({ title: 'Vérifier la structure du PDF', width: 480, body: note('Le composant de vérification n’est pas installé sur cet ordinateur. Il est prévu dans une prochaine version de Plume pour Windows. Les autres outils PDF fonctionnent normalement.'), buttons: [{ label: 'Fermer', primary: true }] });
+      await dialog({ title: 'Vérifier la structure du PDF', width: 480, body: note('Le composant de vérification est indisponible. Sur Windows, sélectionnez « Vérification approfondie des PDF » dans l’installeur. Le runtime Microsoft Visual C++ 2015–2022 x64 doit aussi être installé. Les autres outils PDF fonctionnent normalement.'), buttons: [{ label: 'Fermer', primary: true }] });
       return;
     }
     P.busy(true, 'Vérification de la structure du PDF…');
@@ -1082,6 +1123,7 @@
     } catch (e) { fail(e, 'Vérification impossible'); }
     finally { P.busy(false); }
   }
+  C('po.accessibility', 'Accessibilité du PDF', 'po-shield', 'Document', cmdAccessibility, { short: 'Accessibilité', order: 5 });
   C('po.qpdf', 'Vérifier la structure du PDF', 'po-shield', 'Document', cmdQpdf, { short: 'Vérifier PDF', order: 4, hidden: !moteurStructure() });
   C('po.ocr', 'OCR (texte invisible)', 'po-scan', 'Reconnaissance', cmdOcr, { short: 'OCR', order: 0 });
   C('po.explain', 'Explique-moi ce courrier', 'messages-square', 'Reconnaissance', () => Courrier.ouvrir(), { short: 'Expliquer', order: 2, enabled: () => S.open });

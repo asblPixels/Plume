@@ -51,6 +51,7 @@ VIAddVersionKey "LegalCopyright" "© 2026 ${COMPANY}"
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer Plume"
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -92,11 +93,12 @@ Function un.onInit
   Call un.AttendreFermeturePlume
 FunctionEnd
 
-Section "Plume" SecMain
+Section "Plume (obligatoire)" SecMain
+  SectionIn RO
   SetOutPath "$INSTDIR"
   ; Plume a pu être relancé depuis l'accueil de l'installation
   Call AttendreFermeturePlume
-  File /r "${SRC}${SEP}*.*"
+  File /r /x qpdf "${SRC}${SEP}*.*"
   WriteUninstaller "$INSTDIR\Desinstaller Plume.exe"
 
   ; raccourcis
@@ -151,6 +153,13 @@ Section "Plume" SecMain
   ; prévenir l'Explorateur que les associations ont changé
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
+
+!if /FileExists "${SRC}${SEP}resources${SEP}qpdf${SEP}qpdf.exe"
+Section "Vérification approfondie des PDF (qpdf)" SecQpdf
+  SetOutPath "$INSTDIR\resources\qpdf"
+  File /r "${SRC}${SEP}resources${SEP}qpdf${SEP}*.*"
+SectionEnd
+!endif
 
 Section "Uninstall"
   Call un.AttendreFermeturePlume
