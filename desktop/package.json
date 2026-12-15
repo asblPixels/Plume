@@ -1,7 +1,7 @@
 {
   "name": "plume",
   "productName": "Plume",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "description": "Plume — traitement de texte de Pixel's ASBL, compatible .docx",
   "author": "Pixel's ASBL <info@asblpixels.be>",
   "homepage": "https://github.com/asblPixels/plume",
@@ -10,9 +10,10 @@
   "scripts": {
     "prepare-app": "node prepare.js",
     "start": "node prepare.js && electron .",
-    "dist:win": "node prepare.js && electron-builder --win nsis --x64",
+    "dist:win": "node prepare.js && npm run prepare-qpdf && electron-builder --win nsis --x64",
     "dist:linux": "node prepare.js && electron-builder --linux AppImage rpm deb --x64",
-    "dist:snap": "node prepare.js && electron-builder --linux snap --x64"
+    "dist:snap": "node prepare.js && electron-builder --linux snap --x64",
+    "prepare-qpdf": "node prepare-qpdf.js"
   },
   "build": {
     "appId": "be.asblpixels.plume",
@@ -136,6 +137,15 @@
       "signExecutable": false,
       "target": [
         "nsis"
+      ],
+      "extraResources": [
+        {
+          "from": "vendor/qpdf",
+          "to": "qpdf",
+          "filter": [
+            "**/*"
+          ]
+        }
       ]
     },
     "nsis": {

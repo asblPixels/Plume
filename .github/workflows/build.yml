@@ -60,13 +60,15 @@ jobs:
   online-tests:
     name: Tests Online (scanner et PDF)
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
+      - name: Validateurs PDF indépendants
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qpdf poppler-utils
       - name: Dépendances de test
         run: |
           python -m pip install playwright pillow pypdf cryptography
@@ -79,6 +81,7 @@ jobs:
           node outils/readme.js --check
           node tests/version_update.js
           node tests/splash_video_sw.js
+          node tests/pdf-certificates.cjs
           node tests/scanner_geometry.js
           node tests/grammaire.js
           node outils/sbom.js --check
@@ -93,6 +96,7 @@ jobs:
           done
           export PLUME_URL=http://127.0.0.1:8767
           python tests/splash_video.py
+          python tests/pdf_certificates_ui.py
           python tests/pdf_orientation.py
           python tests/document_scanner.py
           python tests/ocr_guide.py
@@ -181,6 +185,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node prepare.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run prepare-qpdf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx --no-install electron-builder --win dir --x64 --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -233,15 +239,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory -Force ..\out | Out-Null
           Copy-Item "dist\Plume-Setup-$v-x64.exe" ..\out\
-
-      - name: Version portable (archive zip, sans installation)
-        working-directory: desktop
-        shell: pwsh
-        run: |
-          $v = node -p "require('./package.json').version"
-          Set-Content -Path dist\win-unpacked\plume-portable -Value "Données dans Donnees-Plume, à côté de Plume.exe."
-          Compress-Archive -Path dist\win-unpacked\* -DestinationPath "..\out\Plume-$v-x64-portable.zip" -Force
-          Remove-Item dist\win-unpacked\plume-portable
 
       # --- Signature 2/2 : l'installateur Plume-Setup ---
       - name: Envoi de l'installateur à signer

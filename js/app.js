@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '8.0.0',
+  VERSION: '8.1.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -579,7 +579,12 @@ const App = {
       try {
         const handle = await showSaveFilePicker({ suggestedName: this.fileName(fmt), excludeAcceptAllOption: true, types: liste.map(k => ({ description: E[k].label, accept: { [E[k].mime]: ['.' + k] } })) });
         return { handle, fmt: deNom(handle.name, fmt) };
-      } catch (e) { if (e.name === 'AbortError') return null; throw e; }
+      } catch (e) {
+        if (e.name === 'AbortError') return null;
+        // Accès système bloqué (activation expirée, contexte restreint) :
+        // demander un téléchargement dans la fenêtre Plume, sans perdre le travail.
+        if (!['SecurityError', 'NotAllowedError'].includes(e.name)) throw e;
+      }
     }
     const nom = el('input', { id: 'enregNom', value: this.name(), style: 'width:100%' });
     const type = el('select', { id: 'enregType', style: 'width:100%' }, liste.map(k => el('option', { value: k }, [E[k].label])));
@@ -606,17 +611,17 @@ const App = {
     const pdfMode = false;
     const reecrire = !asNew && ((this.desktopPath && window.plumeDesktop) || this.fileHandle);
     let cible = null;
-    if (!reecrire) {
-      cible = await this.choisirCible(fmt, pdfMode);
-      if (!cible) { this.setSaveState('Modifié'); return; }
-      if (cible.fmt !== fmt && (cible.fmt === 'docx' || cible.fmt === 'dotx') && this.hasMacros()) {
-        const r = await dialog({ title: 'Ce document contient des macros', body: `<p style="line-height:1.55">Le format <b>.${cible.fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré.</p>`,
-          buttons: [{ label: 'Annuler', value: null }, { label: `Enregistrer en .${cible.fmt} sans macros`, primary: true, value: 1 }] });
-        if (!r) { this.setSaveState('Modifié'); return; }
-      }
-      fmt = cible.fmt;
-    }
     try {
+      if (!reecrire) {
+        cible = await this.choisirCible(fmt, pdfMode);
+        if (!cible) { this.setSaveState('Modifié'); return; }
+        if (cible.fmt !== fmt && (cible.fmt === 'docx' || cible.fmt === 'dotx') && this.hasMacros()) {
+          const r = await dialog({ title: 'Ce document contient des macros', body: `<p style="line-height:1.55">Le format <b>.${cible.fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré.</p>`,
+            buttons: [{ label: 'Annuler', value: null }, { label: `Enregistrer en .${cible.fmt} sans macros`, primary: true, value: 1 }] });
+          if (!r) { this.setSaveState('Modifié'); return; }
+        }
+        fmt = cible.fmt;
+      }
       this.setSaveState('Enregistrement…');
       if (fmt === 'pdf' && !(window.plumeDesktop && window.plumeDesktop.printToPdf)) this.setSaveState('Création du PDF…');
       // PDF vectoriel (application de bureau) : rendu d'impression ; PDF direct : pages affichées telles quelles
@@ -678,7 +683,10 @@ const App = {
         const h = await showSaveFilePicker({ suggestedName: fname, types: [{ description: 'PDF (.pdf)', accept: { 'application/pdf': ['.pdf'] } }] });
         const w = await h.createWritable(); await w.write(blob); await w.close();
         this.pdfHandle = h; return h.name;
-      } catch (e) { if (e.name === 'AbortError') { this.avecPdf = false; return null; } throw e; }
+      } catch (e) {
+        if (e.name === 'AbortError') { this.avecPdf = false; return null; }
+        if (!['SecurityError', 'NotAllowedError'].includes(e.name)) throw e;
+      }
     }
     await downloadBlob(blob, fname);
     return fname;

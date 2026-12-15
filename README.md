@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 8.0
+# Plume 8.1
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -83,9 +83,11 @@ Le partage dépend du navigateur et du système. S’il n’est pas disponible, 
 | Préparer la présentation | Numérotation, filigranes, arrière-plan, en-têtes, pieds de page, signets et livret. |
 | Utiliser des formulaires | Remplir ou créer des champs, importer ou exporter leurs données, puis aplatir si nécessaire. |
 | Ajouter une signature visuelle | Dessin, texte ou image de signature. Cette fonction ne signe pas avec un certificat numérique. |
-| Reconnaître un scan | OCR local français et anglais, choix des pages et de la résolution, détection des pages déjà textuelles. |
+| Signer par certificat | Copie PDF signée avec votre fichier PKCS#12 (.p12/.pfx), RSA/SHA-256 ; vérification d’intégrité, sans validation de confiance ni qualification. |
+| Examiner l’accessibilité | Précontrôle du titre, de la langue, du balisage et des alternatives des figures ; vérification manuelle complémentaire. |
+| Reconnaître un scan | OCR local français, anglais, néerlandais et allemand, choix des pages et de la résolution, détection des pages déjà textuelles. |
 | Exporter et examiner | Export en images ou texte, conversion vers un document modifiable, compression, comparaison et propriétés. |
-| Contrôler la structure | Vérification avec **qpdf** dans l’application de bureau lorsque cet outil est installé et détecté. |
+| Contrôler la structure | Composant **qpdf** facultatif dans l’installeur Windows. Nécessite le runtime Visual C++ 2015–2022 x64 ; détection avant utilisation. |
 
 ### Tourner et déplacer les pages — 4.0.2
 
@@ -106,7 +108,7 @@ La qualité dépend de la netteté, de l’orientation, de la langue et de la mi
 
 - « Modifier le texte » est une retouche visuelle : l’ancien texte reste dans le fichier, sous le nouveau. Ce n’est pas un effacement confidentiel.
 - Pour retirer une information, utilisez « Masquer » (masquage définitif) puis « Assainir », et contrôlez le fichier exporté, y compris par recherche et copie de texte, avant diffusion.
-- La signature proposée est **visuelle**. La signature par certificat, sa validation et la signature électronique qualifiée ne sont pas annoncées comme disponibles.
+- La signature **visuelle** et la signature **par certificat** sont deux actions distinctes. La seconde contrôle l’intégrité cryptographique ; Plume ne vérifie pas la confiance, la révocation ou la qualification eIDAS. Les PDF déjà signés ne sont pas resignés.
 - Les PDF protégés et les documents complexes peuvent limiter l’édition. La conversion PDF vers un document modifiable ne garantit pas la conservation de la mise en page.
 - La conformité complète **PDF/A** ou **PDF/UA** n’est pas garantie. Les intégrations envisagées ne sont pas des fonctions livrées.
 
@@ -143,6 +145,8 @@ Online reçoit les corrections prioritaires. Si une ancienne interface reste aff
 3. Vérifiez la provenance du fichier et sa signature lorsqu’elle est présente, puis lancez l’assistant d’installation.
 4. Ouvrez **Plume** depuis le menu Démarrer.
 
+L’installeur propose le composant facultatif « Vérification approfondie des PDF ». Il nécessite le [runtime Microsoft Visual C++ 2015–2022 x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Ce composant natif nécessite le nouvel installeur, au-delà de la mise à jour des fichiers Online.
+
 La distribution Windows utilise désormais **uniquement l’installeur**. Aucune nouvelle édition portable n’est prévue. Si Windows affiche un avertissement, vérifiez le fichier avant de poursuivre ; la présence d’une signature dépend de la configuration de publication.
 
 Pour mettre à jour, consultez la notification de l’application ou téléchargez le nouvel installeur officiel. Pour désinstaller : **Paramètres → Applications → Applications installées → Plume → Désinstaller**.
@@ -176,59 +180,24 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 8.0
+## Nouveautés de Plume 8.1
 
-Version publiée **en ligne et pour Windows**. Les applications installées se mettent à jour d’elles-mêmes.
+### PDF : signature locale et accessibilité
 
-### Accueil et Ouvrir, comme dans Word
+- **Signature par certificat PKCS#12** : RSA/SHA-256, copie distincte, mot de passe non conservé. Calcul isolé dans un worker annulable (45 secondes maximum) pour protéger l’interface contre les certificats trop coûteux. Vérification d’intégrité et détection des modifications ; les PDF déjà signés sont refusés à la signature pour préserver leurs signatures existantes.
+- **Précontrôle d’accessibilité** : titre, langue, balisage, structure et alternatives des figures balisées, avec limites expliquées.
+- **Windows : qpdf facultatif** dans la sélection des composants de l’installeur. Archive officielle épinglée et empreinte contrôlée avant extraction. Runtime Microsoft Visual C++ 2015–2022 x64 requis, non redistribué.
+- **Distribution Windows par installeur uniquement** : suppression de la génération ZIP portable réintroduite en 8.0. Les anciennes publications restent dans l’historique.
+- Enregistrement Online : quand le navigateur bloque le sélecteur système, le choix du téléchargement reste disponible ; annuler conserve le document ouvert.
+- Licences, crédits et nomenclature des composants actualisés.
 
-- **Fichier** s’organise comme dans Word : Accueil, Nouveau, Ouvrir, Informations, Enregistrer, Enregistrer sous, Imprimer, Partager, Exporter, Options.
-- L’accueil dit « Bonjour » (ou « Bonsoir »), propose les grandes tâches, une rangée de modèles et vos documents **Récents** ou **Épinglés**, avec une recherche.
-- **Ouvrir** : emplacements à gauche (Récents, Épinglés, Parcourir, un PDF à modifier, un papier à scanner), liste des documents à droite.
-- L’écran d’ouverture retrouve sa première animation : la plume, le nom et la version, sans décor.
+### Vérifications et limites
 
-### Démarches en Belgique
+Tests générés : certificat, mot de passe incorrect, signature valide, contenu altéré, refus de double signature et PDF balisés/non balisés. Signature vérifiée indépendamment par Poppler (`pdfsig`). Parcours navigateur du véritable éditeur PDF et tests de non-régression conservés.
 
-- **Courriers belges** prêts à remplir : CPAS, mutuelle, ONEM, SPF Finances, commune, propriétaire, fournisseur d’énergie, école. La liste se met à jour sans nouvelle version.
-- **Pense-bête** : Plume repère les dates limites d’un courrier et vous les rappelle au démarrage.
-- **Classement** : Plume propose un dossier (Santé, Logement, Impôts, École…) que vous pouvez toujours changer.
-- **Tickets et factures** : fournisseur, date, total, TVA et communication structurée relevés sur l’appareil, valeurs douteuses à confirmer, export CSV pour Excel.
-- **Publipostage** complété : une lettre et une liste donnent un document, un PDF ou un .docx par personne.
-- **Comparer deux documents** : ajouts en vert, suppressions barrées en rouge, rapport à enregistrer.
+La confiance de chaîne, la révocation, la signature qualifiée/eID belge, l’horodatage qualifié et la certification PDF/UA/PDF/A ne sont pas fournis. Le transfert QR téléphone–PC, l’édition structurelle complète des PDF et les recettes sur matériel réel restent à réaliser. Voir le [bilan de livraison](../bilan-8.1.md).
 
-### Lire plus facilement
-
-- **Lecture facilitée** (Affichage) : police adaptée (dont OpenDyslexic), espacement, syllabes colorées, règle d’une ou trois lignes. Le document enregistré ne change pas.
-
-### PDF et scanner
-
-- **OCR guidé** : nettoyage de l’image, pages à l’envers remises à l’endroit, mots à relire signalés.
-- **Convertir en document texte** convertit réellement le PDF en document Plume.
-- Les trois actions sont désormais clairement distinguées : **Modifier le texte** est une retouche visuelle (l’ancien texte reste dans le fichier), **Masquer** retire définitivement une zone, **Assainir** supprime les informations cachées.
-- **Vérifier la structure du PDF** (application pour ordinateur) explique clairement le résultat.
-
-### Windows sans installation
-
-- En plus de l’installateur, une **version portable** (archive .zip) : décompressez-la et lancez Plume.exe. Les réglages et documents récents restent dans le dossier « Donnees-Plume » à côté du programme, rien n’est écrit ailleurs sur l’ordinateur.
-
-### Reconnaissance du texte en néerlandais et en allemand
-
-- L’OCR lit maintenant le **néerlandais** et l’**allemand**, en plus du français et de l’anglais (Options › Langue, ou dans l’outil OCR : par exemple « Français + néerlandais »).
-
-### Écoles, EPN et organisations
-
-- **Configuration centrale** (`plume-config.json`) : copie de secours, mises à jour, dossier d’enregistrement et modèles imposés. Voir `docs/configuration-etablissement.md`.
-- **Courrier à en-tête** de l’établissement (logo, adresse, pied de page).
-- **Mode kiosque** pour les espaces publics numériques : rien n’est gardé, tout est effacé à la fermeture.
-- Liste des composants (SBOM) jointe à chaque version.
-
-### Validation
-
-Tests automatisés : accueil, démarches, tickets et factures, OCR guidé, parcours PDF, lecture facilitée, établissement, temps de démarrage (environ 0,8 s avec un processeur ralenti 4 fois), préférences, infobulles, grand public, mises à jour, explique-moi, mode école, aide.
-
-Reste à vérifier sur des PC réels : configuration d’établissement et mode kiosque dans l’application Windows, temps de démarrage sur un PC de 2015.
-
-[Notes de Plume 8.0.0](docs/notes-de-version/v8.0.0.md) · [Historique des versions](docs/notes-de-version)
+[Notes de Plume 8.1.0](docs/notes-de-version/v8.1.0.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -236,7 +205,7 @@ Reste à vérifier sur des PC réels : configuration d’établissement et mode 
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 - [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 8.0.0.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 8.1.0.
 
 ## Aide, documentation et qualité
 

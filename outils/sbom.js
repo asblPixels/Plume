@@ -24,6 +24,7 @@ const existe = rel => fs.existsSync(path.join(root, rel));
 /* Bibliothèques de vendor/ : nom, licence (SPDX), éditeur, site, version lue dans le fichier si possible.
    Un fichier ou dossier de vendor/ absent de cette liste fait échouer --check. */
 const BIBLIOTHEQUES = [
+  { chemin: 'vendor/pdf-cert', nom: 'node-forge', licence: 'BSD-3-Clause', auteur: 'Digital Bazaar et contributeurs', site: 'https://github.com/digitalbazaar/forge', fichier: 'vendor/pdf-cert/forge.min.js' },
   { chemin: 'vendor/jszip.min.js', nom: 'jszip', licence: 'MIT OR GPL-3.0-or-later', auteur: 'Stuart Knightley et contributeurs', site: 'https://stuk.github.io/jszip/', version: /JSZip v(\d+\.\d+\.\d+)/ },
   { chemin: 'vendor/pdf-lib.min.js', nom: 'pdf-lib', licence: 'MIT', auteur: 'Andrew Dillon et contributeurs', site: 'https://pdf-lib.js.org/' },
   { chemin: 'vendor/fontkit.umd.min.js', nom: '@pdf-lib/fontkit', licence: 'MIT', auteur: 'Devon Govett et contributeurs', site: 'https://github.com/foliojs/fontkit' },
@@ -100,6 +101,15 @@ function composants() {
   out.push({ type: 'file', 'bom-ref': 'icones:lucide', name: 'tracés d’icônes Lucide', author: 'Lucide Contributors', licenses: licence('ISC'),
     hashes: [{ alg: 'SHA-256', content: sha256(lire('js/icons.js')) }], externalReferences: [{ type: 'website', url: 'https://lucide.dev' }],
     properties: [{ name: 'plume:emplacement', value: 'js/icons.js' }] });
+  // Composant facultatif Windows ; empreintes des fichiers officiels épinglés,
+  // extraits sans modification par prepare-qpdf.js. DLL Microsoft exclues.
+  out.push({ type: 'application', 'bom-ref': 'windows:qpdf', name: 'qpdf', version: '12.2.0',
+    author: 'Jay Berkenbilt, Manfred Holger et contributeurs', licenses: licence('Apache-2.0'),
+    hashes: [{ alg: 'SHA-256', content: '0e3f88691dae68291cd025cf6f5dfab6e19e0c9d48135c4130025cc3b69d3a2d' }],
+    externalReferences: [{type: 'distribution', url: 'https://github.com/qpdf/qpdf/releases/download/v12.2.0/qpdf-12.2.0-msvc64.zip'}],
+    properties: [{name:'plume:plateforme',value:'Windows x64, composant facultatif'},
+      {name:'plume:empreinte-qpdf30.dll',value:'41a3c881e8223dbe914f0d404a84c67525544992d2915025aa46ab9e34e88190'},
+      {name:'plume:licence',value:'desktop/third-party/qpdf/LICENSE.txt'}] });
   // application de bureau : paquets npm distribués (Electron et dépendances hors outils de compilation)
   out.push(...paquetsBureau());
   return out;
