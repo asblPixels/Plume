@@ -6,7 +6,7 @@ URL=os.environ.get('PLUME_URL','http://127.0.0.1:8780').rstrip('/')+'/'
 async def main():
  async with async_playwright() as p:
   # Chrome (codecs H264) d'abord : le Chromium libre des machines de compilation ne lit pas le MP4.
-  executable=shutil.which('google-chrome') or shutil.which('google-chrome-stable')
+  executable=os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('google-chrome-stable') or shutil.which('chromium')
   browser=await p.chromium.launch(**({'executable_path':executable} if executable else {}))
   # Page minimale : le vrai splash et les vrais fichiers, sans dépendance au démarrage de l’éditeur.
   html='<meta charset="utf-8"><meta name="application-version" content="8.0.0"><body><div id="editor" contenteditable="true"></div><script src="js/splash.js"></script>'
