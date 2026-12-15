@@ -1080,6 +1080,8 @@
         if (error) reject(error); else resolve(result);
       };
       try {
+        // Refuser avant structuredClone : ne pas dupliquer un gros PDF dans le worker.
+        if (!args.data || args.data.byteLength > 32 * 1024 * 1024) throw new Error('PDF invalide ou supérieur à 32 Mo.');
         worker = new Worker('js/pdf-certificate-worker.js');
         progressBox = progress(action === 'sign' ? 'Signature locale de la copie…' : 'Vérification cryptographique…',
           () => finish(new DOMException('Opération annulée.', 'AbortError')));

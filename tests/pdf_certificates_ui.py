@@ -49,6 +49,14 @@ async def main():
         assert 'Signature is Valid' in validation.stdout, validation.stdout+validation.stderr
         assert await page.evaluate('Array.from(PdfEd.state.bytes)') == original
         assert await page.evaluate('PdfEd.state.name') == 'test.pdf'
+        # Refus avant copie vers un worker : ne pas doubler un fichier trop gros.
+        await page.evaluate("""()=>{window.savedPdfBytes=PdfEd.state.bytes;PdfEd.state.bytes=new Uint8Array(33*1024*1024);window.workerCreated=false;window.originalWorker=window.Worker;window.Worker=class extends window.originalWorker {constructor(...args){super(...args);window.workerCreated=true}};}""")
+        await page.evaluate("void PdfEd.run('po.sign')")
+        await page.locator('.dlg select').select_option('verify')
+        await page.locator('.dlg-f').last.get_by_role('button',name='Continuer',exact=True).click()
+        await page.locator('#toast').filter(has_text='supérieur à 32 Mo').wait_for()
+        assert not await page.evaluate('window.workerCreated')
+        await page.evaluate('PdfEd.state.bytes=window.savedPdfBytes;window.Worker=window.originalWorker;delete window.savedPdfBytes;')
         # Une itération MAC malveillante doit rester annulable hors du fil UI.
         malicious = subprocess.run(['node','-e',
             "global.window=global;const f=require('./vendor/pdf-cert/forge.min.js');const b=require('fs').readFileSync(0);const a=f.asn1.fromDer(b.toString('latin1'));a.value[2].value[2].value=f.asn1.integerToDer(2147483647).getBytes();process.stdout.write(Buffer.from(f.asn1.toDer(a).getBytes(),'latin1'));"],
