@@ -83,30 +83,11 @@ const intact = dir => {
   } catch { return false; }
 };
 // dossier servi : la mise à jour téléchargée si elle est complète et plus récente que l'installation
-const APP_DIR = (() => {
-  const live = path.join(UPDATE_DIR, 'actuelle');
-  const staged = path.join(UPDATE_DIR, 'preparee');
-  const backup = live + '-ancienne';
-  const usable = dir => intact(dir) && cmpVer(readVer(dir), BUNDLED_VERSION) > 0;
-  try {
-    if (!usable(live) && usable(backup)) {
-      fs.rmSync(live, { recursive: true, force: true });
-      fs.renameSync(backup, live);
-    }
-    if (usable(staged) && cmpVer(readVer(staged), usable(live) ? readVer(live) : BUNDLED_VERSION) > 0) {
-      fs.rmSync(backup, { recursive: true, force: true });
-      if (fs.existsSync(live)) fs.renameSync(live, backup);
-      try { fs.renameSync(staged, live); }
-      catch (err) {
-        if (!fs.existsSync(live) && fs.existsSync(backup)) fs.renameSync(backup, live);
-        throw err;
-      }
-    }
-  } catch (err) { console.error('Activation différée impossible :', err.message); }
-  if (usable(live)) return live;
-  if (usable(backup)) return backup;
-  return BUNDLED_DIR;
-})();
+const { activateUpdate } = require('./update-activation');
+const APP_DIR = activateUpdate({
+  root: UPDATE_DIR, bundled: BUNDLED_DIR, intact, readVer, cmpVer,
+  onError: err => console.error('Activation différée impossible :', err.message)
+});
 let updateState = { current: readVer(APP_DIR), available: null, ready: false };
 /* V8-09 Mises à jour automatiques (par défaut) ou manuelles : choix gardé dans le dossier de l'utilisateur,
    lu ici au démarrage, avant que la page soit chargée. */
