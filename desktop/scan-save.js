@@ -5,10 +5,10 @@ const fs = require('fs');
 const path = require('path');
 
 function cleanName(name) {
-  let base = path.basename(String(name || '').replace(/\\/g, '/')).replace(/\.pdf$/i, '')
+  let base = path.posix.basename(String(name || '').replace(/\\/g, '/')).replace(/\.pdf$/i, '')
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 100);
   if (!base) base = 'Scan';
-  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base)) base = '_' + base;
+  if (/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(base)) base = '_' + base;
   return base;
 }
 

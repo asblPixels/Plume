@@ -34,7 +34,10 @@
       "qpdf.js",
       "config.js",
       "preload.js",
-      "app/**/*"
+      "app/**/*",
+      "update-activation.js",
+      "update-download.js",
+      "update-floor.js"
     ],
     "fileAssociations": [
       {

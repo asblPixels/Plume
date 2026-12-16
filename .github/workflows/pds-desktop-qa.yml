@@ -19,4 +19,4 @@ jobs:
           node-version: '22'
       - run: node --check desktop/main.js
       - run: node --check desktop/preload.js
-      - run: node --test desktop/tests/atomic-save.test.js desktop/tests/security-policy.test.js desktop/tests/update-signature.test.js
+      - run: node --test desktop/tests/*.test.js
