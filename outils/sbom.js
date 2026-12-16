@@ -24,6 +24,8 @@ const existe = rel => fs.existsSync(path.join(root, rel));
 /* Bibliothèques de vendor/ : nom, licence (SPDX), éditeur, site, version lue dans le fichier si possible.
    Un fichier ou dossier de vendor/ absent de cette liste fait échouer --check. */
 const BIBLIOTHEQUES = [
+  { chemin: 'vendor/qr-reader', nom: 'jsqr', licence: 'Apache-2.0', auteur: 'Cozmo et contributeurs', site: 'https://github.com/cozmo/jsQR', fichier: 'vendor/qr-reader/jsQR.js' },
+  { chemin: 'vendor/qr-transfer', nom: 'qrcode-generator', licence: 'MIT', auteur: 'Kazuhiko Arase et contributeurs', site: 'https://github.com/kazuhikoarase/qrcode-generator', fichier: 'vendor/qr-transfer/qrcode.js' },
   { chemin: 'vendor/pdf-cert', nom: 'node-forge', licence: 'BSD-3-Clause', auteur: 'Digital Bazaar et contributeurs', site: 'https://github.com/digitalbazaar/forge', fichier: 'vendor/pdf-cert/forge.min.js' },
   { chemin: 'vendor/jszip.min.js', nom: 'jszip', licence: 'MIT OR GPL-3.0-or-later', auteur: 'Stuart Knightley et contributeurs', site: 'https://stuk.github.io/jszip/', version: /JSZip v(\d+\.\d+\.\d+)/ },
   { chemin: 'vendor/pdf-lib.min.js', nom: 'pdf-lib', licence: 'MIT', auteur: 'Andrew Dillon et contributeurs', site: 'https://pdf-lib.js.org/' },

@@ -55,3 +55,9 @@ qpdf **12.2.0**, archive Windows x64 officielle MSVC, est préparé par `desktop
 Les DLL Microsoft de l’archive sont exclues de la redistribution. Le runtime [Microsoft Visual C++ 2015–2022 x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) reste requis sur le poste. Si le contrôle est indisponible après installation, installez ce prérequis depuis Microsoft puis relancez Plume. Le test de préparation sur le runner Windows ne remplace pas une installation sur un PC vierge.
 
 La signature de distribution dépend de la configuration SignPath du projet ; une empreinte SHA-256 ne remplace pas une signature d’éditeur.
+
+## QR de transfert local (8.2)
+
+qrcode-generator 1.4.4 — Kazuhiko Arase et contributeurs — MIT. Code JavaScript copié sans modification, licence et empreintes de provenance dans `vendor/qr-transfer/`. Les QR sont générés sur l’appareil, sans API externe. WebRTC (moteur du navigateur) assure le transport direct ; aucun serveur STUN/TURN n’est configuré par Plume.
+
+jsQR 1.4.0 — Cozmo et contributeurs — Apache 2.0 ; code original, licence et empreintes dans `vendor/qr-reader/`. Le décodage reste local et fonctionne sans le service expérimental BarcodeDetector du navigateur.

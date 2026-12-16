@@ -1,0 +1,73 @@
+.plume-transfert {
+  box-sizing: border-box;
+  width: min(700px, 94vw);
+  max-height: 92vh;
+  overflow: auto;
+  border: 1px solid var(--ui-border, #999);
+  border-radius: 16px;
+  padding: 24px;
+  color: var(--ui-fg, #222);
+  background: var(--ui-bg, #fff);
+  font: inherit;
+}
+.plume-transfert::backdrop {
+  background: #0008;
+}
+.plume-transfert h2 {
+  margin-top: 0;
+}
+.plume-transfert button,
+.plume-transfert a {
+  display: inline-block;
+  margin: 8px 8px 8px 0;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.plume-transfert .transfer-primary {
+  background: #23594b;
+  color: #fff;
+  border: 2px solid #23594b;
+}
+.plume-transfert textarea {
+  display: block;
+  width: 95%;
+  min-height: 90px;
+}
+.plume-transfert label {
+  display: block;
+  margin: 12px 0;
+}
+.plume-transfert input {
+  max-width: 100%;
+}
+.transfer-qr {
+  background: white;
+  padding: 8px;
+  margin: 12px auto;
+  width: fit-content;
+  max-width: 100%;
+}
+.transfer-qr svg {
+  display: block;
+  max-width: min(100%, 440px);
+  height: auto;
+}
+.transfer-sas {
+  display: block;
+  font: 700 36px monospace;
+  letter-spacing: 6px;
+  margin: 20px;
+}
+.plume-transfert video {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+}
+.plume-transfert details {
+  margin: 18px 0;
+}
+.plume-transfert :focus-visible {
+  outline: 3px solid #397aba;
+  outline-offset: 3px;
+}

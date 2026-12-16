@@ -1059,16 +1059,58 @@
   }
   async function cmdAccessibility() {
     try {
+      if (S.bytes.byteLength > 128 * 1024 * 1024) throw new Error('PDF supérieur à 128 Mo.');
       P.busy(true, 'Précontrôle d’accessibilité…');
       if (!window.PdfAccessibility) await loadScript('js/pdf-accessibility.js');
-      const report = await PdfAccessibility.inspect(await P.buildBytes());
+      const report = await PdfAccessibility.inspect(S.bytes);
       P.busy(false);
-      await dialog({title: 'Accessibilité du PDF', width: 580, body: el('div', {}, [
-        note(report.disclaimer), el('ul', {}, report.checks.map(c => el('li', {}, [
-          (c.status === 'pass' ? 'Détecté : ' : c.status === 'warning' ? 'À vérifier : ' : 'Non évalué : ') + c.message
-        ])))
-      ]), buttons: [{label: 'Fermer', primary: true}]});
-    } catch (e) { fail(e, 'Précontrôle impossible'); }
+      const title = inp('text', report.title); title.maxLength = 4096; title.id = 'pdfA11yTitle';
+      const language = sel([['', 'Non renseignée'], ['fr-BE','Français (Belgique)'], ['fr-FR','Français (France)'],
+        ['nl-BE','Nederlands (België)'], ['nl-NL','Nederlands (Nederland)'], ['de-DE','Deutsch'], ['en-GB','English'], ['other','Autre langue…']], report.language || '');
+      language.id = 'pdfA11yLanguage';
+      const custom = inp('text', report.language, 'ex. es-ES'); custom.maxLength = 63; custom.id = 'pdfA11yCustomLanguage';
+      if (report.language && ![...language.options].some(o => o.value === report.language)) language.value = 'other';
+      custom.hidden = language.value !== 'other'; language.addEventListener('change', () => { custom.hidden = language.value !== 'other'; });
+      const label = (text, node) => el('label', {style:'display:block;margin:12px 0'}, [el('span', {style:'display:block;margin-bottom:4px'}, [text]), node]);
+      const body = el('div', {}, [note(report.disclaimer), el('ul', {}, report.checks.map(c => el('li', {}, [
+        (c.status === 'pass' ? 'Détecté : ' : c.status === 'warning' ? 'À vérifier : ' : 'Non évalué : ') + c.message
+      ])))]);
+      if (report.signed) {
+        body.append(note('Document signé : les corrections sont désactivées pour préserver sa signature.'));
+        await dialog({title:'Accessibilité du PDF', width:620, body, buttons:[{label:'Fermer', primary:true}]});
+        return;
+      }
+      body.append(note('Ces corrections sont annulables. Le titre, la langue et les descriptions ne créent pas un balisage complet.'), label('Titre du document', title), label('Langue principale', language), label('Code de langue personnalisé', custom));
+      custom.parentElement.hidden = custom.hidden;
+      language.addEventListener('change', () => { custom.parentElement.hidden = custom.hidden; });
+      const edits = new Map(), figures = report.figureDetails || [], area = el('div'), navigation = el('div');
+      let offset = 0;
+      const render = () => {
+        area.replaceChildren(); navigation.replaceChildren();
+        for (const figure of figures.slice(offset, offset + 10)) {
+          const description = el('textarea', {rows:3, maxlength:4096, style:'width:100%;resize:vertical', 'data-figure-id':figure.id});
+          description.value = edits.has(figure.id) ? edits.get(figure.id) : figure.alt;
+          description.addEventListener('input', () => { if (description.value === figure.alt) edits.delete(figure.id); else edits.set(figure.id, description.value); });
+          area.append(label('Image balisée ' + (figure.id + 1) + (figure.page ? ' · page ' + figure.page : ''), description));
+          if (figure.actualText) area.append(el('details', {}, [el('summary', {}, ['Texte de remplacement existant']), el('p', {}, [figure.actualText.slice(0,4096)])]));
+        }
+        const move = (text, delta, disabled) => el('button', {type:'button', class:'btn', disabled, title:text, onclick:()=>{offset += delta; render();}}, [text]);
+        if (figures.length > 10) navigation.append(move('Images précédentes', -10, offset === 0), move('Images suivantes', 10, offset + 10 >= figures.length));
+      };
+      if (report.partial) body.append(note('Structure partielle : les descriptions ne peuvent pas être modifiées.'));
+      else if (figures.length) { render(); body.append(area, navigation); }
+      else body.append(note('Aucune image balisée à décrire. Les images non balisées ne sont pas inventoriées.'));
+      const apply = await ask('Accessibilité du PDF', body, 'Appliquer les corrections', 660);
+      if (!apply) return;
+      const patch = {};
+      if (title.value !== report.title) patch.title = title.value;
+      const lang = language.value === 'other' ? custom.value.trim() : language.value;
+      if (lang && lang !== report.language) patch.language = lang;
+      if (edits.size) patch.alternatives = [...edits].map(([id,alt]) => ({id,alt}));
+      if (!Object.keys(patch).length) { ok('Aucune correction à appliquer.'); return; }
+      await P.exec('Correction d’accessibilité', doc => { PdfAccessibility.mutate(doc, patch); });
+      ok('Corrections appliquées. Enregistrez une copie du PDF ; Annuler reste disponible.');
+    } catch (e) { fail(e, 'Correction d’accessibilité impossible'); }
     finally { P.busy(false); }
   }
   function certificateJob(action, args) {
@@ -1166,6 +1208,7 @@
   C('po.flatten', 'Mettre à plat les annotations', 'po-layers', 'Document', cmdFlatten, { short: 'Mettre à plat', order: 1 });
   C('po.compare', 'Comparer deux PDF', 'po-diff', 'Document', cmdCompare, { short: 'Comparer', order: 2 });
   C('po.print', 'Imprimer avec options', 'printer', 'Diffusion', cmdPrint, { short: 'Imprimer…', order: 0 });
+  C('po.transfer', 'Échanger entre deux appareils', 'po-share', 'Diffusion', () => TransfertLauncher.ouvrir(), {short:'Échanger', order:2});
   C('po.share', 'Partager', 'po-share', 'Diffusion', cmdShare, { order: 1 });
 
   P.outils = { encryptPdf, decryptPdf, parsePages };
