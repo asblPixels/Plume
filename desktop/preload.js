@@ -3,6 +3,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plumeDesktop', {
   platform: process.platform,
+  dictationSystem: () => ipcRenderer.invoke('plume:dictation-system'),
   qpdf: {
     available: () => ipcRenderer.invoke('plume:qpdf-available'),
     check: data => ipcRenderer.invoke('plume:qpdf-check', data)
