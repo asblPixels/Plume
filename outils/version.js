@@ -23,7 +23,22 @@ const target = path.join(root, 'version.json');
 const json = JSON.stringify(out, null, 1) + '\n';
 if (check) {
   const cur = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-  if (cur !== json) { console.error('version.json n’est pas à jour : lancez « node outils/version.js »'); process.exit(1); }
+  if (cur !== json) {
+    console.error('version.json n’est pas à jour : lancez « node outils/version.js »');
+    try {
+      const previous = JSON.parse(cur);
+      const oldFiles = new Map(previous.files.map(f => [f.path, f]));
+      for (const f of files) {
+        const old = oldFiles.get(f.path);
+        if (!old) console.error('Absent : ' + f.path);
+        else if (old.size !== f.size || old.sha256 !== f.sha256) console.error('Différent : ' + f.path);
+        oldFiles.delete(f.path);
+      }
+      for (const name of oldFiles.keys()) console.error('Excédentaire : ' + name);
+      if (previous.version !== version) console.error('Version différente : ' + previous.version + ' / ' + version);
+    } catch { console.error('Manifeste illisible ou invalide'); }
+    process.exit(1);
+  }
   console.log('version.json à jour (' + version + ')');
 } else {
   fs.writeFileSync(target, json);
