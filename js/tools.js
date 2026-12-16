@@ -541,7 +541,19 @@ const Merge = {
 /* ---------- Dictée ---------- */
 const Dictation = {
   rec: null,
-  toggle() {
+  systemPending: false,
+  async toggle() {
+    if (window.plumeDesktop?.platform === 'win32' && window.plumeDesktop.dictationSystem) {
+      if (this.systemPending) return;
+      this.systemPending = true;
+      try {
+        Ed.focus();
+        if (await window.plumeDesktop.dictationSystem()) return;
+      } catch (e) { console.warn('Dictée système indisponible', e); }
+      finally { this.systemPending = false; }
+      toast('Utilisez Windows + H pour démarrer la saisie vocale.', 5000);
+      return;
+    }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast('La dictée vocale n’est pas disponible dans ce navigateur (utilisez Chrome, Edge ou l’application de bureau).', 5000); return; }
     if (this.rec) { this.rec.stop(); return; }
@@ -559,7 +571,7 @@ const Dictation = {
       }
     };
     rec.onend = () => { this.rec = null; document.body.classList.remove('dictating'); Ribbon.refresh(); };
-    rec.onerror = e => { toast('Dictée interrompue : ' + htmlEsc(e.error === 'not-allowed' ? 'accès au micro refusé' : e.error)); };
+    rec.onerror = e => { toast('Dictée interrompue : ' + htmlEsc(e.error === 'not-allowed' ? 'accès au micro refusé' : e.error === 'network' ? 'service vocal indisponible ; utilisez la dictée du clavier système' : e.error)); };
     rec.start(); this.rec = rec;
     document.body.classList.add('dictating');
     toast('🎙 Dictée en cours — parlez. Dites « virgule », « point », « nouvelle ligne ». Cliquez à nouveau pour arrêter.', 4500);

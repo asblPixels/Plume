@@ -1,0 +1,22 @@
+name: PDS Desktop QA
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/pds-desktop-qa.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check desktop/main.js
+      - run: node --check desktop/preload.js
+      - run: node --test desktop/tests/*.test.js

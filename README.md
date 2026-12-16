@@ -16,6 +16,12 @@ Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
 
 </div>
 
+## Développement et assurance qualité
+
+La version publiée reste la 8.1.0. Le chantier V8.2 est en qualification : fiabilité des sauvegardes, sécurité des échanges natifs et récupération des mises à jour. Les fonctions candidates ne sont pas annoncées comme disponibles dans la version stable.
+
+[Notes de développement V8.2](docs/notes-de-version/v8.2.0-candidat.md) · [Critères de qualification](docs/qualification-p0.md) · [Publication signée](docs/publication-signee.md)
+
 ## Un espace pour vos documents et vos PDF
 
 Plume permet de rédiger un courrier, préparer un cours, reprendre un document Word, annoter un PDF, remplir un formulaire ou reconnaître le texte d’un document numérisé. Les polices scolaires et les outils de mise en page accompagnent aussi les usages pédagogiques.

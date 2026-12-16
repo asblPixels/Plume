@@ -27,10 +27,17 @@
       "main.js",
       "release-update.js",
       "scan-save.js",
+      "atomic-save.js",
+      "security-policy.js",
+      "update-signature.js",
+      "update-trust-key.js",
       "qpdf.js",
       "config.js",
       "preload.js",
-      "app/**/*"
+      "app/**/*",
+      "update-activation.js",
+      "update-download.js",
+      "update-floor.js"
     ],
     "fileAssociations": [
       {

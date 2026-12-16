@@ -9,8 +9,8 @@ on:
   # seulement à la publication d'une version (étiquette), une fois par mois, ou à la demande.
   push:
     tags: ['v*', 'V*']   # « V5.6.0 » est accepté et renommé en « v5.6.0 » à la publication
-  # Chaque demande de fusion vers main passe par les mêmes tests et la même construction
-  # Windows qu'une publication (sans rien publier) : une erreur se voit avant l'étiquette.
+  # Les PR exécutent les tests de non-régression sans fabriquer d'installateur.
+  # La construction Windows reste réservée aux publications et demandes explicites.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -163,6 +163,7 @@ jobs:
         with: { name: linux-paquets, path: out/* }
 
   windows:
+    if: github.event_name != 'pull_request'
     needs: [online-tests]
     name: Windows (installateur)
     runs-on: windows-latest
