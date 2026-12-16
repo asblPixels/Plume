@@ -318,6 +318,21 @@
    "sha256": "0117d94e7e96b1d12368df383f0900e416732dbca62e46f30a553ddbcf4c0d09"
   },
   {
+   "path": "js/transfert-core.js",
+   "size": 11119,
+   "sha256": "1313845dfc0fb57bfdf5b4ab597e8654569e24bf774a86196b0c0e7d1f11a667"
+  },
+  {
+   "path": "js/transfert-launcher.js",
+   "size": 2259,
+   "sha256": "61858f763ab03d7ae242c25c4ae7d2c44e9eb3a032b7badbe46a7f0d74890d7e"
+  },
+  {
+   "path": "js/transfert.js",
+   "size": 14052,
+   "sha256": "a44847fce28f5a7fef8a15355523d80ac3de118354c3948aaf7e4447036a266d"
+  },
+  {
    "path": "js/util.js",
    "size": 10659,
    "sha256": "421faa17359eceea8512948c7b4995602b1d36719ae1ea2f83a17e119169e095"
