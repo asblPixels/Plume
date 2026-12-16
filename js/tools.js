@@ -541,12 +541,16 @@ const Merge = {
 /* ---------- Dictée ---------- */
 const Dictation = {
   rec: null,
+  systemPending: false,
   async toggle() {
     if (window.plumeDesktop?.platform === 'win32' && window.plumeDesktop.dictationSystem) {
-      Ed.focus();
+      if (this.systemPending) return;
+      this.systemPending = true;
       try {
+        Ed.focus();
         if (await window.plumeDesktop.dictationSystem()) return;
       } catch (e) { console.warn('Dictée système indisponible', e); }
+      finally { this.systemPending = false; }
       toast('Utilisez Windows + H pour démarrer la saisie vocale.', 5000);
       return;
     }
