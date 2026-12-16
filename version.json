@@ -793,6 +793,11 @@
    "sha256": "85b45380c48c7dddbec4846bd422252d489a925bb9c9af298a17891aaa276893"
   },
   {
+   "path": "docs/notes-de-version/v8.2.0-candidat.md",
+   "size": 900,
+   "sha256": "af9e48f55ae7fd682d9cf0c9f3f9120b9bf705457012b56ce2e8d5a724defeb6"
+  },
+  {
    "path": "docs/pdf-api.md",
    "size": 13711,
    "sha256": "263ddd432fc7abe2058cc59cf8e94a1883bb68f9973c941e0cfecf59fc0ec1fd"
