@@ -160,6 +160,34 @@ async def main():
         await bilan(pg, 'Dictée Windows (pont simulé)', errs, True)
         await ctx.close()
 
+        print('— Dictée locale Windows dans le document')
+        ctx, pg, errs = await page()
+        await pg.evaluate("""() => {
+            Backstage.close();
+            window.__stops = 0;
+            window.plumeDesktop = { platform: 'win32', speech: {
+                listen: cb => { window.__speech = cb; return () => { window.__detached = true; }; },
+                start: async () => true,
+                stop: async () => { window.__stops++; }
+            }};
+            Ed.focus();
+            window.__clics = [];
+        }""")
+        await pg.locator('[data-cmd="dictate"]:visible').first.click()
+        result = await pg.evaluate("""() => {
+            window.__speech({kind:'ready', value:'fr-FR'});
+            window.__speech({kind:'text', value:'École à Liège'});
+            window.__speech({kind:'text', value:'virgule'});
+            window.__speech({kind:'text', value:'bonjour'});
+            const inserted = Ed.editor.textContent.includes('École à Liège, bonjour');
+            Dictation.toggle();
+            window.__speech({kind:'text', value:'RETARD'});
+            return inserted && window.__stops === 1 && window.__detached &&
+              !Ed.editor.textContent.includes('RETARD') && !document.body.classList.contains('dictating');
+        }""")
+        await bilan(pg, 'Dictée locale Windows (micro simulé)', errs, result)
+        await ctx.close()
+
         await b.close()
     print('\nNombre de clics par tâche : ' + ', '.join(f'{t} {n}' for t, n in resultats))
     print(f'{ok} ok, {fail} échec(s)')
