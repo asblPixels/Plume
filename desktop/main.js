@@ -67,6 +67,8 @@ const { verifyManifestSignature } = require('./update-signature');
 const { readBounded, downloadVerified, hashFile } = require('./update-download');
 // Clé publique à provisionner dans le code natif avant publication.
 const UPDATE_PUBLIC_KEY = require('./update-trust-key');
+const { readFloor, recordFloor } = require('./update-floor');
+const FLOOR_FILE = path.join(UPDATE_DIR, 'version-max.json');
 
 // Validation commune au téléchargement et au démarrage.
 
@@ -111,6 +113,7 @@ async function checkUpdate() {
     }
     const remote = JSON.parse(bytes.toString('utf8'));
     if (!validManifest(remote)) return 'erreur';
+    if (UPDATE_PUBLIC_KEY && cmpVer(remote.version, readFloor(FLOOR_FILE, BUNDLED_VERSION)) < 0) return 'erreur';
     if (cmpVer(remote.version, updateState.current) <= 0) return 'a-jour';
     if (updateState.ready && updateState.available === remote.version) return 'pret';
     updateState.available = remote.version;
@@ -131,6 +134,7 @@ async function checkUpdate() {
     if (!intact(tmp)) throw new Error('mise à jour préparée invalide');
     fs.rmSync(staged, { recursive: true, force: true });
     fs.renameSync(tmp, staged);
+    if (UPDATE_PUBLIC_KEY) recordFloor(FLOOR_FILE, remote.version, BUNDLED_VERSION);
     updateState.ready = true;
     if (win) win.webContents.send('plume:update-ready', remote.version);
     return 'pret';
