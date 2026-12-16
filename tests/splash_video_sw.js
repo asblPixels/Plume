@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 (async()=>{
  const events={},bytes=Uint8Array.from({length:256},(_,i)=>i),url='https://plume.test/Plume/Plume_Introduction_FX.mp4';let online=false,puts=0;
- const context={Request,Response,Headers,URL,Promise,Number,Error,location:{origin:'https://plume.test'},self:{addEventListener:(name,fn)=>events[name]=fn},fetch:async()=>{if(!online)throw Error('offline');return new Response(bytes.slice(10,20),{status:206});},caches:{match:async()=>new Response(bytes,{headers:{'Content-Type':'video/mp4'}}),open:async()=>({put:async()=>{puts++;}})}};
+ const context={Request,Response,Headers,URL,Promise,Number,Error,location:{origin:'https://plume.test'},self:{registration:{scope:'https://plume.test/Plume/'},addEventListener:(name,fn)=>events[name]=fn},fetch:async()=>{if(!online)throw Error('offline');return new Response(bytes.slice(10,20),{status:206});},caches:{match:async()=>new Response(bytes,{headers:{'Content-Type':'video/mp4'}}),open:async()=>({put:async()=>{puts++;}})}};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8'),context);
  async function request(range){let response;events.fetch({request:new Request(url,{headers:range?{Range:range}:{}}),respondWith:p=>response=p});return response;}
  let r=await request('bytes=10-19');assert.equal(r.status,206);assert.equal(r.headers.get('Content-Range'),'bytes 10-19/256');assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[...bytes.slice(10,20)]);
