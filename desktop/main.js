@@ -64,6 +64,7 @@ const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = Strin
 const readVer = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).version; } catch { return '0'; } };
 const BUNDLED_VERSION = readVer(BUNDLED_DIR);
 const { verifyManifestSignature } = require('./update-signature');
+const { readBounded, downloadVerified, hashFile } = require('./update-download');
 // Clé publique à provisionner dans le code natif avant publication.
 const UPDATE_PUBLIC_KEY = require('./update-trust-key');
 
@@ -78,7 +79,7 @@ const intact = dir => {
       const file = path.join(dir, f.path);
       const st = fs.lstatSync(file);
       return st.isFile() && st.size === f.size &&
-        crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') === f.sha256;
+        hashFile(file) === f.sha256;
     });
   } catch { return false; }
 };
@@ -100,13 +101,12 @@ async function checkUpdate() {
   try {
     const res = await net.fetch(UPDATE_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return 'erreur';
-    const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length > 16 * 1024 * 1024) return 'erreur';
+    const bytes = await readBounded(res, 16 * 1024 * 1024);
     let signature = null;
     if (UPDATE_PUBLIC_KEY) {
       const sig = await net.fetch(UPDATE_URL + 'version.json.sig?t=' + Date.now(), { cache: 'no-store' });
       if (!sig.ok) return 'erreur';
-      signature = (await sig.text()).trim();
+      signature = (await readBounded(sig, 256)).toString('utf8').trim();
       if (!verifyManifestSignature(bytes, signature, UPDATE_PUBLIC_KEY)) return 'erreur';
     }
     const remote = JSON.parse(bytes.toString('utf8'));
@@ -120,11 +120,9 @@ async function checkUpdate() {
       if (!/^[\w./-]+$/.test(f.path) || f.path.includes('..')) throw new Error('chemin refusé : ' + f.path);
       const r = await net.fetch(UPDATE_URL + f.path.split('/').map(encodeURIComponent).join('/') + '?v=' + remote.version, { cache: 'no-store' });
       if (!r.ok) throw new Error(f.path + ' : HTTP ' + r.status);
-      const data = Buffer.from(await r.arrayBuffer());
-      if (data.length !== f.size || crypto.createHash('sha256').update(data).digest('hex') !== f.sha256) throw new Error(f.path + ' : fichier incomplet');
       const dest = path.join(tmp, f.path);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, data);
+      await downloadVerified(r, dest, f);
     }
     fs.writeFileSync(path.join(tmp, 'version.json'), bytes);
     if (signature) fs.writeFileSync(path.join(tmp, 'version.json.sig'), signature);
