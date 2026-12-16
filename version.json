@@ -808,6 +808,16 @@
    "sha256": "6ec909ec5bf73f0eabf86b48951da7b257d8637cacae31f6c05cee0df751b98c"
   },
   {
+   "path": "docs/publication-signee.md",
+   "size": 1378,
+   "sha256": "c4d4db2e03ed548cb5b3a8154f1aceeb808e1be57caa7ae5232bffa898baf95c"
+  },
+  {
+   "path": "docs/qualification-p0.md",
+   "size": 1172,
+   "sha256": "ce94d665216068292b63f463b515d49941d61afdb81192333f4c449a9ce0d5f6"
+  },
+  {
    "path": "docs/recette-atelier.md",
    "size": 8107,
    "sha256": "a63f11003787f7cc0a1403ebab4f4623507a72e488ec1df08ad6aea0f61e03d3"
