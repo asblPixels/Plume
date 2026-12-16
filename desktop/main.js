@@ -340,21 +340,35 @@ function findSoffice() {
 }
 nativeIPC.handle('plume:converter-available', () => !!findSoffice());
 const CONVERT_TO = new Set(['docx', 'doc', 'odt', 'pdf', 'rtf', 'html', 'txt']);
-nativeIPC.handle('plume:convert', async (e, { data, from, to }) => {
+const CONVERT_LIMIT = 256 * 1024 * 1024;
+let conversionActive = false;
+nativeIPC.handle('plume:convert', async (e, { data, from, to } = {}) => {
   const soffice = findSoffice();
   if (!soffice || !CONVERT_TO.has(to)) return null;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plume-'));
-  const input = path.join(dir, 'document.' + String(from).replace(/[^a-z0-9]/gi, ''));
-  fs.writeFileSync(input, Buffer.from(data));
-  const filter = { docx: 'docx:MS Word 2007 XML', doc: 'doc:MS Word 97' }[to] || to;   // pas de guillemets : arguments passés sans shell
-  // profil LibreOffice privé (pas dans le dossier temporaire partagé entre utilisateurs)
-  const profile = pathToFileURL(path.join(app.getPath('userData'), 'libreoffice-profil')).toString();
+  if (typeof from !== 'string' || !/^[a-z0-9]{1,12}$/i.test(from) ||
+      !(data instanceof ArrayBuffer || ArrayBuffer.isView(data)) ||
+      !data.byteLength || data.byteLength > CONVERT_LIMIT) throw new Error('Document de conversion invalide ou trop volumineux');
+  if (conversionActive) throw new Error('Une conversion est déjà en cours');
+  conversionActive = true;
+  let dir;
   try {
-    await new Promise((resolve, reject) => execFile(soffice, [`-env:UserInstallation=${profile}`, '--headless', '--norestore', '--nologo', '--convert-to', filter, '--outdir', dir, input], { timeout: 180000, windowsHide: true }, err => err ? reject(err) : resolve()));
-    const out = path.join(dir, 'document.' + to);
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plume-'));
+    const output = path.join(dir, 'sortie');
+    fs.mkdirSync(output);
+    const input = path.join(dir, 'document.' + from.toLowerCase());
+    fs.writeFileSync(input, Buffer.from(data instanceof ArrayBuffer ? data : new Uint8Array(data.buffer, data.byteOffset, data.byteLength)), { mode: 0o600 });
+    const filter = { docx: 'docx:MS Word 2007 XML', doc: 'doc:MS Word 97' }[to] || to;
+    const profile = pathToFileURL(path.join(dir, 'profil')).toString();
+    await new Promise((resolve, reject) => execFile(soffice, [`-env:UserInstallation=${profile}`, '--headless', '--norestore', '--nologo', '--convert-to', filter, '--outdir', output, input], { timeout: 180000, maxBuffer: 2 * 1024 * 1024, windowsHide: true }, err => err ? reject(err) : resolve()));
+    const out = path.join(output, 'document.' + to);
     if (!fs.existsSync(out)) return null;
+    const st = fs.lstatSync(out);
+    if (!st.isFile() || st.size > CONVERT_LIMIT) throw new Error('Sortie de conversion invalide ou trop volumineuse');
     const buf = fs.readFileSync(out);
     return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   } catch (err) { console.error('Conversion échouée', err); return null; }
-  finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { } }
+  finally {
+    try { if (dir) fs.rmSync(dir, { recursive: true, force: true }); } catch { }
+    conversionActive = false;
+  }
 });
