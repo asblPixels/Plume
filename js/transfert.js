@@ -3,7 +3,21 @@
   'use strict';
   let active;
   const BASE = 'https://asblpixels.github.io/Plume/#echanger=';
+  function createQR(link) {
+    function generate(version) {
+      const qr = window.qrcode(version, 'L');
+      qr.addData(link);
+      qr.make();
+      return qr;
+    }
+    const qr = generate(0);
+    // Le lecteur embarqué ne relit pas la version QR 23 (109 modules).
+    // Passer à la taille suivante sans modifier les données ni le lecteur tiers.
+    return qr.getModuleCount() === 109 ? generate(24) : qr;
+  }
+
   window.Transfert = {
+    createQR,
     ouvrir: async function (signal) {
       if (active) active();
       const box = document.createElement('dialog');
@@ -106,9 +120,7 @@
         const qr = document.createElement('div');
         qr.className = 'transfer-qr';
         try {
-          const q = window.qrcode(0, 'L');
-          q.addData(link);
-          q.make();
+          const q = createQR(link);
           qr.innerHTML = q.createSvgTag({
             cellSize: 3,
             margin: 12,
