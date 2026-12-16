@@ -63,11 +63,17 @@ const { saveScan } = require('./scan-save');
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 const readVer = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).version; } catch { return '0'; } };
 const BUNDLED_VERSION = readVer(BUNDLED_DIR);
+const { verifyManifestSignature } = require('./update-signature');
+// Clé publique à provisionner dans le code natif avant publication.
+const UPDATE_PUBLIC_KEY = require('./update-trust-key');
+
 // Validation commune au téléchargement et au démarrage.
 
 const intact = dir => {
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8'));
+    const bytes = fs.readFileSync(path.join(dir, 'version.json'));
+    if (UPDATE_PUBLIC_KEY && !verifyManifestSignature(bytes, fs.readFileSync(path.join(dir, 'version.json.sig'), 'utf8').trim(), UPDATE_PUBLIC_KEY)) return false;
+    const manifest = JSON.parse(bytes.toString('utf8'));
     return validManifest(manifest) && manifest.files.every(f => {
       const file = path.join(dir, f.path);
       const st = fs.lstatSync(file);
@@ -94,7 +100,16 @@ async function checkUpdate() {
   try {
     const res = await net.fetch(UPDATE_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return 'erreur';
-    const remote = await res.json();
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.length > 16 * 1024 * 1024) return 'erreur';
+    let signature = null;
+    if (UPDATE_PUBLIC_KEY) {
+      const sig = await net.fetch(UPDATE_URL + 'version.json.sig?t=' + Date.now(), { cache: 'no-store' });
+      if (!sig.ok) return 'erreur';
+      signature = (await sig.text()).trim();
+      if (!verifyManifestSignature(bytes, signature, UPDATE_PUBLIC_KEY)) return 'erreur';
+    }
+    const remote = JSON.parse(bytes.toString('utf8'));
     if (!validManifest(remote)) return 'erreur';
     if (cmpVer(remote.version, updateState.current) <= 0) return 'a-jour';
     if (updateState.ready && updateState.available === remote.version) return 'pret';
@@ -111,7 +126,8 @@ async function checkUpdate() {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.writeFileSync(dest, data);
     }
-    fs.writeFileSync(path.join(tmp, 'version.json'), JSON.stringify(remote));
+    fs.writeFileSync(path.join(tmp, 'version.json'), bytes);
+    if (signature) fs.writeFileSync(path.join(tmp, 'version.json.sig'), signature);
     // bascule atomique : l'ancienne mise à jour est remplacée seulement quand tout est vérifié
     const live = path.join(UPDATE_DIR, 'actuelle');
     fs.rmSync(live + '-ancienne', { recursive: true, force: true });
