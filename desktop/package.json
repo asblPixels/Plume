@@ -33,6 +33,7 @@
       "update-trust-key.js",
       "update-activation.js",
       "update-download.js",
+      "update-floor.js",
       "qpdf.js",
       "config.js",
       "preload.js",
