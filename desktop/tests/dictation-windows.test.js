@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // Exécuter le vrai gestionnaire IPC sans lancer Electron ni envoyer de touches.
-const source = fs.readFileSync(path.join(__dirname, '../desktop/main.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
 const registration = source.slice(source.indexOf('const nativeIPC ='), source.indexOf('const BUNDLED_DIR'));
 
 function setup({ platform = 'win32', focused = true, handle = Buffer.from([42, 0, 0, 0]) } = {}) {
@@ -69,3 +69,25 @@ test('Bloquer les appels simultanés et permettre un nouvel essai après échec'
   calls[1].done(null);
   assert.equal(await second, true);
 });
+
+test('Windows PowerShell compile le code natif et refuse une autre fenêtre',
+  { skip: process.platform !== 'win32' }, () => {
+    const { invoke, calls } = setup();
+    const result = invoke();
+    const { exe, args, done } = calls[0];
+    // Remplacer uniquement la saisie clavier par une exception pour le test.
+    // Un HWND impossible doit être refusé avant le premier appel à keybd_event.
+    const script = args.at(-1)
+      .replace(/\[DllImport\("user32.dll"\)\] static extern void keybd_event\(([^)]*)\);/,
+        'static void keybd_event($1) { throw new Exception("unexpected input"); }')
+      .replace("Start([long]'42')", "Start([long]'-1')")
+      .replace('exit 1', 'Write-Output "PLUME_REFUSED"; exit 1');
+    assert.ok(script.includes('unexpected input') && !script.includes('extern void keybd_event'));
+    assert.ok(script.includes("Start([long]'-1')"));
+    const child = require('node:child_process').spawnSync(exe, [...args.slice(0, -1), script],
+      { encoding: 'utf8', windowsHide: true, timeout: 20000 });
+    done(new Error('refus attendu'));
+    assert.equal(child.status, 1, child.stderr);
+    assert.match(child.stdout, /PLUME_REFUSED/);
+    return result.then(ok => assert.equal(ok, false));
+  });
