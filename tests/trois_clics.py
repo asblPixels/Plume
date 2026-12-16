@@ -147,6 +147,19 @@ async def main():
         await bilan(pg, 'Réduire pour l’e-mail', errs, e['name'].endswith('-email.pdf') and e['size'] > 500)
         await ctx.close()
 
+        print('— Dicter sous Windows (pont simulé)')
+        ctx, pg, errs = await page()
+        await pg.evaluate("""() => {
+            window.__dictationCalls = 0;
+            window.plumeDesktop = { platform: 'win32', dictationSystem: async () => { window.__dictationCalls++; return true; } };
+            Backstage.close();
+            window.__clics = [];
+        }""")
+        await pg.locator('[data-cmd="dictate"]:visible').first.click()
+        await pg.wait_for_function("window.__dictationCalls === 1")
+        await bilan(pg, 'Dictée Windows (pont simulé)', errs, True)
+        await ctx.close()
+
         await b.close()
     print('\nNombre de clics par tâche : ' + ', '.join(f'{t} {n}' for t, n in resultats))
     print(f'{ok} ok, {fail} échec(s)')

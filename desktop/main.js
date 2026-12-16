@@ -37,6 +37,18 @@ const { trustedPlumeURL, validManifest } = require('./security-policy');
 const qpdfBinary = path.join(process.resourcesPath, 'qpdf', process.platform === 'win32' ? 'qpdf.exe' : 'qpdf');
 require('./qpdf').register(nativeIPC, fs.existsSync(qpdfBinary) ? qpdfBinary : 'qpdf');
 
+
+// Dictée système Windows : ouvre la saisie vocale au point d'insertion.
+// Aucun texte ni argument fourni par le renderer n'est exécuté.
+nativeIPC.handle('plume:dictation-system', async () => {
+  if (process.platform !== 'win32') return false;
+  const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  // Win+H ne peut pas être envoyé avec SendKeys : utiliser les touches virtuelles Windows.
+  const native = 'Add-Type -TypeDefinition \'using System.Runtime.InteropServices; public static class PlumeKeys { [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e); }\'; [PlumeKeys]::keybd_event(91,0,0,[UIntPtr]::Zero); [PlumeKeys]::keybd_event(72,0,0,[UIntPtr]::Zero); [PlumeKeys]::keybd_event(72,0,2,[UIntPtr]::Zero); [PlumeKeys]::keybd_event(91,0,2,[UIntPtr]::Zero)';
+  await new Promise((resolve, reject) => execFile(powershell, ['-NoProfile', '-NonInteractive', '-Command', native], {windowsHide:true, timeout:10000}, err => err ? reject(err) : resolve()));
+  return true;
+});
+
 const BUNDLED_DIR = path.join(__dirname, 'app');
 
 /* ---------- V9-16 Configuration centrale (plume-config.json de l'établissement) ----------
