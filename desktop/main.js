@@ -19,8 +19,23 @@ const { pathToFileURL } = require('url');
 const PORTABLE = fs.existsSync(path.join(path.dirname(process.execPath), 'plume-portable'));
 if (PORTABLE) app.setPath('userData', path.join(path.dirname(process.execPath), 'Donnees-Plume'));
 
+// Toutes les commandes natives, y compris qpdf, passent par le même contrôle.
+const nativeIPC = {
+  handle(channel, handler) {
+    ipcMain.handle(channel, (event, ...args) => {
+      if (!win || win.isDestroyed() || event.sender !== win.webContents ||
+          event.senderFrame !== win.webContents.mainFrame ||
+          !trustedPlumeURL(event.senderFrame?.url)) {
+        throw new Error('Origine IPC non autorisée');
+      }
+      return handler(event, ...args);
+    });
+  }
+};
+const { trustedPlumeURL, validManifest } = require('./security-policy');
+
 const qpdfBinary = path.join(process.resourcesPath, 'qpdf', process.platform === 'win32' ? 'qpdf.exe' : 'qpdf');
-require('./qpdf').register(ipcMain, fs.existsSync(qpdfBinary) ? qpdfBinary : 'qpdf');
+require('./qpdf').register(nativeIPC, fs.existsSync(qpdfBinary) ? qpdfBinary : 'qpdf');
 
 const BUNDLED_DIR = path.join(__dirname, 'app');
 
@@ -31,7 +46,7 @@ const CENTRALE = Config.charger();
 const CONF = (CENTRALE && CENTRALE.config) || {};
 if (CENTRALE) console.log('Configuration centrale :', CENTRALE.fichier, CENTRALE.erreurs.length ? CENTRALE.erreurs.join(' ; ') : '');
 let confPage = null;
-ipcMain.handle('plume:config', () => {
+nativeIPC.handle('plume:config', () => {
   if (!CENTRALE) return null;
   if (!confPage) confPage = Config.pourPage(CENTRALE);
   return confPage;
@@ -48,11 +63,23 @@ const { saveScan } = require('./scan-save');
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 const readVer = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).version; } catch { return '0'; } };
 const BUNDLED_VERSION = readVer(BUNDLED_DIR);
-// une mise à jour altérée ou incomplète sur le disque n'est jamais servie : retour à l'installation
+const { verifyManifestSignature } = require('./update-signature');
+// Clé publique à provisionner dans le code natif avant publication.
+const UPDATE_PUBLIC_KEY = require('./update-trust-key');
+
+// Validation commune au téléchargement et au démarrage.
+
 const intact = dir => {
   try {
-    const { files } = JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8'));
-    return Array.isArray(files) && files.every(f => !String(f.path).includes('..') && crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f.path))).digest('hex') === f.sha256);
+    const bytes = fs.readFileSync(path.join(dir, 'version.json'));
+    if (UPDATE_PUBLIC_KEY && !verifyManifestSignature(bytes, fs.readFileSync(path.join(dir, 'version.json.sig'), 'utf8').trim(), UPDATE_PUBLIC_KEY)) return false;
+    const manifest = JSON.parse(bytes.toString('utf8'));
+    return validManifest(manifest) && manifest.files.every(f => {
+      const file = path.join(dir, f.path);
+      const st = fs.lstatSync(file);
+      return st.isFile() && st.size === f.size &&
+        crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') === f.sha256;
+    });
   } catch { return false; }
 };
 // dossier servi : la mise à jour téléchargée si elle est complète et plus récente que l'installation
@@ -73,8 +100,17 @@ async function checkUpdate() {
   try {
     const res = await net.fetch(UPDATE_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return 'erreur';
-    const remote = await res.json();
-    if (!remote || !remote.version || !Array.isArray(remote.files)) return 'erreur';
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.length > 16 * 1024 * 1024) return 'erreur';
+    let signature = null;
+    if (UPDATE_PUBLIC_KEY) {
+      const sig = await net.fetch(UPDATE_URL + 'version.json.sig?t=' + Date.now(), { cache: 'no-store' });
+      if (!sig.ok) return 'erreur';
+      signature = (await sig.text()).trim();
+      if (!verifyManifestSignature(bytes, signature, UPDATE_PUBLIC_KEY)) return 'erreur';
+    }
+    const remote = JSON.parse(bytes.toString('utf8'));
+    if (!validManifest(remote)) return 'erreur';
     if (cmpVer(remote.version, updateState.current) <= 0) return 'a-jour';
     if (updateState.ready && updateState.available === remote.version) return 'pret';
     updateState.available = remote.version;
@@ -90,12 +126,17 @@ async function checkUpdate() {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.writeFileSync(dest, data);
     }
-    fs.writeFileSync(path.join(tmp, 'version.json'), JSON.stringify(remote));
+    fs.writeFileSync(path.join(tmp, 'version.json'), bytes);
+    if (signature) fs.writeFileSync(path.join(tmp, 'version.json.sig'), signature);
     // bascule atomique : l'ancienne mise à jour est remplacée seulement quand tout est vérifié
     const live = path.join(UPDATE_DIR, 'actuelle');
     fs.rmSync(live + '-ancienne', { recursive: true, force: true });
     if (fs.existsSync(live)) fs.renameSync(live, live + '-ancienne');
-    fs.renameSync(tmp, live);
+    try { fs.renameSync(tmp, live); }
+    catch (err) {
+      if (!fs.existsSync(live) && fs.existsSync(live + '-ancienne')) fs.renameSync(live + '-ancienne', live);
+      throw err;
+    }
     fs.rmSync(live + '-ancienne', { recursive: true, force: true });
     updateState.ready = true;
     if (win) win.webContents.send('plume:update-ready', remote.version);
@@ -106,18 +147,18 @@ async function checkUpdate() {
     return 'erreur';
   }
 }
-ipcMain.handle('plume:update-state', () => updateState);
-ipcMain.handle('plume:update-auto', (e, v) => {
+nativeIPC.handle('plume:update-state', () => updateState);
+nativeIPC.handle('plume:update-auto', (e, v) => {
   if (typeof v === 'boolean' && !CONF.misesAJour) fs.writeFileSync(UPDATE_PREF, JSON.stringify({ auto: v }));
   return autoUpdates();
 });
 // « Mettre à jour maintenant » : nouvelle version de Plume (fichiers vérifiés), puis nouvel installateur Windows éventuel
-ipcMain.handle('plume:update-check', async () => {
+nativeIPC.handle('plume:update-check', async () => {
   const r = await checkOnce();
   const exe = await require('./release-update').checkWindowsRelease({ app, net, dialog, shell, getWindow: () => win }).catch(() => false);
   return exe ? 'installateur' : r;
 });
-ipcMain.handle('plume:update-restart', () => { app.relaunch(); app.exit(0); });
+nativeIPC.handle('plume:update-restart', () => { app.relaunch(); app.exit(0); });
 const OPENABLE = /\.(docx|docm|dotx|dotm|doc|dot|odt|ott|fodt|rtf|pdf|html?|xhtml|md|markdown|txt|csv|wpd|wps|pages|sxw|stw|abw|zabw|lwp|hwp|wri|xml|epub|cwk|sdw|uot|602|gdoc)$/i;
 
 let win = null;
@@ -156,7 +197,7 @@ function createWindow() {
   const ses = win.webContents.session;
   // Electron accorde tout par défaut : on n'autorise que ce dont Plume se sert (caméra du scanner, presse-papiers, plein écran)
   const ALLOWED = new Set(['media', 'clipboard-sanitized-write', 'clipboard-read', 'fullscreen']);
-  const fromPlume = u => String(u || '').startsWith('plume://');
+  const fromPlume = trustedPlumeURL;
   ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(ALLOWED.has(perm) && fromPlume(details.requestingUrl || wc.getURL())));
   ses.setPermissionCheckHandler((wc, perm, origin) => ALLOWED.has(perm) && fromPlume(origin));
   const langs = ['fr', 'fr-FR', 'fr-BE', 'nl', 'en-GB'].filter(l => ses.availableSpellCheckerLanguages.includes(l));
@@ -176,7 +217,7 @@ function createWindow() {
   win.webContents.on('will-attach-webview', e => e.preventDefault());
   win.webContents.on('render-process-gone', () => { allowClose = true; });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('plume://')) { e.preventDefault(); if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => { if (!trustedPlumeURL(url)) { e.preventDefault(); if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); } });
   // menu contextuel : suggestions orthographiques + copier/coller
   win.webContents.on('context-menu', (e, params) => {
     const items = [];
@@ -197,6 +238,7 @@ else {
   app.whenReady().then(() => {
     protocol.handle('plume', req => {
       const u = new URL(req.url);
+      if (!trustedPlumeURL(req.url)) return new Response('Interdit', { status: 403 });
       const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
       const file = path.normalize(path.join(APP_DIR, rel));
       if (file !== APP_DIR && !file.startsWith(APP_DIR + path.sep)) return new Response('Interdit', { status: 403 });
@@ -229,14 +271,14 @@ function effacerSession() {
   return Promise.all([ses.clearStorageData(), ses.clearCache()]).catch(e => console.error('Effacement de la session :', e));
 }
 // La page est prête : elle reçoit d'un coup les fichiers demandés au lancement
-ipcMain.handle('plume:launch-files', () => { rendererReady = true; return pending.splice(0); });
+nativeIPC.handle('plume:launch-files', () => { rendererReady = true; return pending.splice(0); });
 // La page a confirmé la fermeture (modifications enregistrées ou abandonnées)
-ipcMain.handle('plume:quit', () => { allowClose = true; setTimeout(() => app.quit(), 0); return true; });
+nativeIPC.handle('plume:quit', () => { allowClose = true; setTimeout(() => app.quit(), 0); return true; });
 
 /* ---------- Fichiers ---------- */
-ipcMain.handle('plume:write-file', async (e, { path: p, data } = {}) => {
+nativeIPC.handle('plume:write-file', async (e, { path: p, data } = {}) => {
   if (typeof p !== 'string' || !writable.has(path.resolve(p))) throw new Error('Emplacement non autorisé : choisissez-le avec « Enregistrer sous ».');
-  fs.writeFileSync(p, Buffer.from(data));
+  require('./atomic-save').atomicSave(p, data);
   return true;
 });
 // Dossier proposé (Préférences, V8-06) : Documents, Bureau ou le dernier dossier utilisé (mémorisé sur l'appareil)
@@ -251,7 +293,7 @@ function dossierPropose(choix) {
   }
   return app.getPath('documents');
 }
-ipcMain.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compagnon, formats } = {}) => {
+nativeIPC.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compagnon, formats } = {}) => {
   // liste « Type » : tous les formats de sortie proposés par Plume (extensions courtes uniquement)
   const types = (Array.isArray(formats) ? formats : [{ name: label, ext }]).filter(f => f && /^[a-z0-9]{1,5}$/.test(f.ext)).slice(0, 20).map(f => ({ name: String(f.name || f.ext).slice(0, 80), extensions: [f.ext] }));
   const r = await dialog.showSaveDialog(win, { title: 'Enregistrer sous', defaultPath: path.join(dossierPropose(dossier), path.basename(String(name || 'document'))), filters: types.length ? types : [{ name: 'Document', extensions: ['docx'] }] });
@@ -269,13 +311,13 @@ ipcMain.handle('plume:save-dialog', async (e, { name, ext, label, dossier, compa
 });
 // Scan express : PDF enregistré directement dans Documents\Plume, sans fenêtre « Enregistrer sous »
 const savedScans = new Set();
-ipcMain.handle('plume:save-scan', (e, { name, data } = {}) => {
+nativeIPC.handle('plume:save-scan', (e, { name, data } = {}) => {
   const p = saveScan(path.join(CONF.dossier && path.isAbsolute(CONF.dossier) && fs.existsSync(CONF.dossier) ? CONF.dossier : app.getPath('documents'), 'Plume'), name, data);
   savedScans.add(p); allowWrite(p);
   return p;
 });
-ipcMain.handle('plume:show-in-folder', (e, p) => { if (!savedScans.has(p)) return false; shell.showItemInFolder(p); return true; });
-ipcMain.handle('plume:print-pdf', async () => {
+nativeIPC.handle('plume:show-in-folder', (e, p) => { if (!savedScans.has(p)) return false; shell.showItemInFolder(p); return true; });
+nativeIPC.handle('plume:print-pdf', async () => {
   const data = await win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true, generateDocumentOutline: true });
   return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
 });
@@ -288,23 +330,37 @@ function findSoffice() {
       : ['/usr/bin/soffice', '/usr/bin/libreoffice', '/usr/local/bin/soffice', '/opt/libreoffice/program/soffice', '/snap/bin/libreoffice', '/var/lib/flatpak/exports/bin/org.libreoffice.LibreOffice'];
   return cands.find(p => { try { return fs.existsSync(p); } catch { return false; } }) || null;
 }
-ipcMain.handle('plume:converter-available', () => !!findSoffice());
+nativeIPC.handle('plume:converter-available', () => !!findSoffice());
 const CONVERT_TO = new Set(['docx', 'doc', 'odt', 'pdf', 'rtf', 'html', 'txt']);
-ipcMain.handle('plume:convert', async (e, { data, from, to }) => {
+const CONVERT_LIMIT = 256 * 1024 * 1024;
+let conversionActive = false;
+nativeIPC.handle('plume:convert', async (e, { data, from, to } = {}) => {
   const soffice = findSoffice();
   if (!soffice || !CONVERT_TO.has(to)) return null;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plume-'));
-  const input = path.join(dir, 'document.' + String(from).replace(/[^a-z0-9]/gi, ''));
-  fs.writeFileSync(input, Buffer.from(data));
-  const filter = { docx: 'docx:MS Word 2007 XML', doc: 'doc:MS Word 97' }[to] || to;   // pas de guillemets : arguments passés sans shell
-  // profil LibreOffice privé (pas dans le dossier temporaire partagé entre utilisateurs)
-  const profile = pathToFileURL(path.join(app.getPath('userData'), 'libreoffice-profil')).toString();
+  if (typeof from !== 'string' || !/^[a-z0-9]{1,12}$/i.test(from) ||
+      !(data instanceof ArrayBuffer || ArrayBuffer.isView(data)) ||
+      !data.byteLength || data.byteLength > CONVERT_LIMIT) throw new Error('Document de conversion invalide ou trop volumineux');
+  if (conversionActive) throw new Error('Une conversion est déjà en cours');
+  conversionActive = true;
+  let dir;
   try {
-    await new Promise((resolve, reject) => execFile(soffice, [`-env:UserInstallation=${profile}`, '--headless', '--norestore', '--nologo', '--convert-to', filter, '--outdir', dir, input], { timeout: 180000, windowsHide: true }, err => err ? reject(err) : resolve()));
-    const out = path.join(dir, 'document.' + to);
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plume-'));
+    const output = path.join(dir, 'sortie');
+    fs.mkdirSync(output);
+    const input = path.join(dir, 'document.' + from.toLowerCase());
+    fs.writeFileSync(input, Buffer.from(data instanceof ArrayBuffer ? data : new Uint8Array(data.buffer, data.byteOffset, data.byteLength)), { mode: 0o600 });
+    const filter = { docx: 'docx:MS Word 2007 XML', doc: 'doc:MS Word 97' }[to] || to;
+    const profile = pathToFileURL(path.join(dir, 'profil')).toString();
+    await new Promise((resolve, reject) => execFile(soffice, [`-env:UserInstallation=${profile}`, '--headless', '--norestore', '--nologo', '--convert-to', filter, '--outdir', output, input], { timeout: 180000, maxBuffer: 2 * 1024 * 1024, windowsHide: true }, err => err ? reject(err) : resolve()));
+    const out = path.join(output, 'document.' + to);
     if (!fs.existsSync(out)) return null;
+    const st = fs.lstatSync(out);
+    if (!st.isFile() || st.size > CONVERT_LIMIT) throw new Error('Sortie de conversion invalide ou trop volumineuse');
     const buf = fs.readFileSync(out);
     return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   } catch (err) { console.error('Conversion échouée', err); return null; }
-  finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { } }
+  finally {
+    try { if (dir) fs.rmSync(dir, { recursive: true, force: true }); } catch { }
+    conversionActive = false;
+  }
 });
