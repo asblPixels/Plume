@@ -28,6 +28,7 @@
       "release-update.js",
       "scan-save.js",
       "atomic-save.js",
+      "security-policy.js",
       "qpdf.js",
       "config.js",
       "preload.js",
