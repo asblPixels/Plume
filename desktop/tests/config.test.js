@@ -8,11 +8,11 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
 
 const dossier = () => fs.mkdtempSync(path.join(os.tmpdir(), 'plume-conf-'));
 const ecrire = (dir, obj) => { const f = path.join(dir, C.NOM); fs.writeFileSync(f, typeof obj === 'string' ? obj : JSON.stringify(obj)); return f; };
-const opts = (dir, env = {}) => ({ env: { PLUME_CONFIG: path.join(dir, C.NOM), ...env }, execPath: path.join(dir, 'introuvable', 'Plume.exe'), resourcesPath: '', platform: 'linux' });
+const opts = (dir, env = {}) => ({ env: { PLUME_CONFIG: path.join(dir, C.NOM), ...env }, execPath: path.join(dir, 'introuvable', 'Plume.exe'), resourcesPath: '', platform: process.platform });
 
 test('emplacements : variable, AppImage, à côté de Plume.exe, dossier commun', () => {
   const l = C.emplacements({ env: { PLUME_CONFIG: '/x/a.json', APPIMAGE: '/opt/Plume.AppImage' }, execPath: '/opt/plume/plume', resourcesPath: '/opt/plume/resources', platform: 'linux' });
-  assert.deepStrictEqual(l, ['/x/a.json', '/opt/plume-config.json', '/opt/plume/plume-config.json', '/opt/plume/resources/plume-config.json', '/etc/plume/plume-config.json']);
+  assert.deepStrictEqual(l, [path.resolve('/x/a.json'), ...['/opt/plume-config.json', '/opt/plume/plume-config.json', '/opt/plume/resources/plume-config.json', '/etc/plume/plume-config.json'].map(p => path.normalize(p))]);
   const w = C.emplacements({ env: { ProgramData: 'C:\\ProgramData' }, execPath: '', resourcesPath: '', platform: 'win32' });
   assert.ok(w[0].endsWith(path.join('Plume', 'plume-config.json')));
 });
