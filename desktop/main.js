@@ -69,11 +69,35 @@ const { saveScan } = require('./scan-save');
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 const readVer = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).version; } catch { return '0'; } };
 const BUNDLED_VERSION = readVer(BUNDLED_DIR);
-// une mise à jour altérée ou incomplète sur le disque n'est jamais servie : retour à l'installation
+// Validation commune au téléchargement et au démarrage.
+function validManifest(m) {
+  if (!m || typeof m.version !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(m.version) ||
+      !Array.isArray(m.files) || !m.files.length || m.files.length > 20000) return false;
+  const seen = new Set();
+  let total = 0;
+  for (const f of m.files) {
+    if (!f || typeof f.path !== 'string' || !/^[\w.-]+(?:\/[\w.-]+)*$/.test(f.path) ||
+        f.path.split('/').some(p => p === '.' || p === '..' || p.endsWith('.') ||
+          /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)) ||
+        !Number.isSafeInteger(f.size) || f.size < 0 || f.size > 256 * 1024 * 1024 ||
+        typeof f.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(f.sha256)) return false;
+    const key = f.path.toLowerCase();
+    if (key === 'version.json' || seen.has(key)) return false;
+    seen.add(key);
+    total += f.size;
+    if (total > 2 * 1024 * 1024 * 1024) return false;
+  }
+  return seen.has('index.html');
+}
 const intact = dir => {
   try {
-    const { files } = JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8'));
-    return Array.isArray(files) && files.every(f => !String(f.path).includes('..') && crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f.path))).digest('hex') === f.sha256);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8'));
+    return validManifest(manifest) && manifest.files.every(f => {
+      const file = path.join(dir, f.path);
+      const st = fs.lstatSync(file);
+      return st.isFile() && st.size === f.size &&
+        crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') === f.sha256;
+    });
   } catch { return false; }
 };
 // dossier servi : la mise à jour téléchargée si elle est complète et plus récente que l'installation
@@ -95,7 +119,7 @@ async function checkUpdate() {
     const res = await net.fetch(UPDATE_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return 'erreur';
     const remote = await res.json();
-    if (!remote || !remote.version || !Array.isArray(remote.files)) return 'erreur';
+    if (!validManifest(remote)) return 'erreur';
     if (cmpVer(remote.version, updateState.current) <= 0) return 'a-jour';
     if (updateState.ready && updateState.available === remote.version) return 'pret';
     updateState.available = remote.version;
@@ -116,7 +140,11 @@ async function checkUpdate() {
     const live = path.join(UPDATE_DIR, 'actuelle');
     fs.rmSync(live + '-ancienne', { recursive: true, force: true });
     if (fs.existsSync(live)) fs.renameSync(live, live + '-ancienne');
-    fs.renameSync(tmp, live);
+    try { fs.renameSync(tmp, live); }
+    catch (err) {
+      if (!fs.existsSync(live) && fs.existsSync(live + '-ancienne')) fs.renameSync(live + '-ancienne', live);
+      throw err;
+    }
     fs.rmSync(live + '-ancienne', { recursive: true, force: true });
     updateState.ready = true;
     if (win) win.webContents.send('plume:update-ready', remote.version);
