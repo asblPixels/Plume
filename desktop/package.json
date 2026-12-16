@@ -29,6 +29,8 @@
       "scan-save.js",
       "atomic-save.js",
       "security-policy.js",
+      "update-signature.js",
+      "update-trust-key.js",
       "qpdf.js",
       "config.js",
       "preload.js",
