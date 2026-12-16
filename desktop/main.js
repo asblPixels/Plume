@@ -34,13 +34,42 @@ require('./qpdf').register(nativeIPC, fs.existsSync(qpdfBinary) ? qpdfBinary : '
 
 // Dictée système Windows : ouvre la saisie vocale au point d'insertion.
 // Aucun texte ni argument fourni par le renderer n'est exécuté.
+let dictationPending = false;
 nativeIPC.handle('plume:dictation-system', async () => {
-  if (process.platform !== 'win32') return false;
+  if (process.platform !== 'win32' || dictationPending || !win.isFocused()) return false;
+  const handle = win.getNativeWindowHandle();
+  if (handle.length !== 4 && handle.length !== 8) return false;
+  const hwnd = handle.length === 8 ? handle.readBigInt64LE() : BigInt(handle.readInt32LE());
+  if (!hwnd) return false;
   const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   // Win+H ne peut pas être envoyé avec SendKeys : utiliser les touches virtuelles Windows.
-  const native = 'Add-Type -TypeDefinition \'using System.Runtime.InteropServices; public static class PlumeKeys { [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e); }\'; [PlumeKeys]::keybd_event(91,0,0,[UIntPtr]::Zero); [PlumeKeys]::keybd_event(72,0,0,[UIntPtr]::Zero); [PlumeKeys]::keybd_event(72,0,2,[UIntPtr]::Zero); [PlumeKeys]::keybd_event(91,0,2,[UIntPtr]::Zero)';
-  await new Promise((resolve, reject) => execFile(powershell, ['-NoProfile', '-NonInteractive', '-Command', native], {windowsHide:true, timeout:10000}, err => err ? reject(err) : resolve()));
-  return true;
+  // Le focus peut changer pendant Add-Type. Vérifier la fenêtre juste avant Win+H.
+  // Seul le numéro de fenêtre fourni par Electron est interpolé.
+  const native = `$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition '
+using System;
+using System.Runtime.InteropServices;
+public static class PlumeKeys {
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  public static bool Start(long target) {
+    if (GetForegroundWindow().ToInt64() != target) return false;
+    keybd_event(91, 0, 0, UIntPtr.Zero);
+    keybd_event(72, 0, 0, UIntPtr.Zero);
+    keybd_event(72, 0, 2, UIntPtr.Zero);
+    keybd_event(91, 0, 2, UIntPtr.Zero);
+    return true;
+  }
+}'
+if (-not [PlumeKeys]::Start([long]'${hwnd}')) { exit 1 }`;
+  dictationPending = true;
+  try {
+    return await new Promise(resolve => execFile(powershell,
+      ['-NoProfile', '-NonInteractive', '-Command', native],
+      { windowsHide: true, timeout: 10000 }, error => resolve(!error)));
+  } finally {
+    dictationPending = false;
+  }
 });
 
 const BUNDLED_DIR = path.join(__dirname, 'app');
