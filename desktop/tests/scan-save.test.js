@@ -23,6 +23,9 @@ test('aucun chemin ne sort du dossier', () => {
 
 test('noms réservés Windows et caractères interdits', () => {
   assert.strictEqual(cleanName('CON.pdf'), '_CON');
+  assert.strictEqual(cleanName('CON.txt.pdf'), '_CON.txt');
+  assert.strictEqual(cleanName('LPT1.pdf'), '_LPT1');
+  assert.strictEqual(cleanName('C:\\Windows\\x.pdf'), 'x');
   assert.strictEqual(cleanName('a:b*c?.pdf'), 'a_b_c_');
 });
 
