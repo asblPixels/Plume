@@ -236,7 +236,7 @@ ipcMain.handle('plume:quit', () => { allowClose = true; setTimeout(() => app.qui
 /* ---------- Fichiers ---------- */
 ipcMain.handle('plume:write-file', async (e, { path: p, data } = {}) => {
   if (typeof p !== 'string' || !writable.has(path.resolve(p))) throw new Error('Emplacement non autorisé : choisissez-le avec « Enregistrer sous ».');
-  fs.writeFileSync(p, Buffer.from(data));
+  require('./atomic-save').atomicSave(p, data);
   return true;
 });
 // Dossier proposé (Préférences, V8-06) : Documents, Bureau ou le dernier dossier utilisé (mémorisé sur l'appareil)
