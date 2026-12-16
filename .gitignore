@@ -5,3 +5,6 @@ tests/fixtures/corpus/polices/
 test/
 
 desktop/vendor/
+
+# Cache Python local, non distribué
+__pycache__/

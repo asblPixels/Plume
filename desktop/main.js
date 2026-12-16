@@ -13,12 +13,6 @@ const os = require('os');
 const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 
-/* ---------- Version portable ----------
-   Si un fichier « plume-portable » se trouve à côté de Plume.exe (archive portable),
-   toutes les données de Plume restent dans le dossier « Donnees-Plume » à côté du programme. */
-const PORTABLE = fs.existsSync(path.join(path.dirname(process.execPath), 'plume-portable'));
-if (PORTABLE) app.setPath('userData', path.join(path.dirname(process.execPath), 'Donnees-Plume'));
-
 // Toutes les commandes natives, y compris qpdf, passent par le même contrôle.
 const nativeIPC = {
   handle(channel, handler) {

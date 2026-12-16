@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 8.1
+# Plume 8.2
 
 ### Rédigez. Organisez vos PDF. Gardez la maîtrise de vos documents.
 
@@ -18,9 +18,9 @@ Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
 
 ## Développement et assurance qualité
 
-La version publiée reste la 8.1.0. Le chantier V8.2 est en qualification : fiabilité des sauvegardes, sécurité des échanges natifs et récupération des mises à jour. Les fonctions candidates ne sont pas annoncées comme disponibles dans la version stable.
+La version stable est indiquée dans les [publications officielles](https://github.com/asblPixels/Plume/releases/latest). Le chantier V8.2 est en qualification : fiabilité des sauvegardes, sécurité des échanges natifs et récupération des mises à jour. Les fonctions candidates ne sont pas annoncées comme disponibles dans la version stable.
 
-[Notes de développement V8.2](docs/notes-de-version/v8.2.0-candidat.md) · [Critères de qualification](docs/qualification-p0.md) · [Publication signée](docs/publication-signee.md)
+[Notes de la V8.2](docs/notes-de-version/v8.2.0.md) · [Critères de qualification](docs/qualification-p0.md) · [Publication signée](docs/publication-signee.md)
 
 ## Un espace pour vos documents et vos PDF
 
@@ -52,7 +52,7 @@ Le **menu Aide** donne accès au guide intégré. Conservez votre original lors 
 4. Nommez le document et choisissez **Créer le PDF**.
 5. Ouvrez-le pour le **modifier dans Plume**, lancer la **reconnaissance du texte**, le **télécharger** ou le **partager** avec les applications de votre appareil.
 
-Le partage dépend du navigateur et du système. S’il n’est pas disponible, téléchargez le PDF et joignez-le à votre message. Plume ne transfère pas automatiquement les documents entre un téléphone et un ordinateur. Les photos sont traitées localement ; aucun serveur Plume ne les reçoit.
+Le partage dépend du navigateur et du système. S’il n’est pas disponible, téléchargez le PDF et joignez-le à votre message. Pour un échange direct téléphone–PC, utilisez **Échanger entre deux appareils** sur le même réseau : double QR, confirmation sur les deux appareils et acceptation du fichier. Consultez le [guide du transfert local](docs/transfert-local.md). Les photos sont traitées localement ; aucun serveur Plume ne les reçoit.
 
 [Guide du scanner et limites](docs/scanner.md)
 
@@ -93,6 +93,8 @@ Le partage dépend du navigateur et du système. S’il n’est pas disponible, 
 | Examiner l’accessibilité | Précontrôle du titre, de la langue, du balisage et des alternatives des figures ; vérification manuelle complémentaire. |
 | Reconnaître un scan | OCR local français, anglais, néerlandais et allemand, choix des pages et de la résolution, détection des pages déjà textuelles. |
 | Exporter et examiner | Export en images ou texte, conversion vers un document modifiable, compression, comparaison et propriétés. |
+| Corriger les repères d’accessibilité | Titre, langue et descriptions des figures déjà balisées ; corrections annulables. Les PDF signés sont préservés et la conformité PDF/UA reste à vérifier. |
+| Échanger un document | Connexion directe par deux QR sur le même réseau, consentement des deux appareils, un fichier jusqu’à 32 Mio et copie vérifiée par SHA-256. |
 | Contrôler la structure | Composant **qpdf** facultatif dans l’installeur Windows. Nécessite le runtime Visual C++ 2015–2022 x64 ; détection avant utilisation. |
 
 ### Tourner et déplacer les pages — 4.0.2
@@ -186,24 +188,44 @@ L’OCR et les langues fournies sont embarqués. **qpdf reste un composant exter
 Consultez les [mentions légales et informations de confidentialité](docs/mentions-legales.html).
 
 <!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Nouveautés de Plume 8.1
+## Nouveautés de Plume 8.2
 
-### PDF : signature locale et accessibilité
+### Échanger un document entre deux appareils
 
-- **Signature par certificat PKCS#12** : RSA/SHA-256, copie distincte, mot de passe non conservé. Calcul isolé dans un worker annulable (45 secondes maximum) pour protéger l’interface contre les certificats trop coûteux. Vérification d’intégrité et détection des modifications ; les PDF déjà signés sont refusés à la signature pour préserver leurs signatures existantes.
-- **Précontrôle d’accessibilité** : titre, langue, balisage, structure et alternatives des figures balisées, avec limites expliquées.
-- **Windows : qpdf facultatif** dans la sélection des composants de l’installeur. Archive officielle épinglée et empreinte contrôlée avant extraction. Runtime Microsoft Visual C++ 2015–2022 x64 requis, non redistribué.
-- **Distribution Windows par installeur uniquement** : suppression de la génération ZIP portable réintroduite en 8.0. Les anciennes publications restent dans l’historique.
-- Enregistrement Online : quand le navigateur bloque le sélecteur système, le choix du téléchargement reste disponible ; annuler conserve le document ouvert.
-- Licences, crédits et nomenclature des composants actualisés.
+- **Transfert direct sur le même réseau**, accessible depuis l’accueil, la recherche d’actions et l’atelier PDF : QR de connexion et de réponse, comparaison de six chiffres, choix du fichier dans l’explorateur et acceptation par le destinataire.
+- **Copie vérifiée avant téléchargement** par SHA-256, sans ouverture automatique. Un fichier par connexion, 32 Mio maximum ; expiration et annulation ferment le canal et arrêtent la caméra.
+- Lecteur et générateur QR embarqués, utilisables sans BarcodeDetector. Import d’image borné avant décodage ; repli vers le partage habituel en cas de réseau incompatible.
+- Voir le [guide du transfert local](../transfert-local.md) pour les prérequis, les deux QR et les limites matérielles.
 
-### Vérifications et limites
+### Corriger l’accessibilité d’un PDF
 
-Tests générés : certificat, mot de passe incorrect, signature valide, contenu altéré, refus de double signature et PDF balisés/non balisés. Signature vérifiée indépendamment par Poppler (`pdfsig`). Parcours navigateur du véritable éditeur PDF et tests de non-régression conservés.
+- Le précontrôle propose maintenant de **corriger le titre et la langue**, puis les descriptions des figures déjà balisées.
+- Les descriptions sont présentées par groupes de dix. Les données existantes, formulaires, pièces jointes et textes de remplacement sont conservés.
+- Les corrections sont **annulables**. Un PDF signé reste protégé contre ces modifications ; une structure partielle empêche la modification des descriptions.
+- Ces corrections ne créent pas un balisage complet et ne certifient pas la conformité PDF/UA ou PDF/A. L’ordre de lecture, les images non balisées et la pertinence des descriptions restent à contrôler.
 
-La confiance de chaîne, la révocation, la signature qualifiée/eID belge, l’horodatage qualifié et la certification PDF/UA/PDF/A ne sont pas fournis. Le transfert QR téléphone–PC, l’édition structurelle complète des PDF et les recettes sur matériel réel restent à réaliser. Voir le [bilan de livraison](../bilan-8.1.md).
+### Nettoyage du dépôt
 
-[Notes de Plume 8.1.0](docs/notes-de-version/v8.1.0.md) · [Historique des versions](docs/notes-de-version)
+- Retrait des anciens appels à la visionneuse PDF remplacée, du mode Windows portable abandonné et des instructions de recette devenues obsolètes.
+- Consolidation des notes de développement dans ce document ; suppression de l’ancien état de travail interne.
+- L’icône PNG de compilation est régénérée depuis sa source au lieu de conserver un doublon dans Git.
+- Les cinq anciens visuels mobiles sont retirés : les prochains paquets Android/iOS génèrent icônes et écrans de démarrage depuis le logo SVG courant. Le générateur est épinglé à la version vérifiée.
+
+### Corrections natives intégrées
+
+- Reprise des sauvegardes atomiques, de la préparation et récupération des mises à jour, des téléchargements bornés et des contrôles IPC déjà fusionnés.
+- Dictée Windows native intégrée aux derniers correctifs du dépôt.
+- Préparation séparée des mises à jour et activation au démarrage, avec version de secours et récupération après échec.
+- Historique local des versions authentifiées conditionné à la future clé publique, téléchargements bornés et contrôle SHA-256 en flux.
+- Profils temporaires et limites des conversions LibreOffice.
+- Tests unitaires Windows/Linux et critères de [qualification](../qualification-p0.md) ; [procédure de publication signée](../publication-signee.md) conservée pour l’activation future.
+- Les signatures Ed25519 des mises à jour restent une préparation à activer avec une véritable clé publique ; aucune clé de production n’est inventée ni embarquée par cette version.
+
+### Vérification
+
+Tests générés de préservation des PDF et de leurs objets, export relu par pypdf, annulation dans l’éditeur, aller-retour du QR par deux bibliothèques indépendantes, consentement et transfert WebRTC entre deux navigateurs. La qualification des appareils physiques, la confiance des certificats et l’édition structurelle complète des PDF restent ouvertes.
+
+[Notes de Plume 8.2.0](docs/notes-de-version/v8.2.0.md) · [Historique des versions](docs/notes-de-version)
 <!-- nouveautes:fin -->
 
 ## Historique et prochaines évolutions
@@ -211,7 +233,7 @@ La confiance de chaîne, la révocation, la signature qualifiée/eID belge, l’
 - [Feuille de route V8 → V10 : tout ce qui reste à faire, puis la suite](docs/feuille-de-route-v8-v10.md)
 - [Cahier des charges V8 → V10 : exigences et critères d’acceptation](docs/cahier-des-charges-v8-v10.md)
 
-La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 8.1.0.
+La feuille de route décrit des travaux proposés ; elle ne signifie pas que les versions suivantes sont déjà développées. La version publiée reste la 8.2.0.
 
 ## Aide, documentation et qualité
 

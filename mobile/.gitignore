@@ -2,3 +2,6 @@ node_modules/
 www/
 android/
 ios/
+
+# Source copiée par prepare-www.js depuis icons/favicon.svg
+assets/

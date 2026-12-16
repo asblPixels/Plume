@@ -74,6 +74,7 @@ const QueFaire = (() => {
       run: () => PdfEd.run('po.img2pdf') },
     { id: 'ocr', label: 'Rendre le texte sélectionnable (OCR)', icon: 'po-scan', mots: 'ocr reconnaitre texte selectionnable copier rechercher scanne', cle: 'ocr selectionnable reconnaitre',
       run: surPdf(() => PdfEd.run('po.ocr')) },
+    { id: 'transfert', label: 'Échanger entre deux appareils', icon: 'send', mots: 'transfert transferer telephone smartphone ordinateur qr reseau wifi recevoir document', cle: 'transfert transferer qr smartphone', accueil: true, run: () => TransfertLauncher.ouvrir() },
     { id: 'envoyer', label: 'Envoyer par e-mail', icon: 'send', mots: 'envoyer mail email courriel partager transmettre joindre', cle: 'envoyer partager transmettre', cmd: ['send'],
       run: () => pdfOuvert() ? PdfEd.run('po.share') : App.send() },
     { id: 'proteger', label: 'Protéger un PDF par mot de passe', icon: 'lock', mots: 'proteger mot passe verrouiller securiser chiffrer', cle: 'proteger passe verrouiller',

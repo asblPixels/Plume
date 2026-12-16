@@ -4,7 +4,7 @@
 'use strict';
 
 const App = {
-  VERSION: '8.1.0',
+  VERSION: '8.2.0',
   docId: null, fileHandle: null, dirty: false,
 
   async init() {
@@ -98,12 +98,13 @@ const App = {
     Ed.editor.focus();
     try { performance.mark('plume-editeur-pret'); } catch { }   // V9-28 temps de démarrage (tests/temps_demarrage.py)
     // première visite : d'abord le choix de la copie de secours (expliqué une fois), puis le guide
-    if (!navigator.webdriver) setTimeout(async () => {
+    if (!navigator.webdriver && !window.TransfertLauncher?.hasPending()) setTimeout(async () => {
       if (!localStorage.getItem('plume-memoire-vu')) await this.backupDialog(true);
       if (!localStorage.getItem('plume-guide-vu')) { localStorage.setItem('plume-guide-vu', '1'); Aide.visite(); }
     }, 600);
     // petits écrans : la page s'adapte à la largeur
     if ($('#canvas').clientWidth < (Ed.sheetW || Ed.page.w) + 40) this.fitWidth();
+    if (window.TransfertLauncher) void TransfertLauncher.startPending();
   },
 
   /** Tableaux plus larges que la page : réduits à l'affichage seulement (le fichier garde ses largeurs) */

@@ -11,7 +11,7 @@ test('chaque police distribuée a son texte de licence', () => {
 });
 
 test('chaque bibliothèque de vendor/ est créditée', () => {
-  const noms = { 'pdf-cert': 'node-forge', 'jszip.min.js': 'JSZip', 'pdf-lib.min.js': 'pdf-lib', 'fontkit.umd.min.js': 'fontkit', 'html2canvas.min.js': 'html2canvas', 'jspdf.umd.min.js': 'jsPDF', pdfjs: 'PDF.js', tesseract: 'tesseract.js' };
+  const noms = { 'qr-reader': 'jsQR', 'qr-transfer': 'qrcode-generator', 'pdf-cert': 'node-forge', 'jszip.min.js': 'JSZip', 'pdf-lib.min.js': 'pdf-lib', 'fontkit.umd.min.js': 'fontkit', 'html2canvas.min.js': 'html2canvas', 'jspdf.umd.min.js': 'jsPDF', pdfjs: 'PDF.js', tesseract: 'tesseract.js' };
   for (const f of fs.readdirSync(path.join(root, 'vendor')).filter(f => f !== 'fonts' && !/LICENSE/i.test(f))) {
     assert.ok(noms[f], `composant non répertorié dans ce test : vendor/${f}`);
     assert.ok(doc.includes(noms[f]), `vendor/${f} absent de docs/licence-et-credits.md`);
