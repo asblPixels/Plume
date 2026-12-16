@@ -36,9 +36,15 @@ window.TransfertLauncher = (() => {
             css.dataset.plumeTransfer = '1';
             document.head.append(css);
           }
-          if (!window.qrcode) await load('vendor/qr-transfer/qrcode.js');
-          if (!window.jsQR) await load('vendor/qr-reader/jsQR.js');
-          if (!window.PlumeTransferCore) await load('js/transfert-core.js');
+          // Les trois bibliothèques sont indépendantes. Attendre la fin de chaque
+          // chargement avant d'autoriser une nouvelle tentative après un échec.
+          const dependencies = [];
+          if (!window.qrcode) dependencies.push(load('vendor/qr-transfer/qrcode.js'));
+          if (!window.jsQR) dependencies.push(load('vendor/qr-reader/jsQR.js'));
+          if (!window.PlumeTransferCore) dependencies.push(load('js/transfert-core.js'));
+          const results = await Promise.allSettled(dependencies);
+          const failure = results.find(result => result.status === 'rejected');
+          if (failure) throw failure.reason;
           if (!window.Transfert) await load('js/transfert.js');
         })().catch((error) => {
           loading = null;

@@ -3,11 +3,16 @@ const CACHE = 'plume-8.2.0';   // mis à jour par outils/version.js
 const FILES = () => fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => ['./', 'version.json', ...v.files.map(f => f.path).filter(p => !p.startsWith('vendor/fonts/ttf/'))]);
 self.addEventListener('install', e => { e.waitUntil(Promise.all([caches.open(CACHE), FILES()]).then(([c, f]) => c.addAll(f))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
-  self.clients.claim();
+  // Plusieurs applications peuvent partager la même origine (GitHub Pages).
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const obsolete = keys.filter(k => k !== CACHE && /^plume-\d+\.\d+\.\d+$/.test(k));
+    await Promise.all(obsolete.map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 async function cachedResponse(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
+  const cached = await caches.match(request, { cacheName: CACHE, ignoreSearch: true });
   if (!cached) throw new Error('Ressource indisponible hors ligne.');
   const range = request.headers.get('range');
   if (!range || !new URL(request.url).pathname.endsWith('/Plume_Introduction_FX.mp4')) return cached;
@@ -21,7 +26,7 @@ async function cachedResponse(request) {
   return new Response(bytes.slice(start, end + 1), { status: 206, headers: { 'Content-Type': cached.headers.get('Content-Type') || 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${bytes.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
 }
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
   e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, { cache: 'no-cache' }).then(r => {
     // Les réponses partielles vidéo (206) ne peuvent pas être enregistrées dans CacheStorage.
     if (r.ok && r.status === 200) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
