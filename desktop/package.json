@@ -25,6 +25,7 @@
     },
     "files": [
       "main.js",
+      "dictation.js",
       "release-update.js",
       "scan-save.js",
       "atomic-save.js",

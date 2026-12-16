@@ -542,7 +542,95 @@ const Merge = {
 const Dictation = {
   rec: null,
   systemPending: false,
+  async local(speech) {
+    if (this.rec) { this.rec.stop(); return; }
+    Ed.focus();
+    const root = Ed.activeRoot(), docId = App.docId;
+    if (!root?.isContentEditable || !root.contains(document.activeElement)) {
+      toast('Placez le curseur dans un document modifiable pour dicter.', 5000);
+      return;
+    }
+    const status = document.createElement('button');
+    status.type = 'button';
+    status.setAttribute('aria-live', 'polite');
+    status.style.cssText = 'position:fixed;bottom:36px;right:20px;max-width:90vw;z-index:10000;background:#903132;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer';
+    status.textContent = 'Préparation de la dictée… · Annuler';
+    let done = false, detach, previous = '';
+    const finish = (notice, stop = true) => {
+      if (done) return;
+      done = true;
+      detach?.();
+      status.remove();
+      window.removeEventListener('pagehide', cancel);
+      document.removeEventListener('focusin', checkFocus);
+      if (stop) speech.stop().catch(() => {});
+      this.rec = null;
+      document.body.classList.remove('dictating');
+      Ribbon.refresh();
+      if (notice) toast(notice, 8000);
+    };
+    const cancel = () => finish();
+    const checkFocus = e => {
+      if (e.target !== status && !root.contains(e.target)) cancel();
+    };
+    this.rec = { stop: cancel };
+    status.onmousedown = e => e.preventDefault();
+    status.onclick = cancel;
+    document.body.append(status);
+    window.addEventListener('pagehide', cancel);
+    document.addEventListener('focusin', checkFocus);
+    Ribbon.refresh();
+    const failures = {
+      language: 'Modèle vocal absent. Dans les paramètres de langue de Windows, installez la reconnaissance vocale de la langue du document.',
+      microphone: 'Micro indisponible. Vérifiez le périphérique d’entrée et l’accès au micro des applications de bureau.',
+      timeout: 'Le moteur vocal ne répond pas.',
+      engine: 'Reconnaissance vocale locale indisponible sur ce PC.'
+    };
+    try {
+      detach = speech.listen(({ kind, value }) => {
+        if (done) return;
+        if (kind === 'error') {
+          finish((failures[value] || failures.engine) + ' Autre possibilité : Windows + H.', false);
+          return;
+        }
+        if (kind === 'end') {
+          finish(value === 'silence' ? 'Dictée arrêtée après 45 secondes de silence.' : '', false);
+          return;
+        }
+        if (kind === 'ready') {
+          document.body.classList.add('dictating');
+          status.textContent = '🎙 Écoute locale (' + value + ') · Arrêter';
+          return;
+        }
+        if (kind !== 'text') return;
+        const range = Ed.range();
+        if (App.docId !== docId || !document.hasFocus() || !root.isContentEditable ||
+            !root.contains(document.activeElement) || !range || !root.contains(range.commonAncestorContainer)) {
+          finish('Dictée arrêtée car la zone de rédaction a changé.');
+          return;
+        }
+        let text = value.trim();
+        if (!text) return;
+        if (!range.collapsed) range.collapse(false);
+        const command = text.toLocaleLowerCase().replace(/[.!?]$/, '');
+        const punctuation = new Map([['point', '.'], ['point final', '.'], ['virgule', ','],
+          ['point d’interrogation', ' ?'], ["point d'interrogation", ' ?'], ['point d’exclamation', ' !']]);
+        const paragraph = command === 'nouvelle ligne' || command === 'nouveau paragraphe';
+        if (punctuation.has(command)) text = punctuation.get(command);
+        else if (previous && !/^[.,!?]/.test(text)) text = ' ' + text;
+        const ok = paragraph ? document.execCommand('insertParagraph') : document.execCommand('insertText', false, text);
+        if (!ok) { finish('Insertion impossible. Vérifiez que le document est modifiable.'); return; }
+        previous = paragraph ? '' : text;
+        Ed.afterCmd();
+      });
+      const started = await speech.start(Ed.editor.lang || 'fr-BE');
+      if (!started) finish('Dictée locale non démarrée. Vous pouvez utiliser Windows + H.', false);
+      else if (done) await speech.stop();
+    } catch { finish(failures.engine + ' Vous pouvez utiliser Windows + H.'); }
+  },
   async toggle() {
+    if (window.plumeDesktop?.platform === 'win32' && window.plumeDesktop.speech)
+      return this.local(window.plumeDesktop.speech);
     if (window.plumeDesktop?.platform === 'win32' && window.plumeDesktop.dictationSystem) {
       if (this.systemPending) return;
       this.systemPending = true;

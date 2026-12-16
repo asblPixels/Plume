@@ -3,6 +3,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plumeDesktop', {
   platform: process.platform,
+  speech: {
+    start: language => ipcRenderer.invoke('plume:speech-start', language),
+    stop: () => ipcRenderer.invoke('plume:speech-stop'),
+    listen: callback => {
+      const listener = (_, message) => callback(message);
+      ipcRenderer.on('plume:speech-event', listener);
+      return () => ipcRenderer.removeListener('plume:speech-event', listener);
+    }
+  },
   dictationSystem: () => ipcRenderer.invoke('plume:dictation-system'),
   qpdf: {
     available: () => ipcRenderer.invoke('plume:qpdf-available'),

@@ -73,6 +73,37 @@ if (-not [PlumeKeys]::Start([long]'${hwnd}')) { exit 1 }`;
 });
 
 const BUNDLED_DIR = path.join(__dirname, 'app');
+const localSpeech = require('./dictation');
+let stopSpeech = null, requestingSpeech = false, microphoneAllowed = false;
+nativeIPC.handle('plume:speech-stop', () => { stopSpeech?.(); });
+nativeIPC.handle('plume:speech-start', async (event, language) => {
+  const owner = win;
+  const frame = event.senderFrame;
+  if (process.platform !== 'win32' || !owner.isFocused() || stopSpeech || requestingSpeech || dictationPending)
+    return false;
+  requestingSpeech = true;
+  try {
+    if (!microphoneAllowed) {
+      const choice = await dialog.showMessageBox(owner, {
+        type: 'question', buttons: ['Autoriser', 'Annuler'], cancelId: 1, defaultId: 1,
+        message: 'Autoriser Plume à utiliser le micro pour la dictée locale ?',
+        detail: 'Autorisation valable jusqu’à la fermeture de Plume. Le son reste sur ce PC. Cliquez à nouveau sur Dicter pour arrêter.'
+      });
+      if (choice.response !== 0) return false;
+      microphoneAllowed = true;
+    }
+    if (owner.isDestroyed() || owner !== win || !owner.isFocused() ||
+        frame !== owner.webContents.mainFrame || !trustedPlumeURL(frame.url)) return false;
+    stopSpeech = localSpeech.start(language, message => {
+      if (message.kind === 'end' || message.kind === 'error') stopSpeech = null;
+      if (!owner.isDestroyed() && !owner.webContents.isDestroyed() &&
+          owner.webContents.mainFrame === frame && trustedPlumeURL(frame.url))
+        owner.webContents.send('plume:speech-event', message);
+    });
+    return true;
+  } finally { requestingSpeech = false; }
+});
+
 
 /* ---------- V9-16 Configuration centrale (plume-config.json de l'établissement) ----------
    Lue une fois au démarrage ; elle prime sur les préférences de la personne. */
@@ -238,7 +269,9 @@ function createWindow() {
   else win.loadURL('plume://app/index.html');
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   // rechargement de la page : elle redemandera ses fichiers
-  win.webContents.on('did-start-loading', () => { rendererReady = false; });
+  win.on('blur', () => stopSpeech?.());
+  win.on('closed', () => stopSpeech?.());
+  win.webContents.on('did-start-loading', () => { stopSpeech?.(); rendererReady = false; });
   // Fermeture (croix, Alt+F4) : Plume demande d'abord d'enregistrer les modifications
   win.on('close', e => {
     if (allowClose || !rendererReady || win.webContents.isCrashed() || win.webContents.isLoading()) return;
@@ -246,7 +279,7 @@ function createWindow() {
     win.webContents.send('plume:quit-requested');
   });
   win.webContents.on('will-attach-webview', e => e.preventDefault());
-  win.webContents.on('render-process-gone', () => { allowClose = true; });
+  win.webContents.on('render-process-gone', () => { stopSpeech?.(); allowClose = true; });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!trustedPlumeURL(url)) { e.preventDefault(); if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); } });
   // menu contextuel : suggestions orthographiques + copier/coller
