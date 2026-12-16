@@ -83,11 +83,11 @@ const intact = dir => {
   } catch { return false; }
 };
 // dossier servi : la mise à jour téléchargée si elle est complète et plus récente que l'installation
-const APP_DIR = (() => {
-  const live = path.join(UPDATE_DIR, 'actuelle');
-  if (fs.existsSync(path.join(live, 'index.html')) && cmpVer(readVer(live), BUNDLED_VERSION) > 0 && intact(live)) return live;
-  return BUNDLED_DIR;
-})();
+const { activateUpdate } = require('./update-activation');
+const APP_DIR = activateUpdate({
+  root: UPDATE_DIR, bundled: BUNDLED_DIR, intact, readVer, cmpVer,
+  onError: err => console.error('Activation différée impossible :', err.message)
+});
 let updateState = { current: readVer(APP_DIR), available: null, ready: false };
 /* V8-09 Mises à jour automatiques (par défaut) ou manuelles : choix gardé dans le dossier de l'utilisateur,
    lu ici au démarrage, avant que la page soit chargée. */
@@ -120,11 +120,9 @@ async function checkUpdate() {
       if (!/^[\w./-]+$/.test(f.path) || f.path.includes('..')) throw new Error('chemin refusé : ' + f.path);
       const r = await net.fetch(UPDATE_URL + f.path.split('/').map(encodeURIComponent).join('/') + '?v=' + remote.version, { cache: 'no-store' });
       if (!r.ok) throw new Error(f.path + ' : HTTP ' + r.status);
-      const data = Buffer.from(await r.arrayBuffer());
-      if (data.length !== f.size || crypto.createHash('sha256').update(data).digest('hex') !== f.sha256) throw new Error(f.path + ' : fichier incomplet');
       const dest = path.join(tmp, f.path);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, data);
+      await downloadVerified(r, dest, f);
     }
     fs.writeFileSync(path.join(tmp, 'version.json'), bytes);
     if (signature) fs.writeFileSync(path.join(tmp, 'version.json.sig'), signature);

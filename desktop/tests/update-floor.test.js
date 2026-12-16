@@ -1,0 +1,20 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {readFloor,recordFloor}=require('../update-floor');
+test('historique persistant, ordre numérique et corruption',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'plume-floor-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'version-max.json');
+  assert.equal(readFloor(file,'8.1.0'),'8.1.0');
+  recordFloor(file,'8.10.0','8.1.0');
+  assert.equal(readFloor(file,'8.1.0'),'8.10.0');
+  assert.throws(()=>recordFloor(file,'8.9.0','8.1.0'));
+  assert.equal(readFloor(file,'9.0.0'),'9.0.0');
+  assert.throws(()=>recordFloor(file,'invalid','8.1.0'));
+  fs.writeFileSync(file,'broken');
+  assert.throws(()=>readFloor(file,'8.1.0'));
+});
