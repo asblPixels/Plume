@@ -85,7 +85,26 @@ const intact = dir => {
 // dossier servi : la mise à jour téléchargée si elle est complète et plus récente que l'installation
 const APP_DIR = (() => {
   const live = path.join(UPDATE_DIR, 'actuelle');
-  if (fs.existsSync(path.join(live, 'index.html')) && cmpVer(readVer(live), BUNDLED_VERSION) > 0 && intact(live)) return live;
+  const staged = path.join(UPDATE_DIR, 'preparee');
+  const backup = live + '-ancienne';
+  const usable = dir => intact(dir) && cmpVer(readVer(dir), BUNDLED_VERSION) > 0;
+  try {
+    if (!usable(live) && usable(backup)) {
+      fs.rmSync(live, { recursive: true, force: true });
+      fs.renameSync(backup, live);
+    }
+    if (usable(staged) && cmpVer(readVer(staged), usable(live) ? readVer(live) : BUNDLED_VERSION) > 0) {
+      fs.rmSync(backup, { recursive: true, force: true });
+      if (fs.existsSync(live)) fs.renameSync(live, backup);
+      try { fs.renameSync(staged, live); }
+      catch (err) {
+        if (!fs.existsSync(live) && fs.existsSync(backup)) fs.renameSync(backup, live);
+        throw err;
+      }
+    }
+  } catch (err) { console.error('Activation différée impossible :', err.message); }
+  if (usable(live)) return live;
+  if (usable(backup)) return backup;
   return BUNDLED_DIR;
 })();
 let updateState = { current: readVer(APP_DIR), available: null, ready: false };
@@ -128,16 +147,11 @@ async function checkUpdate() {
     }
     fs.writeFileSync(path.join(tmp, 'version.json'), bytes);
     if (signature) fs.writeFileSync(path.join(tmp, 'version.json.sig'), signature);
-    // bascule atomique : l'ancienne mise à jour est remplacée seulement quand tout est vérifié
-    const live = path.join(UPDATE_DIR, 'actuelle');
-    fs.rmSync(live + '-ancienne', { recursive: true, force: true });
-    if (fs.existsSync(live)) fs.renameSync(live, live + '-ancienne');
-    try { fs.renameSync(tmp, live); }
-    catch (err) {
-      if (!fs.existsSync(live) && fs.existsSync(live + '-ancienne')) fs.renameSync(live + '-ancienne', live);
-      throw err;
-    }
-    fs.rmSync(live + '-ancienne', { recursive: true, force: true });
+    // Ne jamais remplacer les ressources utilisées par la session courante.
+    const staged = path.join(UPDATE_DIR, 'preparee');
+    if (!intact(tmp)) throw new Error('mise à jour préparée invalide');
+    fs.rmSync(staged, { recursive: true, force: true });
+    fs.renameSync(tmp, staged);
     updateState.ready = true;
     if (win) win.webContents.send('plume:update-ready', remote.version);
     return 'pret';
