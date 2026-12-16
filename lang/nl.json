@@ -1062,5 +1062,6 @@
  "À vérifier : {a}": "Te controleren: {a}",
  "Non évalué : {a}": "Niet beoordeeld: {a}",
  "Lien trop long.": "Link te lang.",
- "PDF supérieur à 128 Mo.": "PDF groter dan 128 MB."
+ "PDF supérieur à 128 Mo.": "PDF groter dan 128 MB.",
+ "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Wissel een document uit tussen twee apparaten op hetzelfde netwerk, met bevestiging en zonder bestandsserver."
 }

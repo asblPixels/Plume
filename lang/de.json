@@ -1062,5 +1062,6 @@
  "À vérifier : {a}": "Zu prüfen: {a}",
  "Non évalué : {a}": "Nicht bewertet: {a}",
  "Lien trop long.": "Link zu lang.",
- "PDF supérieur à 128 Mo.": "PDF größer als 128 MB."
+ "PDF supérieur à 128 Mo.": "PDF größer als 128 MB.",
+ "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Ein Dokument zwischen zwei Geräten im selben Netzwerk austauschen, mit Bestätigung und ohne Dateiserver."
 }

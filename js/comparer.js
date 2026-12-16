@@ -140,7 +140,7 @@
     const E = root.el;
     const avant = choixFichier('cmp-avant', 'Version d’origine (avant)');
     const apres = choixFichier('cmp-apres', 'Version modifiée (après)');
-    const docOuvert = typeof Ed !== 'undefined' && Ed.editor && !(root.PdfEditor && PdfEditor.active);
+    const docOuvert = typeof Ed !== 'undefined' && Ed.editor && !(root.PdfEd && root.PdfEd.isOpen());
     const radioDoc = E('input', { type: 'radio', name: 'cmpApres', value: 'doc', class: 'cmp-radio-doc', checked: docOuvert || null, disabled: !docOuvert || null });
     const radioFic = E('input', { type: 'radio', name: 'cmpApres', value: 'fichier', class: 'cmp-radio-fichier', checked: !docOuvert || null });
     apres.bloc.addEventListener('choisi', () => { radioFic.checked = true; });

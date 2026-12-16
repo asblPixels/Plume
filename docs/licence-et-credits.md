@@ -11,7 +11,7 @@
 | Tracés d'icônes [Lucide](https://lucide.dev) | Lucide Contributors | ISC |
 | Police du logotype : [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SemiBold, convertie en tracés) | The Outfit Project Authors | SIL OFL 1.1 |
 
-Le nom **Plume**, le logotype (P turquoise #26EFC5 + « lume », police Outfit), l'icône P et l'identité visuelle restent la propriété de Pixel's ASBL (la licence MIT s'applique au code source).
+Le nom **Plume**, le logotype et l’icône de la plume d’écriture et l'identité visuelle restent la propriété de Pixel's ASBL (la licence MIT s'applique au code source).
 
 ## Composants ajoutés avec l'éditeur PDF (1.5)
 

@@ -286,7 +286,6 @@ const Formats = (() => {
         return new Blob([conv || await (await Rtf.exportRtf(ctx)).arrayBuffer()], { type: EXPORT.doc.mime });
       }
       case 'pdf': {
-        if (typeof PdfEditor !== 'undefined' && PdfEditor.active) return PdfEditor.exportPdf();
         // application de bureau : PDF vectoriel (texte sélectionnable) ; ailleurs : PDF direct page par page
         if (window.plumeDesktop && window.plumeDesktop.printToPdf) return new Blob([await window.plumeDesktop.printToPdf()], { type: 'application/pdf' });
         return rasterPdf(ctx);

@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "8.1.0",
+ "version": "8.2.0",
  "files": [
   {
    "path": "index.html",
-   "size": 8282,
-   "sha256": "83ddc20ddb2558b948f8f5f4405bc2ab14b2835b4bb0f0d9b89263f0ebf9cc8f"
+   "size": 8344,
+   "sha256": "77098626208fa868b82d41eafde4843afc55c581a8db200191f9e940812e13ff"
   },
   {
    "path": "Plume_Introduction_FX.mp4",
@@ -58,6 +58,11 @@
    "sha256": "4c4ecaa43b7c34094ed2343cece2d8b7e134bbc472dca44e58b5ad2c68097046"
   },
   {
+   "path": "css/transfert.css",
+   "size": 1344,
+   "sha256": "f93ac08497623333980a4f6ac1cd30b328cfa4940645cd7b81ca8703d9dd6995"
+  },
+  {
    "path": "js/agenda.js",
    "size": 10258,
    "sha256": "a7ac156701c23d4f1ccb8db90b645d93c883d94b259cc8fdf3dc6299cb228b90"
@@ -74,13 +79,13 @@
   },
   {
    "path": "js/app.js",
-   "size": 92446,
-   "sha256": "2b5d9accfd5c683c31206866836896b000a372eb38e0b34d1cd9d11cdb772ba9"
+   "size": 92562,
+   "sha256": "d05755234ec51f421a6b465805973d12898b8ccb78df74dbf0226a23b59e7487"
   },
   {
    "path": "js/backstage.js",
-   "size": 47075,
-   "sha256": "5eca7aeb0021cab6fd6dd33f836fda35ff68a8538c5d3ef9cb55c02e91340fd5"
+   "size": 47678,
+   "sha256": "34a870060c01075fd67ce9c51ae454832372d433f52b100f66e7e99f9bb1d814"
   },
   {
    "path": "js/carnet.js",
@@ -94,8 +99,8 @@
   },
   {
    "path": "js/comparer.js",
-   "size": 13655,
-   "sha256": "838a03e3d5f32d6ea1d84acae9640a1e5a69536273fddbb1ca85ac9eade94388"
+   "size": 13654,
+   "sha256": "5cfb4c707782aafca9daba94e58c67422637258173f0cba472d333077d246921"
   },
   {
    "path": "js/config.js",
@@ -139,8 +144,8 @@
   },
   {
    "path": "js/formats.js",
-   "size": 23810,
-   "sha256": "1e793d4392b46872c984dbf1d506562f40a77acd83b6ffd7ec0ae8e271e2beb2"
+   "size": 23714,
+   "sha256": "6cd0a5d2d5c2f47fc7ecd536f141bb27a79524496dbcd99d7a507aa65698835b"
   },
   {
    "path": "js/grammaire.js",
@@ -159,8 +164,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 64828,
-   "sha256": "f3ef342d33de65627ebcf334a1e1bdd5fa01b84cc1d1b8ab588bb51035061d0f"
+   "size": 64950,
+   "sha256": "f8c55d79c38eabe92d460642d529f9fc336d626d9dddab37dfb5afb81b3f4b89"
   },
   {
    "path": "js/langue.js",
@@ -204,8 +209,8 @@
   },
   {
    "path": "js/pdf-accessibility.js",
-   "size": 3643,
-   "sha256": "a0dd789d193dbe31ed232388a750ae01f9863ef3a0e91c406704993f39350bb3"
+   "size": 7926,
+   "sha256": "71719e7359e337429696f25d31bf4921b5652f9a234bb6eaf90084e4a8bf6c3f"
   },
   {
    "path": "js/pdf-annots.js",
@@ -244,8 +249,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 104089,
-   "sha256": "b402d437ffc90942b33e9a52e8045fa923697b6b0b57180ae30251bbfe417bbe"
+   "size": 108252,
+   "sha256": "2bf4e7b122f6eca0205aedbd5590f98a6a092d3f9b70f6c4f8e96209a7c3ac1b"
   },
   {
    "path": "js/pdf-pages.js",
@@ -274,8 +279,8 @@
   },
   {
    "path": "js/que-faire.js",
-   "size": 17979,
-   "sha256": "9067c518ffa85117e848e535e64b4e1aa7f7d34af86e1890319f502b1cb5dbd2"
+   "size": 18251,
+   "sha256": "31e9f616fbf44deb4a45c3515c298db25fb24953ea0310a74dedb2efc1faa2f6"
   },
   {
    "path": "js/ressources.js",
@@ -309,8 +314,23 @@
   },
   {
    "path": "js/tools.js",
-   "size": 42150,
-   "sha256": "e36c6c471fb3f5193460633d0aee584f6033b4f958a6748de168d3eb07fb9608"
+   "size": 42751,
+   "sha256": "0117d94e7e96b1d12368df383f0900e416732dbca62e46f30a553ddbcf4c0d09"
+  },
+  {
+   "path": "js/transfert-core.js",
+   "size": 11119,
+   "sha256": "1313845dfc0fb57bfdf5b4ab597e8654569e24bf774a86196b0c0e7d1f11a667"
+  },
+  {
+   "path": "js/transfert-launcher.js",
+   "size": 2259,
+   "sha256": "61858f763ab03d7ae242c25c4ae7d2c44e9eb3a032b7badbe46a7f0d74890d7e"
+  },
+  {
+   "path": "js/transfert.js",
+   "size": 14052,
+   "sha256": "a44847fce28f5a7fef8a15355523d80ac3de118354c3948aaf7e4447036a266d"
   },
   {
    "path": "js/util.js",
@@ -618,6 +638,36 @@
    "sha256": "bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d"
   },
   {
+   "path": "vendor/qr-reader/LICENSE",
+   "size": 11358,
+   "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+  },
+  {
+   "path": "vendor/qr-reader/PROVENANCE.md",
+   "size": 354,
+   "sha256": "aa6fa960f21666d653501a016d8ba2d9526fae5dcf710b834cf92921b3ef14cc"
+  },
+  {
+   "path": "vendor/qr-reader/jsQR.js",
+   "size": 256885,
+   "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
+  },
+  {
+   "path": "vendor/qr-transfer/LICENSE",
+   "size": 1071,
+   "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c"
+  },
+  {
+   "path": "vendor/qr-transfer/PROVENANCE.md",
+   "size": 648,
+   "sha256": "1b91576f232cfece1ea0341bd24d00462251ad21669cd07d3fbbb4fc9e1cf2d8"
+  },
+  {
+   "path": "vendor/qr-transfer/qrcode.js",
+   "size": 56694,
+   "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+  },
+  {
    "path": "vendor/tesseract/LICENSE",
    "size": 11357,
    "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
@@ -714,8 +764,8 @@
   },
   {
    "path": "docs/bilan-8.1.md",
-   "size": 2276,
-   "sha256": "4099b659233f29f75676063873504ef51fa0f3907423e7e70386bf840791fa78"
+   "size": 2396,
+   "sha256": "ce75ce44e44ba4fd8c38b7d182c8b72a493733a3d29e9c63866d53b37b7e412e"
   },
   {
    "path": "docs/cahier-des-charges-v8-v10.md",
@@ -758,14 +808,9 @@
    "sha256": "a176243b3a06bf23540455c1c9170bb63105207bc26ee1f7c2014b450d33e7e3"
   },
   {
-   "path": "docs/etat-du-travail.md",
-   "size": 2066,
-   "sha256": "ea3e82ed123ba1dc8555f8d106c49eae02ca54d42305a11765658934add06e4a"
-  },
-  {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 28660,
-   "sha256": "fa3b77a589a48b9cdf4c3ea4320f93ec3c656878958e035550991aab62f74ff6"
+   "size": 28627,
+   "sha256": "512d804b2f2735b3ec0748f3fb0279ac1aa4863c983b8e9a66a610f6d5b2446e"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -774,8 +819,8 @@
   },
   {
    "path": "docs/licence-et-credits.md",
-   "size": 5329,
-   "sha256": "5b72713ea4dcca4e2970b67ad37e4d0dc63477e9d1f33fc6d89ddbcd446fc252"
+   "size": 5905,
+   "sha256": "34ae0d3a342cfffced9879b8c4f239c309e852abfe24009e92544d21b379e0c6"
   },
   {
    "path": "docs/mentions-legales.html",
@@ -793,9 +838,9 @@
    "sha256": "85b45380c48c7dddbec4846bd422252d489a925bb9c9af298a17891aaa276893"
   },
   {
-   "path": "docs/notes-de-version/v8.2.0-candidat.md",
-   "size": 900,
-   "sha256": "af9e48f55ae7fd682d9cf0c9f3f9120b9bf705457012b56ce2e8d5a724defeb6"
+   "path": "docs/notes-de-version/v8.2.0.md",
+   "size": 3509,
+   "sha256": "c8c92e7399d57b46c2036cf25c9b6ea8ffa34eea5987f2acc674b518aac2cadb"
   },
   {
    "path": "docs/pdf-api.md",
@@ -804,8 +849,8 @@
   },
   {
    "path": "docs/pdf-fidelite.md",
-   "size": 3871,
-   "sha256": "6ec909ec5bf73f0eabf86b48951da7b257d8637cacae31f6c05cee0df751b98c"
+   "size": 4680,
+   "sha256": "2021a5c9fa33083a3afc52215551e5c68abe676fbe0be6c58081045721c49ca4"
   },
   {
    "path": "docs/publication-signee.md",
@@ -819,8 +864,8 @@
   },
   {
    "path": "docs/recette-atelier.md",
-   "size": 8107,
-   "sha256": "a63f11003787f7cc0a1403ebab4f4623507a72e488ec1df08ad6aea0f61e03d3"
+   "size": 7553,
+   "sha256": "36412bb63e6db1c9d7bcbfd2d9fac98df8989285c8cc51e91ab3118c32386360"
   },
   {
    "path": "docs/scanner.md",
@@ -833,24 +878,29 @@
    "sha256": "40fe3fd1c0eaece016d2756f95c0f7e329663d57f773078918e0559aee180a8a"
   },
   {
+   "path": "docs/transfert-local.md",
+   "size": 3492,
+   "sha256": "2e91961339c0aec3ab86572d52c8dc94b276f04cc35366f1c956a964b75e6252"
+  },
+  {
    "path": "LICENSE",
    "size": 1212,
    "sha256": "e538141a6dafb3e1380c4ac9d6fb202bcfe1f3b7e346b377de995517495c7246"
   },
   {
    "path": "lang/de.json",
-   "size": 84700,
-   "sha256": "ddec7d54966adef38ae77d45d08bd7b31b394a87eed7d4c30442f57244e511f5"
+   "size": 93235,
+   "sha256": "33af770b85bbf51401979f4c48c32b67594b002ef39ba1643950ea48e65a134d"
   },
   {
    "path": "lang/en.json",
-   "size": 78171,
-   "sha256": "7b81e6088560d6dfa8f575d5d101f9aac33c459dd4fcf4681ccd5ac892ea41e9"
+   "size": 85942,
+   "sha256": "69d903ffe71cc7898e810a5c7ecb0ae93337623f13de15f2a460eb01994348b9"
   },
   {
    "path": "lang/nl.json",
-   "size": 82551,
-   "sha256": "755bd05a0d56d60bf3ec6877310ec13024ca3e6eed608b04b0303be296138245"
+   "size": 90868,
+   "sha256": "e95af65b821894498684fa0e10cbcace44f2439f861100c5086a234b3ddc815a"
   }
  ]
 }

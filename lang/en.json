@@ -1062,5 +1062,6 @@
  "À vérifier : {a}": "Check: {a}",
  "Non évalué : {a}": "Not assessed: {a}",
  "Lien trop long.": "Link too long.",
- "PDF supérieur à 128 Mo.": "PDF exceeds 128 MB."
+ "PDF supérieur à 128 Mo.": "PDF exceeds 128 MB.",
+ "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Exchange a document between two devices on the same network, with confirmation and no file server."
 }

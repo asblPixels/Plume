@@ -1,5 +1,7 @@
 # Bilan de livraison Plume 8.1
 
+Bilan historique de la 8.1. Les évolutions suivantes figurent dans les [notes de la 8.2](notes-de-version/v8.2.0.md).
+
 Cette livraison complète la version 8.0 existante ; elle ne prétend pas réaliser toutes les propositions V8–V10. Les fonctionnalités déjà livrées sont conservées et les tests restent dans le dépôt.
 
 | Demande | État vérifiable |

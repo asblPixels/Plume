@@ -96,6 +96,9 @@ jobs:
           done
           export PLUME_URL=http://127.0.0.1:8767
           python tests/splash_video.py
+          python tests/transfert_core.py
+          python tests/transfert_ui.py
+          python tests/pdf_accessibility_ui.py
           python tests/pdf_certificates_ui.py
           python tests/pdf_orientation.py
           python tests/document_scanner.py
@@ -187,6 +190,9 @@ jobs:
           node prepare.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run prepare-qpdf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:Path = "$PWD\vendor\qpdf;$env:Path"
+          node --test tests/*.test.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx --no-install electron-builder --win dir --x64 --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -381,7 +387,7 @@ jobs:
           npm install --no-audit --no-fund
           node prepare-www.js
           npx cap add ios
-          npx capacitor-assets generate --ios
+          npx capacitor-assets generate --ios --iconBackgroundColor '#0D1013' --iconBackgroundColorDark '#0D1013' --splashBackgroundColor '#0D1013' --splashBackgroundColorDark '#0D1013'
           npx cap sync ios
           PL=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :UIFileSharingEnabled bool true" $PL || true

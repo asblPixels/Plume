@@ -1,3 +1,6 @@
 node_modules/
 dist/
 app/
+
+# Régénéré par prepare.js depuis icons/icon-512.png
+/build/icon.png

@@ -34,3 +34,9 @@ Dans **Outils → Certificat**, choisissez « Signer une copie » et un fichier 
 « Vérifier le PDF ouvert » examine le fichier importé, avant les modifications en attente. L’intégrité vérifiée n’atteste ni l’identité du signataire, ni la confiance de la chaîne, ni l’absence de révocation, ni une qualification eIDAS. Les modifications ajoutées après signature sont signalées ; les PDF déjà signés ne sont pas resignés (signature incrémentale indisponible). Les algorithmes non pris en charge restent non vérifiés.
 
 **Outils → Accessibilité** repère titre, langue, déclaration de balisage, structure et alternatives des figures balisées. Il ne repère pas toutes les images non balisées et n’évalue pas la pertinence des textes, les contrastes ou l’ordre de lecture. Ce précontrôle ne certifie pas la conformité PDF/UA ou PDF/A.
+
+## Corrections guidées d’accessibilité (8.2)
+
+**Outils → Accessibilité** propose le titre, la langue et les descriptions des figures déjà présentes dans le balisage. Les descriptions sont paginées par dix ; les corrections passent par l’historique et sont annulables. Enregistrez une copie après modification.
+
+Un document signé ne peut pas être corrigé par cet outil. Sur une structure partielle ou cyclique, seules les corrections de titre et de langue restent proposées ; les descriptions sont bloquées pour ne pas modifier la mauvaise figure. Les textes ActualText, les objets inconnus et les métadonnées XMP existantes sont conservés. Une alternative présente ne garantit pas sa pertinence ; les images non balisées et l’ordre de lecture ne sont pas corrigés automatiquement.

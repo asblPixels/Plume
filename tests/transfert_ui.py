@@ -10,20 +10,29 @@ async def main(smoke):
   context=await browser.new_context(bypass_csp=True,viewport={'width':1366,'height':900})
   await context.add_init_script(INIT)
   pc=await context.new_page();errors=[];pc.on('pageerror',lambda e: errors.append(str(e)))
+  print('Navigation Plume',flush=True)
   await pc.goto(BASE+'/?new=1');await pc.wait_for_function("typeof App!=='undefined' && !!App.docId")
   assert await pc.evaluate('typeof PlumeTransferCore')=='undefined'
+  print('Éditeur prêt',flush=True)
   await pc.evaluate("Backstage.open('home')")
+  print('Accueil prêt',flush=True)
   await pc.locator('[data-act=transfer-document]').click()
+  print('Fenêtre transfert ouverte',flush=True)
   await pc.get_by_role('button',name='Recevoir un document',exact=True).click()
+  print('Création QR demandée',flush=True)
   await pc.locator('.transfer-qr svg').wait_for()
   offer=await pc.locator('.plume-transfert textarea[readonly]').input_value()
   # Décodage indépendant par jsQR du dessin SVG réellement présenté.
+  print('QR affiché, décodage en cours',flush=True)
   decoded=await pc.evaluate('''async()=>{const svg=document.querySelector('.transfer-qr svg');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));try{const image=new Image();image.src=url;await image.decode();const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(image,0,0);const data=g.getImageData(0,0,c.width,c.height);return jsQR(data.data,data.width,data.height)?.data;}finally{URL.revokeObjectURL(url)}}''')
   assert decoded==offer
+  print('QR relu, vérification caméra',flush=True)
   if smoke:
    # Une caméra qui arrive après fermeture doit être arrêtée ; aucun micro demandé.
-   await pc.evaluate("navigator.mediaDevices.getUserMedia=constraints=>{window.captureConstraints=constraints;return new Promise(r=>window.resolveCamera=r)}")
+   await pc.evaluate("()=>{navigator.mediaDevices.getUserMedia=constraints=>{window.captureConstraints=constraints;return new Promise(r=>window.resolveCamera=r)}}")
+   print('Début caméra différée',flush=True)
    await pc.get_by_role('button',name='Scanner le QR de l’autre appareil',exact=True).click()
+   print('Clic caméra effectué',flush=True)
    assert await pc.evaluate('window.captureConstraints.audio===false')
    await pc.locator('.plume-transfert').get_by_role('button',name='Fermer',exact=True).click()
    await pc.evaluate("window.cameraStopped=false;window.resolveCamera({getTracks:()=>[{stop:()=>window.cameraStopped=true}]})")

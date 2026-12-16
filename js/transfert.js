@@ -35,6 +35,7 @@
         clearTimeout(scanTimer);
         if (stream) stream.getTracks().forEach((t) => t.stop());
         stream = null;
+        body.querySelectorAll('video').forEach(video=>{video.pause();video.srcObject=null;video.remove();});
       }
       function cleanup() {
         if (ended) return;

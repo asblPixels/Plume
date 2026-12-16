@@ -75,6 +75,12 @@ async def main():
         t = await pg.evaluate("(async () => (await PdfEd.getTextItems(0)).map(i => i.str).join(' '))()")
         check('Apercu du document Pages' in t, 'texte de l’aperçu lisible : « %s »' % t.strip())
 
+        print('— Comparaison : le document Word masqué ne remplace pas le PDF actif')
+        await pg.evaluate("void Comparer.ouvrir()")
+        await pg.locator('.cmp-radio-doc').wait_for(state='attached')
+        check(await pg.evaluate("document.querySelector('.cmp-radio-doc').disabled && document.querySelector('.cmp-radio-fichier').checked"), 'PDF actif : le tampon Word masqué ne peut pas être choisi comme document ouvert')
+        await pg.locator('.dlg-f').last.get_by_role('button', name='Annuler', exact=True).click()
+
         check(not errs, 'aucune erreur JavaScript' + (': ' + '; '.join(errs) if errs else ''))
         await b.close()
     print(f'\n{ok} ok, {fail} échec(s)'); sys.exit(1 if fail else 0)
