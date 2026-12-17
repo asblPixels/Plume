@@ -86,6 +86,34 @@ Les projections supposent des prix constants et cinq renouvellements annuels. Mi
 
 Sources : [Microsoft Belgique](https://www.microsoft.com/nl-be/microsoft-365/buy/compare-all-microsoft-365-products) · [Adobe Acrobat](https://www.adobe.com/acrobat/plans) · [ONLYOFFICE](https://www.onlyoffice.com/desktop) · [Foxit](https://www.foxit.com/fr/pdf-editor/pricing/).
 
+## Gratuit ne veut pas toujours dire identique
+
+Google Docs, LibreOffice et ONLYOFFICE sont d'excellentes alternatives. Plume ne cherche pas à les dénigrer : il propose une autre organisation du travail, centrée sur le document, de sa capture à sa diffusion.
+
+| Votre besoin | **Plume** | Google Docs | LibreOffice | ONLYOFFICE Desktop |
+|---|---|---|---|---|
+| Rédaction sans abonnement | Oui | Oui, offre personnelle | Oui | Oui |
+| Travail local sans compte | Oui | Mode hors ligne à configurer avec un compte | Oui | Oui |
+| Export PDF | Oui | Oui | Oui | Oui |
+| Atelier de modification PDF | Intégré | Pas dans Docs lui-même | Notamment via Draw | Intégré |
+| Formulaires PDF | Création et remplissage | Google Forms est un service distinct, non équivalent | Création via export PDF | Création et remplissage |
+| Numérisation avec correction de perspective | Scanner intégré | Hors de Docs | Pas un atelier dédié dans Writer | Non établi dans la documentation consultée |
+| Dictée locale | Moteurs locaux selon plateforme | Saisie vocale selon navigateur | Solutions complémentaires possibles | Non établi dans la documentation consultée |
+| Coédition simultanée | Non proposée comme service cloud intégré | Point fort | Solutions distinctes, notamment Collabora | Connexion à un cloud compatible |
+| Tableur et présentations | Hors du périmètre de Plume | Sheets et Slides séparés | Calc et Impress | Inclus |
+
+### Pourquoi choisir Plume même si vous utilisez déjà un logiciel gratuit ?
+
+- **Face à Google Docs :** privilégiez le fichier local et les tâches PDF ou de numérisation sans imposer un compte Google. Google Docs reste particulièrement adapté à la coédition en ligne.
+- **Face à LibreOffice :** retrouvez dans un parcours documentaire dédié les outils de capture, OCR, retouche PDF et rédaction. LibreOffice conserve l'avantage d'une suite bureautique complète et mature.
+- **Face à ONLYOFFICE :** Plume privilégie les parcours scanner, dictée locale et démarches documentaires, ainsi que l'objectif ergonomique des trois clics. ONLYOFFICE dispose également d'un éditeur PDF intégré, de formulaires et d'une suite bureautique complète.
+
+**Vous n'avez pas besoin de renoncer à vos autres logiciels pour adopter Plume.** Utilisez-le là où son parcours intégré vous évite des manipulations supplémentaires : récupérer un document papier, préparer un dossier PDF ou rédiger un courrier confidentiel.
+
+Sources officielles : [Google Docs — travail hors ligne](https://support.google.com/docs/answer/6388102?hl=fr) · [Google Docs — création et téléchargement](https://support.google.com/docs/answer/49114?hl=fr) · [LibreOffice Writer](https://help.libreoffice.org/latest/en-GB/text/swriter/main0503.html?DbPAR=WRITER) · [LibreOffice Draw](https://books.libreoffice.org/en/DG262/DG26201-IntroducingDraw.html) · [ONLYOFFICE Desktop Editors](https://www.onlyoffice.com/desktop).
+
+Comparaison qualitative des périmètres, sans benchmark de vitesse ni garantie d'équivalence des formats. « Non établi » ne signifie pas que la fonctionnalité est absente.
+
 ### Conçu pour votre quotidien
 
 - **Particuliers :** démarches, courriers, formulaires, dossiers et archives personnelles.
