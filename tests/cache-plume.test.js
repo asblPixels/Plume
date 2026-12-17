@@ -27,7 +27,8 @@ test('Préserver les autres applications et le cache de la version courante', as
   const removed = [];
   const events = worker({
     keys: async () => [current, 'plume-0.1.0', 'plume-drafts', 'trame-1.0.0'],
-    delete: async key => removed.push(key)
+    delete: async key => removed.push(key),
+    open: async key => { assert.equal(key, current); return { delete: async url => assert.equal(url, scope + 'Plume_Introduction_FX.mp4') }; }
   });
   let activation;
   events.activate({ waitUntil(p) { activation = p; } });
