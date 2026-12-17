@@ -1,0 +1,28 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { generer } = require('../outils/readme.js');
+
+test('README conserve sa présentation et ne recopie pas les bilans techniques', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'plume-readme-'));
+  try {
+    fs.mkdirSync(path.join(root, 'js'));
+    fs.mkdirSync(path.join(root, 'docs/notes-de-version'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'js/app.js'), "VERSION: '8.3.0'");
+    fs.writeFileSync(path.join(root, 'docs/notes-de-version/v8.3.0.md'), '# Notes\n\nBilan technique interne');
+    const template = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
+    fs.writeFileSync(path.join(root, 'README.md'), template);
+    const result = generer(root);
+    assert.match(result, /^# Plume 8\.3$/m);
+    assert.ok(result.includes('[Notes de Plume 8.3.0](docs/notes-de-version/v8.3.0.md)'));
+    assert.ok(!result.includes('Bilan technique interne'));
+    assert.ok(result.includes('docs/captures/plume-design.jpg'));
+    fs.writeFileSync(path.join(root, 'README.md'), result);
+    assert.equal(generer(root), result);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
