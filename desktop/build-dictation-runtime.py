@@ -110,11 +110,37 @@ def build(directory):
     print("Paquet autonome préparé :", target)
 
 
+def verify(directory):
+    """Contrôle le paquet effectivement copié dans resources/dictation."""
+    directory = directory.resolve()
+    runtime = directory / "runtime"
+    models = directory / "models"
+    manifest = json.loads((runtime / "runtime-manifest.json").read_text(encoding="utf-8"))
+    if (manifest.get("platform") != "windows-x64"
+            or manifest.get("files") != inventory(runtime)
+            or not (runtime / "plume-speech.exe").is_file()
+            or not (runtime / "_internal").is_dir()):
+        raise RuntimeError("Runtime distribué absent, incomplet ou modifié")
+    for lang in LANGUAGES:
+        model = models / lang
+        if not all((model / name).is_file()
+                   for name in ("conf/model.conf", "am/final.mdl", "plume-provenance.json")):
+            raise RuntimeError(f"Modèle distribué incomplet : {lang}")
+        provenance = json.loads((model / "plume-provenance.json").read_text(encoding="utf-8"))
+        if provenance.get("language") != lang:
+            raise RuntimeError(f"Provenance du modèle incorrecte : {lang}")
+    probe(runtime / "plume-speech.exe", models)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, required=True, help="Dossier contenant models/")
+    parser.add_argument("--verify", action="store_true", help="Vérifier le paquet copié, sans le reconstruire")
     args = parser.parse_args()
-    build(args.directory)
+    if args.verify:
+        verify(args.directory)
+    else:
+        build(args.directory)
 
 
 if __name__ == "__main__":
