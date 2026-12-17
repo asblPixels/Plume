@@ -577,6 +577,7 @@ const Dictation = {
       detach?.();
       status.remove();
       window.removeEventListener('pagehide', cancel);
+      document.removeEventListener('visibilitychange', checkVisibility);
       document.removeEventListener('focusin', checkFocus);
       if (stop) speech.stop().catch(() => {});
       this.rec = null;
@@ -585,6 +586,7 @@ const Dictation = {
       if (notice) toast(notice, 8000);
     };
     const cancel = () => finish();
+    const checkVisibility = () => { if (document.hidden) cancel(); };
     const checkFocus = e => {
       if (e.target !== status && !root.contains(e.target)) cancel();
     };
@@ -593,14 +595,15 @@ const Dictation = {
     status.onclick = cancel;
     document.body.append(status);
     window.addEventListener('pagehide', cancel);
+    document.addEventListener('visibilitychange', checkVisibility);
     document.addEventListener('focusin', checkFocus);
     Ribbon.refresh();
     const failures = {
       language: 'Modèle vocal absent pour la langue du document. Installez le modèle local correspondant (voir le guide de dictée dans le README).',
       offline: 'Moteur de dictée hors ligne absent ou incomplet. Consultez le guide de dictée dans le README.',
-      microphone: 'Micro indisponible. Vérifiez le périphérique d’entrée et l’accès au micro des applications de bureau.',
+      microphone: 'Micro indisponible. Vérifiez le périphérique d’entrée et l’autorisation d’accès au microphone.',
       timeout: 'Le moteur vocal ne répond pas.',
-      engine: 'Reconnaissance vocale locale indisponible sur ce PC.'
+      engine: 'Reconnaissance vocale locale indisponible sur cet appareil.'
     };
     try {
       detach = speech.listen(({ kind, value }) => {
@@ -657,6 +660,13 @@ const Dictation = {
       } catch (e) { console.warn('Dictée système indisponible', e); }
       finally { this.systemPending = false; }
       toast('Utilisez Windows + H pour démarrer la saisie vocale.', 5000);
+      return;
+    }
+    // Sur mobile, ne jamais basculer vers le service vocal du navigateur.
+    if (window.Native?.on) {
+      const speech = Native.speech();
+      if (speech) return this.local(speech);
+      toast('La dictée hors ligne de cet appareil n’est pas disponible.', 5000);
       return;
     }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

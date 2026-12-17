@@ -199,8 +199,8 @@
   },
   {
    "path": "js/native.js",
-   "size": 8021,
-   "sha256": "e4ccf64a4c5160f1bc914130aa4391913a17de1d3066971e957294fea0d7ca0a"
+   "size": 9098,
+   "sha256": "220b23b0f04480e405454e2b93fb1260290e910b6d9258cc3b3a2ebb7fb0aa63"
   },
   {
    "path": "js/odt.js",
@@ -314,8 +314,8 @@
   },
   {
    "path": "js/tools.js",
-   "size": 48167,
-   "sha256": "8e3eb70082d26a46d42f624506248403f53ce2bd05197ad84417942a726116f9"
+   "size": 48671,
+   "sha256": "ceec54313c4e439a9392cdc12b46ee84d4ffedceb9b54fe4f6404866eb0f8434"
   },
   {
    "path": "js/transfert-core.js",

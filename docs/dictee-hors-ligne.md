@@ -2,8 +2,7 @@
 
 Plume bureau privilégie Vosk si le module et le modèle correspondant à la langue
 du document sont présents. Sous Windows, System.Speech reste le moteur de secours
-local. Aucun lancement de reconnaissance web dans Plume bureau. La version web et
-les versions mobiles ne disposent pas de ce module.
+local. Aucun lancement de reconnaissance web dans Plume bureau. La version web ne dispose pas de ce moteur. Les versions mobiles ont un pont natif distinct, en cours de qualification : [guide mobile](dictee-mobile.md).
 
 ## Préparation des ressources (atelier, une fois)
 

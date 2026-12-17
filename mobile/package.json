@@ -5,8 +5,8 @@
   "description": "Plume pour Android et iOS (Capacitor)",
   "scripts": {
     "prepare-www": "node prepare-www.js",
-    "android": "node prepare-www.js && npx cap sync android && node patch-android.js",
-    "ios": "node prepare-www.js && npx cap sync ios"
+    "android": "node prepare-www.js && npx cap sync android && node patch-android.js && node patch-speech.js android",
+    "ios": "node prepare-www.js && npx cap sync ios && node patch-speech.js ios"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

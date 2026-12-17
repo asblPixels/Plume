@@ -7,7 +7,42 @@
    ===================================================================== */
 'use strict';
 
+// Une session distincte empêche les événements tardifs d'une dictée précédente.
+let mobileSpeechSerial = 0;
+function mobileSpeech(plugin) {
+  const session = Date.now() + '-' + (++mobileSpeechSerial);
+  let listener, active = true;
+  return {
+    listen(emit) {
+      listener = Promise.resolve(plugin.addListener('speech', event => {
+        if (active && event?.session === session) emit(event);
+      }));
+      return () => {
+        active = false;
+        listener.then(handle => handle?.remove()).catch(() => {});
+      };
+    },
+    async start(lang) {
+      if (!listener) return false;
+      await listener;
+      if (!active) return false;
+      const result = await plugin.start({ session, lang });
+      if (!active) {
+        await plugin.stop({ session });
+        return false;
+      }
+      return result?.started === true;
+    },
+    async stop() { active = false; await plugin.stop({ session }); }
+  };
+}
+
 const Native = {
+  speech() {
+    if (!this.on) return null;
+    const plugin = this.plugin('PlumeSpeech');
+    return plugin ? mobileSpeech(plugin) : null;
+  },
   get on() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); },
   get platform() { return this.on && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; },
   /** Greffon natif : Capacitor.Plugins (injecté par l'application) ou, à défaut, pont direct */
