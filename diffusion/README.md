@@ -10,9 +10,14 @@ Dans une copie propre du dépôt avec Node 24, exécuter les commandes suivantes
 node outils/version.js --check
 node --test tests/diffusion.test.js
 node diffusion/preparer.cjs
+node diffusion/verifier.cjs
 ```
 
-Le dernier appel crée un nouveau dossier diffusion/dist et refuse d'écraser un dossier existant. Seuls les fichiers du manifeste vérifiés par taille et SHA-256, le manifeste et sw.js sont copiés. Le manifeste ne prouve pas l'authenticité d'une version. Les notes et licences publiées dans docs restent accessibles. Ne pas publier la racine du dépôt.
+La préparation crée un nouveau dossier diffusion/dist et refuse d'écraser un dossier existant. Seuls les fichiers du manifeste vérifiés par taille et SHA-256, le manifeste et sw.js sont copiés. Le manifeste ne prouve pas l'authenticité d'une version. Les notes et licences publiées dans docs restent accessibles. Ne pas publier la racine du dépôt.
+
+Le vérificateur recrée une référence temporaire depuis le dépôt et compare chaque fichier, y compris sw.js et version.json. Il refuse les ajouts, omissions, liens et modifications. Wrangler lance ce contrôle depuis le dossier diffusion avant compilation. Lancer Wrangler depuis ce dossier. Pour reprendre après une erreur, conserver le dossier refusé à part et préparer une nouvelle distribution dans une copie propre.
+
+Le Worker vérifie aussi chaque chemin demandé contre le manifeste embarqué. Cette vérification protège uniquement la future origine dédiée. Un fichier JavaScript légitimement distribué reste lisible par son destinataire.
 
 ## Préproduction
 
