@@ -1,3 +1,8 @@
+import manifest from '../version.json' with { type: 'json' };
+
+// Liste embarquée à la compilation. Un fichier ajouté au stockage ne devient pas public.
+const published = new Set(['/sw.js', '/version.json', ...manifest.files.map(f => '/' + f.path)]);
+
 // Ce service ne reçoit que des fichiers publics. Aucun accès à GitHub à l'exécution.
 const crawlers = [
   'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User',
@@ -26,6 +31,7 @@ export default {
     if (ip && !(await env.PLUME_LIMIT.limit({ key: ip })).success)
       return deny(429, { 'Retry-After': '60' });
     if (url.pathname === '/') url.pathname = '/index.html';
+    if (!published.has(url.pathname)) return deny(404);
     // Le navigateur traite les options de lancement. Aucun paramètre ne sert à choisir le fichier.
     url.search = '';
     return env.ASSETS.fetch(new Request(url, request));

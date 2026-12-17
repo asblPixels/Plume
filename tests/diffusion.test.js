@@ -43,7 +43,7 @@ test('Ne publier ni sources de bureau, ni cartes de source, ni fichiers altéré
   const dest = path.join(root, 'dist');
   fs.mkdirSync(path.join(root, 'js'));
   fs.writeFileSync(path.join(root, 'js/app.js'), 'x');
-  for (const name of ['desktop/main.js', 'js/../LICENSE', 'js/app.js.map', 'js/.env', 'js/app.js']) {
+  for (const name of ['desktop/main.js', 'js/../LICENSE', 'js/app.js.map', 'vendor/save.sql', 'docs/secret.env.json', 'js/key.txt', 'js/.env', 'js/app.js']) {
     fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ app: 'Plume', files: [{ path: name }] }));
     assert.throws(() => prepare(root, dest), /interdit|périmètre|Empreinte invalide/);
     assert.equal(fs.existsSync(dest), false);
@@ -62,4 +62,36 @@ test('Vérifier la distribution complète depuis le dépôt', t => {
   assert.ok(fs.existsSync(path.join(dest, 'LICENSE')));
   assert.ok(fs.existsSync(path.join(dest, 'sw.js')));
   assert.throws(() => prepare(source, dest), /EEXIST/);
+  const verify = require('../diffusion/verifier.cjs');
+  verify(source, dest);
+  const extra = path.join(dest, 'js', 'copie.js');
+  fs.writeFileSync(extra, 'interne');
+  assert.throws(() => verify(source, dest), /imprévu/);
+  fs.unlinkSync(extra);
+  for (const name of ['sw.js', 'version.json', 'js/app.js']) {
+    const file = path.join(dest, name);
+    const bytes = fs.readFileSync(file);
+    const modified = Buffer.from(bytes);
+    modified[0] ^= 1;
+    fs.writeFileSync(file, modified);
+    assert.throws(() => verify(source, dest), /non conforme/);
+    fs.writeFileSync(file, bytes);
+  }
+  fs.unlinkSync(path.join(dest, 'LICENSE'));
+  assert.throws(() => verify(source, dest), /absent/);
+});
+
+test('Autoriser chaque ressource publiée et refuser le reste avant le stockage', async () => {
+  const { default: worker } = await import('../diffusion/worker.mjs');
+  const hits = [];
+  const env = { ASSETS: { fetch(r) { hits.push(new URL(r.url).pathname); return new Response('ok'); } } };
+  const get = name => worker.fetch(new Request('https://plume.example/' + name), env);
+  for (const name of ['desktop/main.js', 'tests/diffusion.test.js', 'js/copied.js', 'js/app.js.map',
+    '.git/config', 'vendor/backup.zip', 'js%2Fapp.js', 'diffusion/wrangler.json']) {
+    assert.equal((await get(name)).status, 404, name);
+  }
+  assert.equal(hits.length, 0);
+  const names = ['version.json', 'sw.js', ...require('../version.json').files.map(f => f.path)];
+  for (const name of names) assert.equal((await get(name + '?v=1')).status, 200, name);
+  assert.deepEqual(hits, names.map(n => '/' + n));
 });
