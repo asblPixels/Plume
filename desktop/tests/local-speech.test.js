@@ -71,3 +71,11 @@ test('Une panne du flux vocal libère la session', () => {
   assert.deepEqual(f.events.map(e => e.value), ['fr-FR', 'engine']);
   assert.ok(f.child.killed);
 });
+
+test('Une seconde erreur du flux après arrêt ne provoque pas de crash', () => {
+  const f = fixture('fr-BE');
+  f.stop();
+  f.child.stdout.emit('error', new Error('pipe'));
+  f.child.stdout.emit('error', new Error('pipe'));
+  assert.deepEqual(f.events, [{ kind: 'end', value: 'stop' }]);
+});
