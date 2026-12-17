@@ -7,7 +7,7 @@ les versions mobiles ne disposent pas de ce module.
 
 ## Préparation des ressources (atelier, une fois)
 
-Le code de dictée est intégré. Le paquet autonome Windows x64 est construit et qualifié par la CI dédiée ; sa disponibilité dépend de la réussite de cette CI. Sur Linux et macOS, le runtime reste à préparer spécifiquement pour chaque système (Python 3.11 recommandé ; selon la plateforme, PortAudio est requis).
+Le code de dictée est intégré. Le premier paquet autonome Windows x64 a été qualifié par la CI dédiée (moteur et quatre modèles). La chaîne de construction Windows prépare désormais ces ressources avant l’empaquetage et les contrôle dans `resources/dictation` avant toute publication ; la distribution finale reste à qualifier. Sur Linux et macOS, le runtime reste à préparer spécifiquement pour chaque système (Python 3.11 recommandé ; selon la plateforme, PortAudio est requis).
 Le chemin de base est le dossier `dictation` dans le dossier utilisateur de
 Plume (Electron `app.getPath('userData')`).
 
@@ -21,7 +21,7 @@ les quatre modèles. Il est prioritaire sur le venv. Sur Windows x64, lorsque
 la qualification réussit, le dossier complet de l'artefact peut être placé dans
 `dictation` sans installer Python sur le PC. Il ne faut pas copier seulement l'EXE
 ni écraser une installation existante. Il s'agit d'un artefact de recette,
-pas d'une release ni d'un installateur. Le manifeste `runtime/runtime-manifest.json`
+pas d'une release ni d'un installateur. Le même processus de préparation est utilisé par le build Windows ; la CI de dictée vérifie aussi le contenu de l’application empaquetée, sans générer d’installateur. Le manifeste `runtime/runtime-manifest.json`
 énumère les composants, tailles et SHA-256 du runtime ; les modèles conservent
 leurs provenances. La CI teste les quatre langues via l'EXE avec PATH isolé,
 sans micro, avant publication de l'artefact. Les licences et métadonnées des
@@ -34,8 +34,7 @@ paquet si le moteur, le manifeste de runtime, les fichiers du modèle et sa
 provenance sont présents. Un paquet absent ou incomplet laisse fonctionner les
 moteurs existants dans le dossier utilisateur. Le contrôle de présence n'est pas
 une signature cryptographique : la préparation et la distribution du paquet
-restent de la responsabilité du processus de publication. Les installateurs
-existants ne sont pas modifiés par cette étape.
+restent de la responsabilité du processus de publication. Le build Windows copie le dossier complet dans les ressources de Plume, sans changer le script de l’installateur. Il échoue si le contrôle du paquet ou le chargement d’une des quatre langues échoue.
 
 Structure attendue (le venv est une solution de secours) :
 

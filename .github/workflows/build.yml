@@ -181,6 +181,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: '${{ env.NODE_VERSION }}' }
+      - name: Préparer la dictée hors ligne Windows x64
+        uses: ./.github/actions/prepare-dictation-runtime
       - name: Application Windows
         working-directory: desktop
         shell: pwsh
@@ -196,6 +198,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx --no-install electron-builder --win dir --x64 --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Vérifier les ressources vocales distribuées
+        run: python desktop/build-dictation-runtime.py --directory desktop/dist/win-unpacked/resources/dictation --verify
 
       # --- Signature 1/2 : Plume.exe (avant d'être emballé dans l'installateur) ---
       - name: Envoi de l'application à signer

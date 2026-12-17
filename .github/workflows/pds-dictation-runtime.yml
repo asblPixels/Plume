@@ -8,26 +8,40 @@ on:
       - 'desktop/prepare-dictation-models.py'
       - 'desktop/requirements-dictation.txt'
       - 'desktop/tests/test_build_dictation_runtime.py'
+      - 'desktop/dictation-location.js'
+      - 'desktop/package.json'
+      - '.github/actions/prepare-dictation-runtime/**'
+      - '.github/workflows/build.yml'
       - '.github/workflows/pds-dictation-runtime.yml'
 permissions:
   contents: read
 jobs:
   runtime:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/prepare-dictation-runtime
+      - uses: actions/setup-node@v5
         with:
-          python-version: '3.11'
-          architecture: x64
-      - run: python desktop/tests/test_build_dictation_runtime.py
-      - run: python -m pip install --disable-pip-version-check -r desktop/requirements-dictation.txt pyinstaller==6.22.3
-      - run: python desktop/prepare-dictation-models.py --directory "$env:RUNNER_TEMP/plume-dictation" --download
-      - run: python desktop/build-dictation-runtime.py --directory "$env:RUNNER_TEMP/plume-dictation"
+          node-version: '22'
+      - name: Empaqueter Plume sans fabriquer d'installateur
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node prepare.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run prepare-qpdf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --no-install electron-builder --win dir --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Contrôler le moteur distribué et les quatre langues
+        run: python desktop/build-dictation-runtime.py --directory desktop/dist/win-unpacked/resources/dictation --verify
       - uses: actions/upload-artifact@v4
         with:
           name: plume-dictation-offline-windows-x64
-          path: ${{ runner.temp }}/plume-dictation/
+          path: desktop/dist/win-unpacked/resources/dictation/
           retention-days: 7
           if-no-files-found: error

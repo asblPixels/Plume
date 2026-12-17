@@ -50,6 +50,52 @@ class RuntimeTests(unittest.TestCase):
         with patch.object(module.subprocess, "run", return_value=result), self.assertRaises(RuntimeError):
             module.probe(self.root / "plume-speech.exe", self.root / "models")
 
+    def fixture_packet(self):
+        runtime = self.root / "runtime"
+        (runtime / "_internal").mkdir(parents=True)
+        (runtime / "_internal" / "example.dll").write_bytes(b"fixture")
+        (runtime / "plume-speech.exe").write_bytes(b"fixture")
+        (runtime / "runtime-manifest.json").write_text(json.dumps({
+            "platform": "windows-x64", "files": module.inventory(runtime)
+        }), encoding="utf-8")
+        for lang in module.LANGUAGES:
+            model = self.root / "models" / lang
+            (model / "conf").mkdir(parents=True)
+            (model / "am").mkdir()
+            (model / "conf" / "model.conf").write_bytes(b"fixture")
+            (model / "am" / "final.mdl").write_bytes(b"fixture")
+            (model / "plume-provenance.json").write_text(
+                json.dumps({"language": lang}), encoding="utf-8")
+
+    def test_verify_packaged_runtime(self):
+        self.fixture_packet()
+        with patch.object(module, "probe") as probe:
+            module.verify(self.root)
+        probe.assert_called_once_with(self.root / "runtime" / "plume-speech.exe",
+                                      self.root / "models")
+
+    def test_verify_refuses_modified_runtime(self):
+        self.fixture_packet()
+        (self.root / "runtime" / "_internal" / "example.dll").write_bytes(b"changed")
+        with patch.object(module, "probe") as probe, self.assertRaises(RuntimeError):
+            module.verify(self.root)
+        probe.assert_not_called()
+
+    def test_verify_refuses_missing_model(self):
+        self.fixture_packet()
+        (self.root / "models" / "nl" / "am" / "final.mdl").unlink()
+        with patch.object(module, "probe") as probe, self.assertRaises(RuntimeError):
+            module.verify(self.root)
+        probe.assert_not_called()
+
+    def test_verify_refuses_mislabelled_model(self):
+        self.fixture_packet()
+        (self.root / "models" / "de" / "plume-provenance.json").write_text(
+            json.dumps({"language": "en"}), encoding="utf-8")
+        with patch.object(module, "probe") as probe, self.assertRaises(RuntimeError):
+            module.verify(self.root)
+        probe.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

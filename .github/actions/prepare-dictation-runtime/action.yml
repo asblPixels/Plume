@@ -1,0 +1,17 @@
+name: Préparer le moteur vocal hors ligne Windows x64
+description: Télécharge les modèles vérifiés et fabrique le moteur autonome pour la distribution.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - shell: pwsh
+      run: python desktop/tests/test_build_dictation_runtime.py
+    - shell: pwsh
+      run: python -m pip install --disable-pip-version-check -r desktop/requirements-dictation.txt pyinstaller==6.22.3
+    - shell: pwsh
+      run: python desktop/prepare-dictation-models.py --directory desktop/vendor/dictation --download
+    - shell: pwsh
+      run: python desktop/build-dictation-runtime.py --directory desktop/vendor/dictation
