@@ -333,6 +333,7 @@ jobs:
           npx capacitor-assets generate --android --iconBackgroundColor '#0D1013' --iconBackgroundColorDark '#0D1013' --splashBackgroundColor '#0D1013' --splashBackgroundColorDark '#0D1013'
           node patch-android.js
           npx cap sync android
+          node patch-speech.js android
           VERSION=$(node -p "require('./package.json').version")
           CODE=$(node -p "require('./package.json').version.split('.').reduce((n, part) => n * 100 + Number(part), 0)")
           sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]+\"/versionName \"$VERSION\"/" android/app/build.gradle
@@ -394,6 +395,7 @@ jobs:
           npx cap add ios
           npx capacitor-assets generate --ios --iconBackgroundColor '#0D1013' --iconBackgroundColorDark '#0D1013' --splashBackgroundColor '#0D1013' --splashBackgroundColorDark '#0D1013'
           npx cap sync ios
+          node patch-speech.js ios
           PL=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :UIFileSharingEnabled bool true" $PL || true
           /usr/libexec/PlistBuddy -c "Add :LSSupportsOpeningDocumentsInPlace bool true" $PL || true
