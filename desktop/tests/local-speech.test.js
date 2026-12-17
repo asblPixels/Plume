@@ -62,3 +62,12 @@ test('Une erreur synchrone de lancement ne laisse pas de session active', () => 
   stop();
   assert.deepEqual(events, [{ kind: 'error', value: 'engine' }]);
 });
+
+test('Une panne du flux vocal libère la session', () => {
+  const f = fixture('fr-BE');
+  f.send('ready', 'fr-FR');
+  f.child.stdout.emit('error', new Error('pipe'));
+  f.stop();
+  assert.deepEqual(f.events.map(e => e.value), ['fr-FR', 'engine']);
+  assert.ok(f.child.killed);
+});
