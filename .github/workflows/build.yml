@@ -142,7 +142,7 @@ jobs:
 
   linux-base:
     needs: [online-tests]
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: Linux (base pour Flatpak et Snap)
     runs-on: ubuntu-22.04
     steps:
@@ -298,7 +298,7 @@ jobs:
         with: { name: windows, path: out/*, if-no-files-found: error }
 
   flatpak:
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: Flatpak
     needs: linux-base
     runs-on: ubuntu-latest
@@ -323,7 +323,7 @@ jobs:
 
   android:
     needs: [online-tests]
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: Android (APK)
     runs-on: ubuntu-latest
     steps:
@@ -362,7 +362,7 @@ jobs:
 
   macos:
     needs: [online-tests]
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: macOS (DMG ${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -401,7 +401,7 @@ jobs:
 
   ios:
     needs: [online-tests]
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: iOS (IPA non signée)
     runs-on: macos-15-intel
     steps:
@@ -443,14 +443,18 @@ jobs:
   release:
     name: Publication dans la Release
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/V') || inputs.tag != ''
-    needs: [windows]
+    needs: [windows, linux-base, flatpak, android, macos, ios]
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
-        with: { name: windows, path: dist }
+        with: { pattern: '*', path: packages }
+      - name: Rassembler les éditions
+        run: |
+          mkdir -p dist
+          find packages/windows packages/linux-paquets packages/linux-tarball packages/flatpak packages/android packages/macos-x64 packages/macos-arm64 packages/ios -type f -exec cp {} dist/ \\;
       - name: Contrôler et publier les téléchargements
         env:
           INPUT_TAG: ${{ inputs.tag }}
@@ -467,7 +471,7 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$(gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$ANCIEN" --jq .object.sha)" >/dev/null;;
           esac
           case "v$VERSION" in "$TAG"|"$TAG".*) ;; *) echo "Étiquette $TAG ≠ v$VERSION"; exit 1;; esac   # v2.0 accepté pour 2.0.0
-          for extension in exe; do
+          for extension in exe deb rpm AppImage snap tar.gz flatpak apk dmg ipa; do
             find dist -maxdepth 1 -name "*.$extension" -size +0 | grep .
           done
           # V9-27 nomenclature des composants (SBOM CycloneDX), jointe à la release
@@ -475,10 +479,10 @@ jobs:
           (cd dist && sha256sum * > SHA256SUMS.txt)
           publish_release() {
             if ! gh release view "$TAG" >/dev/null 2>&1; then
-              gh release create "$TAG" --verify-tag --draft --title "Plume $VERSION" --notes-file "docs/notes-de-version/v$VERSION.md" || return
+              gh release create "$TAG" --verify-tag --draft --title "Plume V${VERSION%%.*}" --notes-file "docs/notes-de-version/v$VERSION.md" || return
             fi
             gh release upload "$TAG" dist/* --clobber || return
-            gh release edit "$TAG" --draft=false --latest --title "Plume $VERSION" --notes-file "docs/notes-de-version/v$VERSION.md"
+            gh release edit "$TAG" --draft=false --latest --title "Plume V${VERSION%%.*}" --notes-file "docs/notes-de-version/v$VERSION.md"
           }
           for attempt in 1 2 3; do
             if publish_release; then
