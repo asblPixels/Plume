@@ -1078,5 +1078,17 @@
  "Quatre habillages au choix dans Fichier › Options.": "Vier weergavestijlen om uit te kiezen in Bestand › Opties.",
  "Mode sombre : choix et boutons plus lisibles.": "Donkere modus: beter leesbare opties en knoppen.",
  "Partage local : QR plus compact, agrandissable à la demande.": "Lokaal delen: compactere QR-code, naar wens te vergroten.",
- "Actions essentielles": "Essentiële acties"
+ "Actions essentielles": "Essentiële acties",
+ "(Alt+Q) pour retrouver une action : « signer », « réduire », « Word », « scanner »…": "(Alt+Q) om een actie te vinden: ‘ondertekenen’, ‘verkleinen’, ‘Word’, ‘scannen’…",
+ "(ou Enregistrer) conserve votre travail. Retrouvez vos documents récents depuis Accueil. Pour obtenir de l’aide, ouvrez": "(of Opslaan) bewaart uw werk. Vind recente documenten via Start. Voor hulp opent u",
+ ", choisissez": ", kies",
+ ". Pour numériser, photographiez ou importez les pages, vérifiez le cadrage puis créez le PDF.": ". Om te scannen, fotografeert of importeert u de pagina’s, controleert u de uitsnede en maakt u de PDF.",
+ "Atelier PDF :": "PDF-werkplaats:",
+ "Avec un PDF ouvert, choisissez l’action souhaitée (modifier, annoter, remplir, signer, organiser les pages) puis": "Open een PDF, kies de gewenste actie (bewerken, annoteren, invullen, ondertekenen, pagina’s ordenen) en vervolgens",
+ "Ctrl+S": "Ctrl+S",
+ "Dans": "In",
+ "Dictée et lecture :": "Dicteren en voorlezen:",
+ "Les auteurs des logiciels libres et toutes les personnes qui utilisent Plume, partagent leur expérience et contribuent à son amélioration. Merci !": "De makers van vrije software en iedereen die Plume gebruikt, ervaringen deelt en bijdraagt aan de verbetering ervan. Bedankt!",
+ "Organisation et confidentialité :": "Organisatie en privacy:",
+ "Ouvrir, enregistrer et convertir :": "Openen, opslaan en converteren:"
 }
