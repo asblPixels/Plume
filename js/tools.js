@@ -555,7 +555,22 @@ const Dictation = {
     status.setAttribute('aria-live', 'polite');
     status.style.cssText = 'position:fixed;bottom:36px;right:20px;max-width:90vw;z-index:10000;background:#903132;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer';
     status.textContent = 'Préparation de la dictée… · Annuler';
-    let done = false, detach, previous = '';
+    let done = false, detach, previous = '', commands = new Map();
+    const commandsByLanguage = {
+      fr: [['point', '.'], ['point final', '.'], ['virgule', ','],
+        ['point d’interrogation', ' ?'], ["point d'interrogation", ' ?'], ['point d’exclamation', ' !'], ["point d'exclamation", ' !'],
+        ['deux points', ' :'], ['point virgule', ' ;'], ['point-virgule', ' ;'], ['points de suspension', '…'],
+        ['nouvelle ligne', '\n'], ['nouveau paragraphe', '\n']],
+      nl: [['punt', '.'], ['komma', ','], ['vraagteken', '?'], ['uitroepteken', '!'],
+        ['dubbele punt', ':'], ['puntkomma', ';'], ['beletselteken', '…'],
+        ['nieuwe regel', '\n'], ['nieuwe alinea', '\n']],
+      en: [['full stop', '.'], ['period', '.'], ['comma', ','], ['question mark', '?'], ['exclamation mark', '!'],
+        ['colon', ':'], ['semicolon', ';'], ['ellipsis', '…'],
+        ['new line', '\n'], ['new paragraph', '\n']],
+      de: [['punkt', '.'], ['komma', ','], ['fragezeichen', '?'], ['ausrufezeichen', '!'],
+        ['doppelpunkt', ':'], ['semikolon', ';'], ['auslassungspunkte', '…'],
+        ['neue zeile', '\n'], ['neuer absatz', '\n']]
+    };
     const finish = (notice, stop = true) => {
       if (done) return;
       done = true;
@@ -598,6 +613,8 @@ const Dictation = {
           return;
         }
         if (kind === 'ready') {
+          const lang = value.toLowerCase().split('-')[0];
+          commands = new Map(Object.hasOwn(commandsByLanguage, lang) ? commandsByLanguage[lang] : []);
           document.body.classList.add('dictating');
           status.textContent = '🎙 Écoute locale (' + value + ') · Arrêter';
           return;
@@ -613,11 +630,9 @@ const Dictation = {
         if (!text) return;
         if (!range.collapsed) range.collapse(false);
         const command = text.toLocaleLowerCase().replace(/[.!?]$/, '');
-        const punctuation = new Map([['point', '.'], ['point final', '.'], ['virgule', ','],
-          ['point d’interrogation', ' ?'], ["point d'interrogation", ' ?'], ['point d’exclamation', ' !'], ["point d'exclamation", ' !'],
-          ['deux points', ' :'], ['point virgule', ' ;'], ['point-virgule', ' ;'], ['points de suspension', '…']]);
-        const paragraph = command === 'nouvelle ligne' || command === 'nouveau paragraphe';
-        if (punctuation.has(command)) text = punctuation.get(command);
+        const replacement = commands.get(command);
+        const paragraph = replacement === '\n';
+        if (replacement !== undefined) text = replacement;
         else if (previous && !/^[.,!?]/.test(text)) text = ' ' + text;
         const ok = paragraph ? document.execCommand('insertParagraph') : document.execCommand('insertText', false, text);
         if (!ok) { finish('Insertion impossible. Vérifiez que le document est modifiable.'); return; }
