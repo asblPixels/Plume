@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="96" alt="Logo Plume">
 
-# Plume 8.2
+# Plume 10.0
 
 **La liberté de travailler, la simplicité en plus.**
 
@@ -208,7 +208,7 @@ Ouverture, édition, conversion et export selon le format. Consultez la [compati
 <!-- nouveautes:debut (généré par outils/readme.js à partir de la version de Plume) -->
 ## Version actuelle
 
-**Plume 8.2.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
+**Plume 10.0.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
 
 ## Prenez Plume en main

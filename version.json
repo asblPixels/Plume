@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "8.2.0",
+ "version": "10.0.0",
  "files": [
   {
    "path": "index.html",
-   "size": 8393,
-   "sha256": "59909644d6cafd69b155db8b3a9f895b35fc84d53ff4e1975e7ddabca3084120"
+   "size": 8394,
+   "sha256": "d28108cb9c4adaf9d37b0e05e20c912a25f5e42bb92f581eff7e0e9dbe37b08b"
   },
   {
    "path": "manifest.webmanifest",
@@ -79,8 +79,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 92626,
-   "sha256": "bf1e0b2ada3714ecbef782a6781e256c14b0f1edf747dbf04df361fee8742d4d"
+   "size": 92627,
+   "sha256": "48ccbfc3c6d91824d7aa3ef61fd1d0a6621920cc20fa7ebf09cb2b5ce7d89685"
   },
   {
    "path": "js/backstage.js",
@@ -836,6 +836,11 @@
    "path": "docs/mentions-legales.html",
    "size": 4691,
    "sha256": "46ee70cbd6cc8bfd37ed9042dd2feed8b7f34af8436ff3a83288b094611fa1cf"
+  },
+  {
+   "path": "docs/notes-de-version/v10.0.0.md",
+   "size": 549,
+   "sha256": "ca857cd7459bcf92c05977fa25b9daefc00a1c10d5431f0bb7ebf4608d34e1e4"
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
