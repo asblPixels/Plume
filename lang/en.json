@@ -1078,5 +1078,17 @@
  "Quatre habillages au choix dans Fichier › Options.": "Four visual styles to choose from in File › Options.",
  "Mode sombre : choix et boutons plus lisibles.": "Dark mode: clearer options and buttons.",
  "Partage local : QR plus compact, agrandissable à la demande.": "Local sharing: compact QR code, expandable on demand.",
- "Actions essentielles": "Essential actions"
+ "Actions essentielles": "Essential actions",
+ "(Alt+Q) pour retrouver une action : « signer », « réduire », « Word », « scanner »…": "(Alt+Q) to find an action: ‘sign’, ‘reduce’, ‘Word’, ‘scan’…",
+ "(ou Enregistrer) conserve votre travail. Retrouvez vos documents récents depuis Accueil. Pour obtenir de l’aide, ouvrez": "(or Save) saves your work. Find recent documents on Home. For help, open",
+ ", choisissez": ", choose",
+ ". Pour numériser, photographiez ou importez les pages, vérifiez le cadrage puis créez le PDF.": ". To scan, photograph or import the pages, check the framing, then create the PDF.",
+ "Atelier PDF :": "PDF workshop:",
+ "Avec un PDF ouvert, choisissez l’action souhaitée (modifier, annoter, remplir, signer, organiser les pages) puis": "With a PDF open, choose the desired action (edit, annotate, fill, sign, organise pages), then",
+ "Ctrl+S": "Ctrl+S",
+ "Dans": "In",
+ "Dictée et lecture :": "Dictation and reading:",
+ "Les auteurs des logiciels libres et toutes les personnes qui utilisent Plume, partagent leur expérience et contribuent à son amélioration. Merci !": "The authors of free software and everyone who uses Plume, shares their experience and contributes to improving it. Thank you!",
+ "Organisation et confidentialité :": "Organisation and privacy:",
+ "Ouvrir, enregistrer et convertir :": "Open, save and convert:"
 }
