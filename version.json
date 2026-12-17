@@ -8,11 +8,6 @@
    "sha256": "59909644d6cafd69b155db8b3a9f895b35fc84d53ff4e1975e7ddabca3084120"
   },
   {
-   "path": "Plume_Introduction_FX.mp4",
-   "size": 1324341,
-   "sha256": "f0b43bd505770495bd230627bab388e329981acc73135c60c775077dc89679b1"
-  },
-  {
    "path": "manifest.webmanifest",
    "size": 3000,
    "sha256": "faef0b5cc11b3e8850d45ca5bf34cefa8e622f9a5f09edfd99f7e72219ff778e"
@@ -84,8 +79,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 92562,
-   "sha256": "d05755234ec51f421a6b465805973d12898b8ccb78df74dbf0226a23b59e7487"
+   "size": 92626,
+   "sha256": "bf1e0b2ada3714ecbef782a6781e256c14b0f1edf747dbf04df361fee8742d4d"
   },
   {
    "path": "js/backstage.js",
@@ -309,8 +304,8 @@
   },
   {
    "path": "js/splash.js",
-   "size": 5414,
-   "sha256": "096e169030221bcf27de8ca8da9e3d162006b1fa4d2184efe9356f6d7a0038a6"
+   "size": 1141,
+   "sha256": "afd6d3368c770d08dce5ec8d72a9d665d5b6a2a43483de0933e7430c5ac3454d"
   },
   {
    "path": "js/table-styles.js",
@@ -854,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 7014,
-   "sha256": "ff913b3b06e99a602098df05c8c146ea5ff114dabacc40fea1ceefd8c7b5b1f9"
+   "size": 7381,
+   "sha256": "48d7a71348e446c18fd8f904bb260e72fd7f2359432001c1a563cc4fbc37c88e"
   },
   {
    "path": "docs/pdf-api.md",

@@ -1,6 +1,6 @@
 """V9-28 Temps de démarrage : de l'ouverture de la page à l'éditeur prêt (repère performance « plume-editeur-pret »),
 processeur ralenti 4 fois (Emulation.setCPUThrottlingRate, approximation d'un PC de 2015), cache vide.
-Seuil : 3 s (médiane de 3 démarrages). L'écran d'ouverture animé (une fois par session) n'est pas compté.
+Seuil : 3 s (médiane de 3 démarrages). Le logo de démarrage est inclus ; il ne doit ajouter aucune attente.
 
 Usage : python3 tests/temps_demarrage.py   (serveur Plume sur PLUME_URL, par défaut http://localhost:8765)
 PLUME_SEUIL_MS change le seuil, PLUME_RALENTI le facteur de ralentissement.
@@ -18,14 +18,20 @@ def check(c, m):
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
 async def mesure(b):
-    ctx = await b.new_context(viewport={'width': 1366, 'height': 768}, bypass_csp=True)
-    await ctx.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
+    ctx = await b.new_context(viewport={'width': 1366, 'height': 768})
+    await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     cdp = await ctx.new_cdp_session(pg)
     await cdp.send('Emulation.setCPUThrottlingRate', {'rate': RALENTI})
     await pg.goto(BASE + '/', wait_until='commit')
-    await pg.wait_for_function("performance.getEntriesByName('plume-editeur-pret').length > 0", timeout=60000)
+    for _ in range(600):
+        if await pg.evaluate("() => performance.getEntriesByName('plume-editeur-pret').length > 0"):
+            break
+        await asyncio.sleep(.1)
+    else:
+        raise AssertionError('Éditeur non prêt après 60 s')
+    await pg.locator('#plumeSplash').wait_for(state='detached', timeout=1000)
     r = await pg.evaluate("""(() => { const m = performance.getEntriesByName('plume-editeur-pret')[0]; const n = performance.getEntriesByType('navigation')[0];
       return { pret: m.startTime, dom: n ? n.domContentLoadedEventEnd : 0, editable: Ed.editor.isContentEditable && !!App.docId,
         scripts: performance.getEntriesByType('resource').filter(x => /\\.m?js$/.test(x.name.split('?')[0])).length }; })()""")

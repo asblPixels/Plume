@@ -1171,7 +1171,7 @@ function mdToHtml(md) {
   return out || '<p><br></p>';
 }
 
-window.addEventListener('DOMContentLoaded', () => App.init());
+window.addEventListener('DOMContentLoaded', () => App.init().finally(() => document.getElementById('plumeSplash')?.remove()));
 App.openBackstage = s => Backstage.open(s);
 
 /* =====================================================================

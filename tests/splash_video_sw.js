@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 (async()=>{
+ const manifest=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../version.json'),'utf8'));
+ assert.ok(!manifest.files.some(f=>f.path==='Plume_Introduction_FX.mp4'),'La vidéo historique ne doit plus être distribuée');
  const events={},bytes=Uint8Array.from({length:256},(_,i)=>i),url='https://plume.test/Plume/Plume_Introduction_FX.mp4';let online=false,puts=0;
  const context={Request,Response,Headers,URL,Promise,Number,Error,location:{origin:'https://plume.test'},self:{registration:{scope:'https://plume.test/Plume/'},addEventListener:(name,fn)=>events[name]=fn},fetch:async()=>{if(!online)throw Error('offline');return new Response(bytes.slice(10,20),{status:206});},caches:{match:async()=>new Response(bytes,{headers:{'Content-Type':'video/mp4'}}),open:async()=>({put:async()=>{puts++;}})}};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8'),context);
