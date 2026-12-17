@@ -809,13 +809,18 @@
   },
   {
    "path": "docs/dictee-hors-ligne.md",
-   "size": 8298,
-   "sha256": "a62dc86390fad499abaf7d82ace7e2aaa45311c2c678b681541c0bfc96071ccb"
+   "size": 8882,
+   "sha256": "bf1893344fb3c9bcc74357f24e2fd61d2379bfe1f6c76e7d153ec76e04db1f9b"
+  },
+  {
+   "path": "docs/dictee-mobile.md",
+   "size": 2064,
+   "sha256": "6e71b862c2485b0c5142091212c014cec8632614ab7c2d5b8d3ba8295b28259a"
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 29821,
-   "sha256": "988d547931110f0f4b4a22abab62aaaff31a1d1605c271d1f9fa68c0af92dd1e"
+   "size": 29462,
+   "sha256": "1e8ce75c5b958fa8cdb9b92f1c9ccaeb025105a5e73d3e6fa87792de0590ee79"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -844,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 3947,
-   "sha256": "1104f56048585e3d7c6fc9a391724d0f30432e5c0cb2e807791ff2cc0ef61d2f"
+   "size": 4138,
+   "sha256": "57dc3bb31118bab6b02587225a6793e70d0572f10cec061e2e898a57fa66504b"
   },
   {
    "path": "docs/pdf-api.md",
