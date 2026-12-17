@@ -1063,5 +1063,19 @@
  "Non évalué : {a}": "Not assessed: {a}",
  "Lien trop long.": "Link too long.",
  "PDF supérieur à 128 Mo.": "PDF exceeds 128 MB.",
- "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Exchange a document between two devices on the same network, with confirmation and no file server."
+ "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Exchange a document between two devices on the same network, with confirmation and no file server.",
+ "Habillage": "Appearance",
+ "Microsoft Word / Office": "Microsoft Word / Office",
+ "LibreOffice": "LibreOffice",
+ "OpenOffice": "OpenOffice",
+ "Pixel’s": "Pixel’s",
+ "Choisissez vos repères visuels. Les commandes et les documents restent identiques. Les styles bureautiques sont des interprétations propres à Plume.": "Choose your visual style. Commands and documents remain unchanged. The office styles are Plume's own interpretations.",
+ "Change la présentation de Plume sans modifier les documents ni les commandes.": "Changes the appearance of Plume without altering documents or commands.",
+ "Préférences de Plume : habillage, taille de l’interface, langue de vos documents, enregistrement et ordinateur partagé.": "Plume preferences: appearance, interface size, document language, saving and shared computer.",
+ "Agrandir le QR": "Enlarge QR code",
+ "Réduire le QR": "Reduce QR code",
+ "Ouvre le site officiel de Pixel’s ASBL.": "Opens the official Pixel’s ASBL website.",
+ "Quatre habillages au choix dans Fichier › Options.": "Four visual styles to choose from in File › Options.",
+ "Mode sombre : choix et boutons plus lisibles.": "Dark mode: clearer options and buttons.",
+ "Partage local : QR plus compact, agrandissable à la demande.": "Local sharing: compact QR code, expandable on demand."
 }

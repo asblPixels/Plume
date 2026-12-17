@@ -12,6 +12,7 @@
 
 /* ---------- Textes : liens de l’écran « À propos » (par adresse) ---------- */
 const TIPS_LINK = [
+  ['https://asblpixels.be', 'Ouvre le site officiel de Pixel’s ASBL.'],
   ['asblpixels.github.io/Plume', 'Ouvre Plume Online : Plume dans le navigateur, sans installation.'],
   ['/blob/main/LICENSE', 'Ouvre le texte complet de la licence MIT de Plume.'],
   ['github.com/asblPixels/Plume', 'Ouvre la page du projet : code source, publications et signalement des problèmes.'],
@@ -259,7 +260,7 @@ const TIPS_LABEL = {
   'Imprimer': 'Imprime le document.',
   'Quitter Plume': 'Ferme Plume ; il vous propose d’abord d’enregistrer vos modifications.',
   'Préférences': 'Taille de l’interface, langue de vos documents et ordinateur partagé.',
-  'Options': 'Préférences de Plume : taille de l’interface, langue de vos documents, enregistrement et ordinateur partagé.',
+  'Options': 'Préférences de Plume : habillage, taille de l’interface, langue de vos documents, enregistrement et ordinateur partagé.',
   'Enregistrer sous': 'Enregistre une copie sous un autre nom ou dans un autre format (Word, PDF, OpenDocument…).',
   'Partager': 'Crée un PDF du document, prêt à envoyer par e-mail ou à partager.',
   'Exporter': 'Enregistre le document dans un autre format : Word, PDF, OpenDocument…',
@@ -567,6 +568,7 @@ const Tips = {
       const g = e.closest('.pref-choix'), nom = g ? (window.Langue ? Langue.fr(g.getAttribute('aria-label')) : g.getAttribute('aria-label')) : '';
       const t = this.visibleText(e);
       return out(t, /Taille/.test(nom) ? `Affiche les boutons, menus et fenêtres en taille « ${t.toLowerCase()} ».`
+        : /Habillage/.test(nom) ? 'Change la présentation de Plume sans modifier les documents ni les commandes.'
         : /Format/.test(nom) ? (ds.pref === 'docx+pdf' ? 'Un nouveau document est enregistré en Word (à modifier) et en PDF (à envoyer), côte à côte.' : `Un nouveau document est enregistré en ${t}.`)
         : /Dossier/.test(nom) ? `La fenêtre « Enregistrer sous » s’ouvre sur : ${t.toLowerCase()}.`
         : /Mises à jour/.test(nom) ? (ds.pref === 'manuel' ? 'Plume ne vérifie rien sans votre accord : utilisez « Mettre à jour maintenant ».' : 'Plume vérifie à chaque démarrage et prépare la nouvelle version pour le prochain lancement.')

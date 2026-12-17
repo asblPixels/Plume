@@ -1,0 +1,112 @@
+/* Habillages Plume : les commandes, les zones du document et les raccourcis
+   sont communs. Les styles bureautiques ne reproduisent pas les interfaces
+   des éditeurs tiers à l’identique. Office = présentation historique. */
+
+/* LibreOffice : repères classiques, accents verts sobres, outils plats. */
+html[data-habillage="libreoffice"] {
+  --brand: #31764A; --brand-ink: #216238; --brand-hover: #245D39; --brand-fg: #fff;
+  --brand-soft: #E5F2E9; --brand-glow: rgba(49,118,74,.25);
+}
+html[data-habillage="libreoffice"][data-theme="dark"] {
+  --brand: #80CD9B; --brand-ink: #A0E4B5; --brand-hover: #A0E4B5; --brand-fg: #10251A;
+  --brand-soft: rgba(128,205,155,.17);
+}
+html[data-habillage="libreoffice"] :is(#backstage, #pdfEd, .dlg-back) {
+  --ac-grad: linear-gradient(135deg,#31764A,#205B3A);
+}
+html[data-habillage="libreoffice"] :is(.bs-side, .pe-title) { background: #245B3A; }
+html[data-habillage="libreoffice"][data-theme="dark"] :is(.bs-side, .pe-title) { background: #193D2B; }
+html[data-habillage="libreoffice"] :is(.bs-card, .bs-side button, .pref-opt, .dlg, .pe-tab, .pe-rb) { border-radius: 5px; }
+html[data-habillage="libreoffice"] :is(.rbtn, .rsel, .tab, .rbtn.big .ic) { border-radius: 4px; }
+html[data-habillage="libreoffice"] .rbtn.big .ic { background: transparent; box-shadow: none; }
+html[data-habillage="libreoffice"] #tabbar { background: var(--ui-bg-2); }
+html[data-habillage="libreoffice"] #ribbon { background: var(--ui-bg); }
+html[data-habillage="libreoffice"] .rgroup::after { background: var(--ui-border); }
+html[data-habillage="libreoffice"] .bs-trois .bs-big { min-height: 150px; padding: 18px; }
+
+/* OpenOffice : présentation compacte, surfaces gris-bleu et contours nets. */
+html[data-habillage="openoffice"] {
+  --brand: #386C9B; --brand-ink: #2A577E; --brand-hover: #2A577E; --brand-fg: #fff;
+  --brand-soft: #E6EEF6; --brand-glow: rgba(56,108,155,.24);
+}
+html[data-habillage="openoffice"][data-theme="dark"] {
+  --brand: #86BCE8; --brand-ink: #A5CFF3; --brand-hover: #A5CFF3; --brand-fg: #132435;
+  --brand-soft: rgba(134,188,232,.16);
+}
+html[data-habillage="openoffice"] :is(#backstage, #pdfEd, .dlg-back) {
+  --ac-grad: linear-gradient(135deg,#386C9B,#2A4D70);
+}
+html[data-habillage="openoffice"] :is(.bs-side, .pe-title) { background: #355575; }
+html[data-habillage="openoffice"][data-theme="dark"] :is(.bs-side, .pe-title) { background: #24394E; }
+html[data-habillage="openoffice"] :is(.bs-card, .bs-side button, .pref-opt, .dlg, .pe-tab, .pe-rb, .rbtn, .rsel, .tab) { border-radius: 3px; }
+html[data-habillage="openoffice"] .rbtn.big .ic { border-radius: 3px; background: transparent; box-shadow: none; }
+html[data-habillage="openoffice"] #tabbar { background: var(--ui-bg-2); }
+html[data-habillage="openoffice"] .bs-card { box-shadow: none; padding: 14px; }
+html[data-habillage="openoffice"] .bs-trois .bs-big { min-height: 128px; padding: 14px; }
+html[data-habillage="openoffice"] .bs-ico { width: 36px; height: 36px; border-radius: 4px; margin-bottom: 4px; }
+html[data-habillage="openoffice"] .bs-main { padding-top: 24px; }
+@media (min-width: 901px) and (pointer: fine) {
+  html[data-habillage="openoffice"] #ribbon { height: 112px; }
+  html[data-habillage="openoffice"] .rpanel { padding-top: 4px; }
+  html[data-habillage="openoffice"] .rgroup { padding-inline: 5px; }
+  html[data-habillage="openoffice"] .rcol, html[data-habillage="openoffice"] .rgroup-body { gap: 1px; }
+  html[data-habillage="openoffice"] .rbtn.big { height: 66px; padding: 4px; }
+  html[data-habillage="openoffice"] .rbtn.big .ic { width: 27px; height: 27px; padding: 3px; }
+}
+
+/* Pixel’s : design personnel, cartes de tâches équilibrées et navigation
+   lumineuse. Le même ensemble d’actions reste accessible au clavier. */
+html[data-habillage="pixels"] {
+  --brand: #0867CB; --brand-ink: #0759B1; --brand-hover: #0759B1;
+  --brand-soft: #E4F0FF; --brand-glow: rgba(8,103,203,.22);
+  --canvas: #EDF1F6; --ui-bg-2: #F7F9FC; --ribbon-bg: #fff;
+}
+html[data-habillage="pixels"][data-theme="dark"] {
+  --brand: #69ADFF; --brand-ink: #95C5FF; --brand-hover: #95C5FF;
+  --brand-soft: rgba(105,173,255,.17); --brand-fg: #0B2037;
+  --canvas: #161B24; --ui-bg-2: #262D38; --ribbon-bg: #1E2227;
+}
+html[data-habillage="pixels"] .bs-side,
+html[data-habillage="pixels"][data-theme="dark"] .bs-side {
+  color: var(--ui-fg); background: var(--ui-bg); border-right: 1px solid var(--ui-border); box-shadow: none;
+}
+html[data-habillage="pixels"] .bs-side button { color: var(--ui-fg); }
+html[data-habillage="pixels"] .bs-side button:hover { color: var(--ui-fg); background: var(--ui-hover); }
+html[data-habillage="pixels"] .bs-side button.on { color: var(--brand-ink); background: var(--ui-active); box-shadow: none; }
+html[data-habillage="pixels"] .bs-side button.on::before { background: var(--brand); }
+html[data-habillage="pixels"] .bs-side .bs-back { background: var(--ui-bg-2); }
+html[data-habillage="pixels"] .bs-sep { background: var(--ui-border); }
+html[data-habillage="pixels"] #backstage .bs-card { border-radius: 12px; }
+html[data-habillage="pixels"] .bs-trois .bs-big { min-height: 154px; padding: 18px; }
+html[data-habillage="pixels"] .bs-trois .bs-big b { font-size: 19px; }
+html[data-habillage="pixels"] .bs-trois .bs-card-pdf {
+  background: var(--ui-bg); color: var(--ui-fg); border: 1px solid var(--ui-border); box-shadow: var(--sh-1);
+}
+html[data-habillage="pixels"] .bs-trois .bs-card-pdf:is(:hover,:focus-visible) { border-color: var(--brand-ink); }
+html[data-habillage="pixels"] .bs-trois .bs-card-pdf b { color: var(--ui-fg); }
+html[data-habillage="pixels"] .bs-trois .bs-card-pdf .bs-desc { color: var(--ui-fg-2); }
+html[data-habillage="pixels"] .bs-trois .bs-card-pdf .bs-ico { color: var(--brand-ink); background: var(--brand-soft); }
+html[data-habillage="pixels"] .bs-trois .bs-card-pdf::after { display: none; }
+html[data-habillage="pixels"] :is(#titlebar, #tabbar) { border-bottom: 1px solid var(--ui-border); }
+html[data-habillage="pixels"] #cmdSearch { border-radius: 16px; }
+html[data-habillage="pixels"] .tab.active { background: var(--brand-soft); border-radius: 8px; }
+html[data-habillage="pixels"] .rbtn.big .ic { border-radius: 10px; }
+html[data-habillage="pixels"] .pe-title,
+html[data-habillage="pixels"][data-theme="dark"] .pe-title {
+  color: var(--ui-fg); background: var(--ui-bg); border-bottom: 1px solid var(--ui-border);
+}
+html[data-habillage="pixels"] .pe-title .pe-brand i,
+html[data-habillage="pixels"] .pe-title .pe-name,
+html[data-habillage="pixels"] .pe-title .pe-state { color: var(--ui-fg-2); border-color: var(--ui-border); }
+html[data-habillage="pixels"][data-theme="dark"] .bs-trois .bs-card-pdf { border-color: var(--ui-control-border); }
+html[data-habillage="pixels"] .pe-title .pe-tb:not(.primary), html[data-habillage="pixels"] .pe-title .pe-state.mod { color: var(--ui-fg); }
+html[data-habillage="pixels"] .pe-title .pe-tb:not(.primary):hover { background: var(--ui-hover); }
+html[data-habillage="pixels"] .pe-title .pe-tb.primary { color: var(--brand-fg); background: var(--brand); }
+html[data-habillage="pixels"] .pe-title .pe-tb.primary:hover:not(:disabled) { color: var(--brand-fg); background: var(--brand-hover); }
+@media (min-width: 1100px) and (pointer: fine) {
+  html[data-habillage="pixels"] .bs-autres { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html[data-habillage="pixels"] .bs-autres .bs-card { padding: 14px; }
+}
+@media (max-width: 760px) {
+  html[data-habillage] .bs-trois .bs-big { min-height: 0; }
+}

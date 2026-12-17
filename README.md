@@ -22,7 +22,7 @@ Gratuit · Sans compte · Traitement local · Licence MIT
 
 | Espace | Possibilités |
 |---|---|
-| **Accueil** | Recherche d’actions, documents récents et épinglés, modèles, accès direct aux tâches, interface adaptable, thèmes clair et sombre, choix à contraste renforcé. |
+| **Accueil** | Recherche d’actions, documents récents et épinglés, modèles, accès direct aux tâches, interface adaptable, thèmes clair et sombre, quatre habillages facultatifs (Office, LibreOffice, OpenOffice et Pixel’s), choix à contraste renforcé. |
 | **Traitement de texte** | Styles, polices, couleurs, listes, tableaux, images, formes, équations, graphiques et champs ; sections, colonnes, en-têtes, pieds de page, pagination, sommaire et notes. |
 | **Révision** | Commentaires, réponses, suivi des modifications, comparaison de documents, correction grammaticale, recherche et remplacement. |
 | **Dictée hors ligne** | Français, néerlandais, anglais, allemand ; transcription locale, ponctuation vocale, nouvelle ligne et insertion dans le document. |

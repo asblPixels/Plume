@@ -11,7 +11,10 @@
 
 const Prefs = {
   KEY: 'plume-prefs',
-  DEFAUT: { taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents', maj: 'auto', ecole: false, ecoleCode: '' },
+  DEFAUT: { habillage: 'office', taille: 'normale', langue: 'fr-en', effacerEnQuittant: false, format: 'docx', dossier: 'documents', maj: 'auto', ecole: false, ecoleCode: '' },
+
+  /* Habillages indépendants du contenu et du thème clair/sombre. */
+  HABILLAGES: { office: 'Microsoft Word / Office', libreoffice: 'LibreOffice', openoffice: 'OpenOffice', pixels: 'Pixel’s' },
 
   /* Taille : zoom de toute l'interface, comme le zoom du navigateur (la mise en page s'adapte à l'espace restant). */
   TAILLES: { normale: ['Normale', 1], grande: ['Grande', 1.15], 'tres-grande': ['Très grande', 1.3] },
@@ -35,6 +38,7 @@ const Prefs = {
     let v = {};
     try { v = JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch { v = {}; }
     const p = Object.assign({}, this.DEFAUT, v);
+    if (!Object.hasOwn(this.HABILLAGES, p.habillage)) p.habillage = this.DEFAUT.habillage;
     if (!this.TAILLES[p.taille]) p.taille = this.DEFAUT.taille;
     if (!this.LANGUES[p.langue]) p.langue = this.DEFAUT.langue;
     p.effacerEnQuittant = !!p.effacerEnQuittant;
@@ -68,6 +72,7 @@ const Prefs = {
   /* ---------- Application ---------- */
   appliquer(seul) {
     const p = this.lire();
+    if (!seul || seul === 'habillage') document.documentElement.dataset.habillage = p.habillage;
     if (!seul || seul === 'taille' || seul === 'ecole') {
       const taille = p.ecole && p.taille === 'normale' ? 'grande' : p.taille;   // mode école : au moins « grande »
       const z = this.TAILLES[taille][1];
@@ -117,6 +122,11 @@ const Prefs = {
     main.append(
       el('h1', {}, ['Préférences']),
       Config.blocPrefs(),
+      el('section', { class: 'pref-bloc' }, [
+        el('h2', {}, ['Habillage']),
+        el('p', { class: 'pref-aide' }, ['Choisissez vos repères visuels. Les commandes et les documents restent identiques. Les styles bureautiques sont des interprétations propres à Plume.']),
+        choix('Habillage', this.HABILLAGES, p.habillage, k => this.set('habillage', k))
+      ]),
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Taille de l’interface']),
         el('p', { class: 'pref-aide' }, ['Agrandit les boutons, les menus et les fenêtres. Le document garde son propre zoom.']),
