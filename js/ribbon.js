@@ -297,6 +297,15 @@ const Ribbon = {
     // Barre d'accès rapide
     const qat = $('#qat');
     for (const id of ['save', 'send', 'undo', 'redo', 'history', 'speak']) qat.append(el('button', { title: CMD[id].kbd ? `${CMD[id].label} (${CMD[id].kbd})` : CMD[id].label, 'data-cmd': id, onmousedown: e => e.preventDefault(), onclick: () => CMD[id].run() }, [icon(CMD[id].icon)]));
+    // Espace Pixel's : actions essentielles indépendantes du ruban classique.
+    const quick = el('nav', { id: 'pixelsQuick', 'aria-label': 'Actions essentielles' });
+    for (const id of ['new', 'open', 'save', 'undo', 'redo', 'print', 'dictate', 'exportPdf']) {
+      const c = CMD[id];
+      quick.append(el('button', { type: 'button', class: 'pixels-action', 'data-cmd': id,
+        title: c.label, onmousedown: e => e.preventDefault(), onclick: () => c.run() },
+        [icon(c.icon), el('span', {}, [c.label])]));
+    }
+    bar.before(quick);
     this.select('accueil');
     // Garder la sélection du document lors des clics dans le ruban
     // ruban trop large pour la fenêtre : la molette le fait défiler horizontalement
