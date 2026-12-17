@@ -73,6 +73,7 @@ function start(lang, emit, launch = spawn) {
     emit({ kind, value });
   }
   lines.on('error', () => finish('error', 'engine'));
+  child.stdout.on('error', () => finish('error', 'engine'));
   child.once('error', () => finish('error', 'engine'));
   child.once('close', () => finish('error', 'engine'));
   lines.on('line', line => {
