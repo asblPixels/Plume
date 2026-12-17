@@ -94,12 +94,14 @@ nativeIPC.handle('plume:speech-start', async (event, language) => {
     }
     if (owner.isDestroyed() || owner !== win || !owner.isFocused() ||
         frame !== owner.webContents.mainFrame || !trustedPlumeURL(frame.url)) return false;
-    stopSpeech = localSpeech.start(language, message => {
-      if (message.kind === 'end' || message.kind === 'error') stopSpeech = null;
+    let ended = false;
+    const stop = localSpeech.start(language, message => {
+      if (message.kind === 'end' || message.kind === 'error') { ended = true; stopSpeech = null; }
       if (!owner.isDestroyed() && !owner.webContents.isDestroyed() &&
           owner.webContents.mainFrame === frame && trustedPlumeURL(frame.url))
         owner.webContents.send('plume:speech-event', message);
     });
+    if (!ended) stopSpeech = stop;
     return true;
   } finally { requestingSpeech = false; }
 });
