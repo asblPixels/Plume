@@ -72,7 +72,7 @@ function start(lang, emit, launch = spawn) {
     if (child.exitCode === null && !child.killed) child.kill();
     emit({ kind, value });
   }
-  child.stdout.once('error', () => finish('error', 'engine'));
+  lines.on('error', () => finish('error', 'engine'));
   child.once('error', () => finish('error', 'engine'));
   child.once('close', () => finish('error', 'engine'));
   lines.on('line', line => {
