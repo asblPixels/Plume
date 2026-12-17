@@ -17,7 +17,8 @@ class RuntimeTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        # Windows peut retourner un alias 8.3 (RUNNER~1) pour le dossier temporaire.
+        self.root = Path(tmp.name).resolve()
 
     def test_inventory(self):
         (self.root / "plume-speech.exe").write_bytes(b"fixture")
