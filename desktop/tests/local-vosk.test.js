@@ -100,3 +100,41 @@ test('Worker Python : modèle explicite, données audio simulées et erreurs', t
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + '\n' + result.stderr);
 });
+
+test('Le moteur autonome est utilisé sans Python ni commande système', t => {
+  for (const platform of ['win32', 'linux', 'darwin']) {
+    const { directory, python } = provision(t, platform, ['fr', 'nl', 'en', 'de']);
+    fs.unlinkSync(python);
+    const runtime = path.join(directory, 'runtime', platform === 'win32' ? 'plume-speech.exe' : 'plume-speech');
+    fs.mkdirSync(path.dirname(runtime));
+    fs.writeFileSync(runtime, '');
+    for (const lang of ['fr', 'nl', 'en', 'de']) {
+      const events = [];
+      const child = new EventEmitter();
+      child.stdout = new PassThrough();
+      child.exitCode = null;
+      child.kill = () => { child.killed = true; };
+      const stop = startOffline(lang, e => events.push(e), directory, (exe, args, opts) => {
+        assert.equal(exe, runtime);
+        assert.deepEqual(args, []);
+        assert.equal(opts.env.PLUME_SPEECH_MODEL, path.join(directory, 'models', lang));
+        assert.equal(opts.env.PLUME_SPEECH_LANG, lang);
+        return child;
+      }, platform);
+      child.stdout.write(JSON.stringify({ kind: 'ready', value: lang }) + '\n');
+      stop();
+      assert.deepEqual(events, [{ kind: 'ready', value: lang }, { kind: 'end', value: 'stop' }]);
+      assert.equal(child.killed, true);
+    }
+    // Si les deux moteurs sont présents, le runtime reste prioritaire.
+    fs.writeFileSync(python, '');
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.exitCode = null;
+    child.kill = () => { child.killed = true; };
+    let selected;
+    const stop = startOffline('fr', () => {}, directory, exe => { selected = exe; return child; }, platform);
+    stop();
+    assert.equal(selected, runtime);
+  }
+});

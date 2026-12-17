@@ -7,9 +7,7 @@ les versions mobiles ne disposent pas de ce module.
 
 ## Préparation des ressources (atelier, une fois)
 
-Le code de dictée est intégré ; le runtime Python reste à préparer spécifiquement pour chaque système.
-Utiliser un interpréteur Python compatible avec les roues Vosk/sounddevice
-(Python 3.11 recommandé pour la recette ; selon la plateforme, PortAudio est requis).
+Le code de dictée est intégré. Le paquet autonome Windows x64 est construit et qualifié par la CI dédiée ; sa disponibilité dépend de la réussite de cette CI. Sur Linux et macOS, le runtime reste à préparer spécifiquement pour chaque système (Python 3.11 recommandé ; selon la plateforme, PortAudio est requis).
 Le chemin de base est le dossier `dictation` dans le dossier utilisateur de
 Plume (Electron `app.getPath('userData')`).
 
@@ -17,14 +15,29 @@ Plume (Electron `app.getPath('userData')`).
 - Linux : en général `~/.config/Plume/dictation` (dépend de XDG_CONFIG_HOME).
 - macOS : en général `~/Library/Application Support/Plume/dictation`.
 
-L'atelier prépare la structure suivante, avec les dépendances Python de
-`desktop/requirements-dictation.txt` dans l'environnement virtuel :
+Le paquet de test `plume-dictation-offline-windows-x64` produit par GitHub Actions
+contient le moteur autonome `runtime/plume-speech.exe`, ses bibliothèques et
+les quatre modèles. Il est prioritaire sur le venv. Sur Windows x64, lorsque
+la qualification réussit, le dossier complet de l'artefact peut être placé dans
+`dictation` sans installer Python sur le PC. Il ne faut pas copier seulement l'EXE
+ni écraser une installation existante. Il s'agit d'un artefact de recette,
+pas d'une release ni d'un installateur. Le manifeste `runtime/runtime-manifest.json`
+énumère les composants, tailles et SHA-256 du runtime ; les modèles conservent
+leurs provenances. La CI teste les quatre langues via l'EXE avec PATH isolé,
+sans micro, avant publication de l'artefact. Les licences et métadonnées des
+roues de construction sont conservées dans `runtime/third-party/`.
+La signature des binaires et la qualification de la distribution restent ouvertes.
+
+Structure attendue (le venv est une solution de secours) :
 
 ```
 dictation/
-  venv/
-    Scripts/python.exe   (Windows)
-    bin/python          (Linux/macOS)
+  runtime/
+    plume-speech.exe    (Windows x64, avec _internal/)
+    runtime-manifest.json
+  venv/                 (facultatif, si runtime absent)
+    Scripts/python.exe
+    bin/python
   models/
     fr/conf/model.conf
     nl/conf/model.conf
@@ -66,7 +79,7 @@ dans Vosk et traite du PCM silencieux avant de publier les modèles en artefact
 `plume-dictation-models-fr-nl-en-de` (rétention 7 jours). Cette CI ne remplace
 pas un essai microphone et ne distribue pas l'environnement Python.
 
-Pour préparer les dépendances Python hors réseau, utiliser
+Pour préparer les dépendances Python hors réseau en l'absence de runtime autonome, utiliser
 les roues compatibles et leurs dépendances conservées localement :
 `python -m pip install --no-index --find-links <dossier-roues> -r desktop/requirements-dictation.txt`
 dans le venv du dossier de dictée. Les modèles ne sont jamais téléchargés par Plume.

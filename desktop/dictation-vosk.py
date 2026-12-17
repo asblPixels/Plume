@@ -2,6 +2,7 @@
 import json
 import os
 import queue
+import sys
 import threading
 import time
 
@@ -10,7 +11,7 @@ def publish(kind, value):
     print(json.dumps({"kind": kind, "value": value}, ensure_ascii=True), flush=True)
 
 
-def run():
+def run(probe=False):
     language = os.environ.get("PLUME_SPEECH_LANG", "")
     model_path = os.environ.get("PLUME_SPEECH_MODEL", "")
     if language not in {"fr", "nl", "en", "de"} or not os.path.isfile(
@@ -31,6 +32,19 @@ def run():
         model = Model(model_path=model_path)
     except Exception:
         publish("error", "language")
+        return
+
+    # La qualification du paquet charge Vosk et PortAudio sans ouvrir le micro.
+    if probe:
+        try:
+            recognizer = KaldiRecognizer(model, 16000)
+            recognizer.AcceptWaveform(bytes(32000))
+            if json.loads(recognizer.FinalResult()).get("text") != "":
+                raise RuntimeError("Résultat PCM inattendu")
+            publish("ready", language)
+            publish("end", "probe")
+        except Exception:
+            publish("error", "engine")
         return
 
     audio = queue.Queue(maxsize=32)
@@ -85,4 +99,4 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    run(sys.argv[1:] == ["--probe"])
