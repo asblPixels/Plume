@@ -84,8 +84,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 47678,
-   "sha256": "34a870060c01075fd67ce9c51ae454832372d433f52b100f66e7e99f9bb1d814"
+   "size": 47097,
+   "sha256": "6eb540fc49a267eb3b95e2352b5efe9238314653816a7bfa552e9c3f047852b9"
   },
   {
    "path": "js/carnet.js",
@@ -854,8 +854,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 5375,
-   "sha256": "56754517df6df3ecfd6598830b02dc251434437bef0c899349d28e45cb5fcc59"
+   "size": 5680,
+   "sha256": "76e3bc22d1402b6803a66df4d6cd660158e7c81cd1faf6662f629a42828e940e"
   },
   {
    "path": "docs/pdf-api.md",

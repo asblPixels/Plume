@@ -85,15 +85,17 @@ Ouverture, édition, conversion et export selon le format. La conservation des �
 
 [**Toutes les publications et fichiers à télécharger**](https://github.com/asblPixels/Plume/releases) · Les fichiers proposés dépendent de la publication.
 
-<!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->
-## Versions
+<!-- nouveautes:debut (généré par outils/readme.js à partir de la version de Plume) -->
+## Version actuelle
 
-[Notes de Plume 8.2.0](docs/notes-de-version/v8.2.0.md) · [Historique des versions](docs/notes-de-version)
+**Plume 8.2.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
 
-## Documentation
+## Aide et documentation
 
-[Feuille de route V8–V10](docs/feuille-de-route-v8-v10.md) · [Cahier des charges](docs/cahier-des-charges-v8-v10.md) · [Développement](docs/developpement.md) · [Licences et crédits](docs/licence-et-credits.md) · [Mentions légales](docs/mentions-legales.html)
+Dans Plume, ouvrez **Fichier → Découvrir Plume** ou utilisez la recherche « Que voulez-vous faire ? » (Alt+Q).
+
+[Guide de la dictée](docs/dictee-hors-ligne.md) · [Guide du scanner](docs/scanner.md) · [Guide PDF](docs/pdf-fidelite.md) · [Assistance](https://github.com/asblPixels/Plume/issues) · [Licences et crédits](docs/licence-et-credits.md) · [Mentions légales](docs/mentions-legales.html)
 
 ## Pixel’s ASBL
 

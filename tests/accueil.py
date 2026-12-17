@@ -117,6 +117,18 @@ async def main():
             await pg.set_viewport_size({'width': 700, 'height': 900}); await pg.wait_for_timeout(300)
             await pg.screenshot(path=os.path.join(CAPTURES, 'agent-ouvrir-ouvrir-etroit.png'))
 
+        print('— À propos : contenu utilisateur uniquement')
+        notes = []
+        pg.on('request', lambda req: notes.append(req.url) if '/docs/notes-de-version/' in req.url else None)
+        await ev("Backstage.open('about')")
+        about = pg.locator('#backstage .about')
+        texte = await about.inner_text()
+        version = await ev('App.VERSION')
+        check('Version ' + version in texte and 'Bien démarrer' in texte and 'Ce que propose Plume' in texte, 'version chargée, mode d’emploi et fonctionnalités')
+        check('Remerciements' in texte and 'Pixel’s ASBL' in texte and 'info@asblpixels.be' in texte, 'crédits et contacts')
+        check(not notes and not await about.locator('.about-news').count() and not await about.locator('a[href*="notes-de-version"]').count(), 'aucun chargement des notes internes')
+        check(not any(m in texte for m in ['Périmètre de validation V8', 'PDS Dictée', 'PR #', 'AGENT_MAP.md', 'Feuille de route V8']), 'aucun bilan technique affiché')
+
         print('— Erreurs')
         check(not errs, f'aucune erreur JS {errs[:3]}')
         await ev("Promise.all(['t-budget', 't-lettre', 't-cv'].map(id => Store.delDoc(id)))")
