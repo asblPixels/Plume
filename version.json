@@ -134,8 +134,8 @@
   },
   {
    "path": "js/editor.js",
-   "size": 98209,
-   "sha256": "de98907e45ba7aa333bdb9c0b09374c3398ab24b6f7e26fbe279c9daf29989ae"
+   "size": 98323,
+   "sha256": "6d08e7385ccf847cfc3e5449a89d4ea02760aeea2531cf3e8d32637f22ed451a"
   },
   {
    "path": "js/embed-fonts.js",
@@ -763,16 +763,6 @@
    "sha256": "3d21cdc11c5cd283f942aafd596be1325d350a9a608e2d45e9ffc421dd306a23"
   },
   {
-   "path": "docs/bilan-8.1.md",
-   "size": 2396,
-   "sha256": "ce75ce44e44ba4fd8c38b7d182c8b72a493733a3d29e9c63866d53b37b7e412e"
-  },
-  {
-   "path": "docs/cahier-des-charges-v8-v10.md",
-   "size": 13897,
-   "sha256": "8520d3d8a4d755bb75d6bcbb93b3ee14bba6ae7fbc48e1ebe8175844a04f0bbf"
-  },
-  {
    "path": "docs/captures/pdf-annoter.png",
    "size": 312290,
    "sha256": "658f7bed31fb02bd9a7f4026c4ba1743363265fc37bd243bb6c09d241bc92df9"
@@ -798,34 +788,14 @@
    "sha256": "2cfb333dd78a6c6991e47124f9076f61e22e04f55812ce7007c3942b4496d644"
   },
   {
-   "path": "docs/configuration-etablissement.md",
-   "size": 2828,
-   "sha256": "39a0bffcefd72f57c96a5302698a60a10e2f9e83fabbd64acc292719e45186e4"
-  },
-  {
-   "path": "docs/developpement.md",
-   "size": 1858,
-   "sha256": "a176243b3a06bf23540455c1c9170bb63105207bc26ee1f7c2014b450d33e7e3"
-  },
-  {
    "path": "docs/dictee-hors-ligne.md",
-   "size": 8882,
-   "sha256": "bf1893344fb3c9bcc74357f24e2fd61d2379bfe1f6c76e7d153ec76e04db1f9b"
+   "size": 1154,
+   "sha256": "e32bfdae373a87c646bb2ad16b7750e1716aba06199317caab2c8f1f96628618"
   },
   {
    "path": "docs/dictee-mobile.md",
-   "size": 2064,
-   "sha256": "6e71b862c2485b0c5142091212c014cec8632614ab7c2d5b8d3ba8295b28259a"
-  },
-  {
-   "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 31709,
-   "sha256": "f5f223b33aed962f5a5f72f530b8cbb9632fdb67cd85373c34cee8af56a30a7d"
-  },
-  {
-   "path": "docs/fidelite-word.md",
-   "size": 3196,
-   "sha256": "b415d816b521ac9930c13a7d5e6819f55a97b66b46fc28ba140f451d7071c7d2"
+   "size": 915,
+   "sha256": "3bf66b0b046b02944b10b30169a11497eda76805f85b2978a268beb97f6d1267"
   },
   {
    "path": "docs/licence-et-credits.md",
@@ -858,44 +828,19 @@
    "sha256": "48d7a71348e446c18fd8f904bb260e72fd7f2359432001c1a563cc4fbc37c88e"
   },
   {
-   "path": "docs/pdf-api.md",
-   "size": 13711,
-   "sha256": "263ddd432fc7abe2058cc59cf8e94a1883bb68f9973c941e0cfecf59fc0ec1fd"
-  },
-  {
    "path": "docs/pdf-fidelite.md",
    "size": 4680,
    "sha256": "2021a5c9fa33083a3afc52215551e5c68abe676fbe0be6c58081045721c49ca4"
   },
   {
-   "path": "docs/publication-signee.md",
-   "size": 1378,
-   "sha256": "c4d4db2e03ed548cb5b3a8154f1aceeb808e1be57caa7ae5232bffa898baf95c"
-  },
-  {
-   "path": "docs/qualification-p0.md",
-   "size": 1172,
-   "sha256": "ce94d665216068292b63f463b515d49941d61afdb81192333f4c449a9ce0d5f6"
-  },
-  {
-   "path": "docs/recette-atelier.md",
-   "size": 7947,
-   "sha256": "4a5c7db4ab9ddd422c5d278a93c54ca594190c29ae689fbc9c357b77eef56232"
-  },
-  {
    "path": "docs/scanner.md",
-   "size": 3837,
-   "sha256": "e7c435fbc380f684e1e887dd65356e80c1baccf85da6ae68490bad3cc663cc24"
-  },
-  {
-   "path": "docs/signature-windows.md",
-   "size": 2703,
-   "sha256": "40fe3fd1c0eaece016d2756f95c0f7e329663d57f773078918e0559aee180a8a"
+   "size": 3090,
+   "sha256": "6662c9e85fe71f181ecc77a4ab676346fe4c38be757ef2b6c569d4c8cd40121a"
   },
   {
    "path": "docs/transfert-local.md",
-   "size": 3492,
-   "sha256": "2e91961339c0aec3ab86572d52c8dc94b276f04cc35366f1c956a964b75e6252"
+   "size": 3216,
+   "sha256": "9ddb353cf75d18efbe64dae3281b909efd7e2961bb3ec36b5f71fbabc364f0f5"
   },
   {
    "path": "LICENSE",

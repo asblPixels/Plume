@@ -1,0 +1,60 @@
+name: Site Plume stable
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: plume-pages-stable
+  cancel-in-progress: false
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Sélectionner la dernière publication stable
+        id: stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.stable.outputs.tag }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Vérifier et préparer les fichiers publics
+        run: |
+          set -euo pipefail
+          node outils/version.js --check
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const manifest = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+          const entries = Array.isArray(manifest.files) ? manifest.files : Object.entries(manifest.files).map(([path]) => ({path}));
+          for (const entry of entries) {
+            const p = entry.path;
+            if (typeof p !== 'string' || path.isAbsolute(p) || p.split('/').includes('..')) throw Error('Chemin invalide');
+            fs.mkdirSync(path.dirname(path.join('_site', p)), {recursive:true});
+            fs.copyFileSync(p, path.join('_site', p));
+          }
+          for (const p of ['version.json','sw.js']) fs.copyFileSync(p, path.join('_site',p));
+          fs.writeFileSync('_site/.nojekyll','');
+          NODE
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deploy

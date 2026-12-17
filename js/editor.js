@@ -1209,6 +1209,8 @@ const Ed = {
     document.execCommand('formatBlock', false, tag);
     for (const b of this.selectedBlocks()) {
       if (b.tagName.toLowerCase() !== tag) continue;
+      // Le choix explicite d’un style remplace le style DOCX importé.
+      b.removeAttribute('data-pstyle');
       b.classList.remove('title', 'subtitle');
       if (cls) b.classList.add(cls);
       if (!b.className) b.removeAttribute('class');
