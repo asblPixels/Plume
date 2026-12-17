@@ -4,7 +4,9 @@
 
 # Plume 8.2
 
-**Un seul espace. Tous vos documents. La liberté de travailler.**
+**La liberté de travailler, la simplicité en plus.**
+
+Un seul espace pour vos documents, du premier brouillon au fichier final.
 
 Traitement de texte, dictée locale, scanner et atelier PDF — réunis dans une application libre de **Pixel’s ASBL**.
 
@@ -57,7 +59,7 @@ Un courrier à rédiger. Un formulaire à compléter. Un document papier à réc
 | Caviardage et assainissement | Inclus gratuitement | Pro |
 | Comparaison de PDF | Inclus gratuitement | Pro |
 
-Source : [comparatif officiel Adobe Acrobat](https://www.adobe.com/acrobat/plans), consulté le 17 décembre 2026. Comparaison par catégorie d’usage, non par équivalence technique : les services de signature distante, certifications et fonctions collaboratives des offres commerciales ne sont pas assimilés aux outils locaux de Plume. Certains logiciels libres proposent aussi ces usages gratuitement.
+Source : [comparatif officiel Adobe Acrobat](https://www.adobe.com/acrobat/plans). Comparaison par catégorie d’usage, non par équivalence technique : les services de signature distante, certifications et fonctions collaboratives des offres commerciales ne sont pas assimilés aux outils locaux de Plume. Certains logiciels libres proposent aussi ces usages gratuitement.
 
 ### Conçu pour votre quotidien
 
