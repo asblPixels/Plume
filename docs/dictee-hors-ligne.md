@@ -7,7 +7,7 @@ les versions mobiles ne disposent pas de ce module.
 
 ## Préparation des ressources (atelier, une fois)
 
-Ce lot livre le code d'intégration, pas les binaires Python ni les modèles.
+Le code de dictée est intégré ; le runtime Python reste à préparer spécifiquement pour chaque système.
 Utiliser un interpréteur Python compatible avec les roues Vosk/sounddevice
 (Python 3.11 recommandé pour la recette ; selon la plateforme, PortAudio est requis).
 Le chemin de base est le dossier `dictation` dans le dossier utilisateur de
@@ -42,9 +42,31 @@ non seulement le fichier de configuration indiqué. Modèles légers conseillés
 
 Sources : [catalogue des modèles Vosk](https://alphacephei.com/vosk/models),
 [API Vosk](https://github.com/alphacep/vosk-api), [sounddevice](https://pypi.org/project/sounddevice/).
-Préparer les roues et les modèles depuis ces sources en vérifiant leurs licences,
-leur provenance et leurs empreintes avant distribution. Ne pas redistribuer de
-binaires ou de modèles non vérifiés. Pour une préparation hors réseau, utiliser
+Le script `desktop/prepare-dictation-models.py` automatise la préparation des quatre
+modèles sans modifier les installateurs. Depuis le dépôt (Python 3.11 ou plus récent) :
+
+```sh
+python desktop/prepare-dictation-models.py --directory "<dossier-dictation>" --download
+```
+
+Cette commande utilise le réseau explicitement à la préparation, jamais lors de la
+dictée. Pour un atelier hors réseau, remplacer `--download` par `--archives "<dossier-des-ZIP>"`.
+On peut préparer une seule langue avec `--languages nl`. Un modèle déjà présent n'est
+jamais écrasé. Les ZIP sont téléchargés uniquement depuis Alpha Cephei, vérifiés
+avant extraction par SHA-256, et les chemins et tailles d'extraction sont contrôlés.
+Le fichier `plume-provenance.json` conserve le nom du modèle, sa licence et son
+empreinte d'origine.
+
+Les empreintes épinglées concordent avec les copies publiées par
+[LocalStack](https://huggingface.co/localstack/vosk-models/tree/main) et les
+[archives VoskModels](https://github.com/BartekReterski/VoskModels/releases/tag/v1).
+Ce sont deux sources secondaires de contrôle d'intégrité, non des signatures
+de l'auteur. La CI dédiée télécharge depuis l'auteur, charge chaque modèle
+dans Vosk et traite du PCM silencieux avant de publier les modèles en artefact
+`plume-dictation-models-fr-nl-en-de` (rétention 7 jours). Cette CI ne remplace
+pas un essai microphone et ne distribue pas l'environnement Python.
+
+Pour préparer les dépendances Python hors réseau, utiliser
 les roues compatibles et leurs dépendances conservées localement :
 `python -m pip install --no-index --find-links <dossier-roues> -r desktop/requirements-dictation.txt`
 dans le venv du dossier de dictée. Les modèles ne sont jamais téléchargés par Plume.
@@ -66,5 +88,4 @@ de fenêtre ou de document. L'arrêt ne transmet pas les segments non finalisés
   puis reprendre ; refuser le micro et retirer un modèle pour contrôler les erreurs.
 - Mesurer la qualité des textes et la latence sur un PC modeste ; vérifier que le
   processus libère le micro à l'arrêt.
-- Les tests actuels simulent le flux audio et le protocole ; ils ne prouvent pas
-  la qualité acoustique des modèles ni la disponibilité sur chaque architecture.
+- Les tests unitaires simulent le flux audio et le protocole. La CI de modèles charge les quatre modèles réels et traite du silence ; elle ne prouve pas la qualité acoustique ni la disponibilité sur chaque architecture.
