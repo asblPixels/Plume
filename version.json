@@ -39,8 +39,8 @@
   },
   {
    "path": "css/habillage.css",
-   "size": 7508,
-   "sha256": "5c40ecc9e191a2955286d596e8e6fe2c1bbfbfcd164bf64c6328a3556f5e64f0"
+   "size": 8997,
+   "sha256": "ccfa27fb52e5af157a4b95884c82382e8b1861be2ec11a7a6f1b1969417c4cf6"
   },
   {
    "path": "css/mouvements.css",
@@ -294,8 +294,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 51381,
-   "sha256": "ac5db2f71f90e8d074457899f7dca471d1e49e1b224fcd52e039d47dd079b1e5"
+   "size": 51933,
+   "sha256": "f4900d0c1d0e3098a09598dcab70b2dc990aba43d9055c4bb7c06c79bb202a28"
   },
   {
    "path": "js/rtf.js",
