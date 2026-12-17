@@ -6,7 +6,9 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
 const version = /VERSION:\s*'([^']+)'/.exec(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'))[1];
 const files = [];
+const publicDocs = new Set(['mentions-legales.html', 'licence-et-credits.md', 'compatibilite-word.md', 'dictee-hors-ligne.md', 'dictee-mobile.md', 'pdf-fidelite.md', 'scanner.md', 'transfert-local.md']);
 const walk = rel => {
+  if (rel.startsWith('docs/') && !['docs/captures', 'docs/notes-de-version'].includes(rel) && !rel.startsWith('docs/captures/') && !rel.startsWith('docs/notes-de-version/') && !publicDocs.has(rel.slice(5))) return;
   const abs = path.join(root, rel);
   if (fs.statSync(abs).isDirectory()) { for (const f of fs.readdirSync(abs).sort()) walk(path.posix.join(rel, f)); return; }
   const data = fs.readFileSync(abs);
