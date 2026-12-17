@@ -1063,5 +1063,19 @@
  "Non évalué : {a}": "Niet beoordeeld: {a}",
  "Lien trop long.": "Link te lang.",
  "PDF supérieur à 128 Mo.": "PDF groter dan 128 MB.",
- "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Wissel een document uit tussen twee apparaten op hetzelfde netwerk, met bevestiging en zonder bestandsserver."
+ "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Wissel een document uit tussen twee apparaten op hetzelfde netwerk, met bevestiging en zonder bestandsserver.",
+ "Habillage": "Weergave",
+ "Microsoft Word / Office": "Microsoft Word / Office",
+ "LibreOffice": "LibreOffice",
+ "OpenOffice": "OpenOffice",
+ "Pixel’s": "Pixel’s",
+ "Choisissez vos repères visuels. Les commandes et les documents restent identiques. Les styles bureautiques sont des interprétations propres à Plume.": "Kies uw visuele stijl. Opdrachten en documenten blijven hetzelfde. De kantoorstijlen zijn eigen interpretaties van Plume.",
+ "Change la présentation de Plume sans modifier les documents ni les commandes.": "Wijzigt de weergave van Plume zonder documenten of opdrachten te veranderen.",
+ "Préférences de Plume : habillage, taille de l’interface, langue de vos documents, enregistrement et ordinateur partagé.": "Plume-voorkeuren: weergave, interfacegrootte, documenttaal, opslaan en gedeelde computer.",
+ "Agrandir le QR": "QR-code vergroten",
+ "Réduire le QR": "QR-code verkleinen",
+ "Ouvre le site officiel de Pixel’s ASBL.": "Opent de officiële website van Pixel’s ASBL.",
+ "Quatre habillages au choix dans Fichier › Options.": "Vier weergavestijlen om uit te kiezen in Bestand › Opties.",
+ "Mode sombre : choix et boutons plus lisibles.": "Donkere modus: beter leesbare opties en knoppen.",
+ "Partage local : QR plus compact, agrandissable à la demande.": "Lokaal delen: compactere QR-code, naar wens te vergroten."
 }

@@ -1063,5 +1063,19 @@
  "Non évalué : {a}": "Nicht bewertet: {a}",
  "Lien trop long.": "Link zu lang.",
  "PDF supérieur à 128 Mo.": "PDF größer als 128 MB.",
- "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Ein Dokument zwischen zwei Geräten im selben Netzwerk austauschen, mit Bestätigung und ohne Dateiserver."
+ "Échange un document entre deux appareils sur le même réseau, avec confirmation et sans serveur de fichiers.": "Ein Dokument zwischen zwei Geräten im selben Netzwerk austauschen, mit Bestätigung und ohne Dateiserver.",
+ "Habillage": "Oberfläche",
+ "Microsoft Word / Office": "Microsoft Word / Office",
+ "LibreOffice": "LibreOffice",
+ "OpenOffice": "OpenOffice",
+ "Pixel’s": "Pixel’s",
+ "Choisissez vos repères visuels. Les commandes et les documents restent identiques. Les styles bureautiques sont des interprétations propres à Plume.": "Wählen Sie Ihren visuellen Stil. Befehle und Dokumente bleiben unverändert. Die Bürodesigns sind eigene Interpretationen von Plume.",
+ "Change la présentation de Plume sans modifier les documents ni les commandes.": "Ändert die Oberfläche von Plume, ohne Dokumente oder Befehle zu verändern.",
+ "Préférences de Plume : habillage, taille de l’interface, langue de vos documents, enregistrement et ordinateur partagé.": "Plume-Einstellungen: Oberfläche, Größe der Benutzeroberfläche, Dokumentsprache, Speichern und gemeinsam genutzter Computer.",
+ "Agrandir le QR": "QR-Code vergrößern",
+ "Réduire le QR": "QR-Code verkleinern",
+ "Ouvre le site officiel de Pixel’s ASBL.": "Öffnet die offizielle Website von Pixel’s ASBL.",
+ "Quatre habillages au choix dans Fichier › Options.": "Vier Oberflächen zur Auswahl unter Datei › Optionen.",
+ "Mode sombre : choix et boutons plus lisibles.": "Dunkelmodus: besser lesbare Optionen und Schaltflächen.",
+ "Partage local : QR plus compact, agrandissable à la demande.": "Lokales Teilen: kompakterer QR-Code, bei Bedarf vergrößerbar."
 }
