@@ -596,7 +596,8 @@ const Dictation = {
     document.addEventListener('focusin', checkFocus);
     Ribbon.refresh();
     const failures = {
-      language: 'Modèle vocal absent. Dans les paramètres de langue de Windows, installez la reconnaissance vocale de la langue du document.',
+      language: 'Modèle vocal absent pour la langue du document. Installez le modèle local correspondant (voir le guide de dictée dans le README).',
+      offline: 'Moteur de dictée hors ligne absent ou incomplet. Consultez le guide de dictée dans le README.',
       microphone: 'Micro indisponible. Vérifiez le périphérique d’entrée et l’accès au micro des applications de bureau.',
       timeout: 'Le moteur vocal ne répond pas.',
       engine: 'Reconnaissance vocale locale indisponible sur ce PC.'
@@ -605,7 +606,7 @@ const Dictation = {
       detach = speech.listen(({ kind, value }) => {
         if (done) return;
         if (kind === 'error') {
-          finish((failures[value] || failures.engine) + ' Autre possibilité : Windows + H.', false);
+          finish(failures[value] || failures.engine, false);
           return;
         }
         if (kind === 'end') {
@@ -640,12 +641,12 @@ const Dictation = {
         Ed.afterCmd();
       });
       const started = await speech.start(Ed.editor.lang || 'fr-BE');
-      if (!started) finish('Dictée locale non démarrée. Vous pouvez utiliser Windows + H.', false);
+      if (!started) finish('Dictée locale non démarrée.', false);
       else if (done) await speech.stop();
-    } catch { finish(failures.engine + ' Vous pouvez utiliser Windows + H.'); }
+    } catch { finish(failures.engine); }
   },
   async toggle() {
-    if (window.plumeDesktop?.platform === 'win32' && window.plumeDesktop.speech)
+    if (window.plumeDesktop?.speech)
       return this.local(window.plumeDesktop.speech);
     if (window.plumeDesktop?.platform === 'win32' && window.plumeDesktop.dictationSystem) {
       if (this.systemPending) return;

@@ -79,7 +79,7 @@ nativeIPC.handle('plume:speech-stop', () => { speechCancelled = true; stopSpeech
 nativeIPC.handle('plume:speech-start', async (event, language) => {
   const owner = win;
   const frame = event.senderFrame;
-  if (process.platform !== 'win32' || !owner.isFocused() || stopSpeech || requestingSpeech || dictationPending)
+  if (!['win32', 'linux', 'darwin'].includes(process.platform) || !owner.isFocused() || stopSpeech || requestingSpeech || dictationPending)
     return false;
   requestingSpeech = true;
   speechCancelled = false;
@@ -96,12 +96,12 @@ nativeIPC.handle('plume:speech-start', async (event, language) => {
     if (speechCancelled || owner.isDestroyed() || owner !== win || !owner.isFocused() ||
         frame !== owner.webContents.mainFrame || !trustedPlumeURL(frame.url)) return false;
     let ended = false;
-    const stop = localSpeech.start(language, message => {
+    const stop = localSpeech.startOffline(language, message => {
       if (message.kind === 'end' || message.kind === 'error') { ended = true; stopSpeech = null; }
       if (!owner.isDestroyed() && !owner.webContents.isDestroyed() &&
           owner.webContents.mainFrame === frame && trustedPlumeURL(frame.url))
         owner.webContents.send('plume:speech-event', message);
-    });
+    }, path.join(app.getPath('userData'), 'dictation'));
     if (!ended) stopSpeech = stop;
     return true;
   } finally { requestingSpeech = false; }

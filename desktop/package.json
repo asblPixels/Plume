@@ -26,6 +26,7 @@
     "files": [
       "main.js",
       "dictation.js",
+      "dictation-vosk.py",
       "release-update.js",
       "scan-save.js",
       "atomic-save.js",

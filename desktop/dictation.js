@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
@@ -47,15 +48,45 @@ try {
 }
 `;
 
+function localeOf(lang) {
+  return typeof lang === 'string' && /^[a-z]{2}(-[a-z]{2})?$/i.test(lang) ? lang : 'fr-BE';
+}
+
 function start(lang, emit, launch = spawn) {
   const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32',
     'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  const locale = typeof lang === 'string' && /^[a-z]{2}(-[a-z]{2})?$/i.test(lang) ? lang : 'fr-BE';
+  return startProcess(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
+    { PLUME_SPEECH_LANG: localeOf(lang) }, emit, launch);
+}
+
+// Vosk est prioritaire lorsque son environnement et son modèle sont installés.
+// Les chemins sont déterminés par le processus principal, jamais par le document.
+function startOffline(lang, emit, directory, launch = spawn, platform = process.platform) {
+  const language = localeOf(lang).split('-')[0].toLowerCase();
+  const python = platform === 'win32' ? path.join(directory, 'venv', 'Scripts', 'python.exe')
+    : path.join(directory, 'venv', 'bin', 'python');
+  const model = path.join(directory, 'models', language);
+  const supported = ['fr', 'nl', 'en', 'de'].includes(language);
+  const installed = fs.existsSync(python);
+  if (supported && installed && fs.existsSync(path.join(model, 'conf', 'model.conf'))) {
+    let source;
+    try { source = fs.readFileSync(path.join(__dirname, 'dictation-vosk.py'), 'utf8'); }
+    catch { emit({ kind: 'error', value: 'offline' }); return () => {}; }
+    return startProcess(python, ['-I', '-u', '-c', source],
+      { PLUME_SPEECH_LANG: language, PLUME_SPEECH_MODEL: model },
+      emit, launch, 60000);
+  }
+  if (platform === 'win32') return start(lang, emit, launch);
+  emit({ kind: 'error', value: installed ? 'language' : 'offline' });
+  return () => {};
+}
+
+function startProcess(exe, args, env, emit, launch, timeout = 20000) {
   let child;
   try {
-    child = launch(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
-    windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
-    env: { ...process.env, PLUME_SPEECH_LANG: locale }
+    child = launch(exe, args, {
+      windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
+      env: { ...process.env, ...env }
     });
   } catch {
     emit({ kind: 'error', value: 'engine' });
@@ -63,7 +94,7 @@ function start(lang, emit, launch = spawn) {
   }
   const lines = readline.createInterface({ input: child.stdout });
   let closed = false, ready = false;
-  const watchdog = setTimeout(() => finish('error', 'timeout'), 20000);
+  const watchdog = setTimeout(() => finish('error', 'timeout'), timeout);
   function finish(kind = 'end', value = 'stop') {
     if (closed) return;
     closed = true;
@@ -92,4 +123,4 @@ function start(lang, emit, launch = spawn) {
   return () => finish();
 }
 
-module.exports = { start };
+module.exports = { start, startOffline };
