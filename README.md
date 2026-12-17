@@ -20,13 +20,17 @@ Gratuit · Sans compte · Traitement local · Licence MIT
 
 </div>
 
-## Votre temps mérite mieux que des logiciels qui se multiplient.
+## Tout ce dont vous avez besoin pour faire avancer vos documents.
 
-Un courrier à rédiger. Un formulaire à compléter. Un document papier à récupérer. Un PDF à corriger avant son envoi. Ces tâches ordinaires ne devraient pas nécessiter une collection de logiciels, de comptes et d’abonnements.
+**Imaginez un espace où vous pouvez écrire, dicter, scanner, corriger, convertir, signer et partager vos documents sans changer constamment de logiciel. C'est Plume.**
 
-**Plume réunit le traitement de texte, la dictée, la numérisation et l’atelier PDF dans un environnement documentaire unique.** Développé en Belgique par Pixel’s ASBL, il place votre autonomie au centre de l’expérience.
+Un dossier administratif à rendre aujourd'hui ? Un PDF reçu à compléter ? Des dizaines de pages papier à transformer en fichiers exploitables ? Plume vous accompagne du premier geste jusqu'au document prêt à transmettre.
 
-### Une autre idée de la productivité
+Pas de formule Premium à débloquer. Pas d'abonnement Plume à renouveler. Pas de compte obligatoire pour commencer. Vous disposez des outils intégrés dès votre première utilisation.
+
+[**Commencez maintenant — gratuitement**](https://asblpixels.github.io/Plume/) · [Téléchargez Plume](https://github.com/asblPixels/Plume/releases/latest)
+
+## Plus de possibilités. Moins de contraintes.
 
 | | Notre approche |
 |---|---|
@@ -86,9 +90,9 @@ Les projections supposent des prix constants et cinq renouvellements annuels. Mi
 
 Sources : [Microsoft Belgique](https://www.microsoft.com/nl-be/microsoft-365/buy/compare-all-microsoft-365-products) · [Adobe Acrobat](https://www.adobe.com/acrobat/plans) · [ONLYOFFICE](https://www.onlyoffice.com/desktop) · [Foxit](https://www.foxit.com/fr/pdf-editor/pricing/).
 
-## Gratuit ne veut pas toujours dire identique
+## Pourquoi Plume va au-delà du traitement de texte
 
-Google Docs, LibreOffice et ONLYOFFICE sont d'excellentes alternatives. Plume ne cherche pas à les dénigrer : il propose une autre organisation du travail, centrée sur le document, de sa capture à sa diffusion.
+Avec Plume, vous ne choisissez pas seulement un éditeur de texte gratuit. Vous choisissez un espace de travail qui réunit la rédaction, la reconnaissance vocale locale, la capture documentaire et un atelier PDF. C’est cette continuité qui fait la différence au quotidien.
 
 | Votre besoin | **Plume** | Google Docs | LibreOffice | ONLYOFFICE Desktop |
 |---|---|---|---|---|
@@ -125,7 +129,7 @@ Le gain de temps vient de la continuité du travail : moins de transferts, moins
 
 **La technologie doit vous servir. Pas vous imposer sa manière de travailler.**
 
-## Tout ce que Plume propose
+## Découvrez tout ce que vous pouvez faire avec Plume
 
 | Espace | Possibilités |
 |---|---|
@@ -177,7 +181,7 @@ Photo au smartphone, webcam ou import d’images ; recadrage, redressement de pe
 
 **Word** DOCX, DOCM, DOTX, DOTM, DOC · **OpenDocument** ODT, OTT, FODT · **PDF** · **RTF** · **HTML** · **Markdown** · **TXT** · **CSV** · anciens formats documentaires (OpenOffice 1.x, AbiWord, WordprocessingML 2003, EPUB, Write, WordPerfect, PalmDOC, HWP 5).
 
-Ouverture, édition, conversion et export selon le format. La conservation des éléments OOXML, dont les macros sans exécution, est décrite dans la [matrice de compatibilité Word](docs/compatibilite-word.md).
+Ouverture, édition, conversion et export selon le format. Consultez la [compatibilité des documents Word](docs/compatibilite-word.md) avant de traiter des fichiers complexes. Les macros ne sont pas exécutées.
 
 ## Choisir votre plateforme
 
