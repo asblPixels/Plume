@@ -29,12 +29,3 @@ La présence d'une commande ne démontre ni sa fidélité DOCX/ODT ni son foncti
 5. Regrouper les corrections, synchroniser le manifeste, exécuter la qualification complète avant compilation et publication. Aucun test désactivé.
 
 Statut : inventaire initial des commandes uniquement. Aucun écart n'est déclaré définitivement absent ou résolu sans inspection du moteur et test.
-
-## Organisation documentaire
-
-- README : présentation publique unique.
-- Guides publics : un document par usage, sans rapports internes.
-- Notes de version : historique utilisateur, sans duplication des guides.
-- AGENTS.md : règles de travail ; AGENT_MAP.md : points de reprise.
-- V11_WRITER.md : suivi fonctionnel V11.
-- Les anciens cahiers V8–V10 restent provisoirement disponibles aux développeurs jusqu'au transfert de leurs critères encore applicables. Ne pas supprimer une exigence active, une licence ou une référence utilisée par les tests.
