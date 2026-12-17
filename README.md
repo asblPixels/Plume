@@ -61,6 +61,31 @@ Un courrier à rédiger. Un formulaire à compléter. Un document papier à réc
 
 Source : [comparatif officiel Adobe Acrobat](https://www.adobe.com/acrobat/plans). Comparaison par catégorie d’usage, non par équivalence technique : les services de signature distante, certifications et fonctions collaboratives des offres commerciales ne sont pas assimilés aux outils locaux de Plume. Certains logiciels libres proposent aussi ces usages gratuitement.
 
+## Combien coûte votre environnement documentaire ?
+
+Tarifs publics relevés le 17 décembre 2026, en euros, pour un utilisateur particulier. Microsoft : boutique belge. Adobe : page officielle internationale affichant des prix TTC en euros (tarif belge à confirmer au paiement). Abonnements annuels payés en une fois, hors promotions.
+
+| Solution | Prix annuel | 1 an | 3 ans | 5 ans |
+|---|---:|---:|---:|---:|
+| Plume | 0,00 € | 0,00 € | 0,00 € | 0,00 € |
+| Microsoft 365 Personal | 99,00 € | 99,00 € | 297,00 € | 495,00 € |
+| Acrobat Standard | 220,15 € | 220,15 € | 660,45 € | 1 100,75 € |
+| Acrobat Pro | 293,58 € | 293,58 € | 880,74 € | 1 467,90 € |
+| Microsoft 365 Personal + Acrobat Pro | 392,58 € | 392,58 € | 1 177,74 € | 1 962,90 € |
+| ONLYOFFICE Desktop Editors | 0,00 € | 0,00 € | 0,00 € | 0,00 € |
+
+### Coût cumulé sur cinq ans
+
+![Graphique des coûts sur cinq ans](artwork/comparatif-tarifs.svg)
+
+**Jusqu’à 1 962,90 € de dépenses d’abonnement évitées sur cinq ans** dans le scénario où vous n’avez plus besoin de souscrire simultanément Microsoft 365 Personal et Acrobat Pro pour vos usages documentaires. Ce scénario n’est pas une promesse d’économie universelle.
+
+Les projections supposent des prix constants et cinq renouvellements annuels. Microsoft 365 inclut notamment Excel, PowerPoint, Outlook et du stockage cloud ; Acrobat propose des services avancés et collaboratifs. Plume ne remplace pas l’intégralité de ces offres. ONLYOFFICE Desktop Editors est également gratuit et propose l’édition de documents et PDF. Les coûts de matériel, de connexion, de formation ou de services externes ne sont pas inclus.
+
+**Autre offre spécialisée :** Foxit PDF Editor affiche 129,99 USD/an et PDF Editor+ 159,99 USD/an ; licence perpétuelle Editor 14 à 209,99 USD. Ces montants ne sont pas convertis ni intégrés au graphique en euros, faute de tarif belge TTC confirmé.
+
+Sources : [Microsoft Belgique](https://www.microsoft.com/nl-be/microsoft-365/buy/compare-all-microsoft-365-products) · [Adobe Acrobat](https://www.adobe.com/acrobat/plans) · [ONLYOFFICE](https://www.onlyoffice.com/desktop) · [Foxit](https://www.foxit.com/fr/pdf-editor/pricing/).
+
 ### Conçu pour votre quotidien
 
 - **Particuliers :** démarches, courriers, formulaires, dossiers et archives personnelles.
