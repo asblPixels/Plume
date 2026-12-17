@@ -15,14 +15,23 @@ async def main():
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.on('request', lambda r: notes.append(r.url) if '/docs/notes-de-version/' in r.url else None)
         await pg.goto(BASE + '/')
-        await pg.wait_for_function("typeof App !== 'undefined' && !!App.docId")
+        # Le moteur Playwright de wait_for_function utilise eval, interdit par la CSP.
+        # Évaluer directement la disponibilité, avec une borne explicite et sans bypass CSP.
+        for _ in range(300):
+            if await pg.evaluate("() => performance.getEntriesByName('plume-editeur-pret').length > 0 && !!App.docId"):
+                break
+            await asyncio.sleep(.1)
+        else:
+            raise AssertionError('Document initial non disponible après 30 s')
         ver = await pg.evaluate("App.VERSION")
-        await pg.evaluate("Backstage.open('about')")
+        await pg.locator('#tabbar .tab.file').click()
+        await pg.locator('#backstage [data-bs=about]').click()
         about = await pg.locator('.about').inner_text()
         assert 'Version ' + ver in about and 'Bien démarrer' in about and 'Remerciements' in about
         assert 'Périmètre de validation' not in about and 'AGENT_MAP' not in about
         assert await pg.locator('.about-news').count() == 0
-        await pg.evaluate("Backstage.close(); document.querySelector('#tabbar .tab[data-tab=aide]').click()")
+        await pg.locator('#backstage .bs-back').click()
+        await pg.locator('#tabbar .tab[data-tab=aide]').click()
         await pg.click('#ribbon [data-cmd=nouveautes]')
         assert 'Nouveautés de Plume ' + ver in await pg.locator('.dlg').inner_text()
         assert await pg.locator('.plume-news li').count() == 3

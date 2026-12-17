@@ -1,6 +1,6 @@
 /* Plume — service worker : l'application fonctionne hors ligne */
 const CACHE = 'plume-8.2.0';   // mis à jour par outils/version.js
-const FILES = () => fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => ['./', 'version.json', ...v.files.map(f => f.path).filter(p => !p.startsWith('vendor/fonts/ttf/'))]);
+const FILES = () => fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => ['./', 'version.json', ...v.files.map(f => f.path).filter(p => !p.startsWith('vendor/fonts/ttf/') && p !== 'Plume_Introduction_FX.mp4')]);
 self.addEventListener('install', e => { e.waitUntil(Promise.all([caches.open(CACHE), FILES()]).then(([c, f]) => c.addAll(f))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   // Plusieurs applications peuvent partager la même origine (GitHub Pages).
@@ -8,6 +8,8 @@ self.addEventListener('activate', e => {
     const keys = await caches.keys();
     const obsolete = keys.filter(k => k !== CACHE && /^plume-\d+\.\d+\.\d+$/.test(k));
     await Promise.all(obsolete.map(k => caches.delete(k)));
+    // La vidéo historique n’est plus distribuée ni préchargée au démarrage.
+    await (await caches.open(CACHE)).delete(new URL('Plume_Introduction_FX.mp4', self.registration.scope).href);
     await self.clients.claim();
   })());
 });
