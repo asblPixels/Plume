@@ -12,7 +12,7 @@ Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
 
 Gratuit · Sans compte · Traitement local · Licence MIT
 
-<img src="docs/captures/plume-design.jpg" width="1100" alt="Maquette du nouveau design : accueil, document et atelier PDF">
+<img src="artwork/plume-design.jpg" width="1100" alt="Maquette du nouveau design : accueil, document et atelier PDF">
 
 *Maquette du nouveau design approuvée — documents et coordonnées d’illustration fictifs.*
 

@@ -778,11 +778,6 @@
    "sha256": "658f7bed31fb02bd9a7f4026c4ba1743363265fc37bd243bb6c09d241bc92df9"
   },
   {
-   "path": "docs/captures/plume-design.jpg",
-   "size": 200925,
-   "sha256": "30cc6a7c313c06196b519e733dc8ae8b3c58d1db16ac50edbb8658ec56158674"
-  },
-  {
    "path": "docs/captures/plume-editeur.png",
    "size": 170384,
    "sha256": "b97bd71e6673e92ab9ad796a36c18e1c9677351c495b798c09da2139d5b13c8a"
@@ -854,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 5680,
-   "sha256": "76e3bc22d1402b6803a66df4d6cd660158e7c81cd1faf6662f629a42828e940e"
+   "size": 5876,
+   "sha256": "ccd3e71e9a22553af805e46cfddf81d6272096dd72c8059cf336ad32bc4dd58c"
   },
   {
    "path": "docs/pdf-api.md",
