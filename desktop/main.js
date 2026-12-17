@@ -74,6 +74,7 @@ if (-not [PlumeKeys]::Start([long]'${hwnd}')) { exit 1 }`;
 
 const BUNDLED_DIR = path.join(__dirname, 'app');
 const localSpeech = require('./dictation');
+const { speechDirectory } = require('./dictation-location');
 let stopSpeech = null, requestingSpeech = false, microphoneAllowed = false, speechCancelled = false;
 nativeIPC.handle('plume:speech-stop', () => { speechCancelled = true; stopSpeech?.(); });
 nativeIPC.handle('plume:speech-start', async (event, language) => {
@@ -101,7 +102,8 @@ nativeIPC.handle('plume:speech-start', async (event, language) => {
       if (!owner.isDestroyed() && !owner.webContents.isDestroyed() &&
           owner.webContents.mainFrame === frame && trustedPlumeURL(frame.url))
         owner.webContents.send('plume:speech-event', message);
-    }, path.join(app.getPath('userData'), 'dictation'));
+    }, speechDirectory(language, path.join(app.getPath('userData'), 'dictation'),
+      app.isPackaged ? process.resourcesPath : undefined));
     if (!ended) stopSpeech = stop;
     return true;
   } finally { requestingSpeech = false; }
