@@ -20,15 +20,21 @@ Gratuit · Sans compte · Traitement local · Licence MIT
 
 </div>
 
-## Tout ce dont vous avez besoin pour faire avancer vos documents.
+## Passez de l'idée au document final. Sans détour.
 
-**Imaginez un espace où vous pouvez écrire, dicter, scanner, corriger, convertir, signer et partager vos documents sans changer constamment de logiciel. C'est Plume.**
+Votre journée ne devrait pas être rythmée par les changements de logiciel. Avec Plume, rédigez un rapport, dictez vos idées, récupérez le texte d'un document papier, complétez un formulaire et préparez vos PDF dans un même environnement.
 
-Un dossier administratif à rendre aujourd'hui ? Un PDF reçu à compléter ? Des dizaines de pages papier à transformer en fichiers exploitables ? Plume vous accompagne du premier geste jusqu'au document prêt à transmettre.
+**Votre travail avance. Votre budget reste intact.**
 
-Pas de formule Premium à débloquer. Pas d'abonnement Plume à renouveler. Pas de compte obligatoire pour commencer. Vous disposez des outils intégrés dès votre première utilisation.
+| Votre quotidien | Ce que Plume vous apporte |
+|---|---|
+| Un courrier urgent | Rédigez, mettez en forme et exportez votre PDF sans changer d'application. |
+| Un dossier papier | Numérisez, redressez et reconnaissez le texte pour éviter de tout retaper. |
+| Un PDF à transmettre | Organisez les pages, annotez, complétez et compressez votre fichier. |
+| Des idées à mettre par écrit | Dictez directement dans votre document avec la reconnaissance locale disponible sur votre appareil. |
+| Des documents confidentiels | Privilégiez le travail local, sans compte Plume obligatoire. |
 
-[**Commencez maintenant — gratuitement**](https://asblpixels.github.io/Plume/) · [Téléchargez Plume](https://github.com/asblPixels/Plume/releases/latest)
+[**Utiliser Plume maintenant**](https://asblpixels.github.io/Plume/) · [**Télécharger gratuitement**](https://github.com/asblPixels/Plume/releases/latest)
 
 ## Plus de possibilités. Moins de contraintes.
 
@@ -183,7 +189,7 @@ Photo au smartphone, webcam ou import d’images ; recadrage, redressement de pe
 
 Ouverture, édition, conversion et export selon le format. Consultez la [compatibilité des documents Word](docs/compatibilite-word.md) avant de traiter des fichiers complexes. Les macros ne sont pas exécutées.
 
-## Choisir votre plateforme
+## Plume vous accompagne sur vos appareils
 
 | Plateforme | Formats de distribution |
 |---|---|
@@ -202,13 +208,13 @@ Ouverture, édition, conversion et export selon le format. Consultez la [compati
 **Plume 8.2.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
 
-## Aide et documentation
+## Prenez Plume en main
 
 Dans Plume, ouvrez **Fichier → Découvrir Plume** ou utilisez la recherche « Que voulez-vous faire ? » (Alt+Q).
 
 [Guide de la dictée](docs/dictee-hors-ligne.md) · [Guide du scanner](docs/scanner.md) · [Guide PDF](docs/pdf-fidelite.md) · [Assistance](https://github.com/asblPixels/Plume/issues) · [Licences et crédits](docs/licence-et-credits.md) · [Mentions légales](docs/mentions-legales.html)
 
-## Vos droits, vos documents et nos engagements
+## Votre confiance compte
 
 Vous restez responsable des droits nécessaires sur les documents que vous traitez. Plume ne revendique aucun droit de propriété sur vos créations. Le code est libre sous licence MIT, avec maintien des avis de copyright et de licence lors de sa redistribution. Le nom, le logo et l’identité visuelle de Plume ne sont pas concédés par cette licence.
 
@@ -216,10 +222,22 @@ L’utilisation locale ne nécessite pas de compte Plume. Les mises à jour, té
 
 Plume est indépendant de Microsoft, Adobe et des autres éditeurs cités. Les marques sont mentionnées à titre descriptif. Les conversions complexes doivent être contrôlées avant diffusion ; une signature visuelle n’est pas une signature électronique qualifiée et les contrôles PDF/A ou PDF/UA ne constituent pas une certification.
 
-## Pixel’s ASBL
+## Une ambition signée Pixel’s
 
 Plume est un projet indépendant et libre sous [licence MIT](LICENSE). Les marques citées appartiennent à leurs titulaires.
 
 Merci à **M. Stéphane Quain** pour sa contribution à la conception graphique, au code et aux outils PDF, ainsi qu’aux projets et auteurs libres : PDF.js, pdf-lib, fontkit, Tesseract, Vosk, JSZip, jsPDF, html2canvas, Electron, Capacitor, LibreOffice, qpdf, Lucide, Fontsource et tous les contributeurs. [Crédits et licences complets](docs/licence-et-credits.md).
 
 **Pixel’s ASBL** · Rue Alfred Dendal 56, 7300 Boussu, Belgique · BCE 1013.334.947 · [info@asblpixels.be](mailto:info@asblpixels.be) · [asblpixels.be](https://asblpixels.be)
+
+---
+
+<div align="center">
+
+### Votre prochain document commence ici.
+
+**Plume — La liberté de travailler, la simplicité en plus.**
+
+[**Ouvrir Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger Plume gratuitement**](https://github.com/asblPixels/Plume/releases/latest)
+
+</div>
