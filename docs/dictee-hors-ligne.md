@@ -7,7 +7,7 @@ les versions mobiles ne disposent pas de ce module.
 
 ## Préparation des ressources (atelier, une fois)
 
-Le code de dictée est intégré. Le premier paquet autonome Windows x64 a été qualifié par la CI dédiée (moteur et quatre modèles). La chaîne de construction Windows prépare désormais ces ressources avant l’empaquetage et les contrôle dans `resources/dictation` avant toute publication ; la distribution finale reste à qualifier. Sur Linux et macOS, le runtime reste à préparer spécifiquement pour chaque système (Python 3.11 recommandé ; selon la plateforme, PortAudio est requis).
+Le code de dictée est intégré. Le premier paquet autonome Windows x64 a été qualifié par la CI dédiée (moteur et quatre modèles). La chaîne de construction Windows prépare désormais ces ressources avant l’empaquetage et les contrôle dans `resources/dictation` avant toute publication ; la distribution finale reste à qualifier. Sur Linux x64, une fabrication native et une CI dédiées sont ajoutées : moteur autonome sans Python installé, avec la bibliothèque PortAudio du système (`libportaudio.so.2`, paquet `libportaudio2` sur Ubuntu). La qualification n'est pas encore confirmée. Sur macOS et les autres architectures, le runtime reste à préparer spécifiquement (Python 3.11 recommandé).
 Le chemin de base est le dossier `dictation` dans le dossier utilisateur de
 Plume (Electron `app.getPath('userData')`).
 
@@ -36,12 +36,21 @@ moteurs existants dans le dossier utilisateur. Le contrôle de présence n'est p
 une signature cryptographique : la préparation et la distribution du paquet
 restent de la responsabilité du processus de publication. Le build Windows copie le dossier complet dans les ressources de Plume, sans changer le script de l’installateur. Il échoue si le contrôle du paquet ou le chargement d’une des quatre langues échoue.
 
+Le futur artefact de recette `plume-dictation-offline-linux-x64` contient une archive
+`.tar.gz` qui préserve les permissions exécutables et les liens du runtime. La CI
+Ubuntu 22.04 x64 construit le moteur, le teste après extraction de l'archive
+et publie l'archive seulement en cas de succès. Le manifeste indique la
+plateforme, la version de libc du build et la dépendance PortAudio.
+Cette recette ne valide ni les autres distributions, ni la prise de son réelle,
+ni l'intégration dans les paquets Linux de Plume.
+
 Structure attendue (le venv est une solution de secours) :
 
 ```
 dictation/
   runtime/
     plume-speech.exe    (Windows x64, avec _internal/)
+    plume-speech        (Linux x64, avec _internal/)
     runtime-manifest.json
   venv/                 (facultatif, si runtime absent)
     Scripts/python.exe

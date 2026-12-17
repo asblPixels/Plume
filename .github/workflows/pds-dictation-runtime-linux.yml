@@ -1,0 +1,44 @@
+name: PDS Dictée — runtime Linux autonome
+on:
+  pull_request:
+    paths:
+      - 'desktop/dictation-vosk.py'
+      - 'desktop/dictation.js'
+      - 'desktop/build-dictation-runtime.py'
+      - 'desktop/prepare-dictation-models.py'
+      - 'desktop/requirements-dictation.txt'
+      - 'desktop/tests/test_build_dictation_runtime.py'
+      - '.github/workflows/pds-dictation-runtime-linux.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bibliothèque audio du système
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libportaudio2
+      - run: python desktop/tests/test_build_dictation_runtime.py
+      - run: python -m pip install --disable-pip-version-check -r desktop/requirements-dictation.txt pyinstaller==6.22.3
+      - run: python desktop/prepare-dictation-models.py --directory "$RUNNER_TEMP/plume-dictation" --download
+      - run: python desktop/build-dictation-runtime.py --directory "$RUNNER_TEMP/plume-dictation"
+      - name: Vérifier l'archive transportable et ses permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/plume-dictation-offline-linux-x64.tar.gz" -C "$RUNNER_TEMP/plume-dictation" .
+          mkdir "$RUNNER_TEMP/plume-dictation-extracted"
+          tar -xzf "$RUNNER_TEMP/plume-dictation-offline-linux-x64.tar.gz" -C "$RUNNER_TEMP/plume-dictation-extracted"
+          test -x "$RUNNER_TEMP/plume-dictation-extracted/runtime/plume-speech"
+          python desktop/build-dictation-runtime.py --directory "$RUNNER_TEMP/plume-dictation-extracted" --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plume-dictation-offline-linux-x64
+          path: ${{ runner.temp }}/plume-dictation-offline-linux-x64.tar.gz
+          retention-days: 7
+          if-no-files-found: error

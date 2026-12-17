@@ -54,9 +54,11 @@ class RuntimeTests(unittest.TestCase):
         runtime = self.root / "runtime"
         (runtime / "_internal").mkdir(parents=True)
         (runtime / "_internal" / "example.dll").write_bytes(b"fixture")
-        (runtime / "plume-speech.exe").write_bytes(b"fixture")
+        target, executable = module.runtime_target()
+        (runtime / executable).write_bytes(b"fixture")
+        (runtime / executable).chmod(0o755)
         (runtime / "runtime-manifest.json").write_text(json.dumps({
-            "platform": "windows-x64", "files": module.inventory(runtime)
+            "platform": target, "files": module.inventory(runtime)
         }), encoding="utf-8")
         for lang in module.LANGUAGES:
             model = self.root / "models" / lang
@@ -71,8 +73,38 @@ class RuntimeTests(unittest.TestCase):
         self.fixture_packet()
         with patch.object(module, "probe") as probe:
             module.verify(self.root)
-        probe.assert_called_once_with(self.root / "runtime" / "plume-speech.exe",
+        probe.assert_called_once_with(self.root / "runtime" / module.runtime_target()[1],
                                       self.root / "models")
+
+    def test_target_platforms_and_architecture(self):
+        for system, machine, expected in (
+                ("win32", "AMD64", ("windows-x64", "plume-speech.exe")),
+                ("linux", "x86_64", ("linux-x64", "plume-speech"))):
+            with patch.object(module.sys, "platform", system), \
+                 patch.object(module.platform, "machine", return_value=machine), \
+                 patch.object(module.struct, "calcsize", return_value=8):
+                self.assertEqual(module.runtime_target(), expected)
+        with patch.object(module.platform, "machine", return_value="aarch64"), \
+             self.assertRaises(RuntimeError):
+            module.runtime_target()
+
+    def test_verify_refuses_wrong_platform(self):
+        self.fixture_packet()
+        manifest = self.root / "runtime" / "runtime-manifest.json"
+        data = json.loads(manifest.read_text())
+        data["platform"] = "foreign-platform"
+        manifest.write_text(json.dumps(data))
+        with patch.object(module, "probe") as probe, self.assertRaises(RuntimeError):
+            module.verify(self.root)
+        probe.assert_not_called()
+
+    @unittest.skipUnless(module.sys.platform == "linux", "permissions Linux")
+    def test_verify_refuses_non_executable_linux(self):
+        self.fixture_packet()
+        (self.root / "runtime" / "plume-speech").chmod(0o644)
+        with patch.object(module, "probe") as probe, self.assertRaises(RuntimeError):
+            module.verify(self.root)
+        probe.assert_not_called()
 
     def test_verify_refuses_modified_runtime(self):
         self.fixture_packet()
