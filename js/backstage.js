@@ -65,30 +65,6 @@ const Backstage = {
     this._esc = e => { if (e.key === 'Escape') this.close(); };
     document.addEventListener('keydown', this._esc);
   },
-  /** « Quoi de neuf » : notes de la version chargée (docs/notes-de-version, livrées avec l'appli), sans HTML venu du fichier. */
-  async whatsNew(box) {
-    if (!box) return;
-    try {
-      const r = await fetch('docs/notes-de-version/v' + App.VERSION + '.md', { cache: 'no-cache' });
-      if (!r.ok) throw 0;
-      const inline = t => htmlEsc(t).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '$1');
-      let out = '', list = false, skip = false;
-      for (const line of (await r.text()).split(/\r?\n/)) {
-        if (/^#\s/.test(line)) continue;
-        const h = line.match(/^##\s+(.*)/);
-        if (h) skip = /^validation/i.test(h[1]);
-        if (skip) continue;
-        const li = line.match(/^\s*[-*]\s+(.*)/);
-        if (list && !li) { out += '</ul>'; list = false; }
-        if (h) out += '<h3>' + inline(h[1]) + '</h3>';
-        else if (li) { if (!list) { out += '<ul style="line-height:1.6">'; list = true; } out += '<li>' + inline(li[1]) + '</li>'; }
-        else if (line.trim()) out += '<p>' + inline(line) + '</p>';
-      }
-      box.innerHTML = out + (list ? '</ul>' : '');
-    } catch (e) {
-      box.textContent = 'Les nouveautés de cette version sont décrites sur github.com/asblPixels/Plume (notes de version).';
-    }
-  },
   go(id) {
     if (id === 'save') { this.close(); App.save(); return; }
     if (id === 'print') { this.close(); App.print(); return; }
@@ -291,26 +267,32 @@ const Backstage = {
         main.append(el('h1', {}, ['À propos de Plume']), el('div', { class: 'about',
           html: `<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px"><svg viewBox="0 0 512 512" width="72" height="72"><use href="#plume-logo"/></svg>
           <div><img src="icons/plume-wordmark-${document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'}.svg" alt="Plume" height="34" style="display:block;margin-bottom:6px"><div style="color:var(--ui-fg-2)">Traitement de texte et atelier PDF de <b>Pixel's ASBL</b> — Boussu</div><div class="about-version"><b>Version ${htmlEsc(App.VERSION)}</b> · ${edition}</div></div></div>
-          <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a> · Sources officielles : <a href="https://asblpixels.github.io/Plume/" target="_blank" rel="noopener">asblpixels.github.io/Plume</a> et <a href="https://github.com/asblPixels/Plume" target="_blank" rel="noopener">github.com/asblPixels/Plume</a></p>
+          <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://asblpixels.be" target="_blank" rel="noopener">asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a> · Sources officielles : <a href="https://asblpixels.github.io/Plume/" target="_blank" rel="noopener">asblpixels.github.io/Plume</a> et <a href="https://github.com/asblPixels/Plume" target="_blank" rel="noopener">github.com/asblPixels/Plume</a></p>
 
-          <h2>Nouveautés de la version ${htmlEsc(App.VERSION)}</h2>
-          <div class="about-news">Chargement des nouveautés…</div>
+          <p style="line-height:1.6">Plume est un traitement de texte et un atelier PDF indépendants, gratuits, sans publicité ni compte obligatoire. Pixel’s ASBL aide chacun à devenir autonome dans ses démarches et ses documents.</p>
 
-          <h2>Plume en bref</h2>
-          <dl class="about-qr">
-          <dt>Quoi ?</dt><dd>Un traitement de texte et un atelier PDF simples : écrire un courrier, remplir et signer un PDF, scanner un papier.</dd>
-          <dt>Pour qui ?</dt><dd>Tout le monde, et d’abord les personnes peu à l’aise avec l’informatique : familles, seniors, élèves et enseignants, associations, espaces publics numériques, petites structures.</dd>
-          <dt>Pourquoi ?</dt><dd>Parce que les démarches du quotidien (réclamation, résiliation, attestation, CV, formulaire PDF) ne devraient pas exiger un logiciel payant, un compte en ligne ni de céder ses données.</dd>
-          <dt>Dans quel but ?</dt><dd>Réduire la fracture numérique : rendre chacun autonome face à ses documents, sur le matériel qu’il possède déjà, même ancien et même sans Internet.</dd>
-          <dt>Comment ?</dt><dd>Gros boutons et modèles prêts à remplir, explications à chaque bouton, traitement des documents sur l’appareil, compatible Word et PDF.</dd>
-          <dt>Combien ?</dt><dd>Gratuit, sans publicité et sans compte. Plume est développé par Pixel’s ASBL, association sans but lucratif de Boussu.</dd>
-          </dl>
+          <h2>Bien démarrer</h2>
+          <ol style="line-height:1.7">
+          <li>Dans <b>Accueil</b>, choisissez <b>Rédiger</b>, <b>Document vierge</b>, <b>Ouvrir un fichier…</b>, <b>Modifier un PDF</b> ou <b>Scanner un papier</b>.</li>
+          <li>Utilisez <b>Que voulez-vous faire ?</b> (Alt+Q) pour retrouver une action : « signer », « réduire », « Word », « scanner »…</li>
+          <li>Pour dicter, placez le curseur dans le document et utilisez le bouton de dictée. Parlez, puis arrêtez la dictée lorsque vous avez terminé. La dictée locale nécessite le moteur et la langue disponibles sur votre appareil.</li>
+          <li>Avec un PDF ouvert, choisissez l’action souhaitée (modifier, annoter, remplir, signer, organiser les pages) puis <b>Enregistrer</b>. Pour numériser, photographiez ou importez les pages, vérifiez le cadrage puis créez le PDF.</li>
+          <li><b>Ctrl+S</b> (ou Enregistrer) conserve votre travail. Retrouvez vos documents récents depuis Accueil. Pour obtenir de l’aide, ouvrez <b>Découvrir Plume</b> dans le menu Fichier.</li>
+          </ol>
 
           <h2>Ce que propose Plume</h2>
-          <ul style="line-height:1.7"><li>Rédiger : courriers prêts à remplir, mise en forme, modèles, relecture orthographique et grammaticale, lecture à voix haute.</li><li>Ouvrir et enregistrer les documents Word (.docx), OpenDocument (.odt), texte et PDF.</li><li>Atelier PDF : remplir, signer, annoter, réorganiser, compresser, assembler.</li><li>Scanner un papier avec le téléphone ou la webcam, et en faire un PDF ; reconnaissance du texte (OCR) sur l’appareil.</li><li>Fonctionne hors ligne, sans compte ; vos documents restent sur votre appareil. Disponible en ligne, sur Windows, Linux, macOS, Android et iOS selon les publications.</li></ul>
+          <ul style="line-height:1.7">
+          <li><b>Écrire et mettre en page :</b> modèles de courriers, CV, tableaux, images, styles, correction, commentaires, suivi des modifications et publipostage.</li>
+          <li><b>Ouvrir, enregistrer et convertir :</b> Word, OpenDocument, PDF, RTF, texte et autres formats pris en charge selon le document.</li>
+          <li><b>Atelier PDF :</b> retoucher, annoter, remplir, signer, fusionner, séparer, réorganiser, compresser, protéger et exporter les documents.</li>
+          <li><b>Scanner et reconnaître le texte :</b> caméra, webcam ou import d’images, cadrage, redressement et OCR local.</li>
+          <li><b>Dictée et lecture :</b> dictée locale en français, néerlandais, anglais et allemand selon les langues et moteurs disponibles, lecture à voix haute, options de lisibilité et d’accessibilité.</li>
+          <li><b>Organisation et confidentialité :</b> documents récents et épinglés, carnet, agenda, échanges sur le réseau local, sauvegardes et récupération. Le traitement local ne nécessite pas de compte.</li>
+          </ul>
+          <p>Plume est proposé en ligne et sur Windows, Linux, macOS, Android et iOS selon les publications. Téléchargez toujours votre édition depuis les sources officielles.</p>
 
-          <h2>Qui a fait Plume</h2>
-          <ul style="line-height:1.7"><li><b>Mehdy Sghaiar</b> — Président-Directeur de Pixel’s ASBL : idée, conception et direction du projet.</li><li><b>Stéphane Quain</b> — Administrateur de Pixel’s ASBL : amélioration graphique, code et outils PDF. Merci !</li><li>Les auteurs des composants libres listés plus bas, et toutes les personnes qui signalent des problèmes ou proposent des idées.</li></ul>
+          <h2>Remerciements</h2>
+          <ul style="line-height:1.7"><li><b>Mehdy Sghaiar</b> — Président-Directeur de Pixel’s ASBL, à l’origine du projet.</li><li><b>Stéphane Quain</b> — Administrateur de Pixel’s ASBL, pour sa contribution à Plume.</li><li>Les auteurs des logiciels libres et toutes les personnes qui utilisent Plume, partagent leur expérience et contribuent à son amélioration. Merci !</li></ul>
 
           <h2>Droits d’utilisation</h2>
           <ul style="line-height:1.7">
@@ -326,10 +308,9 @@ const Backstage = {
 
           <h2>Éditeur</h2><p>Asbl Pixel's · ASBL · Rue Alfred Dendal 56, 7300 Boussu, Belgique · BCE 1013.334.947 · TVA BE1013334947.</p>
 
-          <h2>Composants libres</h2><ul style="line-height:1.7"><li>pdf-lib et fontkit — MIT, Andrew Dillon, Devon Govett et contributeurs.</li><li>PDF.js — Apache 2.0 (Mozilla et contributeurs).</li><li>Tesseract.js, Tesseract OCR et données de langues — Apache 2.0.</li><li>JSZip, jsPDF et html2canvas — MIT.</li><li>node-forge — BSD-3-Clause, Digital Bazaar et contributeurs (signature PDF locale).</li><li>qrcode-generator — MIT, Kazuhiko Arase et contributeurs (QR de connexion).</li><li>jsQR — Apache 2.0, Cozmo et contributeurs (lecture locale des QR).</li><li>Electron et Chromium — application de bureau ; qpdf (facultatif) — Apache 2.0.</li><li>Polices Marelle (Ministère de l’Éducation nationale, L. Bourcellier, J. Fabreguettes, R. Wagner), Borel (R. Wagner), Playwrite FR, Andika, OpenDyslexic, Comic Neue, Atkinson Hyperlegible, Lexend, Outfit — SIL Open Font License 1.1.</li><li>Tracés d’icônes Lucide — ISC, restylés pour Plume.</li></ul>
+          <h2>Composants libres</h2><ul style="line-height:1.7"><li>pdf-lib et fontkit — MIT, Andrew Dillon, Devon Govett et contributeurs.</li><li>PDF.js — Apache 2.0 (Mozilla et contributeurs).</li><li>Tesseract.js, Tesseract OCR et données de langues — Apache 2.0.</li><li>JSZip, jsPDF et html2canvas — MIT.</li><li>node-forge — BSD-3-Clause, Digital Bazaar et contributeurs (signature PDF locale).</li><li>qrcode-generator — MIT, Kazuhiko Arase et contributeurs (QR de connexion).</li><li>jsQR — Apache 2.0, Cozmo et contributeurs (lecture locale des QR).</li><li>Electron et Chromium — application de bureau ; qpdf (facultatif) — Apache 2.0.</li><li>Vosk, ses modèles et les systèmes de reconnaissance locale ; Capacitor — éditions mobiles.</li><li>Polices Marelle (Ministère de l’Éducation nationale, L. Bourcellier, J. Fabreguettes, R. Wagner), Borel (R. Wagner), Playwrite FR, Andika, OpenDyslexic, Comic Neue, Atkinson Hyperlegible, Lexend, Outfit — SIL Open Font License 1.1.</li><li>Tracés d’icônes Lucide — ISC, restylés pour Plume.</li></ul>
           <p style="color:var(--ui-fg-2);font-size:12px">Microsoft Word et Office 365 sont des marques de Microsoft Corporation. Plume est un logiciel indépendant, sans lien avec Microsoft.</p>`
         }));
-        this.whatsNew(main.querySelector('.about-news'));
         break;
       }
     }

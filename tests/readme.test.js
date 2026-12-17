@@ -17,7 +17,9 @@ test('README conserve sa présentation et ne recopie pas les bilans techniques',
     fs.writeFileSync(path.join(root, 'README.md'), template);
     const result = generer(root);
     assert.match(result, /^# Plume 8\.3$/m);
-    assert.ok(result.includes('[Notes de Plume 8.3.0](docs/notes-de-version/v8.3.0.md)'));
+    assert.ok(result.includes('**Plume 8.3.0** · [Téléchargements et publications]')); 
+    assert.ok(!result.includes('(docs/notes-de-version')); 
+    for (const interne of ['docs/feuille-de-route-v8-v10.md', 'docs/cahier-des-charges-v8-v10.md', 'docs/developpement.md']) assert.ok(!result.includes(interne));
     assert.ok(!result.includes('Bilan technique interne'));
     assert.ok(result.includes('docs/captures/plume-design.jpg'));
     fs.writeFileSync(path.join(root, 'README.md'), result);

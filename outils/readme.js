@@ -1,9 +1,9 @@
 /* Met le README à jour depuis la version de l'application et ses notes de version.
    Usage : node outils/readme.js (écrit) · node outils/readme.js --check (CI : échoue si le README est en retard).
-   Appelé aussi par outils/set-version.js. Seul le bloc de liens vers les notes est réécrit ; les comptes rendus restent dans les notes de version. */
+   Appelé aussi par outils/set-version.js. Seul le bloc de version publique est réécrit ; les notes techniques restent dans docs/notes-de-version. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const DEBUT = '<!-- nouveautes:debut (généré par outils/readme.js à partir de docs/notes-de-version) -->', FIN = '<!-- nouveautes:fin -->';
+const DEBUT = '<!-- nouveautes:debut (généré par outils/readme.js à partir de la version de Plume) -->', FIN = '<!-- nouveautes:fin -->';
 
 function generer(root = path.join(__dirname, '..')) {
   const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
@@ -12,7 +12,7 @@ function generer(root = path.join(__dirname, '..')) {
   const court = version.replace(/\.0$/, '');
   const notesRel = `docs/notes-de-version/v${version}.md`, notesAbs = path.join(root, notesRel);
   if (!fs.existsSync(notesAbs)) throw new Error(`Notes de version manquantes : ${notesRel}`);
-  const bloc = `${DEBUT}\n## Versions\n\n[Notes de Plume ${version}](${notesRel}) · [Historique des versions](docs/notes-de-version)\n${FIN}`;
+  const bloc = `${DEBUT}\n## Version actuelle\n\n**Plume ${version}** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)\n${FIN}`;
   let md = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   if (!md.includes(DEBUT) || !md.includes(FIN)) throw new Error('Marqueurs « nouveautes » absents du README.');
   md = md.slice(0, md.indexOf(DEBUT)) + bloc + md.slice(md.indexOf(FIN) + FIN.length);
