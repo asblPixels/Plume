@@ -310,3 +310,7 @@ Plume est distribué sous [licence MIT](LICENSE). Les composants tiers conserven
 Plume est un projet indépendant. Microsoft, Word et Office sont des marques de Microsoft Corporation. Leur mention décrit l’interopérabilité et n’implique aucune affiliation ou approbation. Les marques et ressources des autres éditeurs restent soumises à leurs droits respectifs.
 
 Les informations complètes de l’éditeur, les conditions d’utilisation et les limites des fonctions sensibles figurent dans les [mentions légales](docs/mentions-legales.html).
+
+### Dictée locale Windows
+
+Le moteur System.Speech utilise les modèles vocaux installés sur Windows, sans serveur distant. En cas d’interruption du moteur, la session est libérée pour permettre une nouvelle tentative. La disponibilité du modèle vocal et du microphone reste nécessaire.
