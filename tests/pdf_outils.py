@@ -66,6 +66,8 @@ async def main():
             await pg.evaluate(f"(()=>{{PdfEd.run('{i}');return 1}})()"); await pg.wait_for_timeout(350)
         async def bouton(label):
             await pg.click(f'.dlg .btn:has-text("{label}")')
+        async def avancees():
+            await pg.locator('.dlg details.po-advanced summary').click()
         async def final():
             return base64.b64decode(await pg.evaluate("PdfEd.buildBytes().then(b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)})"))
         async def telecharge(action):
@@ -80,6 +82,19 @@ async def main():
         ids = await pg.evaluate("[...document.querySelectorAll('.pe-rb')].map(b=>b.dataset.id)")
         want = ['po.ocr', 'po.speak', 'po.read', 'po.protect', 'po.unprotect', 'po.sanitize', 'po.sign', 'po.compress', 'po.meta', 'po.props', 'po.pdfa', 'po.export', 'po.img2pdf', 'po.attach', 'po.flatten', 'po.compare', 'po.print', 'po.share']
         check(all(w in ids for w in want), f'{len(want)} commandes présentes dans l’onglet Outils')
+
+        print('— V8-22 : cinq fenêtres PDF simplifiées')
+        for ident, primary in [('po.ocr','Lancer l’OCR'), ('po.compress','Optimiser'), ('po.export','Exporter'), ('po.img2pdf','Créer'), ('po.print','Imprimer')]:
+            if ident == 'po.export':
+                await pg.click('.pe-rb[data-id="po.export"]'); await pg.click('.pe-menu button:has-text("Images PNG")')
+            else: await cmd(ident)
+            details = pg.locator('.dlg details.po-advanced'); summary = details.locator('summary')
+            control = details.locator('input, select').first
+            check(await details.count() == 1 and not await control.is_visible() and await pg.locator(f'.dlg .btn.primary:has-text("{primary}")').is_visible(), ident + ' : options repliées, action principale visible')
+            await summary.focus(); await summary.press('Enter')
+            check(await control.is_visible() and await pg.locator('.dlg').count() == 1, ident + ' : Entrée déplie sans valider')
+            await summary.press('Space'); check(not await control.is_visible(), ident + ' : Espace replie')
+            await bouton('Annuler')
 
         print('— Chiffrement AES-256 (R6)')
         enc = await pg.evaluate("""async()=>{const b=await PdfEd.buildBytes();const o=await PdfEd.outils.encryptPdf(b,{user:'ouvre',owner:'proprio',perms:{print:true,copy:false,modify:false,annotate:true}});let s='';for(let i=0;i<o.length;i+=8192)s+=String.fromCharCode.apply(null,o.subarray(i,i+8192));return btoa(s)}""")
@@ -150,6 +165,7 @@ async def main():
         check('Document scanné' in tx or 'scann' in tx.lower(), 'titre reconnu')
         # annulation
         await cmd('po.ocr')
+        await avancees()
         cb = pg.locator('.dlg label:has-text("Ignorer les pages") input[type=checkbox]')   # la page a déjà sa couche de texte (OCR précédent)
         if await cb.count() and await cb.is_checked(): await cb.uncheck()
         await bouton('Lancer l’OCR'); await pg.wait_for_selector('progress'); await pg.click('.dlg:has(progress) .btn:has-text("Annuler")')
@@ -177,7 +193,7 @@ async def main():
         path = await telecharge(lambda: bouton('Exporter')); check(path.endswith('.zip') and len([n for n in zipfile.ZipFile(path).namelist() if n.endswith('.png')]) == 2, 'export PNG : ZIP de 2 images')
         from PIL import Image
         im = Image.open(io.BytesIO(zipfile.ZipFile(path).read(zipfile.ZipFile(path).namelist()[0]))); check(abs(im.size[0] - 1240) < 6, f'résolution 150 ppp ({im.size[0]} px de large)')
-        await pg.click('.pe-rb[data-id="po.export"]'); await pg.click('.pe-menu button:has-text("Images PNG")'); await pg.locator('.dlg select').select_option('jpg'); await pg.locator('.dlg input[type=text]').fill('2'); await pg.locator('.dlg input[type=range]').fill('72')
+        await pg.click('.pe-rb[data-id="po.export"]'); await pg.click('.pe-menu button:has-text("Images PNG")'); await pg.locator('.dlg select').select_option('jpg'); await pg.locator('.dlg input[type=text]').fill('2'); await avancees(); await pg.locator('.dlg input[type=range]').fill('72')
         path = await telecharge(lambda: bouton('Exporter')); im = Image.open(path); check(path.endswith('page-2.jpg') and im.format == 'JPEG' and abs(im.size[0] - 595) < 4, 'export JPEG page 2 à 72 ppp')
         for lab, ext, needle in [('Texte brut', 'txt', 'Bonjour le monde'), ('HTML', 'html', '<h1>'), ('Markdown', 'md', '# Grand titre')]:
             await pg.click('.pe-rb[data-id="po.export"]'); await pg.click(f'.pe-menu button:has-text("{lab}")')
@@ -193,7 +209,7 @@ async def main():
         print('— Images → PDF')
         await pg.evaluate("PdfEd.forceClose()"); await ouvre(src); await pg.click('.pe-tab:has-text("Outils")')
         await cmd('po.img2pdf'); await pg.set_input_files('[data-po="img-files"]', [f'{OUT}/img1.png', f'{OUT}/img2.png'])
-        await pg.click('.dlg button[title="Descendre"]'); await pg.locator('.dlg input[type=number]').fill('20')
+        await pg.click('.dlg button[title="Descendre"]'); await avancees(); await pg.locator('.dlg input[type=number]').fill('20')
         path = await telecharge(lambda: bouton('Créer')); rd = PdfReader(path)
         check(len(rd.pages) == 2 and abs(float(rd.pages[0].mediabox.width) - 841.89) < 1 and sh('qpdf', '--check', path).returncode == 0, 'nouveau PDF : 2 pages A4 paysage (images paysage, marges 20 mm)')
         im1 = sh('pdfimages', '-list', path).stdout.splitlines()[2:]; check(len(im1) == 2 and int(im1[0].split()[3]) == 400, 'images intégrées dans l’ordre choisi (inversé)')
