@@ -28,6 +28,15 @@ sans micro, avant publication de l'artefact. Les licences et métadonnées des
 roues de construction sont conservées dans `runtime/third-party/`.
 La signature des binaires et la qualification de la distribution restent ouvertes.
 
+Plume empaqueté reconnaît également un paquet complet fourni dans le dossier
+`resources/dictation` de l'application. Pour la langue choisie, il privilégie ce
+paquet si le moteur, le manifeste de runtime, les fichiers du modèle et sa
+provenance sont présents. Un paquet absent ou incomplet laisse fonctionner les
+moteurs existants dans le dossier utilisateur. Le contrôle de présence n'est pas
+une signature cryptographique : la préparation et la distribution du paquet
+restent de la responsabilité du processus de publication. Les installateurs
+existants ne sont pas modifiés par cette étape.
+
 Structure attendue (le venv est une solution de secours) :
 
 ```
