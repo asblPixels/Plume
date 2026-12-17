@@ -202,11 +202,32 @@
           "Categories": "Office;WordProcessor;",
           "Keywords": "traitement de texte;word;docx;odt;"
         }
-      }
+      },
+      "extraResources": [
+        {
+          "from": "vendor/dictation",
+          "to": "dictation",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
     },
     "publish": null,
     "deb": {
-      "packageName": "plume"
+      "packageName": "plume",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libportaudio2"
+      ]
     },
     "snap": {
       "grade": "stable",
@@ -217,9 +238,41 @@
         "default",
         "removable-media",
         "home",
-        "cups-control"
+        "cups-control",
+        "audio-record"
       ],
-      "publish": null
+      "publish": null,
+      "stagePackages": [
+        "default",
+        "libportaudio2"
+      ]
+    },
+    "mac": {
+      "extraResources": [
+        {
+          "from": "vendor/dictation",
+          "to": "dictation",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Plume utilise le microphone pour la dictée hors ligne."
+      }
+    },
+    "rpm": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "(libXtst or libXtst6)",
+        "xdg-utils",
+        "at-spi2-core",
+        "(libuuid or libuuid1)",
+        "libportaudio.so.2()(64bit)"
+      ]
     }
   },
   "devDependencies": {

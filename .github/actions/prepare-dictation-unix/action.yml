@@ -1,0 +1,24 @@
+name: Préparer la dictée locale Linux ou macOS
+description: Fabrique le runtime natif et ses quatre modèles dans les ressources de construction.
+inputs:
+  arch:
+    description: Architecture native du runner (x64 ou arm64)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        architecture: ${{ inputs.arch }}
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libportaudio2
+    - shell: bash
+      run: python desktop/tests/test_build_dictation_runtime.py
+    - shell: bash
+      run: python -m pip install --disable-pip-version-check -r desktop/requirements-dictation.txt pyinstaller==6.22.3
+    - shell: bash
+      run: python desktop/prepare-dictation-models.py --directory desktop/vendor/dictation --download
+    - shell: bash
+      run: python desktop/build-dictation-runtime.py --directory desktop/vendor/dictation

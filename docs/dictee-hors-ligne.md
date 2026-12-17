@@ -6,7 +6,7 @@ local. Aucun lancement de reconnaissance web dans Plume bureau. La version web n
 
 ## Préparation des ressources (atelier, une fois)
 
-Le code de dictée est intégré. Le premier paquet autonome Windows x64 a été qualifié par la CI dédiée (moteur et quatre modèles). La chaîne de construction Windows prépare désormais ces ressources avant l’empaquetage et les contrôle dans `resources/dictation` avant toute publication ; la distribution finale reste à qualifier. Sur Linux x64, une fabrication native et une CI dédiées sont ajoutées : moteur autonome sans Python installé, avec la bibliothèque PortAudio du système (`libportaudio.so.2`, paquet `libportaudio2` sur Ubuntu). La qualification n'est pas encore confirmée. Sur macOS Intel et Apple Silicon, la chaîne de fabrication native est également ajoutée : Vosk 0.3.42 (roue universal2), PortAudio embarqué par sounddevice, qualification distincte sur chaque architecture. Les résultats des nouvelles CI restent à confirmer.
+Le code de dictée est intégré. Les quatre runtimes autonomes ont été qualifiés par la CI de la PR 116 : Windows x64 (dans `resources/dictation` de l’application empaquetée), Linux x64, macOS Intel et Apple Silicon (archives extraites et quatre modèles chargés). La chaîne de fabrication des distributions Linux et macOS prépare maintenant ces ressources sur les architectures natives ; la nouvelle qualification des paquets DEB/RPM et DMG reste à confirmer. Le moteur Linux utilise PortAudio du système (`libportaudio.so.2`). Les quatre modèles sont utilisés localement, sans Python à installer.
 Le chemin de base est le dossier `dictation` dans le dossier utilisateur de
 Plume (Electron `app.getPath('userData')`).
 
@@ -25,7 +25,7 @@ pas d'une release ni d'un installateur. Le même processus de préparation est u
 leurs provenances. La CI teste les quatre langues via l'EXE avec PATH isolé,
 sans micro, avant publication de l'artefact. Les licences et métadonnées des
 roues de construction sont conservées dans `runtime/third-party/`.
-La signature des binaires et la qualification de la distribution restent ouvertes.
+La signature des binaires et la recette de l’installateur Windows sur un PC réel restent ouvertes.
 
 Plume empaqueté reconnaît également un paquet complet fourni dans le dossier
 `resources/dictation` de l'application. Pour la langue choisie, il privilégie ce
@@ -35,7 +35,7 @@ moteurs existants dans le dossier utilisateur. Le contrôle de présence n'est p
 une signature cryptographique : la préparation et la distribution du paquet
 restent de la responsabilité du processus de publication. Le build Windows copie le dossier complet dans les ressources de Plume, sans changer le script de l’installateur. Il échoue si le contrôle du paquet ou le chargement d’une des quatre langues échoue.
 
-Le futur artefact de recette `plume-dictation-offline-linux-x64` contient une archive
+L’artefact de recette `plume-dictation-offline-linux-x64` contient une archive
 `.tar.gz` qui préserve les permissions exécutables et les liens du runtime. La CI
 Ubuntu 22.04 x64 construit le moteur, le teste après extraction de l'archive
 et publie l'archive seulement en cas de succès. Le manifeste indique la
@@ -44,8 +44,17 @@ Cette recette ne valide ni les autres distributions, ni la prise de son réelle,
 ni l'intégration dans les paquets Linux de Plume.
 Les deux CI macOS construisent et vérifient indépendamment les archives
 `plume-dictation-offline-macos-x64` et `plume-dictation-offline-macos-arm64`.
-La signature/notarisation et l’intégration des runtimes dans les DMG, ainsi que
-la recette sur microphone, restent ouvertes.
+Les archives macOS et Linux ont été publiées après succès de leurs contrôles.
+Les builds Linux et macOS intègrent désormais les ressources vocales dans
+`resources/dictation` (sur Mac : `Plume.app/Contents/Resources/dictation`).
+La CI de distribution vérifie le moteur et les quatre langues après extraction
+des DEB et RPM et après montage en lecture seule des DMG natifs Intel/ARM64.
+Les DEB et RPM déclarent la dépendance PortAudio ; le Snap déclare la permission
+`audio-record` et la bibliothèque à embarquer. AppImage dépend toujours de
+PortAudio sur le système ; Flatpak dispose de la permission audio, mais sa
+bibliothèque dans le bac à sable reste à qualifier. Les essais réels AppImage,
+Snap et Flatpak, la signature/notarisation macOS et la recette micro restent
+ouverts. Les nouveaux paquets ne sont pas déclarés livrés avant leur CI.
 
 Structure attendue (le venv est une solution de secours) :
 
