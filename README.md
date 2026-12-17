@@ -4,9 +4,9 @@
 
 # Plume 8.2
 
-**Écrire, dicter, numériser et modifier vos documents.**
+**Un seul espace. Tous vos documents. La liberté de travailler.**
 
-Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
+Traitement de texte, dictée locale, scanner et atelier PDF — réunis dans une application libre de **Pixel’s ASBL**.
 
 [**Ouvrir Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger Plume**](https://github.com/asblPixels/Plume/releases/latest) · [Assistance](https://github.com/asblPixels/Plume/issues)
 
@@ -18,25 +18,57 @@ Gratuit · Sans compte · Traitement local · Licence MIT
 
 </div>
 
-## Votre travail, dans un seul espace
+## Votre temps mérite mieux que des logiciels qui se multiplient.
 
-Vous devez rédiger un courrier, récupérer le texte d’un document papier, compléter un formulaire ou réunir plusieurs PDF ? Plume rassemble ces tâches sans vous imposer un abonnement ni un compte utilisateur.
+Un courrier à rédiger. Un formulaire à compléter. Un document papier à récupérer. Un PDF à corriger avant son envoi. Ces tâches ordinaires ne devraient pas nécessiter une collection de logiciels, de comptes et d’abonnements.
 
-Notre objectif : réduire les changements d’application, les conversions intermédiaires et les ressaisies. Vous conservez vos habitudes grâce aux formats bureautiques courants, tout en bénéficiant d’un atelier PDF intégré. Le principe ergonomique de Pixel’s est de rendre chaque action accessible en trois clics au maximum ; les sélecteurs du système et les saisies nécessaires restent distincts.
+**Plume réunit le traitement de texte, la dictée, la numérisation et l’atelier PDF dans un environnement documentaire unique.** Développé en Belgique par Pixel’s ASBL, il place votre autonomie au centre de l’expérience.
 
-### Pourquoi choisir Plume ?
+### Une autre idée de la productivité
 
-| Votre besoin | Avec Plume |
+| | Notre approche |
 |---|---|
-| Rédiger puis transmettre un courrier | Écriture, mise en forme et export PDF dans le même espace. |
-| Récupérer un document papier | Numérisation, redressement et reconnaissance de texte intégrés. |
-| Préparer un dossier administratif | Formulaires, annotations, organisation des pages et signature visuelle. |
-| Réduire les coûts logiciels | Aucun abonnement Plume pour les fonctions intégrées. |
-| Garder la maîtrise de vos documents | Traitement local privilégié, sans compte obligatoire. |
+| **Un seul espace de travail** | Passez de la rédaction à la préparation de votre dossier PDF sans multiplier les applications. |
+| **La liberté sans abonnement** | Les outils intégrés de Plume sont accessibles gratuitement, sans formule Premium à débloquer. |
+| **Vos documents restent sous votre contrôle** | Travail local privilégié, sans compte Plume obligatoire ni dépôt systématique dans un cloud. |
+| **Vos habitudes sont respectées** | Quatre habillages, formats courants et raccourcis familiers facilitent la transition. |
+| **Une ergonomie orientée vers le résultat** | Notre objectif de trois clics maximum pour accéder aux actions réduit la recherche dans les menus. |
 
-Des fonctions telles que la conversion PDF, la réorganisation des pages, l’OCR et le caviardage figurent dans les offres commerciales d’Adobe Acrobat Standard ou Pro selon la fonction ([comparatif officiel Adobe](https://www.adobe.com/acrobat/plans.html)). Plume propose ses propres outils pour ces usages sans abonnement. Il ne prétend pas reproduire toutes les capacités, certifications ou services collaboratifs de ces offres. D’autres logiciels libres proposent également certaines de ces fonctions gratuitement.
+### Du premier brouillon au document final
 
-**Moins de manipulations, moins de fichiers intermédiaires, davantage de temps consacré à votre travail.** Le gain réel dépend de vos documents et de votre organisation.
+**Rédigez.** Créez vos courriers, rapports, cours et documents professionnels avec les outils de mise en forme, tableaux, images, styles et révision.
+
+**Dictez.** Transformez votre voix en texte grâce aux moteurs locaux disponibles sur votre plateforme. Continuez à travailler sans dépendre d’un service distant lorsque la reconnaissance locale est configurée.
+
+**Numérisez.** Photographiez un document, redressez-le, améliorez sa lisibilité et récupérez son texte avec l’OCR. Préparez un PDF à partir de plusieurs pages.
+
+**Transformez.** Réorganisez, fusionnez, divisez, compressez, annotez et convertissez vos PDF. Complétez des formulaires ou préparez vos propres champs.
+
+**Finalisez.** Vérifiez le résultat, ajoutez une signature adaptée à votre usage, exportez et partagez votre document.
+
+### Des outils avancés. Pas de supplément.
+
+| Usage | Plume | Offres commerciales Adobe Acrobat |
+|---|---|---|
+| Création et conversion PDF | Inclus gratuitement | Standard / Pro |
+| Organisation et extraction de pages | Inclus gratuitement | Standard / Pro |
+| Remplissage et signature visuelle | Inclus gratuitement | Standard / Pro |
+| OCR de documents numérisés | Inclus gratuitement | Pro |
+| Caviardage et assainissement | Inclus gratuitement | Pro |
+| Comparaison de PDF | Inclus gratuitement | Pro |
+
+Source : [comparatif officiel Adobe Acrobat](https://www.adobe.com/acrobat/plans), consulté le 17 décembre 2026. Comparaison par catégorie d’usage, non par équivalence technique : les services de signature distante, certifications et fonctions collaboratives des offres commerciales ne sont pas assimilés aux outils locaux de Plume. Certains logiciels libres proposent aussi ces usages gratuitement.
+
+### Conçu pour votre quotidien
+
+- **Particuliers :** démarches, courriers, formulaires, dossiers et archives personnelles.
+- **Enseignants et élèves :** supports pédagogiques, exercices, lecture facilitée et documents accessibles.
+- **Associations et indépendants :** rapports, conventions, publipostage, factures et dossiers administratifs.
+- **Professionnels :** préparation, révision, conversion et organisation documentaire.
+
+Le gain de temps vient de la continuité du travail : moins de transferts, moins de ressaisies, moins de conversions intermédiaires. Il dépend de vos usages et de la complexité des documents.
+
+**La technologie doit vous servir. Pas vous imposer sa manière de travailler.**
 
 ## Tout ce que Plume propose
 
