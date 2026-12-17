@@ -2,6 +2,8 @@
 
 Fiche à imprimer et à cocher, sur du matériel réel. Elle couvre ce que les tests automatiques ne peuvent pas vérifier : vrais PC, vrais scanners, vraies webcams, téléphones, lecteurs d'écran.
 
+La recette physique V8-24 est confiée à Pixels ; cette fiche est conservée pour son retour. Les essais WIA/TWAIN (V8-15) sont reportés et ne bloquent pas le périmètre V8 actuel. Aucun essai n’est considéré comme réussi par défaut. La signature de l’EXE Windows est facultative ; relever les avertissements et vérifier les empreintes officielles.
+
 Pour chaque essai : cocher **OK** ou **Problème**, et noter en quelques mots ce qui s'est passé (message affiché, étape bloquée, photo d'écran si possible). Un problème noté avec précision se corrige vite ; « ça ne marche pas » ne suffit pas.
 
 Fichiers à utiliser : l’installateur Windows de la version à qualifier (artefact de compilation ou [publication officielle](https://github.com/asblPixels/Plume/releases/latest)) et Plume Online. Noter la version exacte, l’empreinte et la provenance dans la fiche. La distribution Windows utilise uniquement l’installateur.
@@ -97,4 +99,4 @@ Fichiers à utiliser : l’installateur Windows de la version à qualifier (arte
 
 ## Après la recette
 
-Renvoyer la fiche remplie (ou ses photos) avec les fichiers qui ont posé problème, quand ils ne contiennent rien de personnel. Chaque problème devient une correction ; les essais réussis permettent de cocher dans la [feuille de route](feuille-de-route-v8-v10.md) les points V8-15 (scanners), V8-24 (recette physique), V9-10 (lecteurs d'écran) et V9-26 (banc de test en atelier).
+Renvoyer la fiche remplie (ou ses photos) avec les fichiers qui ont posé problème, quand ils ne contiennent rien de personnel. Chaque problème devient une correction ; les essais réussis permettent de documenter puis valider dans la [feuille de route](feuille-de-route-v8-v10.md) la recette V8-24. V8-15 est reporté ; V9-10 (lecteurs d'écran) et V9-26 (banc de test en atelier) restent distincts.

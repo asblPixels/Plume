@@ -249,8 +249,8 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 108252,
-   "sha256": "2bf4e7b122f6eca0205aedbd5590f98a6a092d3f9b70f6c4f8e96209a7c3ac1b"
+   "size": 108712,
+   "sha256": "58987048c1d15751a2a2d102dbdd9a3c39a3dffcc4db151a42b56669471d9e32"
   },
   {
    "path": "js/pdf-pages.js",
@@ -334,8 +334,8 @@
   },
   {
    "path": "js/util.js",
-   "size": 10659,
-   "sha256": "421faa17359eceea8512948c7b4995602b1d36719ae1ea2f83a17e119169e095"
+   "size": 10693,
+   "sha256": "69608d8b1e357f20f58de1b42fb8ea84481132f4e430e1fde9c8f3caf6742739"
   },
   {
    "path": "js/vba.js",
@@ -769,8 +769,8 @@
   },
   {
    "path": "docs/cahier-des-charges-v8-v10.md",
-   "size": 13030,
-   "sha256": "34dbca5dea7b358d3bbe2f079b49575a7f24b2ebd85d10ab5d1a17d2533ecb36"
+   "size": 13897,
+   "sha256": "8520d3d8a4d755bb75d6bcbb93b3ee14bba6ae7fbc48e1ebe8175844a04f0bbf"
   },
   {
    "path": "docs/captures/pdf-annoter.png",
@@ -819,8 +819,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 30339,
-   "sha256": "2f203ba10d47ea915043eefb8fa37708fecfb045d87f136e91c970bb17d78d8d"
+   "size": 31709,
+   "sha256": "f5f223b33aed962f5a5f72f530b8cbb9632fdb67cd85373c34cee8af56a30a7d"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -849,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 4624,
-   "sha256": "0a1d133436da94ded6ae48ba5a129c7a2e5dc06c7fac5a122c5508212ac90ea5"
+   "size": 5094,
+   "sha256": "26ebda20865a97b94770699c5e126f28c3c6c31d2fd35d10a1e1ae6d1b960f5e"
   },
   {
    "path": "docs/pdf-api.md",
@@ -874,8 +874,8 @@
   },
   {
    "path": "docs/recette-atelier.md",
-   "size": 7566,
-   "sha256": "b22bfffeb4c72900a0459b6d18bbd68a50c28f9d4865e815f739528ac7bb8b92"
+   "size": 7947,
+   "sha256": "4a5c7db4ab9ddd422c5d278a93c54ca594190c29ae689fbc9c357b77eef56232"
   },
   {
    "path": "docs/scanner.md",

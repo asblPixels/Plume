@@ -14,6 +14,8 @@ Une exigence n’est satisfaite que si son critère est vérifié : par un test 
 
 Les fonctionnalités, le code, les tests et l’historique correspondants restent conservés. Une exigence retirée ne devient pas une exigence validée. Les versions antérieures à la V7 restent des archives ; aucun chantier de ces versions n’est rouvert. Les exigences V9 et V10 restent documentées séparément et ne comptent pas dans le bilan V8.
 
+**Priorités et exclusions provisoires :** V8-15 (WIA/TWAIN et scanners matériels Windows) est reporté ; V8-24 (recette physique) est confié à Pixels et exclu du calcul actuel jusqu’à son retour, sans être validé. V8-22 est la priorité immédiate : simplification des tâches, options avancées repliables, retour central, navigation clavier et tactile, parcours en trois clics. La dictée locale reste essentielle. Le travail avance par lots de cinq étapes cohérentes. La signature de l’EXE Windows n’est pas obligatoire pour la V8 ; publication officielle et contrôle SHA-256 restent exigés.
+
 ---
 
 ## 1. Les six promesses de Plume
@@ -84,7 +86,7 @@ Toutes les versions doivent les tenir ; une fonction qui en casse une n’est pa
 | CDC-S01 | **Traitement local par défaut** ; aucune donnée de document ne quitte l’appareil sans action explicite. | Test réseau : aucun envoi pendant les parcours CDC-P01. | — |
 | CDC-S02 | **Documents piégés neutralisés** : aucun script, cadre ou lien dangereux n’est exécuté, quel que soit le format ouvert. | `tests/securite.py`. *Livré en 7.0.1.* | — |
 | CDC-S03 | **Application de bureau verrouillée** : écriture seulement dans les fichiers choisis par l’utilisateur (et Documents\Plume pour le scan), permissions minimales, politique de sécurité du contenu. | Tests bureau et sécurité dans la CI. *Livré en 7.0.1.* | — |
-| CDC-S04 | **Installateur signé** : plus d’avertissement SmartScreen ; sommes de contrôle publiées. | Installation sur un Windows neuf sans avertissement. | V8-27, V10-21 |
+| CDC-S04 | **Distribution vérifiable** : provenance officielle et sommes SHA-256 publiées ; signature de l’EXE facultative pour la V8 (exigence future V10-21 inchangée). | Vérifier les SHA-256 de la distribution. Noter les éventuels avertissements lors de la recette Windows ; ne pas prétendre qu’un EXE non signé est signé. | V8-27, V10-21 |
 | CDC-S05 | **Mises à jour signées** : l’application vérifie la signature de Pixel’s ASBL avant toute installation. | Test : une mise à jour non signée ou modifiée est refusée. | V8-09, V9-23 |
 | CDC-S06 | **Dépendances surveillées** : alertes de sécurité traitées avant chaque version ; nomenclature publiée. | Aucune alerte critique ou haute ouverte à la publication. | V9-27 |
 | CDC-S07 | **Ordinateur partagé** : effacement des traces en quittant, mode kiosque pour les EPN. | Test : aucune donnée retrouvable après fermeture. *Effacement livré (V8-08) ; kiosque en V9.* | V8-08, V9-19 |
@@ -112,7 +114,7 @@ Les recherches les plus fréquentes sur Internet doivent trouver leur réponse d
 
 ### V8 — « Plume pour tout le monde »
 Toutes les exigences des sections 2 à 6 retenues dans le périmètre actif V8 de la feuille de route ; en priorité CDC-P01 à P07, CDC-E01 à E06, CDC-T02 à T06, CDC-R02 à R05, CDC-S04 et S05.
-**Recette** : les cinq tâches de CDC-P02 réussies par cinq personnes débutantes ; banc de test de l’atelier (PC de 4 Go, webcams, Android et iPhone).
+**Recette** : les cinq tâches de CDC-P02 réussies par cinq personnes débutantes ; banc de test de l’atelier (PC de 4 Go, webcams, Android et iPhone) conduit par Pixels, suivi séparément du bilan actuel jusqu’à son retour.
 
 ### V9 — « Plume au service des démarches et des organisations »
 CDC-T01 et T07 (langues), CDC-E08 (contraste et lecteurs d’écran), CDC-R01 (démarrage < 3 s sur PC de 2015), CDC-S06 et S07 (nomenclature, kiosque), CDC-I07 à I09.

@@ -43,6 +43,8 @@
   const chk = (label, checked = true) => { const i = el('input', { type: 'checkbox' }); i.checked = checked; return { i, row: el('label', { style: 'display:flex;gap:8px;align-items:center;margin:4px 0' }, [i, label]) }; };
   const inp = (type = 'text', value = '', ph = '') => el('input', { type, value, placeholder: ph, style: 'width:100%' });
   const sel = (opts, v) => { const s = el('select', { style: 'width:100%' }, opts.map(([val, lab]) => el('option', { value: val }, [lab]))); if (v != null) s.value = v; return s; };
+  // Les réglages usuels restent visibles ; les réglages fins conservent leurs valeurs.
+  const advanced = (label, ...children) => el('details', { class: 'po-advanced', style: 'margin:8px 0' }, [el('summary', { style: 'cursor:pointer;margin-bottom:8px' }, ['Options avancées — ' + label]), ...children]);
   const ask = (title, body, okLabel = 'Valider', width = 520, check) => dialog({ title, width, body, buttons: [{ label: 'Annuler', value: false }, { label: okLabel, primary: true, value: true, onClick: check }] });
   const note = (html, warn) => el('p', { style: `font-size:13px;line-height:1.5;margin:6px 0;${warn ? 'color:#b45309' : 'opacity:.85'}`, html });
   const rootEl = () => document.getElementById('pdfEd') || document.body;
@@ -323,7 +325,7 @@
     const nettoyer = chk('Nettoyer l’image avant la lecture (ombres, fond gris)', true), orienter = chk('Redresser les pages à l’envers', true);
     const body = el('div', {}, [
       note('Rend un PDF <b>scanné</b> recherchable et sélectionnable : le texte reconnu est ajouté en couche <b>invisible</b>, alignée sur chaque mot. L’image d’origine n’est pas modifiée. La reconnaissance se fait <b>sur votre appareil</b>, sans envoi.'),
-      fld('Pages', pages, `1 à ${n}`), fld('Langue du document', lang), fld('Résolution', resolution, 'La résolution est ajustée sur les pages très grandes pour préserver la mémoire.'), ignorerTexte.row, nettoyer.row, orienter.row]);
+      fld('Pages', pages, `1 à ${n}`), fld('Langue du document', lang), advanced('qualité et traitement', fld('Résolution', resolution, 'La résolution est ajustée sur les pages très grandes pour préserver la mémoire.'), ignorerTexte.row, nettoyer.row, orienter.row)]);
     let idx;
     if (!(await ask('Reconnaissance de texte (OCR)', body, 'Lancer l’OCR', 520, () => { try { idx = parsePages(pages.value, n); } catch (e) { P.toast(esc(e.message), 4000); return false; } }))) return;
     const documentOcr = S.doc;
@@ -449,7 +451,7 @@
     const q = sel([['email', 'Taille e-mail (moins de 5 Mo visés)'], ['.85', 'Légère (qualité 85 %)'], ['.65', 'Moyenne (65 %)'], ['.45', 'Forte (45 %, images réduites)']], 'email');
     const meta = chk('Supprimer les métadonnées XMP, miniatures et données d’édition inutiles'), ok2 = chk('Compresser les objets (flux d’objets)');
     const before = S.bytes.length;
-    const body = el('div', {}, [note(`Taille actuelle : <b>${ko(before)}</b>. Les images JPEG sont recompressées (et réduites en qualité « forte »). Les images non JPEG ne sont pas touchées.`), fld('Niveau', q), meta.row, ok2.row,
+    const body = el('div', {}, [note(`Taille actuelle : <b>${ko(before)}</b>. Les images JPEG sont recompressées (et réduites en qualité « forte »). Les images non JPEG ne sont pas touchées.`), fld('Niveau', q), advanced('métadonnées et objets', meta.row, ok2.row),
       note('Cette opération modifie le document (annulable avec Ctrl+Z).')]);
     if (!(await ask('Compresser et optimiser', body, 'Optimiser', 520))) return;
     const email = q.value === 'email', quality = email ? .45 : +q.value, maxDim = quality <= .45 ? 1600 : quality <= .65 ? 2400 : 4000;
@@ -580,7 +582,7 @@
     const n = S.pages.length, pages = pageInput(), dpi = el('input', { type: 'range', min: 72, max: 300, step: 6 }); dpi.value = 150;
     const lab = el('b', {}, ['150 ppp']); dpi.oninput = () => lab.textContent = dpi.value + ' ppp';
     const fmt = sel([['png', 'PNG (sans perte)'], ['jpg', 'JPEG (plus léger)']], 'png'), zip = chk('Regrouper dans un fichier ZIP', true);
-    const body = el('div', {}, [fld('Pages', pages), fld('Format', fmt), fld('Résolution', el('div', {}, [dpi, lab])), zip.row]);
+    const body = el('div', {}, [fld('Pages', pages), fld('Format', fmt), advanced('résolution et ZIP', fld('Résolution', el('div', {}, [dpi, lab])), zip.row)]);
     let idx; if (!(await ask('Exporter en images', body, 'Exporter', 480, () => { try { idx = parsePages(pages.value, n); } catch (e) { P.toast(esc(e.message), 4000); return false; } }))) return;
     const pr = progress('Export des images…');
     try {
@@ -650,7 +652,7 @@
     draw();
     const size = sel([['a4', 'A4'], ['letter', 'Lettre US'], ['a5', 'A5'], ['img', 'Taille de l’image']], 'a4'), margin = inp('number', 10); margin.min = 0; margin.max = 50;
     const dest = sel([['new', 'Créer un nouveau PDF (téléchargé)'], ['add', 'Ajouter à la fin du PDF ouvert']], 'new');
-    const body = el('div', {}, [fld('Images (PNG, JPEG, WebP…)', pick), list, fld('Taille de page', size), fld('Marges (mm)', margin), fld('Destination', dest)]);
+    const body = el('div', {}, [fld('Images (PNG, JPEG, WebP…)', pick), list, fld('Taille de page', size), fld('Destination', dest), advanced('marges', fld('Marges (mm)', margin))]);
     if (!(await ask('Images vers PDF', body, 'Créer', 540, () => { if (!files.length) { P.toast('Choisissez au moins une image.', 3000); return false; } }))) return;
     try {
       P.busy(true, 'Création du PDF…');
@@ -1021,7 +1023,7 @@
 
   async function cmdPrint() {
     const n = S.pages.length, pages = pageInput(), per = sel([['1', '1 page par feuille'], ['2', '2 pages par feuille'], ['4', '4 pages par feuille'], ['6', '6 pages par feuille'], ['9', '9 pages par feuille']], '1'), side = sel([['all', 'Toutes les pages'], ['odd', 'Pages impaires seulement (recto-verso manuel, 1re passe)'], ['even', 'Pages paires, en ordre inverse (2e passe)']], 'all');
-    let idx; if (!(await ask('Imprimer avec options', el('div', {}, [fld('Pages', pages), fld('Disposition', per), fld('Recto-verso', side, 'Pour le recto-verso automatique, choisissez-le dans la fenêtre d’impression du système.')]), 'Imprimer', 520, () => { try { idx = parsePages(pages.value, n); } catch (e) { P.toast(esc(e.message), 4000); return false; } }))) return;
+    let idx; if (!(await ask('Imprimer avec options', el('div', {}, [fld('Pages', pages), fld('Disposition', per), advanced('recto-verso', fld('Recto-verso', side, 'Pour le recto-verso automatique, choisissez-le dans la fenêtre d’impression du système.'))]), 'Imprimer', 520, () => { try { idx = parsePages(pages.value, n); } catch (e) { P.toast(esc(e.message), 4000); return false; } }))) return;
     try {
       P.busy(true, 'Préparation de l’impression…');
       const bytes = await P.buildBytes(); let sel2 = idx;

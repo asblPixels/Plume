@@ -125,7 +125,7 @@ function dialog({ title, body, buttons = [{ label: 'OK', primary: true, value: t
     back.addEventListener('mousedown', e => { if (e.target === back) close(null); });
     const onKey = e => {
       if (e.key === 'Escape') { e.preventDefault(); close(null); }
-      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') {
+      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON' && !e.target.closest?.('summary')) {
         const p = buttons.findIndex(x => x.primary);
         if (p >= 0) { e.preventDefault(); f.children[p].click(); }
       }
