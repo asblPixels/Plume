@@ -78,7 +78,7 @@ Ouverture, Ã©dition, conversion et export selon le format. La conservation des Ã
 |---|---|
 | Navigateur / PWA | [Plume Online](https://asblpixels.github.io/Plume/) |
 | Windows x64 | EXE |
-| Linux x64 | DEB, RPM, AppImage, Flatpak, Snap |
+| Linux x64 | DEB, RPM, AppImage, Flatpak, Snap, TAR.GZ |
 | macOS Intel / Apple Silicon | DMG x64 / ARM64 |
 | Android | APK |
 | iPhone / iPad | Application Web installable, IPA (signature et provisionnement Apple) |

@@ -54,8 +54,8 @@
   },
   {
    "path": "css/plume.css",
-   "size": 87057,
-   "sha256": "a43a94f72526b9aa87e9c987417f8a133e79bff86233c8bb39b35c775b39af2e"
+   "size": 87055,
+   "sha256": "8febdd7f9abf12be204a26a7a72422032262b4c126e302681e3954a4355fb9d3"
   },
   {
    "path": "css/que-faire.css",
@@ -854,8 +854,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 6506,
-   "sha256": "7373e1d2e33f2ea6b711ee2a26b7943e0d6fea0b614c3bbb4ebe1c543a1c4d25"
+   "size": 7014,
+   "sha256": "ff913b3b06e99a602098df05c8c146ea5ff114dabacc40fea1ceefd8c7b5b1f9"
   },
   {
    "path": "docs/pdf-api.md",

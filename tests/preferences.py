@@ -72,16 +72,22 @@ async def main():
         await pg.locator('.pref-opt[data-pref="office"]').click()
         await ev("App.applyTheme('light')")
 
-        print('— Contraste des choix en thème sombre')
+        print('— Contraste des choix en thème sombre, quatre habillages')
         await ev("App.applyTheme('dark')")
-        contrast = await ev("""() => {
-          const selected = document.querySelector('.pref-opt.on'), other = document.querySelector('.pref-opt:not(.on)');
-          const lum=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
-          const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-          const s=getComputedStyle(selected), o=getComputedStyle(other);
-          return [ratio(o.color,o.backgroundColor),ratio(o.borderTopColor,o.backgroundColor),ratio(s.borderTopColor,o.backgroundColor)];
-        }""")
-        check(contrast[0] >= 4.5 and contrast[1] >= 3 and contrast[2] >= 3, f'choix lisibles et sélection distincte : {contrast}')
+        for skin in ('office', 'libreoffice', 'openoffice', 'pixels'):
+            await pg.locator(f'.pref-opt[data-pref="{skin}"]').click()
+            await pg.mouse.move(1, 1)
+            # Attendre la fin des transitions de couleur (120 ms), pas une couleur intermédiaire.
+            await pg.wait_for_timeout(200)
+            contrast = await ev("""() => {
+              const selected = document.querySelector('.pref-opt.on'), other = document.querySelector('.pref-opt:not(.on)');
+              const lum=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+              const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+              const s=getComputedStyle(selected), o=getComputedStyle(other);
+              return [ratio(o.color,o.backgroundColor),ratio(o.borderTopColor,o.backgroundColor),ratio(s.borderTopColor,s.backgroundColor),ratio(s.color,s.backgroundColor)];
+            }""")
+            check(contrast[0] >= 4.5 and contrast[1] >= 3 and contrast[2] >= 3 and contrast[3] >= 4.5, f'{skin} : choix lisibles et sélection distincte : {contrast}')
+        await pg.locator('.pref-opt[data-pref="office"]').click()
         await ev("App.applyTheme('light')")
 
         print('— V8-05 Taille de l’interface')
