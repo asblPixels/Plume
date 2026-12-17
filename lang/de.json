@@ -1078,5 +1078,17 @@
  "Quatre habillages au choix dans Fichier › Options.": "Vier Oberflächen zur Auswahl unter Datei › Optionen.",
  "Mode sombre : choix et boutons plus lisibles.": "Dunkelmodus: besser lesbare Optionen und Schaltflächen.",
  "Partage local : QR plus compact, agrandissable à la demande.": "Lokales Teilen: kompakterer QR-Code, bei Bedarf vergrößerbar.",
- "Actions essentielles": "Wichtige Aktionen"
+ "Actions essentielles": "Wichtige Aktionen",
+ "(Alt+Q) pour retrouver une action : « signer », « réduire », « Word », « scanner »…": "(Alt+Q), um eine Aktion zu finden: „signieren“, „verkleinern“, „Word“, „scannen“…",
+ "(ou Enregistrer) conserve votre travail. Retrouvez vos documents récents depuis Accueil. Pour obtenir de l’aide, ouvrez": "(oder Speichern) sichert Ihre Arbeit. Zuletzt verwendete Dokumente finden Sie unter Start. Für Hilfe öffnen Sie",
+ ", choisissez": ", wählen Sie",
+ ". Pour numériser, photographiez ou importez les pages, vérifiez le cadrage puis créez le PDF.": ". Zum Scannen fotografieren oder importieren Sie die Seiten, prüfen den Ausschnitt und erstellen die PDF-Datei.",
+ "Atelier PDF :": "PDF-Werkstatt:",
+ "Avec un PDF ouvert, choisissez l’action souhaitée (modifier, annoter, remplir, signer, organiser les pages) puis": "Wählen Sie bei geöffneter PDF-Datei die gewünschte Aktion (bearbeiten, kommentieren, ausfüllen, signieren, Seiten organisieren) und anschließend",
+ "Ctrl+S": "Strg+S",
+ "Dans": "In",
+ "Dictée et lecture :": "Diktat und Vorlesen:",
+ "Les auteurs des logiciels libres et toutes les personnes qui utilisent Plume, partagent leur expérience et contribuent à son amélioration. Merci !": "Die Autoren freier Software und alle, die Plume nutzen, ihre Erfahrungen teilen und zur Verbesserung beitragen. Vielen Dank!",
+ "Organisation et confidentialité :": "Organisation und Datenschutz:",
+ "Ouvrir, enregistrer et convertir :": "Öffnen, speichern und konvertieren:"
 }
