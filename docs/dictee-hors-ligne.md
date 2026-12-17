@@ -7,7 +7,7 @@ les versions mobiles ne disposent pas de ce module.
 
 ## Préparation des ressources (atelier, une fois)
 
-Le code de dictée est intégré. Le premier paquet autonome Windows x64 a été qualifié par la CI dédiée (moteur et quatre modèles). La chaîne de construction Windows prépare désormais ces ressources avant l’empaquetage et les contrôle dans `resources/dictation` avant toute publication ; la distribution finale reste à qualifier. Sur Linux x64, une fabrication native et une CI dédiées sont ajoutées : moteur autonome sans Python installé, avec la bibliothèque PortAudio du système (`libportaudio.so.2`, paquet `libportaudio2` sur Ubuntu). La qualification n'est pas encore confirmée. Sur macOS et les autres architectures, le runtime reste à préparer spécifiquement (Python 3.11 recommandé).
+Le code de dictée est intégré. Le premier paquet autonome Windows x64 a été qualifié par la CI dédiée (moteur et quatre modèles). La chaîne de construction Windows prépare désormais ces ressources avant l’empaquetage et les contrôle dans `resources/dictation` avant toute publication ; la distribution finale reste à qualifier. Sur Linux x64, une fabrication native et une CI dédiées sont ajoutées : moteur autonome sans Python installé, avec la bibliothèque PortAudio du système (`libportaudio.so.2`, paquet `libportaudio2` sur Ubuntu). La qualification n'est pas encore confirmée. Sur macOS Intel et Apple Silicon, la chaîne de fabrication native est également ajoutée : Vosk 0.3.42 (roue universal2), PortAudio embarqué par sounddevice, qualification distincte sur chaque architecture. Les résultats des nouvelles CI restent à confirmer.
 Le chemin de base est le dossier `dictation` dans le dossier utilisateur de
 Plume (Electron `app.getPath('userData')`).
 
@@ -43,6 +43,10 @@ et publie l'archive seulement en cas de succès. Le manifeste indique la
 plateforme, la version de libc du build et la dépendance PortAudio.
 Cette recette ne valide ni les autres distributions, ni la prise de son réelle,
 ni l'intégration dans les paquets Linux de Plume.
+Les deux CI macOS construisent et vérifient indépendamment les archives
+`plume-dictation-offline-macos-x64` et `plume-dictation-offline-macos-arm64`.
+La signature/notarisation et l’intégration des runtimes dans les DMG, ainsi que
+la recette sur microphone, restent ouvertes.
 
 Structure attendue (le venv est une solution de secours) :
 
@@ -50,7 +54,7 @@ Structure attendue (le venv est une solution de secours) :
 dictation/
   runtime/
     plume-speech.exe    (Windows x64, avec _internal/)
-    plume-speech        (Linux x64, avec _internal/)
+    plume-speech        (Linux x64 / macOS, avec _internal/)
     runtime-manifest.json
   venv/                 (facultatif, si runtime absent)
     Scripts/python.exe

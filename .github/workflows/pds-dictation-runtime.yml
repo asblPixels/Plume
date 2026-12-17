@@ -10,6 +10,7 @@ on:
       - 'desktop/tests/test_build_dictation_runtime.py'
       - 'desktop/dictation-location.js'
       - 'desktop/package.json'
+      - 'desktop/package-lock.json'
       - '.github/actions/prepare-dictation-runtime/**'
       - '.github/workflows/build.yml'
       - '.github/workflows/pds-dictation-runtime.yml'

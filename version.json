@@ -809,13 +809,13 @@
   },
   {
    "path": "docs/dictee-hors-ligne.md",
-   "size": 7858,
-   "sha256": "3c0e6c25f615b42b1ed48bd0816d439f7f5e09a76cfae0ab9dc9f827815cbe5e"
+   "size": 8298,
+   "sha256": "a62dc86390fad499abaf7d82ace7e2aaa45311c2c678b681541c0bfc96071ccb"
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 29679,
-   "sha256": "e84fef300b5835089a7269a847e47acd523b5397e3d44a2b359f8918715a9959"
+   "size": 29821,
+   "sha256": "988d547931110f0f4b4a22abab62aaaff31a1d1605c271d1f9fa68c0af92dd1e"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -844,8 +844,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 3815,
-   "sha256": "c46ad080ca1c9131752adf61ea33950fcb835ccc0cb8ab2300b0643e22c3ec24"
+   "size": 3947,
+   "sha256": "1104f56048585e3d7c6fc9a391724d0f30432e5c0cb2e807791ff2cc0ef61d2f"
   },
   {
    "path": "docs/pdf-api.md",

@@ -79,12 +79,15 @@ class RuntimeTests(unittest.TestCase):
     def test_target_platforms_and_architecture(self):
         for system, machine, expected in (
                 ("win32", "AMD64", ("windows-x64", "plume-speech.exe")),
-                ("linux", "x86_64", ("linux-x64", "plume-speech"))):
+                ("linux", "x86_64", ("linux-x64", "plume-speech")),
+                ("darwin", "x86_64", ("macos-x64", "plume-speech")),
+                ("darwin", "arm64", ("macos-arm64", "plume-speech"))):
             with patch.object(module.sys, "platform", system), \
                  patch.object(module.platform, "machine", return_value=machine), \
                  patch.object(module.struct, "calcsize", return_value=8):
                 self.assertEqual(module.runtime_target(), expected)
-        with patch.object(module.platform, "machine", return_value="aarch64"), \
+        with patch.object(module.sys, "platform", "linux"), \
+             patch.object(module.platform, "machine", return_value="aarch64"), \
              self.assertRaises(RuntimeError):
             module.runtime_target()
 
@@ -98,8 +101,8 @@ class RuntimeTests(unittest.TestCase):
             module.verify(self.root)
         probe.assert_not_called()
 
-    @unittest.skipUnless(module.sys.platform == "linux", "permissions Linux")
-    def test_verify_refuses_non_executable_linux(self):
+    @unittest.skipUnless(module.sys.platform in ("linux", "darwin"), "permissions Unix")
+    def test_verify_refuses_non_executable_unix(self):
         self.fixture_packet()
         (self.root / "runtime" / "plume-speech").chmod(0o644)
         with patch.object(module, "probe") as probe, self.assertRaises(RuntimeError):

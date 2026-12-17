@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fabrique le runtime autonome de dictée Windows/Linux x64, sans installer Plume."""
+"""Fabrique le runtime autonome Windows, Linux ou macOS sur sa cible native."""
 import argparse
 import hashlib
 from importlib import metadata
@@ -20,13 +20,19 @@ LANGUAGES = ("fr", "nl", "en", "de")
 
 def runtime_target():
     """Un exécutable doit être fabriqué et contrôlé sur sa plateforme réelle."""
-    if struct.calcsize("P") != 8 or platform.machine().lower() not in ("amd64", "x86_64"):
-        raise RuntimeError("Ce paquet autonome cible les architectures x64")
-    if sys.platform == "win32":
-        return "windows-x64", "plume-speech.exe"
-    if sys.platform == "linux":
-        return "linux-x64", "plume-speech"
-    raise RuntimeError("Plateforme non prise en charge par ce fabricant")
+    architecture = platform.machine().lower()
+    if struct.calcsize("P") != 8:
+        raise RuntimeError("Ce paquet autonome nécessite un Python 64 bits")
+    if sys.platform == "darwin" and architecture in ("arm64", "aarch64"):
+        return "macos-arm64", "plume-speech"
+    if architecture in ("amd64", "x86_64"):
+        if sys.platform == "win32":
+            return "windows-x64", "plume-speech.exe"
+        if sys.platform == "linux":
+            return "linux-x64", "plume-speech"
+        if sys.platform == "darwin":
+            return "macos-x64", "plume-speech"
+    raise RuntimeError("Plateforme ou architecture non prise en charge par ce fabricant")
 
 
 def sha256(path):
@@ -113,8 +119,10 @@ def build(directory):
             "--workpath", str(stage / "work"), "--specpath", str(stage),
             "--collect-all", "vosk", "--hidden-import", "_cffi_backend"
         ]
-        if target_platform == "windows-x64":
+        if target_platform == "windows-x64" or target_platform.startswith("macos-"):
             command += ["--collect-all", "_sounddevice_data"]
+        if target_platform.startswith("macos-"):
+            command += ["--target-arch", "arm64" if target_platform.endswith("arm64") else "x86_64"]
         command.append(str(ROOT / "dictation-vosk.py"))
         subprocess.run(command, cwd=stage, check=True)
         output = stage / "dist" / "plume-speech"
@@ -125,6 +133,8 @@ def build(directory):
         if target_platform == "linux-x64":
             manifest["system_audio"] = "PortAudio (libportaudio.so.2)"
             manifest["libc"] = list(platform.libc_ver())
+        if target_platform.startswith("macos-"):
+            manifest["macos_build"] = platform.mac_ver()[0]
         (output / "runtime-manifest.json").write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         if os.path.lexists(target):
@@ -143,7 +153,7 @@ def verify(directory):
     if (manifest.get("platform") != target_platform
             or manifest.get("files") != inventory(runtime)
             or not (runtime / executable).is_file()
-            or (target_platform == "linux-x64" and not os.access(runtime / executable, os.X_OK))
+            or (target_platform != "windows-x64" and not os.access(runtime / executable, os.X_OK))
             or not (runtime / "_internal").is_dir()):
         raise RuntimeError("Runtime distribué absent, incomplet ou modifié")
     for lang in LANGUAGES:
