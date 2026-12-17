@@ -51,10 +51,16 @@ function start(lang, emit, launch = spawn) {
   const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32',
     'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const locale = typeof lang === 'string' && /^[a-z]{2}(-[a-z]{2})?$/i.test(lang) ? lang : 'fr-BE';
-  const child = launch(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
+  let child;
+  try {
+    child = launch(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
     windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
     env: { ...process.env, PLUME_SPEECH_LANG: locale }
-  });
+    });
+  } catch {
+    emit({ kind: 'error', value: 'engine' });
+    return () => {};
+  }
   const lines = readline.createInterface({ input: child.stdout });
   let closed = false, ready = false;
   const watchdog = setTimeout(() => finish('error', 'timeout'), 20000);

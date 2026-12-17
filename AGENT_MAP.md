@@ -5,7 +5,7 @@ Carte initiale fonctionnelle, non exhaustive. Vérifier les chemins exacts dans 
 | Domaine | Point de reprise |
 |---|---|
 | Éditeur DOCX/PDF | `js/tools.js` ; feuille de route `docs/feuille-de-route-v8-v10.md` |
-| Dictée Windows | PR #99 ; tests `desktop/tests/dictation-windows.test.js` ; micro réel à qualifier |
+| Dictée Windows | PR #99 ; `desktop/dictation.js`, `js/tools.js` ; tests `desktop/tests/local-speech.test.js` ; micro réel à qualifier |
 | Transfert local | PR #98 ; QR et WebRTC |
 | Distribution | `version.json` ; PR #100 et #101 ; contrôle des fichiers autorisés |
 | Qualité | GitHub Actions ; PDS Desktop QA et Compilation |

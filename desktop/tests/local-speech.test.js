@@ -55,3 +55,10 @@ test('Windows : exécuter System.Speech sans micro avec une langue absente',
     const event = await new Promise(resolve => start('zz-ZZ', resolve));
     assert.deepEqual(event, { kind: 'error', value: 'language' });
   });
+
+test('Une erreur synchrone de lancement ne laisse pas de session active', () => {
+  const events = [];
+  const stop = start('fr-BE', e => events.push(e), () => { throw new Error('spawn'); });
+  stop();
+  assert.deepEqual(events, [{ kind: 'error', value: 'engine' }]);
+});
