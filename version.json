@@ -899,18 +899,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 94668,
-   "sha256": "1d0b31b37d530e0f1243ad63237de59374a58233879ff6aafe0265482057cdeb"
+   "size": 94714,
+   "sha256": "a41baaaa79d8e33a1e096ed126e031b2c1bba5167a7e12f1357d14c8dc75cf10"
   },
   {
    "path": "lang/en.json",
-   "size": 87271,
-   "sha256": "bd03ad7cd4f88acad29444a1e2e3bf5a576d00f8bd443f7c9331dca9205609ff"
+   "size": 87317,
+   "sha256": "55b9715ddc177bcd08fd889556ef599ad1372cab61dfd12d9f3e6fe514f780a3"
   },
   {
    "path": "lang/nl.json",
-   "size": 92230,
-   "sha256": "1c802209ae0300c3b02a197c6003d527c361841a3f2026da0658f9542a677f04"
+   "size": 92277,
+   "sha256": "83f72a9cdb41e26d58f8fe769efe06d5dbf03c7836bafdd466a1739404bff49b"
   }
  ]
 }
