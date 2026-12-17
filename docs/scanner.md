@@ -18,10 +18,4 @@ Depuis la carte **Scanner un document** :
 - Le partage n’est pas une synchronisation smartphone/PC et ne confirme pas la réception d’un message. Aucun transfert automatique entre appareils n’est inclus.
 - **Annuler le traitement** interrompt import, redressement ou création PDF aux points d’annulation. Le décodage d’une photo déjà commencé peut devoir se terminer avant l’arrêt. Les pages sont conservées et aucun PDF incomplet n’est proposé.
 - Le PDF contient des images des pages ; utilisez ensuite l’OCR pour produire un texte recherchable. La qualité dépend de la photo.
-- Les tests de cette livraison simulent la caméra et le partage. La compatibilité matérielle avec chaque webcam, smartphone et application de partage n’est pas démontrée par ces tests ; utilisez l’import et le téléchargement si une API est indisponible.
-
-## Validation
-
-`tests/document_scanner.py` contrôle l’import de photos fictives, la rotation, le cadrage, les niveaux de gris, annuler/rétablir, l’export PDF relu avec pypdf, l’appel du partage simulé, une prise de vue avec caméra simulée et l’arrêt de la caméra avant édition PDF. Ces simulations ne remplacent pas la recette sur appareils physiques.
-
-Les tests `scanner_geometry.js` et `scanner_55.py` vérifient le calcul de perspective, des pixels de sortie, les réglages image, les coins invalides, l’historique, les formats PDF, la réduction des images et les annulations.
+- Si la caméra ou le partage ne sont pas disponibles sur votre appareil, utilisez l’import et le téléchargement.
