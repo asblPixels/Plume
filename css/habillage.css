@@ -110,3 +110,27 @@ html[data-habillage="pixels"] .pe-title .pe-tb.primary:hover:not(:disabled) { co
 @media (max-width: 760px) {
   html[data-habillage] .bs-trois .bs-big { min-height: 0; }
 }
+
+/* Espace de travail Pixel's : accès direct, indépendant des habillages classiques. */
+#pixelsQuick { display: none; }
+html[data-habillage="pixels"] #pixelsQuick {
+  display: flex; flex: 0 0 auto; align-items: center; gap: 6px;
+  padding: 8px 12px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-border);
+  overflow-x: auto; scrollbar-width: thin;
+}
+html[data-habillage="pixels"] .pixels-action {
+  display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px;
+  min-height: 38px; padding: 6px 12px; border: 1px solid var(--ui-border);
+  border-radius: 8px; color: var(--ui-fg); background: var(--ui-bg-2);
+  font: inherit; cursor: pointer; white-space: nowrap;
+}
+html[data-habillage="pixels"] .pixels-action:hover { background: var(--ui-hover); }
+html[data-habillage="pixels"] .pixels-action:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
+html[data-habillage="pixels"] .pixels-action[data-cmd="dictate"] { color: var(--brand-ink); background: var(--brand-soft); }
+html[data-habillage="pixels"] .pixels-action .ic { width: 18px; height: 18px; }
+@media (max-width: 760px) {
+  html[data-habillage="pixels"] #pixelsQuick { flex-wrap: wrap; gap: 4px; padding: 5px; }
+  html[data-habillage="pixels"] .pixels-action { flex: 1 1 20%; justify-content: center; min-height: 44px; padding: 4px; font-size: 11px; }
+  html[data-habillage="pixels"] .pixels-action .ic { flex-shrink: 0; }
+}
+@media print { #pixelsQuick { display: none !important; } }
