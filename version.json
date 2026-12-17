@@ -314,8 +314,8 @@
   },
   {
    "path": "js/tools.js",
-   "size": 47126,
-   "sha256": "8a2ceb23dc9999918cd16a3d32485dc4f0b3852cd24e79d4d3d96141ec2bfec3"
+   "size": 48204,
+   "sha256": "4d9207800e0ddf757d34a7846ad42608e683e55370df6c0565ac2d50b30a4bbf"
   },
   {
    "path": "js/transfert-core.js",
@@ -809,8 +809,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 28627,
-   "sha256": "512d804b2f2735b3ec0748f3fb0279ac1aa4863c983b8e9a66a610f6d5b2446e"
+   "size": 29029,
+   "sha256": "2d4389097951ff6a62af7de61601813a17e1fd9cfe6df66aeede28e297cec4a7"
   },
   {
    "path": "docs/fidelite-word.md",
