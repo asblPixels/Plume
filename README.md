@@ -313,4 +313,4 @@ Les informations complètes de l’éditeur, les conditions d’utilisation et l
 
 ### Dictée locale Windows
 
-Le moteur System.Speech utilise les modèles vocaux installés sur Windows, sans serveur distant. En cas d’interruption du moteur, la session est libérée pour permettre une nouvelle tentative. La disponibilité du modèle vocal et du microphone reste nécessaire.
+Le moteur System.Speech utilise les modèles vocaux installés sur Windows, sans serveur distant. En cas d’interruption du moteur, la session est libérée pour permettre une nouvelle tentative. La disponibilité du modèle vocal et du microphone reste nécessaire. Les commandes vocales isolées « deux points », « point-virgule », « points de suspension » et « point d'exclamation » insèrent la ponctuation correspondante.

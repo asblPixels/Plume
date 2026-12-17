@@ -614,7 +614,8 @@ const Dictation = {
         if (!range.collapsed) range.collapse(false);
         const command = text.toLocaleLowerCase().replace(/[.!?]$/, '');
         const punctuation = new Map([['point', '.'], ['point final', '.'], ['virgule', ','],
-          ['point d’interrogation', ' ?'], ["point d'interrogation", ' ?'], ['point d’exclamation', ' !']]);
+          ['point d’interrogation', ' ?'], ["point d'interrogation", ' ?'], ['point d’exclamation', ' !'], ["point d'exclamation", ' !'],
+          ['deux points', ' :'], ['point virgule', ' ;'], ['point-virgule', ' ;'], ['points de suspension', '…']]);
         const paragraph = command === 'nouvelle ligne' || command === 'nouveau paragraphe';
         if (punctuation.has(command)) text = punctuation.get(command);
         else if (previous && !/^[.,!?]/.test(text)) text = ' ' + text;
