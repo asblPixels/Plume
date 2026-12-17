@@ -74,14 +74,15 @@ if (-not [PlumeKeys]::Start([long]'${hwnd}')) { exit 1 }`;
 
 const BUNDLED_DIR = path.join(__dirname, 'app');
 const localSpeech = require('./dictation');
-let stopSpeech = null, requestingSpeech = false, microphoneAllowed = false;
-nativeIPC.handle('plume:speech-stop', () => { stopSpeech?.(); });
+let stopSpeech = null, requestingSpeech = false, microphoneAllowed = false, speechCancelled = false;
+nativeIPC.handle('plume:speech-stop', () => { speechCancelled = true; stopSpeech?.(); });
 nativeIPC.handle('plume:speech-start', async (event, language) => {
   const owner = win;
   const frame = event.senderFrame;
   if (process.platform !== 'win32' || !owner.isFocused() || stopSpeech || requestingSpeech || dictationPending)
     return false;
   requestingSpeech = true;
+  speechCancelled = false;
   try {
     if (!microphoneAllowed) {
       const choice = await dialog.showMessageBox(owner, {
@@ -92,7 +93,7 @@ nativeIPC.handle('plume:speech-start', async (event, language) => {
       if (choice.response !== 0) return false;
       microphoneAllowed = true;
     }
-    if (owner.isDestroyed() || owner !== win || !owner.isFocused() ||
+    if (speechCancelled || owner.isDestroyed() || owner !== win || !owner.isFocused() ||
         frame !== owner.webContents.mainFrame || !trustedPlumeURL(frame.url)) return false;
     let ended = false;
     const stop = localSpeech.start(language, message => {
