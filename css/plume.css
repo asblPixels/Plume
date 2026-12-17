@@ -44,7 +44,7 @@ html[data-theme="dark"] {
   --ui-fg: #E7ECEF;
   --ui-fg-2: #9AA6AF;
   --ui-border: #343C43;
-  --ui-control-border: #73818E;
+  --ui-control-border: #96A2AE;
   --ui-hover: #2C3339;
   --ui-active: rgba(76,154,255,.22);
   --canvas: #15191C;
@@ -1285,7 +1285,7 @@ html[data-theme="dark"] :is(.pref-opt:not(.on), .mdl-card, .hist-item, .bs-card:
   border-color: var(--ui-control-border);
 }
 html[data-theme="dark"] .pref-opt.on {
-  background: var(--ui-active);
+  background: var(--ui-bg-2);
   border-color: var(--brand-ink);
 }
 html[data-theme="dark"] :is(.pref-opt, .mdl-card, .hist-item, .bs-card):focus-visible {

@@ -9,8 +9,8 @@ on:
   # seulement à la publication d'une version (étiquette), une fois par mois, ou à la demande.
   push:
     tags: ['v*', 'V*']   # « V5.6.0 » est accepté et renommé en « v5.6.0 » à la publication
-  # Les PR exécutent les tests de non-régression sans fabriquer d'installateur.
-  # La construction Windows reste réservée aux publications et demandes explicites.
+  # Les PR habituelles exécutent les tests de non-régression seuls.
+  # Une branche interne build/* demande explicitement tous les paquets, sans publication.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -141,7 +141,8 @@ jobs:
           python tests/reduire_email.py
 
   linux-base:
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
+    needs: [online-tests]
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: Linux (base pour Flatpak et Snap)
     runs-on: ubuntu-22.04
     steps:
@@ -163,13 +164,15 @@ jobs:
           bash verify-dictation-linux.sh
           tar czf ../flatpak/plume-linux-x64.tar.gz -C dist/linux-unpacked .
           mkdir -p ../out && cp dist/*.snap dist/*.AppImage dist/*.deb dist/*.rpm ../out/
+          gzip -t ../flatpak/plume-linux-x64.tar.gz
+          for ext in snap AppImage deb rpm; do find ../out -maxdepth 1 -name "*.$ext" -size +0 | grep .; done
       - uses: actions/upload-artifact@v6
-        with: { name: linux-tarball, path: flatpak/plume-linux-x64.tar.gz }
+        with: { name: linux-tarball, path: flatpak/plume-linux-x64.tar.gz, if-no-files-found: error }
       - uses: actions/upload-artifact@v6
-        with: { name: linux-paquets, path: out/* }
+        with: { name: linux-paquets, path: out/*, if-no-files-found: error }
 
   windows:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || (startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     needs: [online-tests]
     name: Windows (installateur)
     runs-on: windows-latest
@@ -179,7 +182,7 @@ jobs:
     env:
       # La signature (SignPath Foundation) s'active toute seule dès que le
       # secret SIGNPATH_API_TOKEN existe. Sans lui, la compilation reste non signée.
-      SIGNER: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+      SIGNER: ${{ github.event_name != 'pull_request' && secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -292,10 +295,10 @@ jobs:
             windows-setup-non-signe
 
       - uses: actions/upload-artifact@v6
-        with: { name: windows, path: out/* }
+        with: { name: windows, path: out/*, if-no-files-found: error }
 
   flatpak:
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: Flatpak
     needs: linux-base
     runs-on: ubuntu-latest
@@ -314,11 +317,13 @@ jobs:
         run: |
           flatpak-builder --user --force-clean --repo=repo build be.asblpixels.Plume.yml
           flatpak build-bundle repo Plume.flatpak be.asblpixels.Plume master
+          test -s Plume.flatpak
       - uses: actions/upload-artifact@v6
         with: { name: flatpak, path: flatpak/Plume.flatpak, if-no-files-found: error }
 
   android:
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
+    needs: [online-tests]
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: Android (APK)
     runs-on: ubuntu-latest
     steps:
@@ -353,10 +358,11 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep "package: name='be.asblpixels.plume'"
       - uses: actions/upload-artifact@v6
-        with: { name: android, path: out/*.apk }
+        with: { name: android, path: out/*.apk, if-no-files-found: error }
 
   macos:
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
+    needs: [online-tests]
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: macOS (DMG ${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -394,7 +400,8 @@ jobs:
         with: { name: 'macos-${{ matrix.arch }}', path: desktop/dist/*.dmg, if-no-files-found: error }
 
   ios:
-    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true
+    needs: [online-tests]
+    if: github.event_name == 'schedule' || inputs.toutes_plateformes == true || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'build/') && github.event.pull_request.head.repo.full_name == github.repository)
     name: iOS (IPA non signée)
     runs-on: macos-15-intel
     steps:
@@ -429,8 +436,9 @@ jobs:
           VERSION=$(node -p "require('../../package.json').version")
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           mkdir -p ../../../out && zip -qry ../../../out/Plume-$VERSION-ios-non-signee.ipa Payload
+          unzip -tq ../../../out/Plume-$VERSION-ios-non-signee.ipa
       - uses: actions/upload-artifact@v6
-        with: { name: ios, path: out/*.ipa }
+        with: { name: ios, path: out/*.ipa, if-no-files-found: error }
 
   release:
     name: Publication dans la Release
