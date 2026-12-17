@@ -1,6 +1,6 @@
 # Plume — règles de travail
 
-- Lire `docs/agent-map.md` puis uniquement le diff et les fichiers concernés.
+- Lire `AGENT_MAP.md` puis uniquement le diff et les fichiers concernés.
 - Ponytail : correction minimale, réutilisation, aucune abstraction spéculative.
 - Vérifier les dépendances avant modification ; tests ciblés puis CI. Ne jamais déclarer un test non exécuté réussi.
 - Préserver les parcours en trois clics, la dictée et les formats existants.
