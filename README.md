@@ -6,6 +6,8 @@
 
 **La liberté de travailler, la simplicité en plus.**
 
+<img src="artwork/plume-banner.svg" width="1000" alt="Votre travail avance. Votre budget reste intact. Écrire, dicter, numériser et transformer vos PDF.">
+
 Un seul espace pour vos documents, du premier brouillon au fichier final.
 
 Traitement de texte, dictée locale, scanner et atelier PDF — réunis dans une application libre de **Pixel’s ASBL**.
@@ -57,6 +59,55 @@ Votre journée ne devrait pas être rythmée par les changements de logiciel. Av
 **Transformez.** Réorganisez, fusionnez, divisez, compressez, annotez et convertissez vos PDF. Complétez des formulaires ou préparez vos propres champs.
 
 **Finalisez.** Vérifiez le résultat, ajoutez une signature adaptée à votre usage, exportez et partagez votre document.
+
+## Découvrez tout ce que vous pouvez faire avec Plume
+
+| Espace | Possibilités |
+|---|---|
+| **Accueil** | Recherche d’actions, documents récents et épinglés, modèles, accès direct aux tâches, démarrage avec logo et version, interface adaptable, thèmes clair et sombre, quatre habillages facultatifs (Office, LibreOffice, OpenOffice et Pixel’s), choix à contraste renforcé. |
+| **Traitement de texte** | Styles, polices, couleurs, listes, tableaux, images, formes, équations, graphiques et champs ; sections, colonnes, en-têtes, pieds de page, pagination, sommaire et notes. |
+| **Révision** | Commentaires, réponses, suivi des modifications, comparaison de documents, correction grammaticale, recherche et remplacement. |
+| **Dictée hors ligne** | Français, néerlandais, anglais, allemand ; transcription locale, ponctuation vocale, nouvelle ligne et insertion dans le document. |
+| **Courriers et organisation** | Modèles de courriers, démarches administratives belges, publipostage CSV, agenda, carnet, pense-bête, classement, lecture de tickets et factures, export CSV. |
+| **Lecture et accessibilité** | Polices scolaires et adaptées à la dyslexie, espacement, syllabes colorées, règle de lecture, lecture facilitée, préférences et aide intégrée. |
+| **Établissements** | Configuration centralisée, modèles à en-tête, mode école et kiosque. |
+| **Fichiers et sécurité** | Sauvegardes locales, récupération, copies de secours, mises à jour avec contrôle d’intégrité, échanges directs entre appareils par QR compact et agrandissable sur le même réseau. |
+
+### Dictée locale, sans serveur audio
+
+- **Windows x64, Linux x64 et macOS Intel / Apple Silicon** : moteur Vosk et modèles locaux FR/NL/EN/DE ; moteur System.Speech local en complément sur Windows.
+- **Android et iOS** : reconnaissance native sur l’appareil, avec les langues installées dans le système et sans repli vers une dictée distante.
+- **Commandes vocales** : points, virgules, deux-points, point-virgule, points de suspension, point d’exclamation et nouveaux paragraphes.
+- Microphone et modèle local requis ; aucun téléchargement ni envoi audio pendant la dictée locale.
+
+[Guide de la dictée hors ligne](docs/dictee-hors-ligne.md) · [Dictée mobile](docs/dictee-mobile.md)
+
+## Atelier PDF
+
+<img src="docs/captures/pdf-annoter.png" width="900" alt="Atelier PDF de Plume, annotations sur un document fictif">
+
+| Tâche | Outils |
+|---|---|
+| Lire et modifier | Retouche visuelle du texte, ajout de texte, images, liens, formes, dessins, annotations, notes et tampons. |
+| Organiser les pages | Déplacer, pivoter, insérer, dupliquer, supprimer, fusionner, diviser, extraire, recadrer, redimensionner. |
+| Mettre en page | Numérotation, filigranes, arrière-plans, en-têtes, pieds de page, signets, livret. |
+| Formulaires et signatures | Créer, remplir, importer, exporter et aplatir les champs ; signatures visuelles et par certificat PKCS#12. |
+| Numérisation et OCR | Reconnaissance locale du texte FR/NL/EN/DE, sélection de pages, résolution, orientation et nettoyage des images. |
+| Convertir et exporter | PDF vers document texte, images, texte ; images vers PDF, impression, comparaison et compression. |
+| Protection et accessibilité | Masquage définitif, assainissement des données cachées, contrôle de structure qpdf (facultatif), précontrôle et correction du titre, de la langue et des descriptions des figures balisées. |
+
+Les fenêtres OCR, compression, export d’images, images vers PDF et impression privilégient les paramètres essentiels, avec les **options avancées** repliées.
+
+La retouche visuelle du texte ne constitue pas un effacement confidentiel : utilisez Masquer puis Assainir. Les signatures par certificat et les contrôles d’accessibilité sont détaillés dans le [guide PDF](docs/pdf-fidelite.md).
+
+## Scanner un document
+
+<img src="docs/captures/scanner-document.png" width="900" alt="Scanner de documents de Plume">
+
+Photo au smartphone, webcam ou import d’images ; recadrage, redressement de perspective, rotation, luminosité, contraste, niveaux de gris ou noir et blanc ; organisation des pages, PDF A4 ou Lettre, OCR, partage et export.
+
+[Guide du scanner](docs/scanner.md) · [Transfert local entre appareils](docs/transfert-local.md)
+
 
 ### Des outils avancés. Pas de supplément.
 
@@ -135,54 +186,6 @@ Le gain de temps vient de la continuité du travail : moins de transferts, moins
 
 **La technologie doit vous servir. Pas vous imposer sa manière de travailler.**
 
-## Découvrez tout ce que vous pouvez faire avec Plume
-
-| Espace | Possibilités |
-|---|---|
-| **Accueil** | Recherche d’actions, documents récents et épinglés, modèles, accès direct aux tâches, démarrage avec logo et version, interface adaptable, thèmes clair et sombre, quatre habillages facultatifs (Office, LibreOffice, OpenOffice et Pixel’s), choix à contraste renforcé. |
-| **Traitement de texte** | Styles, polices, couleurs, listes, tableaux, images, formes, équations, graphiques et champs ; sections, colonnes, en-têtes, pieds de page, pagination, sommaire et notes. |
-| **Révision** | Commentaires, réponses, suivi des modifications, comparaison de documents, correction grammaticale, recherche et remplacement. |
-| **Dictée hors ligne** | Français, néerlandais, anglais, allemand ; transcription locale, ponctuation vocale, nouvelle ligne et insertion dans le document. |
-| **Courriers et organisation** | Modèles de courriers, démarches administratives belges, publipostage CSV, agenda, carnet, pense-bête, classement, lecture de tickets et factures, export CSV. |
-| **Lecture et accessibilité** | Polices scolaires et adaptées à la dyslexie, espacement, syllabes colorées, règle de lecture, lecture facilitée, préférences et aide intégrée. |
-| **Établissements** | Configuration centralisée, modèles à en-tête, mode école et kiosque. |
-| **Fichiers et sécurité** | Sauvegardes locales, récupération, copies de secours, mises à jour avec contrôle d’intégrité, échanges directs entre appareils par QR compact et agrandissable sur le même réseau. |
-
-### Dictée locale, sans serveur audio
-
-- **Windows x64, Linux x64 et macOS Intel / Apple Silicon** : moteur Vosk et modèles locaux FR/NL/EN/DE ; moteur System.Speech local en complément sur Windows.
-- **Android et iOS** : reconnaissance native sur l’appareil, avec les langues installées dans le système et sans repli vers une dictée distante.
-- **Commandes vocales** : points, virgules, deux-points, point-virgule, points de suspension, point d’exclamation et nouveaux paragraphes.
-- Microphone et modèle local requis ; aucun téléchargement ni envoi audio pendant la dictée locale.
-
-[Guide de la dictée hors ligne](docs/dictee-hors-ligne.md) · [Dictée mobile](docs/dictee-mobile.md)
-
-## Atelier PDF
-
-<img src="docs/captures/pdf-annoter.png" width="900" alt="Atelier PDF de Plume, annotations sur un document fictif">
-
-| Tâche | Outils |
-|---|---|
-| Lire et modifier | Retouche visuelle du texte, ajout de texte, images, liens, formes, dessins, annotations, notes et tampons. |
-| Organiser les pages | Déplacer, pivoter, insérer, dupliquer, supprimer, fusionner, diviser, extraire, recadrer, redimensionner. |
-| Mettre en page | Numérotation, filigranes, arrière-plans, en-têtes, pieds de page, signets, livret. |
-| Formulaires et signatures | Créer, remplir, importer, exporter et aplatir les champs ; signatures visuelles et par certificat PKCS#12. |
-| Numérisation et OCR | Reconnaissance locale du texte FR/NL/EN/DE, sélection de pages, résolution, orientation et nettoyage des images. |
-| Convertir et exporter | PDF vers document texte, images, texte ; images vers PDF, impression, comparaison et compression. |
-| Protection et accessibilité | Masquage définitif, assainissement des données cachées, contrôle de structure qpdf (facultatif), précontrôle et correction du titre, de la langue et des descriptions des figures balisées. |
-
-Les fenêtres OCR, compression, export d’images, images vers PDF et impression privilégient les paramètres essentiels, avec les **options avancées** repliées.
-
-La retouche visuelle du texte ne constitue pas un effacement confidentiel : utilisez Masquer puis Assainir. Les signatures par certificat et les contrôles d’accessibilité sont détaillés dans le [guide PDF](docs/pdf-fidelite.md).
-
-## Scanner un document
-
-<img src="docs/captures/scanner-document.png" width="900" alt="Scanner de documents de Plume">
-
-Photo au smartphone, webcam ou import d’images ; recadrage, redressement de perspective, rotation, luminosité, contraste, niveaux de gris ou noir et blanc ; organisation des pages, PDF A4 ou Lettre, OCR, partage et export.
-
-[Guide du scanner](docs/scanner.md) · [Transfert local entre appareils](docs/transfert-local.md)
-
 ## Formats de documents
 
 **Word** DOCX, DOCM, DOTX, DOTM, DOC · **OpenDocument** ODT, OTT, FODT · **PDF** · **RTF** · **HTML** · **Markdown** · **TXT** · **CSV** · anciens formats documentaires (OpenOffice 1.x, AbiWord, WordprocessingML 2003, EPUB, Write, WordPerfect, PalmDOC, HWP 5).
@@ -213,6 +216,16 @@ Ouverture, édition, conversion et export selon le format. Consultez la [compati
 Dans Plume, ouvrez **Fichier → Découvrir Plume** ou utilisez la recherche « Que voulez-vous faire ? » (Alt+Q).
 
 [Guide de la dictée](docs/dictee-hors-ligne.md) · [Guide du scanner](docs/scanner.md) · [Guide PDF](docs/pdf-fidelite.md) · [Assistance](https://github.com/asblPixels/Plume/issues) · [Licences et crédits](docs/licence-et-credits.md) · [Mentions légales](docs/mentions-legales.html)
+
+## Vos questions, nos réponses
+
+**Plume est-il vraiment gratuit ?** Oui, les outils intégrés ne nécessitent aucun abonnement Plume.
+
+**Dois-je créer un compte ?** Non, le travail local ne nécessite pas de compte Plume.
+
+**Puis-je ouvrir mes documents Word ?** Oui, selon le format et la complexité du document. Consultez le guide de compatibilité pour les fichiers complexes.
+
+**Puis-je travailler sans Internet ?** Les fonctions locales sont accessibles hors ligne lorsque les composants nécessaires sont installés. Les téléchargements et certains services nécessitent une connexion.
 
 ## Votre confiance compte
 
