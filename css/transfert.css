@@ -1,6 +1,6 @@
 .plume-transfert {
   box-sizing: border-box;
-  width: min(700px, 94vw);
+  width: min(640px, 94vw);
   max-height: 92vh;
   overflow: auto;
   border: 1px solid var(--ui-border, #999);
@@ -23,6 +23,20 @@
   padding: 12px;
   border-radius: 8px;
   cursor: pointer;
+  font: inherit;
+  color: var(--ui-fg);
+  background: var(--ui-bg-2);
+  border: 1px solid var(--ui-control-border, var(--ui-border));
+  min-height: 44px;
+}
+.plume-transfert button:hover:not(:disabled),
+.plume-transfert a:hover {
+  background: var(--ui-hover);
+  border-color: var(--brand-ink);
+}
+.plume-transfert button:disabled {
+  opacity: .6;
+  cursor: default;
 }
 .plume-transfert .transfer-primary {
   background: #23594b;
@@ -33,6 +47,12 @@
   display: block;
   width: 95%;
   min-height: 90px;
+  padding: 8px;
+  border: 1px solid var(--ui-control-border, var(--ui-border));
+  border-radius: 8px;
+  background: var(--ui-bg-2);
+  color: var(--ui-fg);
+  font: inherit;
 }
 .plume-transfert label {
   display: block;
@@ -40,18 +60,40 @@
 }
 .plume-transfert input {
   max-width: 100%;
+  color: var(--ui-fg);
+}
+.plume-transfert input::file-selector-button {
+  font: inherit;
+  color: var(--ui-fg);
+  background: var(--ui-bg-2);
+  border: 1px solid var(--ui-control-border, var(--ui-border));
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
 }
 .transfer-qr {
   background: white;
   padding: 8px;
   margin: 12px auto;
-  width: fit-content;
-  max-width: 100%;
+  width: min(100%, 336px);
+  border-radius: 8px;
 }
 .transfer-qr svg {
   display: block;
-  max-width: min(100%, 440px);
+  width: 100%;
+  max-width: 100%;
   height: auto;
+}
+.transfer-qr.is-enlarged {
+  width: min(100%, 456px);
+}
+.plume-transfert .transfer-zoom {
+  display: block;
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+}
+@media (max-width: 430px) {
+  .plume-transfert .transfer-zoom { display: none; }
 }
 .transfer-sas {
   display: block;
@@ -65,9 +107,19 @@
   max-height: 260px;
 }
 .plume-transfert details {
-  margin: 18px 0;
+  margin: 12px 0;
+  border: 1px solid var(--ui-control-border, var(--ui-border));
+  border-radius: 8px;
+  padding: 8px 12px;
 }
 .plume-transfert :focus-visible {
-  outline: 3px solid #397aba;
+  outline: 3px solid var(--brand-ink, #397aba);
   outline-offset: 3px;
+}
+
+.plume-transfert summary { cursor: pointer; color: var(--ui-fg); }
+.plume-transfert .transfer-primary:hover:not(:disabled) {
+  background: #184a3d;
+  color: #fff;
+  border-color: #184a3d;
 }

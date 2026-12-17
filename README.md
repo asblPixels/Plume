@@ -22,14 +22,14 @@ Gratuit · Sans compte · Traitement local · Licence MIT
 
 | Espace | Possibilités |
 |---|---|
-| **Accueil** | Recherche d’actions, documents récents et épinglés, modèles, accès direct aux tâches, interface adaptable, thèmes clair et sombre. |
+| **Accueil** | Recherche d’actions, documents récents et épinglés, modèles, accès direct aux tâches, interface adaptable, thèmes clair et sombre, choix à contraste renforcé. |
 | **Traitement de texte** | Styles, polices, couleurs, listes, tableaux, images, formes, équations, graphiques et champs ; sections, colonnes, en-têtes, pieds de page, pagination, sommaire et notes. |
 | **Révision** | Commentaires, réponses, suivi des modifications, comparaison de documents, correction grammaticale, recherche et remplacement. |
 | **Dictée hors ligne** | Français, néerlandais, anglais, allemand ; transcription locale, ponctuation vocale, nouvelle ligne et insertion dans le document. |
 | **Courriers et organisation** | Modèles de courriers, démarches administratives belges, publipostage CSV, agenda, carnet, pense-bête, classement, lecture de tickets et factures, export CSV. |
 | **Lecture et accessibilité** | Polices scolaires et adaptées à la dyslexie, espacement, syllabes colorées, règle de lecture, lecture facilitée, préférences et aide intégrée. |
 | **Établissements** | Configuration centralisée, modèles à en-tête, mode école et kiosque. |
-| **Fichiers et sécurité** | Sauvegardes locales, récupération, copies de secours, mises à jour avec contrôle d’intégrité, échanges directs entre appareils par QR sur le même réseau. |
+| **Fichiers et sécurité** | Sauvegardes locales, récupération, copies de secours, mises à jour avec contrôle d’intégrité, échanges directs entre appareils par QR compact et agrandissable sur le même réseau. |
 
 ### Dictée locale, sans serveur audio
 

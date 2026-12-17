@@ -49,8 +49,8 @@
   },
   {
    "path": "css/plume.css",
-   "size": 86020,
-   "sha256": "4ddc5c557de837c6e9d8021b481de6505764892b0a9cf063650464a9235fb46b"
+   "size": 87057,
+   "sha256": "a43a94f72526b9aa87e9c987417f8a133e79bff86233c8bb39b35c775b39af2e"
   },
   {
    "path": "css/que-faire.css",
@@ -59,8 +59,8 @@
   },
   {
    "path": "css/transfert.css",
-   "size": 1344,
-   "sha256": "f93ac08497623333980a4f6ac1cd30b328cfa4940645cd7b81ca8703d9dd6995"
+   "size": 2707,
+   "sha256": "1784f627938d471146f2964c65b8e2fc0b2195d8ab00447da98443fd3f3dd552"
   },
   {
    "path": "js/agenda.js",
@@ -329,8 +329,8 @@
   },
   {
    "path": "js/transfert.js",
-   "size": 14433,
-   "sha256": "f2a4548adc4b513d1b7c62dc571655145575f44be650ef2ff338e6a17057dd79"
+   "size": 14720,
+   "sha256": "26885a5dc827950ff5115387cca36032689d499d413f164894e951a897cf4459"
   },
   {
    "path": "js/util.js",
@@ -849,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 5876,
-   "sha256": "ccd3e71e9a22553af805e46cfddf81d6272096dd72c8059cf336ad32bc4dd58c"
+   "size": 6076,
+   "sha256": "1a0ae912a23771f437abad9a8fe62661ad5a31b0c4599d80e598804284877c32"
   },
   {
    "path": "docs/pdf-api.md",

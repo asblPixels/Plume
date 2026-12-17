@@ -126,6 +126,12 @@
             margin: 12,
           });
           body.append(qr);
+          const zoom = button('Agrandir le QR', () => {
+            const enlarged = qr.classList.toggle('is-enlarged');
+            zoom.textContent = enlarged ? 'Réduire le QR' : 'Agrandir le QR';
+          });
+          zoom.className = 'transfer-zoom';
+          body.append(zoom);
         } catch (e) {
           say(
             'Ce code est trop grand pour un QR. Utilisez Copier le lien et collez-le dans Options avancées sur l’autre appareil.',

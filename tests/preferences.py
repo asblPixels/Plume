@@ -54,6 +54,18 @@ async def main():
         gaps = await ev("Tips.audit(document.querySelector('#backstage')).map(x => x.html)")
         check(not gaps, f'chaque réglage a une aide ({len(gaps)} manquante(s)) {gaps[:2]}')
 
+        print('— Contraste des choix en thème sombre')
+        await ev("App.applyTheme('dark')")
+        contrast = await ev("""() => {
+          const selected = document.querySelector('.pref-opt.on'), other = document.querySelector('.pref-opt:not(.on)');
+          const lum=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+          const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+          const s=getComputedStyle(selected), o=getComputedStyle(other);
+          return [ratio(o.color,o.backgroundColor),ratio(o.borderTopColor,o.backgroundColor),ratio(s.borderTopColor,o.backgroundColor)];
+        }""")
+        check(contrast[0] >= 4.5 and contrast[1] >= 3 and contrast[2] >= 3, f'choix lisibles et sélection distincte : {contrast}')
+        await ev("App.applyTheme('light')")
+
         print('— V8-05 Taille de l’interface')
         for t, z in (('grande', 1.15), ('tres-grande', 1.3)):
             await pg.click(f'.pref-opt[data-pref="{t}"]'); await pg.wait_for_timeout(250)
