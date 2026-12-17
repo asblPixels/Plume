@@ -67,14 +67,17 @@ function startOffline(lang, emit, directory, launch = spawn, platform = process.
     : path.join(directory, 'venv', 'bin', 'python');
   const model = path.join(directory, 'models', language);
   const supported = ['fr', 'nl', 'en', 'de'].includes(language);
-  const installed = fs.existsSync(python);
+  const runtime = path.join(directory, 'runtime', platform === 'win32' ? 'plume-speech.exe' : 'plume-speech');
+  const nativeInstalled = fs.existsSync(runtime);
+  const installed = nativeInstalled || fs.existsSync(python);
   if (supported && installed && fs.existsSync(path.join(model, 'conf', 'model.conf'))) {
+    const env = { PLUME_SPEECH_LANG: language, PLUME_SPEECH_MODEL: model };
+    if (nativeInstalled) return startProcess(runtime, [], env, emit, launch, 60000);
     let source;
     try { source = fs.readFileSync(path.join(__dirname, 'dictation-vosk.py'), 'utf8'); }
     catch { emit({ kind: 'error', value: 'offline' }); return () => {}; }
     return startProcess(python, ['-I', '-u', '-c', source],
-      { PLUME_SPEECH_LANG: language, PLUME_SPEECH_MODEL: model },
-      emit, launch, 60000);
+      env, emit, launch, 60000);
   }
   if (platform === 'win32') return start(lang, emit, launch);
   emit({ kind: 'error', value: installed ? 'language' : 'offline' });

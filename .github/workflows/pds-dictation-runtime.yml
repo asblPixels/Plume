@@ -1,0 +1,33 @@
+name: PDS Dictée — runtime Windows autonome
+on:
+  pull_request:
+    paths:
+      - 'desktop/dictation-vosk.py'
+      - 'desktop/dictation.js'
+      - 'desktop/build-dictation-runtime.py'
+      - 'desktop/prepare-dictation-models.py'
+      - 'desktop/requirements-dictation.txt'
+      - 'desktop/tests/test_build_dictation_runtime.py'
+      - '.github/workflows/pds-dictation-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - run: python desktop/tests/test_build_dictation_runtime.py
+      - run: python -m pip install --disable-pip-version-check -r desktop/requirements-dictation.txt pyinstaller==6.22.3
+      - run: python desktop/prepare-dictation-models.py --directory "$env:RUNNER_TEMP/plume-dictation" --download
+      - run: python desktop/build-dictation-runtime.py --directory "$env:RUNNER_TEMP/plume-dictation"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plume-dictation-offline-windows-x64
+          path: ${{ runner.temp }}/plume-dictation/
+          retention-days: 7
+          if-no-files-found: error

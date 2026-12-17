@@ -809,13 +809,13 @@
   },
   {
    "path": "docs/dictee-hors-ligne.md",
-   "size": 4902,
-   "sha256": "efdacf07abb8138ae484df7b2058eeba52875efaafc20e82ddc9abcd5e7ebd9d"
+   "size": 5967,
+   "sha256": "f7161f8f1f3fef7187642f277108b41a3b41a1ec2cd13ac612e8909d123149ae"
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 29110,
-   "sha256": "c042c3566ae9ac2d78c04a7ce3f018ff48ea90cbeea1a0d10f9a834bdf56be09"
+   "size": 29224,
+   "sha256": "f168e4418b9d2edfb878a6e52b7b560d8234dd473bfb8700d3d188b456bdb22e"
   },
   {
    "path": "docs/fidelite-word.md",

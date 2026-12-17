@@ -47,6 +47,23 @@ class WorkerTests(unittest.TestCase):
                 recognized.AcceptWaveform.assert_called_once_with(b"\x00\x01")
                 self.assertEqual(events, [("ready", language), ("text", phrase), ("end", "silence")])
 
+    def test_probe_without_microphone(self):
+        for language in ("fr", "nl", "en", "de"):
+            with self.subTest(language=language):
+                events = []
+                vosk, sd = Mock(), Mock()
+                recognized = vosk.KaldiRecognizer.return_value
+                recognized.FinalResult.return_value = '{"text": ""}'
+                with patch.dict(os.environ, {"PLUME_SPEECH_LANG": language,
+                                             "PLUME_SPEECH_MODEL": str(self.model)}), \
+                     patch.dict("sys.modules", {"sounddevice": sd, "vosk": vosk}), \
+                     patch.object(worker, "publish", side_effect=lambda *v: events.append(v)):
+                    worker.run(probe=True)
+                self.assertEqual(events, [("ready", language), ("end", "probe")])
+                sd.RawInputStream.assert_not_called()
+                sd.query_devices.assert_not_called()
+                recognized.AcceptWaveform.assert_called_once_with(bytes(32000))
+
     def test_missing_model(self):
         with patch.dict(os.environ, {"PLUME_SPEECH_LANG": "fr",
                                      "PLUME_SPEECH_MODEL": str(self.model / "missing")}), \
