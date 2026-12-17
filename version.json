@@ -314,8 +314,8 @@
   },
   {
    "path": "js/tools.js",
-   "size": 47126,
-   "sha256": "8a2ceb23dc9999918cd16a3d32485dc4f0b3852cd24e79d4d3d96141ec2bfec3"
+   "size": 48167,
+   "sha256": "8e3eb70082d26a46d42f624506248403f53ce2bd05197ad84417942a726116f9"
   },
   {
    "path": "js/transfert-core.js",
@@ -808,9 +808,14 @@
    "sha256": "a176243b3a06bf23540455c1c9170bb63105207bc26ee1f7c2014b450d33e7e3"
   },
   {
+   "path": "docs/dictee-hors-ligne.md",
+   "size": 3545,
+   "sha256": "c9b845a5ea0bc5d0b71af4668751f28e6bcb5bd55ae1413f671084cb3cd03618"
+  },
+  {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 28627,
-   "sha256": "512d804b2f2735b3ec0748f3fb0279ac1aa4863c983b8e9a66a610f6d5b2446e"
+   "size": 29003,
+   "sha256": "10e15729ecb81d8761c490cea3a2baed8aa9eae4ce0eed00bd2a5a84fe22d0ea"
   },
   {
    "path": "docs/fidelite-word.md",
