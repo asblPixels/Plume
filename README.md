@@ -12,11 +12,31 @@ Le traitement de texte et l’atelier PDF libres de **Pixel’s ASBL**.
 
 Gratuit · Sans compte · Traitement local · Licence MIT
 
-<img src="artwork/plume-design.jpg" width="1100" alt="Maquette du nouveau design : accueil, document et atelier PDF">
+<img src="docs/captures/plume-editeur.png" width="900" alt="Capture de Plume en cours de rédaction">
 
-*Maquette du nouveau design approuvée — documents et coordonnées d’illustration fictifs.*
+*Capture de l’application avec un document de démonstration fictif. L’apparence peut varier selon la version et l’habillage.*
 
 </div>
+
+## Votre travail, dans un seul espace
+
+Vous devez rédiger un courrier, récupérer le texte d’un document papier, compléter un formulaire ou réunir plusieurs PDF ? Plume rassemble ces tâches sans vous imposer un abonnement ni un compte utilisateur.
+
+Notre objectif : réduire les changements d’application, les conversions intermédiaires et les ressaisies. Vous conservez vos habitudes grâce aux formats bureautiques courants, tout en bénéficiant d’un atelier PDF intégré. Le principe ergonomique de Pixel’s est de rendre chaque action accessible en trois clics au maximum ; les sélecteurs du système et les saisies nécessaires restent distincts.
+
+### Pourquoi choisir Plume ?
+
+| Votre besoin | Avec Plume |
+|---|---|
+| Rédiger puis transmettre un courrier | Écriture, mise en forme et export PDF dans le même espace. |
+| Récupérer un document papier | Numérisation, redressement et reconnaissance de texte intégrés. |
+| Préparer un dossier administratif | Formulaires, annotations, organisation des pages et signature visuelle. |
+| Réduire les coûts logiciels | Aucun abonnement Plume pour les fonctions intégrées. |
+| Garder la maîtrise de vos documents | Traitement local privilégié, sans compte obligatoire. |
+
+Des fonctions telles que la conversion PDF, la réorganisation des pages, l’OCR et le caviardage figurent dans les offres commerciales d’Adobe Acrobat Standard ou Pro selon la fonction ([comparatif officiel Adobe](https://www.adobe.com/acrobat/plans.html)). Plume propose ses propres outils pour ces usages sans abonnement. Il ne prétend pas reproduire toutes les capacités, certifications ou services collaboratifs de ces offres. D’autres logiciels libres proposent également certaines de ces fonctions gratuitement.
+
+**Moins de manipulations, moins de fichiers intermédiaires, davantage de temps consacré à votre travail.** Le gain réel dépend de vos documents et de votre organisation.
 
 ## Tout ce que Plume propose
 
@@ -96,6 +116,14 @@ Ouverture, édition, conversion et export selon le format. La conservation des �
 Dans Plume, ouvrez **Fichier → Découvrir Plume** ou utilisez la recherche « Que voulez-vous faire ? » (Alt+Q).
 
 [Guide de la dictée](docs/dictee-hors-ligne.md) · [Guide du scanner](docs/scanner.md) · [Guide PDF](docs/pdf-fidelite.md) · [Assistance](https://github.com/asblPixels/Plume/issues) · [Licences et crédits](docs/licence-et-credits.md) · [Mentions légales](docs/mentions-legales.html)
+
+## Vos droits, vos documents et nos engagements
+
+Vous restez responsable des droits nécessaires sur les documents que vous traitez. Plume ne revendique aucun droit de propriété sur vos créations. Le code est libre sous licence MIT, avec maintien des avis de copyright et de licence lors de sa redistribution. Le nom, le logo et l’identité visuelle de Plume ne sont pas concédés par cette licence.
+
+L’utilisation locale ne nécessite pas de compte Plume. Les mises à jour, téléchargements, services externes et certaines fonctions dépendantes de la plateforme peuvent nécessiter une connexion. Pour les données personnelles, les droits applicables, les limites de responsabilité et les coordonnées de l’éditeur, consultez les [mentions légales](docs/mentions-legales.html). Les droits impératifs des utilisateurs restent applicables.
+
+Plume est indépendant de Microsoft, Adobe et des autres éditeurs cités. Les marques sont mentionnées à titre descriptif. Les conversions complexes doivent être contrôlées avant diffusion ; une signature visuelle n’est pas une signature électronique qualifiée et les contrôles PDF/A ou PDF/UA ne constituent pas une certification.
 
 ## Pixel’s ASBL
 
