@@ -45,7 +45,7 @@ Fichiers à utiliser : l’installateur Windows de la version à qualifier (arte
 | 3.3 | Scanner avec la webcam intégrée d'un portable | Les bords de la feuille sont détectés ; le document est redressé | ☐ | ☐ | |
 | 3.4 | Même essai avec une webcam USB | Idem ; on peut choisir la webcam si plusieurs sont branchées | ☐ | ☐ | Modèle : |
 | 3.5 | Refuser l'accès à la caméra quand Windows le demande | Message clair dans Plume, pas d'écran figé | ☐ | ☐ | |
-| 3.6 | Photo d'une feuille dans une pièce sombre, puis avec un reflet de lampe | Noter si le résultat reste lisible ; sert à régler la capture guidée (V8-11) | ☐ | ☐ | |
+| 3.6 | Photo d'une feuille dans une pièce sombre, puis avec un reflet de lampe | Noter si le résultat reste lisible lors de la recette ; contrôler le cadrage (V8-10, V8-24) | ☐ | ☐ | |
 
 ## 4. Téléphones (Plume en ligne ou application)
 

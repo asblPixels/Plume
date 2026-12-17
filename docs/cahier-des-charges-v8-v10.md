@@ -4,6 +4,16 @@ Ce cahier des charges fixe **comment** les chantiers de la [feuille de route V8 
 
 Une exigence n’est satisfaite que si son critère est vérifié : par un test automatisé dans la CI quand c’est possible, sinon par la recette sur appareils réels (V8-24).
 
+**Décision de périmètre du 17 décembre 2026.** Les cinq exigences suivantes ne conditionnent plus l’achèvement ni le calcul d’avancement de la V8 :
+
+- V8-03 — Mode école
+- V8-04 — Aide intégrée et visite guidée
+- V8-11 — Capture automatique et contrôle de qualité
+- V8-18 — Signatures numériques avancées
+- V8-23 — Transfert smartphone–PC
+
+Les fonctionnalités, le code, les tests et l’historique correspondants restent conservés. Une exigence retirée ne devient pas une exigence validée. Les versions antérieures à la V7 restent des archives ; aucun chantier de ces versions n’est rouvert. Les exigences V9 et V10 restent documentées séparément et ne comptent pas dans le bilan V8.
+
 ---
 
 ## 1. Les six promesses de Plume
@@ -24,12 +34,12 @@ Toutes les versions doivent les tenir ; une fonction qui en casse une n’est pa
 | ID | Exigence | Critère d’acceptation | Feuille de route |
 |---|---|---|---|
 | CDC-P01 | **Trois clics au plus** pour chaque tâche courante : écrire et enregistrer un courrier, remplir et signer un PDF, scanner une feuille, convertir Word ↔ PDF, réduire un PDF pour l’e-mail. | Parcours chronométrés dans un test automatisé : nombre de clics compté pour chaque tâche. | V8-22 |
-| CDC-P02 | **Accueil par besoin** et non par outil : *Écrire un courrier*, *Remplir et signer*, *Envoyer un PDF par e-mail*, *Numériser*, *Convertir*. | Cinq personnes qui n’ont jamais vu Plume réussissent les cinq tâches sans aide. | V8-22, V8-04 |
+| CDC-P02 | **Accueil par besoin** et non par outil : *Écrire un courrier*, *Remplir et signer*, *Envoyer un PDF par e-mail*, *Numériser*, *Convertir*. | Cinq personnes qui n’ont jamais vu Plume réussissent les cinq tâches sans aide. | V8-22 |
 | CDC-P03 | **Barre « Que voulez-vous faire ? »** : on tape un mot (« réduire », « signer », « Word ») et l’action s’ouvre. | 30 requêtes usuelles trouvent la bonne action en premier résultat. | V8-22 |
 | CDC-P04 | **Plume propose au bon moment** : PDF scanné → « Rendre le texte sélectionnable » ; fichier trop lourd → « Réduire pour l’e-mail » ; formulaire → « Remplir ». | Chaque cas déclenche la proposition dans un test ; aucune proposition n’apparaît deux fois si elle est refusée. | V8-01, V8-12 |
 | CDC-P05 | **Un seul chemin par action** : les doublons de menus sont fusionnés ou cachés. | Inventaire des commandes sans doublon visible. | V8-22, V8-28 |
 | CDC-P06 | **Bons réglages par défaut** : aucun réglage n’est nécessaire pour obtenir un résultat correct. | Les parcours CDC-P01 réussissent sur une installation neuve sans toucher aux préférences. | V8-06, V8-07 |
-| CDC-P07 | **Scanner sans effort** : Scan express (caméra, flash, photo automatique, redressement, enregistrement direct) est le chemin principal ; le mode manuel reste disponible. | Une page posée devant une webcam ou un téléphone devient un PDF enregistré sans autre clic que « Terminer ». *Livré en 7.0.1 ; reste la recette sur appareils réels.* | V8-10, V8-11, V8-13 |
+| CDC-P07 | **Scanner sans effort** : conserver Scan express et le mode manuel (caméra, redressement, enregistrement direct). La photo automatique et le flash existants sont conservés. | Une page capturée devient un PDF enregistré avec le parcours existant ; vérifier le cadrage et le traitement par lots. La fiabilisation spécifique du déclenchement automatique et du contrôle qualité (V8-11) est hors périmètre V8. | V8-10, V8-13, V8-24 |
 
 ## 3. Présentation et esthétique
 
@@ -101,7 +111,7 @@ Les recherches les plus fréquentes sur Internet doivent trouver leur réponse d
 ## 8. Ce que livre chaque version
 
 ### V8 — « Plume pour tout le monde »
-Toutes les exigences des sections 2 à 6 marquées V8 dans la feuille de route ; en priorité CDC-P01 à P07, CDC-E01 à E06, CDC-T02 à T06, CDC-R02 à R05, CDC-S04 et S05.
+Toutes les exigences des sections 2 à 6 retenues dans le périmètre actif V8 de la feuille de route ; en priorité CDC-P01 à P07, CDC-E01 à E06, CDC-T02 à T06, CDC-R02 à R05, CDC-S04 et S05.
 **Recette** : les cinq tâches de CDC-P02 réussies par cinq personnes débutantes ; banc de test de l’atelier (PC de 4 Go, webcams, Android et iPhone).
 
 ### V9 — « Plume au service des démarches et des organisations »

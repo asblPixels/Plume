@@ -769,8 +769,8 @@
   },
   {
    "path": "docs/cahier-des-charges-v8-v10.md",
-   "size": 12220,
-   "sha256": "8bd3055506e9873fefc95739b384067e4743a0ab02bab991f3ec66edbd9ff20d"
+   "size": 13030,
+   "sha256": "34dbca5dea7b358d3bbe2f079b49575a7f24b2ebd85d10ab5d1a17d2533ecb36"
   },
   {
    "path": "docs/captures/pdf-annoter.png",
@@ -819,8 +819,8 @@
   },
   {
    "path": "docs/feuille-de-route-v8-v10.md",
-   "size": 29462,
-   "sha256": "1e8ce75c5b958fa8cdb9b92f1c9ccaeb025105a5e73d3e6fa87792de0590ee79"
+   "size": 30339,
+   "sha256": "2f203ba10d47ea915043eefb8fa37708fecfb045d87f136e91c970bb17d78d8d"
   },
   {
    "path": "docs/fidelite-word.md",
@@ -849,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v8.2.0.md",
-   "size": 4138,
-   "sha256": "57dc3bb31118bab6b02587225a6793e70d0572f10cec061e2e898a57fa66504b"
+   "size": 4624,
+   "sha256": "0a1d133436da94ded6ae48ba5a129c7a2e5dc06c7fac5a122c5508212ac90ea5"
   },
   {
    "path": "docs/pdf-api.md",
@@ -874,8 +874,8 @@
   },
   {
    "path": "docs/recette-atelier.md",
-   "size": 7553,
-   "sha256": "36412bb63e6db1c9d7bcbfd2d9fac98df8989285c8cc51e91ab3118c32386360"
+   "size": 7566,
+   "sha256": "b22bfffeb4c72900a0459b6d18bbd68a50c28f9d4865e815f739528ac7bb8b92"
   },
   {
    "path": "docs/scanner.md",
