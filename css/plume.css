@@ -44,6 +44,7 @@ html[data-theme="dark"] {
   --ui-fg: #E7ECEF;
   --ui-fg-2: #9AA6AF;
   --ui-border: #343C43;
+  --ui-control-border: #73818E;
   --ui-hover: #2C3339;
   --ui-active: rgba(76,154,255,.22);
   --canvas: #15191C;
@@ -1271,3 +1272,23 @@ html.page-dark body.pdf-export .hf { color: #444; }
 .pratiques .pr-avert { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fff7e0; color: #5c4400; font-size: 13px; }
 :root[data-theme=dark] .pratiques .pr-verif, :root[data-theme=dark] .pratiques .pr-avert { background: #3a2f10; color: #f5dc9a; }
 @media (max-width: 560px) { .pratiques .pr-ligne { grid-template-columns: 1fr auto; } .pratiques .pr-ligne label { grid-column: 1 / -1; } }
+
+/* Contrôles natifs de l’interface : suivre le thème Plume, pas celui du système.
+   Les pages des documents et les aperçus imprimables ne sont pas concernés. */
+html[data-theme="dark"] :is(.dlg, #backstage, #ribbon, .pe-side, .pe-search, .pe-menu, .pe-ribbon, .scanner-dialog, .plume-transfert) {
+  color-scheme: dark;
+}
+html[data-theme="dark"] :is(.dlg textarea, .pe-f textarea, .scanner-dialog input:not([type=color])) {
+  color: var(--ui-fg);
+}
+html[data-theme="dark"] :is(.pref-opt:not(.on), .mdl-card, .hist-item, .bs-card:not(.bs-card-pdf), .dlg .btn:not(.primary), .fld select, .fld input:not([type=color]), .dlg textarea, .pe-f select, .pe-f input:not([type=color]), .pe-f textarea) {
+  border-color: var(--ui-control-border);
+}
+html[data-theme="dark"] .pref-opt.on {
+  background: var(--ui-active);
+  border-color: var(--brand-ink);
+}
+html[data-theme="dark"] :is(.pref-opt, .mdl-card, .hist-item, .bs-card):focus-visible {
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 3px;
+}

@@ -24,8 +24,32 @@ async def main(smoke):
   offer=await pc.locator('.plume-transfert textarea[readonly]').input_value()
   # Décodage indépendant par jsQR du dessin SVG réellement présenté.
   print('QR affiché, décodage en cours',flush=True)
-  decoded=await pc.evaluate('''async()=>{const svg=document.querySelector('.transfer-qr svg');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));try{const image=new Image();image.src=url;await image.decode();const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(image,0,0);const data=g.getImageData(0,0,c.width,c.height);return jsQR(data.data,data.width,data.height)?.data;}finally{URL.revokeObjectURL(url)}}''')
+  decoded=await pc.evaluate('''async()=>{const svg=document.querySelector('.transfer-qr svg');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));try{const image=new Image();image.src=url;await image.decode();const c=document.createElement('canvas');c.width=Math.round(svg.getBoundingClientRect().width);c.height=Math.round(svg.getBoundingClientRect().height);const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(image,0,0,c.width,c.height);const data=g.getImageData(0,0,c.width,c.height);return jsQR(data.data,data.width,data.height)?.data;}finally{URL.revokeObjectURL(url)}}''')
   assert decoded==offer
+  # Modes clair et sombre : les contrôles du dialogue restent lisibles même
+  # si le thème du système diffère, et le QR compact est encore décodable.
+  for theme in ('light', 'dark'):
+   await pc.evaluate("theme=>App.applyTheme(theme)",theme)
+   await pc.get_by_text('Afficher le lien à copier',exact=True).click()
+   await pc.get_by_text('Options avancées · coller un code ou un lien',exact=True).click()
+   result=await pc.evaluate('''() => {
+    const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number);
+    const lum=s=>rgb(s).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+    const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+    const dialog=document.querySelector('.plume-transfert');
+    const controls=[...dialog.querySelectorAll('button:not(:disabled), textarea, summary')].filter(e=>e.getBoundingClientRect().width);
+    return controls.map(e=>{const s=getComputedStyle(e),bg=e.matches('summary')?getComputedStyle(dialog).backgroundColor:s.backgroundColor;return {text:e.textContent||e.getAttribute('aria-label'),ratio:contrast(s.color,bg)}});
+   }''')
+   assert all(x['ratio']>=4.5 for x in result), (theme,result)
+   await pc.get_by_text('Afficher le lien à copier',exact=True).click()
+   await pc.get_by_text('Options avancées · coller un code ou un lien',exact=True).click()
+  width=await pc.locator('.transfer-qr svg').evaluate('(e)=>e.getBoundingClientRect().width')
+  assert 0<width<=320.5,width
+  await pc.get_by_role('button',name='Agrandir le QR',exact=True).click()
+  assert await pc.locator('.transfer-qr svg').evaluate('(e)=>e.getBoundingClientRect().width')>width
+  await pc.get_by_role('button',name='Réduire le QR',exact=True).click()
+  assert abs(await pc.locator('.transfer-qr svg').evaluate('(e)=>e.getBoundingClientRect().width')-width)<1
+  await pc.evaluate("App.applyTheme('light')")
   print('QR relu, vérification caméra',flush=True)
   if smoke:
    # Une caméra qui arrive après fermeture doit être arrêtée ; aucun micro demandé.
