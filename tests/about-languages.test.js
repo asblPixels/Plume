@@ -20,6 +20,11 @@ for (const [code, heading] of [['nl','Dankwoord'],['de','Danksagung'],['en','Ack
       const missing = texts.filter(s => !constants.has(s) && Langue.cle(s) == null);
       assert.deepEqual(missing, [], edition);
     }
+    // Une traduction par motif peut être identique en anglais et en allemand.
+    const version = code === 'nl' ? 'Versie 10.0.0' : 'Version 10.0.0';
+    assert.equal(Langue.cle('Version 10.0.0'), version);
+    assert.equal(Langue.t('Version 10.0.0'), version);
+    assert.equal(Langue.cle('Phrase française volontairement absente du dictionnaire'), null);
     assert.equal(Langue.t('Remerciements'), heading);
     assert.equal(Langue.t('asblpixels.be'), 'asblpixels.be');
   });
