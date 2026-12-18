@@ -33,9 +33,9 @@ const Formats = (() => {
     odt: { label: 'OpenDocument (.odt)', desc: 'LibreOffice, OpenOffice, Google Docs, Word.', mime: 'application/vnd.oasis.opendocument.text' },
     pdf: { label: 'PDF (.pdf)', desc: 'Fichier PDF direct, prêt à envoyer ou imprimer. Polices, images et mise en page incluses.', mime: 'application/pdf' },
     rtf: { label: 'Texte enrichi (.rtf)', desc: 'Lisible partout, même par WordPad et TextEdit.', mime: 'application/rtf' },
-    docm: { label: 'Word avec macros (.docm)', desc: 'Conserve les macros du document d’origine (jamais exécutées par Plume).', mime: 'application/vnd.ms-word.document.macroEnabled.12', macros: true },
+    docm: { label: 'Word avec macros (.docm)', desc: 'Conserve les macros du document d’origine, sans lancement automatique.', mime: 'application/vnd.ms-word.document.macroEnabled.12', macros: true },
     dotx: { label: 'Modèle Word (.dotx)', desc: 'Modèle réutilisable : Word crée un nouveau document à chaque ouverture.', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.template' },
-    dotm: { label: 'Modèle Word avec macros (.dotm)', desc: 'Modèle qui conserve les macros d’origine (jamais exécutées par Plume).', mime: 'application/vnd.ms-word.template.macroEnabled.12', macros: true },
+    dotm: { label: 'Modèle Word avec macros (.dotm)', desc: 'Modèle qui conserve les macros d’origine, sans lancement automatique.', mime: 'application/vnd.ms-word.template.macroEnabled.12', macros: true },
     doc: { label: 'Word 97-2003 (.doc)', desc: 'Pour les anciennes versions de Word (97 à 2003).', mime: 'application/msword' },
     html: { label: 'Page web (.html)', desc: 'Un fichier unique, images incluses.', mime: 'text/html' },
     md: { label: 'Markdown (.md)', desc: 'Texte structuré pour le web et les wikis.', mime: 'text/markdown' },
@@ -196,7 +196,7 @@ const Formats = (() => {
     switch (ext) {
       case 'docx': case 'docm': case 'dotx': case 'dotm': {
         const r = await DocxImport.importDocx(buf, { registerImage: reg });
-        // macros : jamais exécutées ; conservées à l'enregistrement en .docm / .dotm
+        // macros : aucun lancement automatique ; conservées à l'enregistrement en .docm / .dotm
         const macros = DocxExport.hasMacros(r.source);
         return { ...r, format: ext, macros, bytes: new Uint8Array(buf) };
       }

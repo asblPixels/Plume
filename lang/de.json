@@ -1114,5 +1114,20 @@
  "Demander l’autorisation du microphone sans démarrer la dictée.": "Mikrofonzugriff anfordern, ohne das Diktat zu starten.",
  "Autoriser le microphone": "Mikrofonzugriff erlauben",
  "Autorisation du microphone accordée. Aucune dictée démarrée.": "Mikrofonzugriff erlaubt. Es wurde kein Diktat gestartet.",
- "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Mikrofonzugriff verweigert oder Mikrofon nicht verfügbar. Prüfen Sie die Berechtigungen Ihres Geräts."
+ "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Mikrofonzugriff verweigert oder Mikrofon nicht verfügbar. Prüfen Sie die Berechtigungen Ihres Geräts.",
+ "Aperçu du texte à insérer": "Vorschau des einzufügenden Textes",
+ "Choisir une macro": "Makro auswählen",
+ "Cette macro insère uniquement le texte affiché ci-dessous.": "Dieses Makro fügt nur den unten angezeigten Text ein.",
+ "Macro non prise en charge par Plume.": "Makro wird von Plume nicht unterstützt.",
+ "Exécuter une macro de rédaction": "Textmakro ausführen",
+ "Aucune macro ne démarre seule. Lisez le résultat avant de l’insérer à la place du texte sélectionné ou au curseur.": "Kein Makro startet automatisch. Lesen Sie das Ergebnis, bevor Sie es anstelle des markierten Textes oder an der Cursorposition einfügen.",
+ "Placez le curseur dans le document pour exécuter une macro de rédaction.": "Setzen Sie den Cursor in das Dokument, um ein Textmakro auszuführen.",
+ "Aucune macro de rédaction disponible.": "Kein Textmakro verfügbar.",
+ "Pour les macros avancées, utilisez Microsoft Word sur ordinateur.": "Verwenden Sie für erweiterte Makros Microsoft Word auf einem Computer.",
+ "Insérer le résultat de la macro": "Makroergebnis einfügen",
+ "Résultat de la macro inséré.": "Makroergebnis eingefügt.",
+ "Plume ne lance aucune macro automatiquement.": "Plume führt kein Makro automatisch aus.",
+ "Conserve les macros du document d’origine, sans lancement automatique.": "Behält die Makros des Originaldokuments bei, ohne sie automatisch zu starten.",
+ "Modèle qui conserve les macros d’origine, sans lancement automatique.": "Vorlage, die die ursprünglichen Makros beibehält, ohne sie automatisch zu starten.",
+ "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Zeigt die Dokumentmakros an und bietet das Einfügen nach einer Vorschau für kompatible Textmakros an."
 }

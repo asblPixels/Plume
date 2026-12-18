@@ -474,7 +474,7 @@ const App = {
   },
   async buildDocx() { return (typeof Lecture !== 'undefined' ? Lecture : { sansAffichage: f => f() }).sansAffichage(() => Ed.withCleanDom(() => DocxExport.exportDocx(this.exportCtx()))); },
   fileName(ext) { return this.name().replace(/[\\/:*?"<>|]/g, '_') + '.' + ext; },
-  /** Le document ouvert contient-il des macros VBA (conservées, jamais exécutées) ? */
+  /** Le document ouvert contient-il des macros VBA (conservées, exécution locale limitée) ? */
   hasMacros() { return !!(Ed.source && DocxExport.hasMacros(Ed.source.zip)); },
   /** Bandeau d'information sous le ruban (null : masqué) */
   infoBar(info) {
@@ -492,7 +492,9 @@ const App = {
     const zip = Ed.source?.zip;
     if (!zip || !this.hasMacros()) return;
     const docId = this.docId;
+    const selection = Ed.lastRange?.cloneRange();
     const body = el('div');
+    const choices = [];
     try {
       const project = zip.file(/(^|\/)vbaProject\.bin$/i)[0];
       const bytes = await project.async('uint8array');
@@ -506,10 +508,17 @@ const App = {
           el('li', {}, types[type] + ' · ' + name.split('/&H')[0]))));
       } else body.append(el('p', {}, 'Le projet ne déclare aucun composant lisible.'));
       try {
+        const standard = new Set(modules.filter(([, type]) => type === 'Module').map(([,,name]) => name.toLowerCase()));
         for (const module of VbaProject.readSources(bytes)) {
+          if (module.source != null && standard.has(module.name.toLowerCase())) {
+            for (const name of module.procedures) {
+              if (choices.length >= 100) break;
+              choices.push({ name, module: module.name, source: module.source });
+            }
+          }
           const code = module.source == null
             ? el('p', {}, 'Source indisponible pour ce module.')
-            : el('pre', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto' }, module.source);
+            : el('pre', { 'data-pas-traduire': true, style: 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto' }, module.source);
           const procedures = module.procedures.length
             ? el('p', {}, 'Procédures : ' + module.procedures.join(', ')) : null;
           body.append(el('details', {}, [el('summary', {}, module.name), procedures, code]));
@@ -522,6 +531,29 @@ const App = {
       body.append(el('p', {}, 'La liste des composants VBA est indisponible pour ce fichier.'));
     }
     if (this.docId !== docId) return;
+    let planned = null;
+    const available = !!selection && choices.length > 0;
+    if (available) {
+      const status = el('p', { role: 'status' });
+      const preview = el('textarea', { readonly: true, rows: 5, 'aria-label': 'Aperçu du texte à insérer', style: 'width:100%;resize:vertical' });
+      const choose = el('select', { 'aria-label': 'Choisir une macro', onchange: () => {
+        planned = null; preview.value = ''; status.textContent = '';
+        if (!choose.value) return;
+        const choice = choices[Number(choose.value) - 1];
+        if (!choice) return;
+        try {
+          planned = VbaProject.planTextMacro(choice.source, choice.name);
+          preview.value = planned;
+          status.textContent = 'Cette macro insère uniquement le texte affiché ci-dessous.';
+        } catch {
+          status.textContent = 'Macro non prise en charge par Plume.';
+        }
+      } }, [el('option', { value: '' }, 'Choisir une macro'), ...choices.map((choice, i) =>
+        el('option', { value: String(i + 1), 'data-pas-traduire': true }, choice.module + ' · ' + choice.name))]);
+      body.prepend(el('h3', {}, 'Exécuter une macro de rédaction'),
+        el('p', {}, 'Aucune macro ne démarre seule. Lisez le résultat avant de l’insérer à la place du texte sélectionné ou au curseur.'),
+        choose, status, preview);
+    } else body.prepend(el('p', {}, choices.length ? 'Placez le curseur dans le document pour exécuter une macro de rédaction.' : 'Aucune macro de rédaction disponible.'));
     const bridge = window.plumeDesktop;
     const wordAvailable = bridge?.platform === 'win32' && bridge.openInWord;
     const filePath = this.desktopPath;
@@ -530,11 +562,20 @@ const App = {
       ? 'Dans Word, Alt+F11 affiche le code VBA et Alt+F8 ouvre la liste des macros exécutables.'
       : wordAvailable
         ? 'Enregistrez le document sur le disque en .docm ou .dotm, puis rouvrez ce panneau.'
-        : 'Pour exécuter une macro, ouvrez le fichier dans Microsoft Word pour ordinateur.'));
+        : 'Pour les macros avancées, utilisez Microsoft Word sur ordinateur.'));
     const buttons = [{ label: 'Fermer', value: false }];
-    if (canOpen) buttons.push({ label: 'Ouvrir dans Word', value: true, primary: true });
+    if (available) buttons.unshift({ label: 'Insérer le résultat de la macro', value: 'run', onClick: () => planned !== null });
+    if (canOpen) buttons.push({ label: 'Ouvrir dans Word', value: 'word' });
     const open = await dialog({ title: 'Macros VBA', body, buttons });
-    if (!open || this.docId !== docId || this.desktopPath !== filePath || this.dirty) return;
+    if (this.docId !== docId || Ed.source?.zip !== zip) return;
+    if (open === 'run') {
+      if (planned === null || !selection?.commonAncestorContainer.isConnected) return;
+      Ed.lastRange = selection;
+      Ed.insertPlainText(planned);
+      toast('Résultat de la macro inséré.');
+      return;
+    }
+    if (open !== 'word' || this.desktopPath !== filePath || this.dirty) return;
     try {
       await bridge.openInWord(filePath);
     } catch (err) {
@@ -602,7 +643,7 @@ const App = {
       const keep = fmt === 'dotx' ? 'dotm' : 'docm';
       const r = await dialog({
         title: 'Ce document contient des macros',
-        body: `<p style="line-height:1.55">Le format <b>.${fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré (le document d’origine n’est pas modifié).</p><p style="line-height:1.55;color:var(--ui-fg-2)">Pour les conserver, enregistrez en <b>.${keep}</b>. Plume n’exécute jamais les macros.</p>`,
+        body: `<p style="line-height:1.55">Le format <b>.${fmt}</b> ne peut pas contenir de macros : elles seront <b>retirées</b> du fichier enregistré (le document d’origine n’est pas modifié).</p><p style="line-height:1.55;color:var(--ui-fg-2)">Pour les conserver, enregistrez en <b>.${keep}</b>. Plume ne lance aucune macro automatiquement.</p>`,
         buttons: [{ label: 'Annuler', value: null }, { label: `Enregistrer en .${keep}`, value: keep }, { label: `Enregistrer en .${fmt} sans macros`, primary: true, value: fmt }]
       });
       if (!r) return;

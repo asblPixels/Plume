@@ -1,6 +1,6 @@
 'use strict';
 
-// Lecture statique de la source VBA (MS-OVBA). Aucun code lu n'est interprété.
+// Lecture de la source VBA (MS-OVBA) et sous-ensemble de rédaction contrôlé.
 const VbaProject = (() => {
   const MAX_OUTPUT = 4 * 1024 * 1024;
   const u16 = (data, offset) => data[offset] | data[offset + 1] << 8;
@@ -139,5 +139,94 @@ const VbaProject = (() => {
     });
   }
 
-  return { readSources };
+
+  // Sous-ensemble de rédaction : interprète seulement des chaînes et produit du texte.
+  // Aucun accès à l'application, au système, au réseau, à COM ou aux fichiers.
+  function planTextMacro(source, procedure) {
+    const fail = () => { throw new Error('Macro non prise en charge par Plume.'); };
+    if (typeof source !== 'string' || source.length > 262144 ||
+        !/^[A-Za-z_][A-Za-z0-9_]*$/.test(procedure) ||
+        /^(auto(open|close|new|exec|exit)|document_)/i.test(procedure)) fail();
+    // Les commentaires VBA peuvent contenir des apostrophes dans des chaînes.
+    function clean(line) {
+      let quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        if (line[i] === '"') {
+          if (quoted && line[i + 1] === '"') { i++; continue; }
+          quoted = !quoted;
+        } else if (line[i] === "'" && !quoted) return line.slice(0, i).trim();
+      }
+      return line.trim();
+    }
+    const lines = source.split(/\r\n?|\n/).map(clean);
+    if (lines.some(line => /^#/.test(line))) fail(); // compilation conditionnelle non interprétée
+    const header = /^(?:(?:Public|Private|Friend|Static)\s+)*Sub\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\)\s*$/i;
+    const matches = [];
+    for (let i = 0; i < lines.length; i++) {
+      const match = header.exec(lines[i]);
+      if (match && match[1].toLowerCase() === procedure.toLowerCase()) matches.push(i);
+    }
+    if (matches.length !== 1) fail();
+    const start = matches[0] + 1;
+    const end = lines.findIndex((line, i) => i >= start && /^End\s+Sub$/i.test(line));
+    if (end < 0 || end - start > 1000) fail();
+    const vars = new Map(), constants = new Map([
+      ['vbcrlf', '\n'], ['vbcr', '\n'], ['vblf', '\n'], ['vbnewline', '\n'], ['vbtab', '\t'], ['vbnullstring', '']
+    ]);
+    const limit = 16384;
+    let text = '';
+    function bounded(s) { if (s.length > limit) fail(); return s; }
+    function expression(input) {
+      let rest = input.trim(), result = '';
+      if (!rest) fail();
+      while (rest) {
+        const literal = /^"((?:""|[^"])*)"/.exec(rest);
+        if (literal) {
+          result = bounded(result + literal[1].replace(/""/g, '"'));
+          rest = rest.slice(literal[0].length).trimStart();
+        } else {
+          const ident = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
+          if (!ident) fail();
+          const key = ident[0].toLowerCase();
+          if (!vars.has(key) && !constants.has(key)) fail();
+          result = bounded(result + (vars.has(key) ? vars.get(key) : constants.get(key)));
+          rest = rest.slice(ident[0].length).trimStart();
+        }
+        if (!rest) return result;
+        if (rest[0] !== '&') fail();
+        rest = rest.slice(1).trimStart();
+        if (!rest) fail();
+      }
+      fail();
+    }
+    for (const line of lines.slice(start, end)) {
+      if (!line || /^Rem(?:\s|$)/i.test(line)) continue;
+      let m = /^Dim\s+([A-Za-z_][A-Za-z0-9_]*)\s+As\s+String$/i.exec(line);
+      if (m) {
+        const k = m[1].toLowerCase();
+        if (vars.has(k) || constants.has(k) || vars.size >= 64) fail();
+        vars.set(k, ''); continue;
+      }
+      m = /^(?:Let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/i.exec(line);
+      if (m) {
+        const k = m[1].toLowerCase();
+        if (!vars.has(k)) fail();
+        vars.set(k, expression(m[2])); continue;
+      }
+      if (/^(?:Call\s+)?Selection\.TypeParagraph(?:\s*\(\s*\))?$/i.test(line)) {
+        text = bounded(text + '\n'); continue;
+      }
+      m = /^Call\s+Selection\.TypeText\s*\((.*)\)$/i.exec(line) ||
+          /^Selection\.TypeText\s+(.+)$/i.exec(line);
+      if (m) {
+        text = bounded(text + expression(m[1].replace(/^Text\s*:=\s*/i, '')));
+        continue;
+      }
+      fail(); // aucune exécution partielle, même après une ligne compatible
+    }
+    if (!text) fail();
+    return text;
+  }
+
+  return { readSources, planTextMacro };
 })();
