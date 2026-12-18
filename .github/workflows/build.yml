@@ -157,9 +157,12 @@ jobs:
           sudo apt-get install -y -qq rpm cpio snapd squashfs-tools
           sudo systemctl start snapd.socket
           timeout 180 sudo snap wait system seed.loaded
-          sudo snap install snapcraft --classic
+          # electron-builder génère actuellement une recette core20 : Snapcraft 9 ne la supporte plus.
+          sudo snap install snapcraft --classic --channel=8.x/stable
           echo /snap/bin >> "$GITHUB_PATH"
-          PATH="/snap/bin:$PATH" snapcraft --version
+          snapcraft_version="$(PATH="/snap/bin:$PATH" snapcraft --version)"
+          printf '%s\n' "$snapcraft_version"
+          grep -Eq '^snapcraft 8\.' <<< "$snapcraft_version"
       - uses: ./.github/actions/prepare-dictation-unix
         with: { arch: x64 }
       - name: Application de bureau Linux
