@@ -38,6 +38,11 @@ function mobileSpeech(plugin) {
 }
 
 const Native = {
+  async configureMicrophone() {
+    if (!this.on) return false;
+    const plugin = this.plugin('PlumeSpeech');
+    return (await plugin?.configureMicrophone?.())?.granted === true;
+  },
   speech() {
     if (!this.on) return null;
     const plugin = this.plugin('PlumeSpeech');

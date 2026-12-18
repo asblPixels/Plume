@@ -78,7 +78,7 @@ Votre journée ne devrait pas être rythmée par les changements de logiciel. Av
 - **Windows x64, Linux x64 et macOS Intel / Apple Silicon** : moteur Vosk et modèles locaux FR/NL/EN/DE ; moteur System.Speech local en complément sur Windows.
 - **Android et iOS** : reconnaissance native sur l’appareil, avec les langues installées dans le système et sans repli vers une dictée distante.
 - **Commandes vocales** : points, virgules, deux-points, point-virgule, points de suspension, point d’exclamation et nouveaux paragraphes.
-- Microphone et modèle local requis ; aucun téléchargement ni envoi audio pendant la dictée locale.
+- Dans **Fichier → Options → Autoriser le microphone**, configurez l’accès avant la première dictée. La lecture à voix haute n’utilise pas le microphone. Microphone et modèle local requis ; aucun téléchargement ni envoi audio pendant la dictée locale.
 
 [Guide de la dictée hors ligne](docs/dictee-hors-ligne.md) · [Dictée mobile](docs/dictee-mobile.md)
 

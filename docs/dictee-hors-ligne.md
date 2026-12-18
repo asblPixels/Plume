@@ -18,3 +18,7 @@ Si la dictée ne démarre pas, vérifiez la langue du document, les autorisation
 Sur téléphone ou tablette, consultez le [guide de dictée mobile](dictee-mobile.md).
 
 [Licences et crédits](licence-et-credits.md)
+
+## Autoriser le microphone avant la dictée
+
+Dans **Fichier → Options → Autoriser le microphone**, acceptez l’autorisation proposée par votre appareil. Cette configuration ne démarre pas la dictée. Sur iOS, les autorisations de reconnaissance vocale et de microphone sont demandées ; sur Android, l’autorisation microphone. Sur ordinateur, Plume vérifie les permissions système disponibles et conserve son autorisation de session. Dans un navigateur, la piste de test est immédiatement arrêtée. Un accord ne garantit pas la disponibilité physique du micro ni des modèles de langue : vérifiez les réglages de votre appareil si nécessaire. La lecture à voix haute ne demande pas le microphone.

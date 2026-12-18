@@ -1109,5 +1109,10 @@
  "— Administrateur de Pixel’s ASBL, pour sa contribution à Plume.": "— Bestuurder van Pixel’s ASBL, voor zijn bijdrage aan Plume.",
  "Vosk, ses modèles et les systèmes de reconnaissance locale ; Capacitor — éditions mobiles.": "Vosk, zijn modellen en lokale spraakherkenningssystemen; Capacitor — mobiele versies.",
  "· application installée sur cet ordinateur": "· toepassing geïnstalleerd op deze computer",
- "· application mobile": "· mobiele toepassing"
+ "· application mobile": "· mobiele toepassing",
+ "Autorisez le microphone avant votre première dictée. La lecture à voix haute ne nécessite pas le micro.": "Geef toegang tot de microfoon vóór uw eerste dicteersessie. Voor voorlezen is de microfoon niet nodig.",
+ "Demander l’autorisation du microphone sans démarrer la dictée.": "Microfoontoegang aanvragen zonder het dicteren te starten.",
+ "Autoriser le microphone": "Microfoon toestaan",
+ "Autorisation du microphone accordée. Aucune dictée démarrée.": "Microfoontoegang toegestaan. Er is geen dicteersessie gestart.",
+ "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Microfoon niet toegestaan of niet beschikbaar. Controleer de machtigingen van uw apparaat."
 }

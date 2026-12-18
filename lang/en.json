@@ -1109,5 +1109,10 @@
  "— Administrateur de Pixel’s ASBL, pour sa contribution à Plume.": "— Board member of Pixel’s ASBL, for his contribution to Plume.",
  "Vosk, ses modèles et les systèmes de reconnaissance locale ; Capacitor — éditions mobiles.": "Vosk, its models and local recognition systems; Capacitor — mobile editions.",
  "· application installée sur cet ordinateur": "· application installed on this computer",
- "· application mobile": "· mobile application"
+ "· application mobile": "· mobile application",
+ "Autorisez le microphone avant votre première dictée. La lecture à voix haute ne nécessite pas le micro.": "Allow microphone access before your first dictation. Reading aloud does not require the microphone.",
+ "Demander l’autorisation du microphone sans démarrer la dictée.": "Request microphone access without starting dictation.",
+ "Autoriser le microphone": "Allow microphone access",
+ "Autorisation du microphone accordée. Aucune dictée démarrée.": "Microphone access granted. Dictation has not started.",
+ "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Microphone access denied or unavailable. Check your device permissions."
 }
