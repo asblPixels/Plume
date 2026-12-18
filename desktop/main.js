@@ -6,7 +6,7 @@
    - module de conversion : utilise LibreOffice s'il est installé
    ===================================================================== */
 'use strict';
-const { app, BrowserWindow, ipcMain, shell, Menu, dialog, protocol, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog, protocol, net, systemPreferences } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -76,6 +76,32 @@ const BUNDLED_DIR = path.join(__dirname, 'app');
 const localSpeech = require('./dictation');
 const { speechDirectory } = require('./dictation-location');
 let stopSpeech = null, requestingSpeech = false, microphoneAllowed = false, speechCancelled = false;
+async function authorizeSpeechMicrophone(owner) {
+  if (!microphoneAllowed) {
+    const choice = await dialog.showMessageBox(owner, {
+      type: 'question', buttons: ['Autoriser', 'Annuler'], cancelId: 1, defaultId: 1,
+      message: 'Autoriser Plume à utiliser le micro pour la dictée locale ?',
+      detail: 'Autorisation valable jusqu’à la fermeture de Plume. Aucun enregistrement ne démarre pendant la configuration.'
+    });
+    if (choice.response !== 0) return false;
+  }
+  // Vérifier l’autorisation du système sans ouvrir le flux audio.
+  if (process.platform === 'darwin') {
+    if (!await systemPreferences.askForMediaAccess('microphone')) return false;
+  } else if (process.platform === 'win32') {
+    const status = systemPreferences.getMediaAccessStatus('microphone');
+    if (status === 'denied' || status === 'restricted') return false;
+  }
+  microphoneAllowed = true;
+  return true;
+}
+nativeIPC.handle('plume:speech-permission', async () => {
+  const owner = win;
+  if (!owner.isFocused() || stopSpeech || requestingSpeech || dictationPending) return false;
+  requestingSpeech = true;
+  try { return await authorizeSpeechMicrophone(owner); }
+  finally { requestingSpeech = false; }
+});
 nativeIPC.handle('plume:speech-stop', () => { speechCancelled = true; stopSpeech?.(); });
 nativeIPC.handle('plume:speech-start', async (event, language) => {
   const owner = win;
@@ -85,15 +111,7 @@ nativeIPC.handle('plume:speech-start', async (event, language) => {
   requestingSpeech = true;
   speechCancelled = false;
   try {
-    if (!microphoneAllowed) {
-      const choice = await dialog.showMessageBox(owner, {
-        type: 'question', buttons: ['Autoriser', 'Annuler'], cancelId: 1, defaultId: 1,
-        message: 'Autoriser Plume à utiliser le micro pour la dictée locale ?',
-        detail: 'Autorisation valable jusqu’à la fermeture de Plume. Le son reste sur ce PC. Cliquez à nouveau sur Dicter pour arrêter.'
-      });
-      if (choice.response !== 0) return false;
-      microphoneAllowed = true;
-    }
+    if (!await authorizeSpeechMicrophone(owner)) return false;
     if (speechCancelled || owner.isDestroyed() || owner !== win || !owner.isFocused() ||
         frame !== owner.webContents.mainFrame || !trustedPlumeURL(frame.url)) return false;
     let ended = false;

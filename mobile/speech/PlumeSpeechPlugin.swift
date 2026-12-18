@@ -9,10 +9,12 @@ public class PlumeSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "PlumeSpeech"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "configureMicrophone", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
     ]
     private var session: String?
     private var pending: CAPPluginCall?
+    private var configuring = false
     private var engine: AVAudioEngine?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -77,11 +79,35 @@ public class PlumeSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.asyncAfter(deadline: .now() + after, execute: work)
     }
 
+    // Demander les deux autorisations avant la dictée, sans activer AVAudioEngine.
+    @objc public func configureMicrophone(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.session == nil, !self.configuring else {
+                call.resolve(["granted": false]); return
+            }
+            self.configuring = true
+            SFSpeechRecognizer.requestAuthorization { status in
+                DispatchQueue.main.async {
+                    guard status == .authorized else {
+                        self.configuring = false
+                        call.resolve(["granted": false]); return
+                    }
+                    AVAudioSession.sharedInstance().requestRecordPermission { allowed in
+                        DispatchQueue.main.async {
+                            self.configuring = false
+                            call.resolve(["granted": allowed])
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @objc public func start(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let id = call.getString("session") ?? ""
             let locale = Locale(identifier: call.getString("lang") ?? "fr-BE")
-            guard !id.isEmpty, self.session == nil else {
+            guard !id.isEmpty, self.session == nil, !self.configuring else {
                 call.resolve(["started": false]); return
             }
             guard ["fr", "nl", "en", "de"].contains(locale.languageCode ?? "") else {

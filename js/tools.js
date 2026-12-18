@@ -542,6 +542,18 @@ const Merge = {
 const Dictation = {
   rec: null,
   systemPending: false,
+  async configureMicrophone() {
+    if (this.rec || this.systemPending) return false;
+    try {
+      if (window.plumeDesktop) return (await window.plumeDesktop.speech?.permission?.()) === true;
+      if (window.Native?.on) return (await window.Native.configureMicrophone()) === true;
+      // Autorisation du navigateur uniquement ; couper immédiatement chaque piste.
+      if (!navigator.mediaDevices?.getUserMedia) return false;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(track => track.stop());
+      return true;
+    } catch { return false; }
+  },
   async local(speech) {
     if (this.rec) { this.rec.stop(); return; }
     Ed.focus();

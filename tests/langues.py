@@ -31,7 +31,7 @@ RESTES = """(root) => {
 }"""
 # noms propres, formats, polices, adresses : identiques dans toutes les langues
 IDENTIQUES = {'Plume', 'PDF', 'Calibri', 'Document1', 'Mehdy Sghaiar', 'Stéphane Quain', "Pixel's ASBL", 'cm', 'pt', 'AaBbCc', 'null',
-              'asblpixels.github.io/Plume', 'github.com/asblPixels/Plume', 'facebook.com/asblpixels', 'info@asblpixels.be', '— Boussu', '21.0 × 29.7 cm',
+              'asblpixels.be', 'asblpixels.github.io/Plume', 'github.com/asblPixels/Plume', 'facebook.com/asblpixels', 'info@asblpixels.be', '— Boussu', '21.0 × 29.7 cm',
               'PDF (.pdf)', 'Markdown (.md)', 'Word 2003 XML (.xml)', 'AbiWord (.abw, .zabw)', 'OpenOffice 1 (.sxw, .stw)', 'Word 97-2003 (.doc)'}
 
 async def main():
@@ -109,6 +109,16 @@ async def main():
         check(await ev("[document.querySelector('#tabbar .tab.file').textContent, document.querySelector('[data-tab=insertion]').textContent]") == ['Datei', 'Einfügen'], 'allemand : Datei, Einfügen')
         await ev("Langue.choisir('en')"); await pg.wait_for_timeout(300)
         check(await ev("[document.querySelector('#tabbar .tab.file').textContent, document.querySelector('[data-tab=revision]').textContent]") == ['File', 'Review'], 'anglais : File, Review')
+
+        print('— À propos : traduction complète en NL, DE et EN')
+        for code, heading in [('nl', 'Dankwoord'), ('de', 'Danksagung'), ('en', 'Acknowledgements')]:
+            await ev("code => Langue.choisir(code)", code)
+            await ev("Backstage.open('about')"); await pg.wait_for_timeout(200)
+            restes = set(await ev(RESTES, '#backstage .about')) - IDENTIQUES
+            check(not restes, f'{code} : aucun texte français résiduel dans À propos ({sorted(restes)})')
+            check(heading in await pg.locator('.about h2').all_text_contents(), f'{code} : remerciements traduits')
+            check(await pg.locator('.about a[href="https://asblpixels.be"]').inner_text() == 'asblpixels.be', f'{code} : adresse officielle inchangée')
+        await ev("Backstage.close()")
 
         print('— Retour au français')
         await ev("Backstage.open('prefs')"); await pg.wait_for_timeout(300)

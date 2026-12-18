@@ -4,6 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plumeDesktop', {
   platform: process.platform,
   speech: {
+    permission: () => ipcRenderer.invoke('plume:speech-permission'),
     start: language => ipcRenderer.invoke('plume:speech-start', language),
     stop: () => ipcRenderer.invoke('plume:speech-stop'),
     listen: callback => {

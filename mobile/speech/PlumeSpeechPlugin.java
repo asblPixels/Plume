@@ -25,6 +25,7 @@ public class PlumeSpeechPlugin extends Plugin {
     private SpeechRecognizer recognizer;
     private String session;
     private PluginCall pending;
+    private boolean configuring;
 
     private void event(String id, String kind, String value) {
         JSObject data = new JSObject();
@@ -55,13 +56,39 @@ public class PlumeSpeechPlugin extends Plugin {
         if (call != null) resolve(call, false);
     }
 
+    // Configuration explicite : aucune session ni écoute audio démarrée.
+    @PluginMethod
+    public void configureMicrophone(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (session != null || configuring) { resolvePermission(call, false); return; }
+            if (getPermissionState("microphone") == PermissionState.GRANTED) {
+                resolvePermission(call, true); return;
+            }
+            configuring = true;
+            try { requestPermissionForAlias("microphone", call, "configureMicrophoneResult"); }
+            catch (RuntimeException error) { configuring = false; resolvePermission(call, false); }
+        });
+    }
+
+    private void resolvePermission(PluginCall call, boolean granted) {
+        JSObject result = new JSObject();
+        result.put("granted", granted);
+        call.resolve(result);
+    }
+
+    @PermissionCallback
+    private void configureMicrophoneResult(PluginCall call) {
+        configuring = false;
+        resolvePermission(call, getPermissionState("microphone") == PermissionState.GRANTED);
+    }
+
     @PluginMethod
     public void start(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             String id = call.getString("session", "");
             String requested = call.getString("lang", "fr-BE");
             String lang = Locale.forLanguageTag(requested).getLanguage();
-            if (id.isEmpty() || session != null) { resolve(call, false); return; }
+            if (id.isEmpty() || session != null || configuring) { resolve(call, false); return; }
             if (!lang.matches("fr|nl|en|de")) {
                 event(id, "error", "language");
                 resolve(call, false);

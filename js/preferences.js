@@ -136,7 +136,16 @@ const Prefs = {
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Langue de vos documents']),
         el('p', { class: 'pref-aide' }, ['Utilisée par le correcteur d’orthographe et par la reconnaissance du texte (OCR) des scans et des PDF.']),
-        choix('Langue de vos documents', langues, p.langue, k => { this.set('langue', k); toast('Langue : <b>' + htmlEsc(this.LANGUES[k].nom) + '</b>'); })
+        choix('Langue de vos documents', langues, p.langue, k => { this.set('langue', k); toast('Langue : <b>' + htmlEsc(this.LANGUES[k].nom) + '</b>'); }),
+        el('p', { class: 'pref-aide' }, ['Autorisez le microphone avant votre première dictée. La lecture à voix haute ne nécessite pas le micro.']),
+        el('button', { type: 'button', class: 'btn', id: 'prefMicrophone', 'data-tip': 'Demander l’autorisation du microphone sans démarrer la dictée.', onclick: async e => {
+          const button = e.currentTarget;
+          button.disabled = true;
+          try {
+            const granted = await Dictation.configureMicrophone();
+            toast(granted ? 'Autorisation du microphone accordée. Aucune dictée démarrée.' : 'Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.', 8000);
+          } finally { button.disabled = false; }
+        } }, ['Autoriser le microphone'])
       ]),
       el('section', { class: 'pref-bloc' }, [
         el('h2', {}, ['Enregistrement']),
