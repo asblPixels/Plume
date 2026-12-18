@@ -151,8 +151,15 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Contrôle de version.json (mises à jour automatiques)
         run: node outils/version.js --check
-      - name: Outils de paquets
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm cpio
+      - name: Outils de paquets (dont Snapcraft)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rpm cpio snapd squashfs-tools
+          sudo systemctl start snapd.socket
+          timeout 180 sudo snap wait system seed.loaded
+          sudo snap install snapcraft --classic
+          echo /snap/bin >> "$GITHUB_PATH"
+          PATH="/snap/bin:$PATH" snapcraft --version
       - uses: ./.github/actions/prepare-dictation-unix
         with: { arch: x64 }
       - name: Application de bureau Linux
@@ -162,6 +169,8 @@ jobs:
           node prepare.js
           npx electron-builder --linux dir snap AppImage deb rpm --x64 --publish never
           bash verify-dictation-linux.sh
+          # Contrôler le fichier Snap réellement produit, pas seulement la sortie d'electron-builder.
+          bash verify-snap.sh
           tar czf ../flatpak/plume-linux-x64.tar.gz -C dist/linux-unpacked .
           mkdir -p ../out && cp dist/*.snap dist/*.AppImage dist/*.deb dist/*.rpm ../out/
           gzip -t ../flatpak/plume-linux-x64.tar.gz
