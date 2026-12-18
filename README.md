@@ -6,11 +6,11 @@
 
 **Écrivez. Dictez. Scannez. Modifiez vos PDF.**
 
-**Quatre outils essentiels. Une seule application. 0 € d’abonnement.**
+**Quatre outils essentiels. Une seule application.**
 
 <img src="artwork/plume-banner.svg" width="1000" alt="Plume : rédaction, dictée, numérisation et PDF">
 
-[**Essayer Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger gratuitement**](https://github.com/asblPixels/Plume/releases/latest)
+[**Essayer Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger Plume**](https://github.com/asblPixels/Plume/releases/latest)
 
 Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte Plume
 
@@ -20,15 +20,15 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 ## L'essentiel, sans compromis
 
-| **0 €** | **4 outils** | **4 langues** |
-| :---: | :---: | :---: |
-| Aucun abonnement Plume | Rédaction · PDF · Scanner · Dictée | Français · Nederlands · English · Deutsch |
+| **4 outils** | **4 langues** |
+| :---: | :---: |
+| Rédaction · PDF · Scanner · Dictée | Français · Nederlands · English · Deutsch |
 
 ## Pourquoi choisir Plume ?
 
 Un traitement de texte ne devrait pas vous obliger à acheter un éditeur PDF, ouvrir une application de numérisation ou transmettre votre voix à un service distant.
 
-**Plume réunit l’ensemble du parcours documentaire : du papier, de la voix ou du fichier Word jusqu’au document final.** Libre, gratuit, conçu par Pixel’s ASBL en Belgique pour les particuliers, associations, écoles et professionnels.
+**Plume réunit l’ensemble du parcours documentaire : du papier, de la voix ou du fichier Word jusqu’au document final.** Libre et conçu par Pixel’s ASBL en Belgique pour les particuliers, associations, écoles et professionnels.
 
 | **Votre avantage avec Plume** | Concrètement |
 |---|---|
@@ -36,7 +36,6 @@ Un traitement de texte ne devrait pas vous obliger à acheter un éditeur PDF, o
 | **Vos fichiers Office restent utiles** | Importez et enregistrez vos documents Word sans changer vos habitudes ; utilisez aussi les formats ouverts. |
 | **Vos PDF restent des PDF** | Ouvrez la mise en page originale et intervenez directement sur les pages, sans conversion obligatoire vers Word. |
 | **Votre voix vous appartient** | Reconnaissance vocale locale sur les plateformes compatibles, sans envoi audio pendant la dictée. |
-| **Aucun abonnement Plume** | Les outils intégrés ne sont pas répartis entre des formules Basic, Premium et Pro. |
 | **À votre manière** | Quatre habillages facultatifs, mode clair/sombre et accès rapide aux actions essentielles. |
 
 ## Plume face aux autres solutions
@@ -44,23 +43,20 @@ Un traitement de texte ne devrait pas vous obliger à acheter un éditeur PDF, o
 | Votre besoin | **Plume** | Microsoft Word | LibreOffice | ONLYOFFICE Desktop | Google Docs | Adobe Acrobat |
 |---|---|---|---|---|---|---|
 | Traitement de texte Word/DOCX | **✓** | ✓ | ✓ | ✓ | ✓ | Conversion PDF |
-| Rédaction locale gratuite, sans compte obligatoire | **✓** | Selon licence | ✓ | ✓, édition Community | Hors ligne à configurer | Pas un traitement de texte |
+| Rédaction locale sans compte obligatoire | **✓** | Selon licence | ✓ | ✓, édition Community | Hors ligne à configurer | Pas un traitement de texte |
 | Retouche PDF sans conversion obligatoire en DOCX | **✓** | Conversion Word | Via Draw | ✓ | Hors de Docs | ✓ |
 | Scanner avec redressement et OCR | **✓ intégré** | Outils distincts | Outils distincts | — | Hors de Docs | Adobe Scan et Acrobat |
 | Dictée locale intégrée | **✓ selon appareil** | Dictée Word avec Internet | Solutions complémentaires | — | Dictée gérée par le navigateur | Pas un traitement de texte |
 | OCR, caviardage, organisation PDF | **✓ inclus** | Outils distincts | Selon outil | Éditeur PDF intégré | Hors de Docs | Selon offre |
-| Accès sans abonnement payant | **0 €** | Selon édition | 0 € | 0 € Community | Offre personnelle gratuite | Offres avancées payantes |
-
-**La différence n’est pas seulement le prix : c’est la réunion de ces usages dans un même logiciel.**
 
 - **Face à Word :** Plume privilégie les échanges DOCX et ajoute un atelier PDF indépendant ainsi qu’une dictée locale et un scanner.
-- **Face à Acrobat :** Plume associe la rédaction de fichiers Word, les outils PDF, la capture documentaire et la dictée sans abonnement Plume.
+- **Face à Acrobat :** Plume associe la rédaction de fichiers Word, les outils PDF, la capture documentaire et la dictée.
 - **Face à LibreOffice et ONLYOFFICE :** Plume concentre son interface sur le parcours documentaire complet, du scan ou de la voix au fichier final.
 - **Face à Google Docs :** Plume privilégie vos fichiers locaux, sans compte Plume, avec des outils de numérisation et de modification PDF.
 
 Comparatif des fonctions intégrées, pas un classement de performances. « — » signifie que l’intégration n’est pas établie par les sources consultées. Microsoft 365 et les autres suites couvrent également des usages distincts (tableurs, présentations, coédition). Les offres d’Acrobat comportent des services avancés qui leur sont propres.
 
-Sources : [Word – dictée](https://support.microsoft.com/nl-nl/word/dictate-your-documents-in-word-for-the-web) · [Word – ouverture PDF](https://support.microsoft.com/en-us/word/opening-pdfs-in-word) · [LibreOffice Writer](https://help.libreoffice.org/latest/en-GB/text/swriter/main0503.html?DbPAR=WRITER) · [LibreOffice Draw](https://books.libreoffice.org/en/DG262/DG26201-IntroducingDraw.html) · [ONLYOFFICE](https://helpcenter.onlyoffice.com/desktop/getting-started) · [Google Docs – dictée](https://support.google.com/docs/answer/4492226?hl=fr) et [hors ligne](https://support.google.com/docs/answer/6388102?hl=fr) · [Adobe Acrobat](https://www.adobe.com/acrobat/pricing/compare-versions.html).
+Sources : [Word – dictée](https://support.microsoft.com/nl-nl/word/dictate-your-documents-in-word-for-the-web) · [Word – ouverture PDF](https://support.microsoft.com/en-us/word/opening-pdfs-in-word) · [LibreOffice Writer](https://help.libreoffice.org/latest/en-GB/text/swriter/main0503.html?DbPAR=WRITER) · [LibreOffice Draw](https://books.libreoffice.org/en/DG262/DG26201-IntroducingDraw.html) · [ONLYOFFICE](https://helpcenter.onlyoffice.com/desktop/getting-started) · [Google Docs – dictée](https://support.google.com/docs/answer/4492226?hl=fr) et [hors ligne](https://support.google.com/docs/answer/6388102?hl=fr) · [Adobe Acrobat](https://www.adobe.com/acrobat.html).
 
 ## 1. Vos documents Word, votre liberté
 
@@ -77,7 +73,7 @@ Travaillez avec les documents de vos collègues, clients et administrations, y c
 
 Plume privilégie la conservation du contenu et de la mise en page lors des échanges Word. Les documents complexes, polices absentes et objets propriétaires peuvent nécessiter un contrôle du rendu ; les macros VBA de rédaction prises en charge s’exécutent localement après aperçu et confirmation. Les macros avancées restent à exécuter dans Word. [Compatibilité Word](docs/compatibilite-word.md).
 
-## 2. Un véritable atelier PDF, sans abonnement
+## 2. Un atelier PDF intégré
 
 <img src="docs/captures/pdf-annoter.png" width="900" alt="Plume : annotation et retouche PDF">
 
@@ -152,15 +148,9 @@ L’objectif : accéder à l’essentiel en trois clics maximum, dans une interf
 **Plume 10.0.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
 
-## Un budget qui reste le vôtre
+## Abonnement à venir
 
-| Durée | Abonnement Plume | Exemple d’un abonnement à 10 €/mois |
-|---|---:|---:|
-| 1 an | **0 €** | 120 € |
-| 3 ans | **0 €** | 360 € |
-| 5 ans | **0 €** | 600 € |
-
-Exemple de calcul illustratif, non assimilé au tarif d'un concurrent. Hors matériel et services tiers éventuels.
+Plume proposera un abonnement ultérieurement.
 
 ## Vos premiers pas
 
@@ -204,6 +194,6 @@ Merci à **M. Stéphane Quain** pour sa contribution à la conception graphique,
 
 **Plume — La liberté de travailler, la simplicité en plus.**
 
-[**Ouvrir Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger Plume gratuitement**](https://github.com/asblPixels/Plume/releases/latest)
+[**Ouvrir Plume Online**](https://asblpixels.github.io/Plume/) · [**Télécharger Plume**](https://github.com/asblPixels/Plume/releases/latest)
 
 </div>
