@@ -21,7 +21,8 @@ TEXTE = ['Accueil', 'Fichier Ouvrir Imprimer', 'Enregistrer', 'Bonjour, voici mo
 RESTES = """(root) => {
   const out = new Set(), r = document.querySelector(root); if (!r) return [];
   const L = Langue, w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  const garde = s => { s = (s || '').trim(); if (s && /[A-Za-zÀ-ÿ]{2}/.test(s) && L.t(s) === s && !(s in L.tab)) out.add(s); };
+  // Une traduction valide peut rester identique (ex. Version {a} en EN et DE).
+  const garde = s => { s = (s || '').trim(); if (s && /[A-Za-zÀ-ÿ]{2}/.test(s) && L.cle(s) == null) out.add(s); };
   let n;
   while ((n = w.nextNode())) {
     if (n.nodeType === 3) { if (!L.exclu(n.parentElement) && L.orig.has(n)) garde(L.orig.get(n)); }
@@ -111,12 +112,14 @@ async def main():
         check(await ev("[document.querySelector('#tabbar .tab.file').textContent, document.querySelector('[data-tab=revision]').textContent]") == ['File', 'Review'], 'anglais : File, Review')
 
         print('— À propos : traduction complète en NL, DE et EN')
-        for code, heading in [('nl', 'Dankwoord'), ('de', 'Danksagung'), ('en', 'Acknowledgements')]:
+        for code, heading, prefix in [('nl', 'Dankwoord', 'Versie'), ('de', 'Danksagung', 'Version'), ('en', 'Acknowledgements', 'Version')]:
             await ev("code => Langue.choisir(code)", code)
             await ev("Backstage.open('about')"); await pg.wait_for_timeout(200)
             restes = set(await ev(RESTES, '#backstage .about')) - IDENTIQUES
             check(not restes, f'{code} : aucun texte français résiduel dans À propos ({sorted(restes)})')
             check(heading in await pg.locator('.about h2').all_text_contents(), f'{code} : remerciements traduits')
+            version = await ev('App.VERSION')
+            check(await pg.locator('.about-version b').inner_text() == f'{prefix} {version}', f'{code} : version affichée dans la langue correcte')
             check(await pg.locator('.about a[href="https://asblpixels.be"]').inner_text() == 'asblpixels.be', f'{code} : adresse officielle inchangée')
         await ev("Backstage.close()")
 
