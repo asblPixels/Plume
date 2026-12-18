@@ -151,6 +151,8 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Contrôle de version.json (mises à jour automatiques)
         run: node outils/version.js --check
+      - name: Précontrôle des permissions Snap
+        run: node --test desktop/tests/snap-config.test.js
       - name: Outils de paquets (dont Snapcraft)
         run: |
           sudo apt-get update -qq
