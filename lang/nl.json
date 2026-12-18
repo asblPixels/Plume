@@ -1114,5 +1114,20 @@
  "Demander l’autorisation du microphone sans démarrer la dictée.": "Microfoontoegang aanvragen zonder het dicteren te starten.",
  "Autoriser le microphone": "Microfoon toestaan",
  "Autorisation du microphone accordée. Aucune dictée démarrée.": "Microfoontoegang toegestaan. Er is geen dicteersessie gestart.",
- "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Microfoon niet toegestaan of niet beschikbaar. Controleer de machtigingen van uw apparaat."
+ "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Microfoon niet toegestaan of niet beschikbaar. Controleer de machtigingen van uw apparaat.",
+ "Aperçu du texte à insérer": "Voorbeeld van in te voegen tekst",
+ "Choisir une macro": "Kies een macro",
+ "Cette macro insère uniquement le texte affiché ci-dessous.": "Deze macro voegt alleen de hieronder getoonde tekst in.",
+ "Macro non prise en charge par Plume.": "Macro niet ondersteund door Plume.",
+ "Exécuter une macro de rédaction": "Een schrijfmacro uitvoeren",
+ "Aucune macro ne démarre seule. Lisez le résultat avant de l’insérer à la place du texte sélectionné ou au curseur.": "Geen enkele macro start automatisch. Lees het resultaat voordat u het in plaats van de geselecteerde tekst of bij de cursor invoegt.",
+ "Placez le curseur dans le document pour exécuter une macro de rédaction.": "Plaats de cursor in het document om een schrijfmacro uit te voeren.",
+ "Aucune macro de rédaction disponible.": "Geen schrijfmacro beschikbaar.",
+ "Pour les macros avancées, utilisez Microsoft Word sur ordinateur.": "Gebruik Microsoft Word op een computer voor geavanceerde macro’s.",
+ "Insérer le résultat de la macro": "Macroresultaat invoegen",
+ "Résultat de la macro inséré.": "Macroresultaat ingevoegd.",
+ "Plume ne lance aucune macro automatiquement.": "Plume voert geen enkele macro automatisch uit.",
+ "Conserve les macros du document d’origine, sans lancement automatique.": "Behoudt de macro’s van het oorspronkelijke document, zonder ze automatisch te starten.",
+ "Modèle qui conserve les macros d’origine, sans lancement automatique.": "Sjabloon dat de oorspronkelijke macro’s behoudt zonder ze automatisch te starten.",
+ "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Toont de macro’s van het document en biedt invoeging na een voorbeeld voor compatibele schrijfmacro’s."
 }

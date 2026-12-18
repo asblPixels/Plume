@@ -69,7 +69,7 @@ Travaillez avec les documents de vos collègues, clients et administrations, y c
 
 **Formats :** DOCX, DOCM, DOTX, DOTM, DOC, ODT, OTT, FODT, PDF, RTF, HTML, Markdown, TXT, CSV et anciens formats documentaires (OpenOffice 1.x, AbiWord, WordprocessingML 2003, EPUB, Write, WordPerfect, PalmDOC, HWP 5).
 
-Plume privilégie la conservation du contenu et de la mise en page lors des échanges Word. Les documents complexes, polices absentes et objets propriétaires peuvent nécessiter un contrôle du rendu ; les macros VBA ne sont pas exécutées par Plume. [Compatibilité Word](docs/compatibilite-word.md).
+Plume privilégie la conservation du contenu et de la mise en page lors des échanges Word. Les documents complexes, polices absentes et objets propriétaires peuvent nécessiter un contrôle du rendu ; les macros VBA de rédaction prises en charge s’exécutent localement après aperçu et confirmation. Les macros avancées restent à exécuter dans Word. [Compatibilité Word](docs/compatibilite-word.md).
 
 ## 2. Un véritable atelier PDF, sans abonnement
 

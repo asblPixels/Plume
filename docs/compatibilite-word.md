@@ -14,6 +14,25 @@ Une compatibilité parfaite, notamment pour la pagination, les polices
 indisponibles, les objets Office avancés ou les fonctions propriétaires,
 ne peut pas être présumée.
 
+## Macros de rédaction VBA dans Plume
+
+Les projets VBA des documents DOCM/DOTM sont conservés. Depuis le bandeau **Consulter les macros**, placez le curseur dans le document, choisissez une procédure dans un module standard, vérifiez l’aperçu puis sélectionnez **Insérer le résultat de la macro**.
+
+Le premier sous-ensemble prend en charge les procédures Sub sans paramètre, Selection.TypeText, Selection.TypeParagraph, les variables String déclarées, les concaténations et les constantes de saut de ligne ou tabulation. Toute instruction non prise en charge refuse l’intégralité de la macro avant modification. Aucun lancement automatique, aucune commande système, aucun accès aux fichiers, au réseau ou à COM. Les boucles, conditions, formulaires, objets Word et appels de procédures restent hors de ce périmètre.
+
+Exemple :
+
+```vba
+Sub Bonjour()
+    Dim nom As String
+    nom = "Pixel's"
+    Selection.TypeText Text:="Bonjour " & nom
+    Selection.TypeParagraph
+End Sub
+```
+
+Les macros avancées peuvent être ouvertes dans Microsoft Word depuis Plume sur Windows lorsque Word est installé.
+
 ## Protocole d'aller-retour
 
 1. Prendre un document de test avec une origine et des droits d'usage connus.
@@ -90,10 +109,10 @@ Pour la recette dans Microsoft Word, utiliser des copies et vérifier ces cas :
 | --- | --- |
 | Champ texte Word simple dans un paragraphe | Le contrôle conserve son nom, sa balise et sa valeur. Tester également le texte indicatif et les retours à la ligne. |
 | Case à cocher Word moderne dans le corps | L’état choisi dans Plume est conservé, ainsi que les glyphes et les propriétés de verrouillage. |
-| Document .docm ou modèle .dotm | Le projet VBA est conservé. Plume affiche le code et les procédures détectées. L’exécution manuelle passe par Word sur Windows. |
+| Document .docm ou modèle .dotm | Le projet VBA est conservé. Plume affiche le code et les procédures détectées ; les macros de rédaction compatibles s’exécutent après aperçu. L’exécution avancée passe par Word sur Windows. |
 | PDF retouché | Le texte pris en charge reste extractible hors de la modification. Comparer le rendu dans un lecteur PDF indépendant. Les pages retouchées restent rasterisées. |
 
-Les listes déroulantes, les dates, l’exécution VBA dans Plume et la fidélité
+Les listes déroulantes, les dates, l’exécution VBA avancée dans Plume et la fidélité
 des PDF complexes restent à valider ou à développer avant la publication
 finale. L’audit DOCX en CI vérifie la structure du fichier. La réouverture
 dans Word vérifie le comportement du document et sa mise en page.
@@ -102,6 +121,6 @@ dans Word vérifie le comportement du document et sa mise en page.
 
 - [ ] Réouvrir dans Microsoft Word les fichiers enregistrés par Plume. Vérifier la pagination et les sections, les champs, les commentaires, les tableaux et les notes sur des documents complexes.
 - [ ] Compléter puis tester les listes déroulantes et les champs de date. Vérifier également les champs texte et cases déjà pris en charge.
-- [ ] Valider la lecture VBA sur des projets Word réels et l’exécution explicite dans Plume sur des macros simples et complexes.
+- [ ] Valider la lecture VBA sur des projets Word réels et l’exécution explicite des macros de rédaction et étendre la couverture VBA avancée.
 - [ ] Comparer les PDF retouchés sur un corpus complexe. Vérifier le texte restant et la fidélité des zones non modifiées.
 - [ ] Construire un candidat Windows x64, vérifier l’installation neuve et la mise à niveau sur Windows, puis vérifier le téléchargement public de la version retenue.

@@ -1114,5 +1114,20 @@
  "Demander l’autorisation du microphone sans démarrer la dictée.": "Request microphone access without starting dictation.",
  "Autoriser le microphone": "Allow microphone access",
  "Autorisation du microphone accordée. Aucune dictée démarrée.": "Microphone access granted. Dictation has not started.",
- "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Microphone access denied or unavailable. Check your device permissions."
+ "Microphone non autorisé ou indisponible. Vérifiez les permissions de votre appareil.": "Microphone access denied or unavailable. Check your device permissions.",
+ "Aperçu du texte à insérer": "Preview of text to insert",
+ "Choisir une macro": "Choose a macro",
+ "Cette macro insère uniquement le texte affiché ci-dessous.": "This macro only inserts the text shown below.",
+ "Macro non prise en charge par Plume.": "Macro not supported by Plume.",
+ "Exécuter une macro de rédaction": "Run a writing macro",
+ "Aucune macro ne démarre seule. Lisez le résultat avant de l’insérer à la place du texte sélectionné ou au curseur.": "No macro starts automatically. Read the result before inserting it in place of selected text or at the cursor.",
+ "Placez le curseur dans le document pour exécuter une macro de rédaction.": "Place the cursor in the document to run a writing macro.",
+ "Aucune macro de rédaction disponible.": "No writing macro available.",
+ "Pour les macros avancées, utilisez Microsoft Word sur ordinateur.": "For advanced macros, use Microsoft Word on a computer.",
+ "Insérer le résultat de la macro": "Insert macro result",
+ "Résultat de la macro inséré.": "Macro result inserted.",
+ "Plume ne lance aucune macro automatiquement.": "Plume does not run any macro automatically.",
+ "Conserve les macros du document d’origine, sans lancement automatique.": "Preserves the original document macros, without running them automatically.",
+ "Modèle qui conserve les macros d’origine, sans lancement automatique.": "Template that preserves original macros without running them automatically.",
+ "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Shows document macros and offers insertion after preview for compatible writing macros."
 }

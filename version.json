@@ -79,8 +79,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 92627,
-   "sha256": "48ccbfc3c6d91824d7aa3ef61fd1d0a6621920cc20fa7ebf09cb2b5ce7d89685"
+   "size": 95090,
+   "sha256": "b1e77bc47c58a700deacebb97a053a651074cd33d960331fc1eb0e2e16eafdc9"
   },
   {
    "path": "js/backstage.js",
@@ -144,8 +144,8 @@
   },
   {
    "path": "js/formats.js",
-   "size": 23714,
-   "sha256": "6cd0a5d2d5c2f47fc7ecd536f141bb27a79524496dbcd99d7a507aa65698835b"
+   "size": 23717,
+   "sha256": "2c2cd840e4a66ba45c4aa99935befff9d04affe9977849a817408ce0f635b619"
   },
   {
    "path": "js/grammaire.js",
@@ -164,8 +164,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 65150,
-   "sha256": "39a6bcd9b7bd60d964a76a8debac606426c6da378170a22a8ac25186d3a3517f"
+   "size": 65182,
+   "sha256": "419b567155f51e3d66ed3807542bd75b766ee1c3c1dbec2533759ac04c2d39c1"
   },
   {
    "path": "js/langue.js",
@@ -339,8 +339,8 @@
   },
   {
    "path": "js/vba.js",
-   "size": 6047,
-   "sha256": "ad36edad95fee96f80c71736aab7dfe38572c79ab3e52cb4eaf2d1d3e9600c03"
+   "size": 9902,
+   "sha256": "0ddec21a57ee2df3bc71a7767b386ec1a38f27376a9a8b1b109a863c6a90cd16"
   },
   {
    "path": "js/visionneuse.js",
@@ -784,8 +784,8 @@
   },
   {
    "path": "docs/compatibilite-word.md",
-   "size": 6295,
-   "sha256": "2cfb333dd78a6c6991e47124f9076f61e22e04f55812ce7007c3942b4496d644"
+   "size": 7512,
+   "sha256": "643ef02b1706ebfd4b4ee5d4d03542dee0ae731913d90f9cb2bb01018a90dc7c"
   },
   {
    "path": "docs/dictee-hors-ligne.md",
@@ -809,8 +809,8 @@
   },
   {
    "path": "docs/notes-de-version/v10.0.0.md",
-   "size": 969,
-   "sha256": "d5d1c3737ca6278985fb7611acc2a5dbac15e9fd5f79dcf832ff4cfa65e1585f"
+   "size": 1161,
+   "sha256": "e664c62595604ca2c17bf455d3f420af6b684edfb2452754db7a5eebb9e335db"
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
@@ -849,18 +849,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 100674,
-   "sha256": "ead41c77ff0098ddcf3a5faa59b354ed807fc7761d9867f0a5bce60c7c027bc8"
+   "size": 102468,
+   "sha256": "c60820ef092a22af6f11ccb48dcc0e037018f4fca179b74fadc6b1eb2daef6c7"
   },
   {
    "path": "lang/en.json",
-   "size": 92811,
-   "sha256": "1436584b55e838cf1c04ea0d733bfc55092ef3a7d789ea50547b5d4aacbd5e58"
+   "size": 94485,
+   "sha256": "b1fe1a36dd795ecf261f633831d57ebebbe78227bc294feeb72d9f58f2ee09b4"
   },
   {
    "path": "lang/nl.json",
-   "size": 98020,
-   "sha256": "04658a6d7232d407650cb4d6d2d0720156a94420c62a640edee58ff04ab9616d"
+   "size": 99822,
+   "sha256": "f57ff5771f8559dd22794f293eaba5f43d469595b7945d66cf6f660fe3d6386d"
   }
  ]
 }
