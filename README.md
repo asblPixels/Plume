@@ -18,6 +18,12 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 </div>
 
+## L'essentiel, sans compromis
+
+| **0 €** | **4 outils** | **4 langues** |
+| :---: | :---: | :---: |
+| Aucun abonnement Plume | Rédaction · PDF · Scanner · Dictée | Français · Nederlands · English · Deutsch |
+
 ## Pourquoi choisir Plume ?
 
 Un traitement de texte ne devrait pas vous obliger à acheter un éditeur PDF, ouvrir une application de numérisation ou transmettre votre voix à un service distant.
@@ -133,7 +139,7 @@ L’objectif : accéder à l’essentiel en trois clics maximum, dans une interf
 |---|---|
 | Navigateur / PWA | [Plume Online](https://asblpixels.github.io/Plume/) |
 | Windows x64 | EXE |
-| Linux x64 | DEB, RPM, AppImage, Flatpak, Snap, TAR.GZ |
+| Linux x64 | DEB, RPM, AppImage, Flatpak, TAR.GZ |
 | macOS Intel / Apple Silicon | DMG x64 / ARM64 |
 | Android | APK |
 | iPhone / iPad | Application Web installable, IPA (signature et provisionnement Apple) |
@@ -145,6 +151,30 @@ L’objectif : accéder à l’essentiel en trois clics maximum, dans une interf
 
 **Plume 10.0.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
+
+## Un budget qui reste le vôtre
+
+| Durée | Abonnement Plume | Exemple d’un abonnement à 10 €/mois |
+|---|---:|---:|
+| 1 an | **0 €** | 120 € |
+| 3 ans | **0 €** | 360 € |
+| 5 ans | **0 €** | 600 € |
+
+Exemple de calcul illustratif, non assimilé au tarif d'un concurrent. Hors matériel et services tiers éventuels.
+
+## Vos premiers pas
+
+1. Téléchargez Plume ou ouvrez la version Online.
+2. Créez un document, ouvrez un fichier Word ou importez un PDF.
+3. Enregistrez votre travail dans le format adapté à vos besoins.
+
+## Questions fréquentes
+
+**Faut-il créer un compte ?** Non, aucun compte Plume n’est nécessaire pour travailler localement.
+
+**Puis-je conserver mes documents Word ?** Oui, Plume prend en charge DOCX et d’autres formats Word ; les documents complexes doivent être contrôlés avant diffusion.
+
+**Puis-je travailler sans Internet ?** Oui, avec les ressources locales nécessaires installées. Les téléchargements et certains services externes nécessitent une connexion.
 
 ## Assistance
 
