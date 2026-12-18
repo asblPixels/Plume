@@ -45,7 +45,7 @@ Votre journée ne devrait pas être rythmée par les changements de logiciel. Av
 | **Un seul espace de travail** | Passez de la rédaction à la préparation de votre dossier PDF sans multiplier les applications. |
 | **La liberté sans abonnement** | Les outils intégrés de Plume sont accessibles gratuitement, sans formule Premium à débloquer. |
 | **Vos documents restent sous votre contrôle** | Travail local privilégié, sans compte Plume obligatoire ni dépôt systématique dans un cloud. |
-| **Vos habitudes sont respectées** | Quatre habillages, formats courants et raccourcis familiers facilitent la transition. |
+| **Vos habitudes sont respectées** | Quatre habillages, interface en français, néerlandais, anglais ou allemand, formats courants et raccourcis familiers facilitent la transition. |
 | **Une ergonomie orientée vers le résultat** | Notre objectif de trois clics maximum pour accéder aux actions réduit la recherche dans les menus. |
 
 ### Du premier brouillon au document final

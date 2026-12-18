@@ -809,8 +809,8 @@
   },
   {
    "path": "docs/notes-de-version/v10.0.0.md",
-   "size": 549,
-   "sha256": "ca857cd7459bcf92c05977fa25b9daefc00a1c10d5431f0bb7ebf4608d34e1e4"
+   "size": 647,
+   "sha256": "2e2da8f64f8a74fbabb032a923547dd50b4f7d4f944b3a998e09cd4d94428b2f"
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
@@ -849,18 +849,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 96238,
-   "sha256": "1a5c6b571322458bd7bef2be7602a3af548063fc42d6fc879dc92c386c4175a4"
+   "size": 99954,
+   "sha256": "4914af7360401db8760938c65d96eb323758accedca218837b971593c8eb4114"
   },
   {
    "path": "lang/en.json",
-   "size": 88673,
-   "sha256": "b2cf94f0d88d07eba071edd489098ec4ae0efbd82d2f296058812c59d1538a9d"
+   "size": 92121,
+   "sha256": "96a6e674cf8c829d5687867707a04c1d2bf6d8fa25d9125e06d31ea807cdbcf4"
   },
   {
    "path": "lang/nl.json",
-   "size": 93715,
-   "sha256": "b72f5824e52e15e2c8cf82f3cb668b1dfffceaf79c72d094e0034f41b3e09c55"
+   "size": 97297,
+   "sha256": "d7143c4760d20e64a181d2c305650589f94b97b40ae4c40217ee86f6f4cc361d"
   }
  ]
 }
