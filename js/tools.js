@@ -610,9 +610,14 @@ const Dictation = {
     document.addEventListener('visibilitychange', checkVisibility);
     document.addEventListener('focusin', checkFocus);
     Ribbon.refresh();
+    // Sur téléphone, la langue hors ligne s'installe dans les réglages de reconnaissance vocale du système.
+    const phone = !!window.Native?.on, ios = phone && Native.platform === 'ios';
     const failures = {
-      language: 'Modèle vocal absent pour la langue du document. Installez le modèle local correspondant (voir le guide de dictée dans le README).',
-      offline: 'Moteur de dictée hors ligne absent ou incomplet. Consultez le guide de dictée dans le README.',
+      language: !phone ? 'Modèle vocal absent pour la langue du document. Installez le modèle local correspondant (voir le guide de dictée dans le README).'
+        : ios ? 'La dictée hors ligne n’est pas disponible pour la langue du document. Activez la Dictée dans Réglages › Général › Clavier, avec cette langue, puis réessayez.'
+        : 'Langue de dictée hors ligne non installée sur ce téléphone. Ouvrez Paramètres › Google › Reconnaissance vocale hors ligne (ou Langues et saisie › Reconnaissance vocale), téléchargez la langue du document, puis réessayez.',
+      offline: !phone ? 'Moteur de dictée hors ligne absent ou incomplet. Consultez le guide de dictée dans le README.'
+        : 'Ce téléphone ne propose pas de reconnaissance vocale hors ligne (Android 12 ou plus récent requis). Utilisez le micro du clavier.',
       microphone: 'Micro indisponible. Vérifiez le périphérique d’entrée et l’autorisation d’accès au microphone.',
       timeout: 'Le moteur vocal ne répond pas.',
       engine: 'Reconnaissance vocale locale indisponible sur cet appareil.'
