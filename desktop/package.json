@@ -25,6 +25,7 @@
     },
     "files": [
       "main.js",
+      "local-translation.js",
       "dictation.js",
       "dictation-location.js",
       "dictation-vosk.py",

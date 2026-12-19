@@ -1129,5 +1129,6 @@
  "Plume ne lance aucune macro automatiquement.": "Plume voert geen enkele macro automatisch uit.",
  "Conserve les macros du document d’origine, sans lancement automatique.": "Behoudt de macro’s van het oorspronkelijke document, zonder ze automatisch te starten.",
  "Modèle qui conserve les macros d’origine, sans lancement automatique.": "Sjabloon dat de oorspronkelijke macro’s behoudt zonder ze automatisch te starten.",
- "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Toont de macro’s van het document en biedt invoeging na een voorbeeld voor compatibele schrijfmacro’s."
+ "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Toont de macro’s van het document en biedt invoeging na een voorbeeld voor compatibele schrijfmacro’s.",
+ "Traduire le document": "Document vertalen"
 }

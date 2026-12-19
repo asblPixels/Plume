@@ -1129,5 +1129,6 @@
  "Plume ne lance aucune macro automatiquement.": "Plume führt kein Makro automatisch aus.",
  "Conserve les macros du document d’origine, sans lancement automatique.": "Behält die Makros des Originaldokuments bei, ohne sie automatisch zu starten.",
  "Modèle qui conserve les macros d’origine, sans lancement automatique.": "Vorlage, die die ursprünglichen Makros beibehält, ohne sie automatisch zu starten.",
- "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Zeigt die Dokumentmakros an und bietet das Einfügen nach einer Vorschau für kompatible Textmakros an."
+ "Affiche les macros du document et propose l’insertion après aperçu pour les macros de rédaction compatibles.": "Zeigt die Dokumentmakros an und bietet das Einfügen nach einer Vorschau für kompatible Textmakros an.",
+ "Traduire le document": "Dokument übersetzen"
 }

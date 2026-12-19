@@ -29,6 +29,8 @@ const nativeIPC = {
 const { trustedPlumeURL, validManifest } = require('./security-policy');
 
 const qpdfBinary = path.join(process.resourcesPath, 'qpdf', process.platform === 'win32' ? 'qpdf.exe' : 'qpdf');
+nativeIPC.handle('plume:detect-local', (_event, text) => require('./local-translation').detect(text));
+nativeIPC.handle('plume:translate-local', (_event, data) => require('./local-translation').translate(data));
 require('./qpdf').register(nativeIPC, fs.existsSync(qpdfBinary) ? qpdfBinary : 'qpdf');
 
 

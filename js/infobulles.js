@@ -32,6 +32,7 @@ const TIPS_CMD = {
   print: 'Imprime le document.',
   exportPdf: 'Crée un fichier PDF du document, prêt à envoyer ou à imprimer.',
   send: 'Crée un PDF bien nommé (titre et date), prêt à joindre à un e-mail ou à partager.',
+  translateDoc: 'Traduit le document en français, néerlandais, anglais ou allemand dans une copie à part. L’original n’est pas modifié et le texte n’est pas envoyé sur Internet.',
   grammar: 'Relit le document : fautes courantes de grammaire et de typographie, avec une explication pour chacune.',
   history: 'Montre les étapes de votre travail : choisissez un moment pour y revenir.',
   paste: 'Colle le contenu copié à l’endroit du curseur.',
@@ -405,6 +406,7 @@ Object.assign(TIPS_PDF, {
   'po.export': 'Enregistre le PDF en images, en texte ou en document Word.', 'po.img2pdf': 'Crée un PDF à partir de photos ou d’images.',
   'po.attach': 'Ajoute ou récupère des fichiers joints au PDF.', 'po.flatten': 'Fige les annotations dans la page.',
   'po.compare': 'Compare deux PDF et montre les différences.',
+  'po.translate': 'Traduit le texte du PDF (avec reconnaissance du texte si la page est scannée) et l’exporte en texte. Le PDF n’est pas modifié.',
   'po.transfer': 'Transfère un document entre deux appareils sur le même réseau, avec QR de connexion et consentement.', 'po.accessibility': 'Repère les déclarations de langue, titre, balisage et alternatives des figures. Ce précontrôle ne certifie pas la conformité PDF/UA.', 'po.qpdf': 'Contrôle la structure interne du PDF (application pour ordinateur) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.',
   'forms.verify': 'Relit le PDF tel qu’il sera enregistré et vérifie que chaque champ existe, avec le bon type.'
 });

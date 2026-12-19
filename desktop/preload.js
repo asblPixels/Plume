@@ -3,6 +3,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plumeDesktop', {
   platform: process.platform,
+  detectLocal: text => ipcRenderer.invoke('plume:detect-local', text),
+  translateLocal: data => ipcRenderer.invoke('plume:translate-local', data),
   speech: {
     permission: () => ipcRenderer.invoke('plume:speech-permission'),
     start: language => ipcRenderer.invoke('plume:speech-start', language),

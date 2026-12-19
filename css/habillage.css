@@ -46,11 +46,11 @@ html[data-habillage="openoffice"] .bs-trois .bs-big { min-height: 128px; padding
 html[data-habillage="openoffice"] .bs-ico { width: 36px; height: 36px; border-radius: 4px; margin-bottom: 4px; }
 html[data-habillage="openoffice"] .bs-main { padding-top: 24px; }
 @media (min-width: 901px) and (pointer: fine) {
-  html[data-habillage="openoffice"] #ribbon { height: 112px; }
+  html[data-habillage="openoffice"] #ribbon { min-height: 112px; }
   html[data-habillage="openoffice"] .rpanel { padding-top: 4px; }
   html[data-habillage="openoffice"] .rgroup { padding-inline: 5px; }
   html[data-habillage="openoffice"] .rcol, html[data-habillage="openoffice"] .rgroup-body { gap: 1px; }
-  html[data-habillage="openoffice"] .rbtn.big { height: 66px; padding: 4px; }
+  html[data-habillage="openoffice"] .rbtn.big { min-height: 66px; padding: 4px; }
   html[data-habillage="openoffice"] .rbtn.big .ic { width: 27px; height: 27px; padding: 3px; }
 }
 
