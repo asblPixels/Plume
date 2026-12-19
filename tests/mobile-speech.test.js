@@ -100,3 +100,11 @@ test('les deux greffons excluent explicitement la reconnaissance distante', () =
   assert.match(swift, /supportsOnDeviceRecognition/);
   assert.match(swift, /requiresOnDeviceRecognition = true/);
 });
+
+test('Android choisit une variante installée de la langue (fr-BE → fr-FR) sans téléchargement', () => {
+  const java = fs.readFileSync(path.join(root, 'mobile/speech/PlumeSpeechPlugin.java'), 'utf8');
+  assert.match(java, /checkRecognitionSupport/);
+  assert.match(java, /getInstalledOnDeviceLanguages/);
+  assert.match(java, /"fr-FR", "nl-NL", "en-US", "de-DE"/);
+  assert.match(java, /index \+ 1 < locales\.size\(\)/);
+});
