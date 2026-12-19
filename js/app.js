@@ -29,7 +29,7 @@ const App = {
     this.initKeys();
     this.initRuler();
     Ed.onSelection = debounce(() => { Ribbon.refresh(); this.updateStatus(); }, 60);
-    Ed.onChange = () => { this.dirty = true; this._pristine = false; this.setSaveState('Modifié'); this.autosave(); this.navRefresh(); };
+    Ed.onChange = () => { if (Ed.source) Ed.source.translationOriginal = false; this.dirty = true; this._pristine = false; this.setSaveState('Modifié'); this.autosave(); this.navRefresh(); };
     Ed.onHistory = () => Ribbon.refresh();
     Ed.onLayout = () => { this.fitWide(); Watermark.render(); Captions.renumber(); this.updateStatus(); Ed.placeHandle && Ed.placeHandle(); this.drawRuler(); Comments.highlight(); Revisions.colorize(); };
     Ed.onOpenFile = f => this.openFile(f);
@@ -451,6 +451,7 @@ const App = {
         settings: { fontCss: s.fontCss, size: s.size, lineHeight: s.lineHeight, after: s.after, before: s.before, color: s.color, heading: '#2F5496', tableStyles: s.tableStyles || {}, normalDefs: s.normalDefs || TableStyles.PLUME_NORMAL_DEFS.slice() }
       });
       this.afterOpen();
+      if (this.format === 'docx' && Ed.source?.bytes) Ed.source.translationOriginal = true;
       this.dirty = false; this.savedLocally = false;
       this.setSaveState('');
       await this.flushAutosave(true);

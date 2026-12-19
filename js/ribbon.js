@@ -102,6 +102,7 @@ function registerCommands() {
   cmd('explain', 'Explique-moi ce courrier', 'messages-square', () => Courrier.ouvrir());
   cmd('compare', 'Comparer deux documents', 'columns-2', () => Comparer.ouvrir(), { short: 'Comparer' });
   cmd('penseBete', 'Pense-bête des démarches', 'calendar', () => PenseBete.ouvrir(), { short: 'Pense-bête' });
+  cmd('translateDoc', 'Traduire le document', 'book-open', () => Traduction.open());
   cmd('grammar', 'Grammaire', 'text-quote', () => Grammaire.open());
   cmd('comment', 'Nouveau commentaire', 'message-square-plus', () => Comments.add(), { kbd: 'Ctrl+Alt+M' });
   cmd('showComments', 'Afficher les commentaires', 'messages-square', () => App.openNav('comments'), { short: 'Afficher' });
@@ -232,7 +233,7 @@ const Ribbon = {
         G('Terminer', [{ big: 'mergeFinish' }])
       ]),
       T('revision', 'Révision', [
-        G('Vérification', [{ big: 'spell' }, { big: 'grammar' }, { col: ['wordCount', 'autocorrect'] }]),
+        G('Vérification', [{ big: 'spell' }, { big: 'grammar' }, { big: 'translateDoc' }, { col: ['wordCount', 'autocorrect'] }]),
         G('Commentaires', [{ big: 'comment' }, { col: ['prevComment', 'nextComment'] }, { col: ['showComments', 'delComments', 'printMarkup'] }]),
         G('Suivi', [{ big: 'track' }, { bigMenu: 'revView', menu: 'revViews' }, { col: ['userName'] }]),
         G('Modifications', [{ bigMenu: 'acceptBtn', menu: 'acceptMenu' }, { bigMenu: 'rejectBtn', menu: 'rejectMenu' }, { col: ['prevRev', 'nextRev'] }]),
