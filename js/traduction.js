@@ -157,9 +157,9 @@ const Traduction = (() => {
     }
     return {read:read(), skipped:() => skipped};
   }
-  async function open(pdf = null) {
+  async function open(pdf = null, opts = {}) {
     const t = labels[document.documentElement.dataset.langueUi] || labels.fr;
-    const word = !pdf && typeof App !== 'undefined' && typeof Ed !== 'undefined' && App.format === 'docx' && !App.hasMacros();
+    const word = !pdf && !opts.selection && typeof App !== 'undefined' && typeof Ed !== 'undefined' && App.format === 'docx' && !App.hasMacros();
     const select = (name, value) => {
       const input = el('select', {'aria-label':name}, Object.entries(langs).map(([v,n]) => el('option',{value:v},[n[0]])));
       input.value = value; return input;
@@ -214,8 +214,8 @@ const Traduction = (() => {
             }
             return translator.translate(text);
           }
-          const editor = pdf ? null : document.querySelector('#editor');
-          const whole = editor?.innerText.trim() || '';
+          const editor = pdf || opts.selection ? null : document.querySelector('#editor');
+          const whole = opts.selection ? opts.selection.trim() : editor?.innerText.trim() || '';
           if (word && whole) {
             const actual=await identify(whole);
             if (!Object.hasOwn(langs,actual)) throw new Error(unsure);
@@ -272,5 +272,26 @@ const Traduction = (() => {
     closed = true; translator?.destroy?.(); translator = null; detector?.destroy?.(); detector = null;
   }
   if (typeof PdfEd !== 'undefined') PdfEd.registerCommand({id:'po.translate',label:'Traduire le document',icon:'book-open',tab:'tools',group:'Reconnaissance',order:2,run:()=>open(PdfEd)});
+  /* Clic droit sur une sélection dans le texte : « Traduire la sélection » */
+  const menuLabels = { fr: 'Traduire la sélection', nl: 'Selectie vertalen', en: 'Translate selection', de: 'Auswahl übersetzen' };
+  document.addEventListener('contextmenu', e => {
+    const editor = document.querySelector('#editor');
+    const sel = window.getSelection();
+    if (!editor || !editor.contains(e.target) || !sel || sel.isCollapsed || !editor.contains(sel.anchorNode)) return;
+    const text = sel.toString().trim();
+    if (!text) return;
+    e.preventDefault();
+    document.querySelectorAll('.ctx-trad').forEach(m => m.remove());
+    const label = menuLabels[document.documentElement.dataset.langueUi] || menuLabels.fr;
+    const menu = el('div', { class: 'ctx-trad', role: 'menu', style: {
+      position: 'fixed', left: e.clientX + 'px', top: e.clientY + 'px', zIndex: 10000, background: '#fff', color: '#1d2433',
+      border: '1px solid #c9ced8', borderRadius: '8px', boxShadow: '0 6px 18px rgba(0,0,0,.18)', padding: '4px', minWidth: '180px'
+    } }, [el('button', { type: 'button', role: 'menuitem', style: {
+      display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent', padding: '8px 12px', font: 'inherit', cursor: 'pointer', borderRadius: '6px'
+    }, onclick: () => { menu.remove(); open(null, { selection: text }); } }, [label])]);
+    document.body.append(menu);
+    const close = ev => { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('pointerdown', close, true); } };
+    setTimeout(() => document.addEventListener('pointerdown', close, true), 0);
+  });
   return {open};
 })();
