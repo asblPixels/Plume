@@ -4,7 +4,11 @@ import android.Manifest;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.RecognitionListener;
+import android.speech.RecognitionSupport;
+import android.speech.RecognitionSupportCallback;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import com.getcapacitor.JSObject;
@@ -16,6 +20,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 @CapacitorPlugin(name = "PlumeSpeech", permissions = {
@@ -26,6 +31,9 @@ public class PlumeSpeechPlugin extends Plugin {
     private String session;
     private PluginCall pending;
     private boolean configuring;
+    private int attempt;
+    // Variante régionale la plus courante quand celle du document (fr-BE…) n'est pas installée.
+    private static final String[] REGIONS = {"fr-FR", "nl-NL", "en-US", "de-DE"};
 
     private void event(String id, String kind, String value) {
         JSObject data = new JSObject();
@@ -121,30 +129,99 @@ public class PlumeSpeechPlugin extends Plugin {
         });
     }
 
+    private static void add(List<String> list, String tag) {
+        if (tag == null || tag.isEmpty()) return;
+        for (String t : list) if (t.equalsIgnoreCase(tag)) return;
+        list.add(tag);
+    }
+
+    // Ordre d'essai : langue du document, variante installée de la même langue, variante courante.
+    private static List<String> candidates(String requested, List<String> installed) {
+        String lang = Locale.forLanguageTag(requested).getLanguage();
+        String region = null;
+        for (String r : REGIONS) if (r.startsWith(lang + "-")) region = r;
+        List<String> list = new ArrayList<>();
+        if (installed != null) {
+            for (String t : installed) if (t.equalsIgnoreCase(requested)) add(list, t);
+            for (String t : installed) if (region != null && t.equalsIgnoreCase(region)) add(list, t);
+            for (String t : installed) if (Locale.forLanguageTag(t).getLanguage().equals(lang)) add(list, t);
+        }
+        add(list, requested);
+        add(list, region);
+        return list;
+    }
+
+    private static Intent intent(String locale) {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale);
+        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        return intent;
+    }
+
     private void begin(PluginCall call) {
         String id = call.getString("session");
-        String locale = Locale.forLanguageTag(call.getString("lang", "fr-BE")).toLanguageTag();
+        String requested = Locale.forLanguageTag(call.getString("lang", "fr-BE")).toLanguageTag();
         if (!current(id)) return;
+        if (Build.VERSION.SDK_INT < 33) { listen(call, id, candidates(requested, null), 0); return; }
+        boolean[] decided = {false};
+        Runnable fallback = () -> {
+            if (decided[0] || !current(id)) return;
+            decided[0] = true;
+            listen(call, id, candidates(requested, null), 0);
+        };
+        try {
+            // Interrogation locale des langues installées : aucun son n'est capté ni envoyé.
+            recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+            recognizer.checkRecognitionSupport(intent(requested), getContext().getMainExecutor(), new RecognitionSupportCallback() {
+                @Override public void onSupportResult(RecognitionSupport support) {
+                    if (decided[0] || !current(id)) return;
+                    decided[0] = true;
+                    listen(call, id, candidates(requested, support.getInstalledOnDeviceLanguages()), 0);
+                }
+                @Override public void onError(int error) { fallback.run(); }
+            });
+            // Un service qui ne répond pas ne doit pas bloquer la dictée.
+            new Handler(Looper.getMainLooper()).postDelayed(fallback, 3000);
+        } catch (RuntimeException error) {
+            fallback.run();
+        }
+    }
+
+    private void listen(PluginCall call, String id, List<String> locales, int index) {
+        if (!current(id)) return;
+        String locale = locales.get(index);
+        int mine = ++attempt;
+        SpeechRecognizer old = recognizer;
+        recognizer = null;
+        if (old != null) { old.cancel(); old.destroy(); }
         try {
             // Le créateur standard peut utiliser un service distant : ne jamais l'appeler.
             recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
             recognizer.setRecognitionListener(new RecognitionListener() {
+                private boolean live() { return current(id) && mine == attempt; }
                 @Override public void onReadyForSpeech(Bundle params) {
-                    if (current(id)) event(id, "ready", locale);
+                    if (live()) event(id, "ready", locale);
                 }
                 @Override public void onResults(Bundle results) {
-                    if (!current(id)) return;
+                    if (!live()) return;
                     ArrayList<String> text = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (text != null && !text.isEmpty() && !text.get(0).trim().isEmpty())
                         event(id, "text", text.get(0).trim());
                     finish(id, "end", "segment");
                 }
                 @Override public void onError(int error) {
-                    if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    if (!live()) return;
+                    boolean language = error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE;
+                    if (language && index + 1 < locales.size()) {
+                        listen(call, id, locales, index + 1);
+                    } else if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
                         finish(id, "end", "silence");
                     } else {
                         String reason = error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "microphone" :
-                            (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) ? "language" :
+                            language ? "language" :
                             (error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) ? "offline" : "engine";
                         finish(id, "error", reason);
                     }
@@ -156,15 +233,11 @@ public class PlumeSpeechPlugin extends Plugin {
                 @Override public void onPartialResults(Bundle partialResults) {}
                 @Override public void onEvent(int eventType, Bundle params) {}
             });
-            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale);
-            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            recognizer.startListening(intent);
-            pending = null;
-            resolve(call, true);
+            recognizer.startListening(intent(locale));
+            if (pending != null) {
+                pending = null;
+                resolve(call, true);
+            }
         } catch (RuntimeException error) {
             finish(id, "error", "offline");
         }
