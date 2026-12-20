@@ -22,7 +22,7 @@ const texte = r => JSON.parse(r.content[0].text);
 test('les deux outils sont exposés', async () => {
   const c = await client();
   const noms = (await c.listTools()).tools.map(t => t.name).sort();
-  assert.deepEqual(noms, ['agent_folders', 'list_commands']);
+  assert.deepEqual(noms, ['agent_folders', 'list_commands', 'run_command']);
   await c.close();
 });
 
