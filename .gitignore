@@ -11,3 +11,6 @@ __pycache__/
 
 # Dépendances du serveur MCP local (installées par npm ci)
 mcp/node_modules/
+
+# Sorties de graphify (analyse locale, non publiée)
+graphify-out/
