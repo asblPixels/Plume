@@ -324,7 +324,26 @@ else {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
   app.on('open-file', (e, p) => { e.preventDefault(); sendFile(p); });   // macOS
+// Pilotage par agents : opt-in (PLUME_AGENT_CONTROL=1). Jeton et port dans userData, droits 0600.
+async function lancerDansFenetre(id) {
+  if (!win || win.isDestroyed() || !rendererReady) throw new Error('fenêtre non prête');
+  const ok = await win.webContents.executeJavaScript(`(() => { const c = CMD[${JSON.stringify(id)}]; if (!c) return false; c.run(); return true; })()`);
+  if (!ok) throw new Error('commande inconnue');
+  return { lancee: id };
+}
+function demarrerCanalAgents() {
+  const jeton = crypto.randomBytes(32).toString('hex');
+  const serveur = require('./agent-channel').creerCanal({ jeton, lancerCommande: lancerDansFenetre });
+  const fichiers = ['agent-control.token', 'agent-connection.json'].map(f => path.join(app.getPath('userData'), f));
+  serveur.listen(0, '127.0.0.1', () => {
+    fs.writeFileSync(fichiers[0], jeton, { mode: 0o600 });
+    fs.writeFileSync(fichiers[1], JSON.stringify({ port: serveur.address().port }), { mode: 0o600 });
+  });
+  app.on('will-quit', () => { serveur.close(); fichiers.forEach(f => fs.rmSync(f, { force: true })); });
+}
+
   app.whenReady().then(() => {
+    if (process.env.PLUME_AGENT_CONTROL === '1') demarrerCanalAgents();
     protocol.handle('plume', req => {
       const u = new URL(req.url);
       if (!trustedPlumeURL(req.url)) return new Response('Interdit', { status: 403 });
