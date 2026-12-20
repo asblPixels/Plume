@@ -8,7 +8,7 @@ function app(pdf,editor){
   const make=(tag,attrs={},children=[])=>{const e={tag,attrs,children,style:{},value:'',checked:!!attrs.checked,
     append(...x){this.children.push(...x);},replaceChildren(...x){this.children=x;},setAttribute(name,value){this.attrs[name]=value;}};nodes.push(e);return e;};
   const context={window:{Tesseract:{},plumeDesktop:{detectLocal:async()=> 'fr',translateLocal:async msg=>{events.push(msg);return 'Vertaling';}}},
-    document:{documentElement:{dataset:{langueUi:'fr'}},querySelector:()=>editor||Object.freeze({innerText:original}),createElement:tag=>make(tag),createTextNode:nodeValue=>({nodeValue})},
+    document:{addEventListener:()=>{},documentElement:{dataset:{langueUi:'fr'}},querySelector:()=>editor||Object.freeze({innerText:original}),createElement:tag=>make(tag),createTextNode:nodeValue=>({nodeValue})},
     el:make,PdfEd:{...pdf,registerCommand:c=>{cmd=c;}},PdfOcr:{recognize:async()=>({text:'Texte OCR reconnu et lisible'})},
     dialog:async ({buttons})=>buttons[0].onClick()};
   vm.runInNewContext(script+'\nthis.openTranslation=Traduction.open;',context);
