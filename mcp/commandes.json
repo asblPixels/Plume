@@ -1,0 +1,576 @@
+{
+  "commandes": [
+    {
+      "id": "about",
+      "libelle": "À propos de Plume"
+    },
+    {
+      "id": "acceptAll",
+      "libelle": "Accepter toutes les modifications"
+    },
+    {
+      "id": "acceptBtn",
+      "libelle": "Accepter"
+    },
+    {
+      "id": "acceptCur",
+      "libelle": "Accepter et passer à la suivante"
+    },
+    {
+      "id": "addFont",
+      "libelle": "Ajouter une police"
+    },
+    {
+      "id": "autocorrect",
+      "libelle": "Correction automatique"
+    },
+    {
+      "id": "blankPage",
+      "libelle": "Page vierge"
+    },
+    {
+      "id": "bold",
+      "libelle": "Gras"
+    },
+    {
+      "id": "bookmark",
+      "libelle": "Signet"
+    },
+    {
+      "id": "breaks",
+      "libelle": "Sauts"
+    },
+    {
+      "id": "bullets",
+      "libelle": "Puces"
+    },
+    {
+      "id": "caption",
+      "libelle": "Insérer une légende"
+    },
+    {
+      "id": "center",
+      "libelle": "Centrer"
+    },
+    {
+      "id": "chart",
+      "libelle": "Graphique"
+    },
+    {
+      "id": "clear",
+      "libelle": "Effacer toute la mise en forme"
+    },
+    {
+      "id": "colBreak",
+      "libelle": "Saut de colonne"
+    },
+    {
+      "id": "colLeft",
+      "libelle": "Insérer à gauche"
+    },
+    {
+      "id": "color",
+      "libelle": "Couleur de police"
+    },
+    {
+      "id": "colRight",
+      "libelle": "Insérer à droite"
+    },
+    {
+      "id": "columns",
+      "libelle": "Colonnes"
+    },
+    {
+      "id": "comment",
+      "libelle": "Nouveau commentaire"
+    },
+    {
+      "id": "compare",
+      "libelle": "Comparer deux documents"
+    },
+    {
+      "id": "copy",
+      "libelle": "Copier"
+    },
+    {
+      "id": "cover",
+      "libelle": "Page de garde"
+    },
+    {
+      "id": "cut",
+      "libelle": "Couper"
+    },
+    {
+      "id": "dark",
+      "libelle": "Thème sombre"
+    },
+    {
+      "id": "date",
+      "libelle": "Date et heure"
+    },
+    {
+      "id": "delCol",
+      "libelle": "Supprimer la colonne"
+    },
+    {
+      "id": "delComments",
+      "libelle": "Supprimer tous les commentaires"
+    },
+    {
+      "id": "delRow",
+      "libelle": "Supprimer la ligne"
+    },
+    {
+      "id": "delTable",
+      "libelle": "Supprimer le tableau"
+    },
+    {
+      "id": "dictate",
+      "libelle": "Dicter"
+    },
+    {
+      "id": "distribute",
+      "libelle": "Uniformiser les colonnes"
+    },
+    {
+      "id": "docFont",
+      "libelle": "Police du document"
+    },
+    {
+      "id": "docHeading",
+      "libelle": "Couleur des titres"
+    },
+    {
+      "id": "docSpacing",
+      "libelle": "Espacement des paragraphes"
+    },
+    {
+      "id": "equation",
+      "libelle": "Équation"
+    },
+    {
+      "id": "explain",
+      "libelle": "Explique-moi ce courrier"
+    },
+    {
+      "id": "exportPdf",
+      "libelle": "Exporter en PDF"
+    },
+    {
+      "id": "finalView",
+      "libelle": "Affichage « Final » (masquer les marques)"
+    },
+    {
+      "id": "find",
+      "libelle": "Rechercher"
+    },
+    {
+      "id": "fontDlg",
+      "libelle": "Police…"
+    },
+    {
+      "id": "footer",
+      "libelle": "Pied de page"
+    },
+    {
+      "id": "footnote",
+      "libelle": "Insérer une note de bas de page"
+    },
+    {
+      "id": "formPdf",
+      "libelle": "Créer un formulaire PDF"
+    },
+    {
+      "id": "fullscreen",
+      "libelle": "Plein écran"
+    },
+    {
+      "id": "grammar",
+      "libelle": "Grammaire"
+    },
+    {
+      "id": "grow",
+      "libelle": "Augmenter la taille de police"
+    },
+    {
+      "id": "guide",
+      "libelle": "Bien démarrer"
+    },
+    {
+      "id": "header",
+      "libelle": "En-tête"
+    },
+    {
+      "id": "highlight",
+      "libelle": "Couleur de surlignage"
+    },
+    {
+      "id": "history",
+      "libelle": "Historique des modifications"
+    },
+    {
+      "id": "hr",
+      "libelle": "Ligne horizontale"
+    },
+    {
+      "id": "image",
+      "libelle": "Images"
+    },
+    {
+      "id": "indent",
+      "libelle": "Augmenter le retrait"
+    },
+    {
+      "id": "italic",
+      "libelle": "Italique"
+    },
+    {
+      "id": "justify",
+      "libelle": "Justifier"
+    },
+    {
+      "id": "language",
+      "libelle": "Langue"
+    },
+    {
+      "id": "lectureFacile",
+      "libelle": "Lecture facilitée"
+    },
+    {
+      "id": "left",
+      "libelle": "Aligner à gauche"
+    },
+    {
+      "id": "link",
+      "libelle": "Lien"
+    },
+    {
+      "id": "margins",
+      "libelle": "Marges"
+    },
+    {
+      "id": "marks",
+      "libelle": "Afficher tout (¶)"
+    },
+    {
+      "id": "merge",
+      "libelle": "Fusionner avec la cellule de droite"
+    },
+    {
+      "id": "mergeField",
+      "libelle": "Insérer un champ"
+    },
+    {
+      "id": "mergeFinish",
+      "libelle": "Fusionner"
+    },
+    {
+      "id": "mergeNext",
+      "libelle": "Destinataire suivant"
+    },
+    {
+      "id": "mergePrev",
+      "libelle": "Destinataire précédent"
+    },
+    {
+      "id": "mergePreview",
+      "libelle": "Aperçu"
+    },
+    {
+      "id": "mergeRecipients",
+      "libelle": "Destinataires"
+    },
+    {
+      "id": "myFonts",
+      "libelle": "Mes polices"
+    },
+    {
+      "id": "nav",
+      "libelle": "Volet de navigation"
+    },
+    {
+      "id": "new",
+      "libelle": "Nouveau document"
+    },
+    {
+      "id": "nextComment",
+      "libelle": "Commentaire suivant"
+    },
+    {
+      "id": "nextRev",
+      "libelle": "Modification suivante"
+    },
+    {
+      "id": "nouveautes",
+      "libelle": "Nouveautés"
+    },
+    {
+      "id": "numbers",
+      "libelle": "Numérotation"
+    },
+    {
+      "id": "onePage",
+      "libelle": "Une page"
+    },
+    {
+      "id": "open",
+      "libelle": "Ouvrir…"
+    },
+    {
+      "id": "orientation",
+      "libelle": "Orientation"
+    },
+    {
+      "id": "outdent",
+      "libelle": "Diminuer le retrait"
+    },
+    {
+      "id": "pageBreak",
+      "libelle": "Saut de page"
+    },
+    {
+      "id": "pageDark",
+      "libelle": "Page sombre (affichage)"
+    },
+    {
+      "id": "pageNum",
+      "libelle": "Numéro de page"
+    },
+    {
+      "id": "pageSetup",
+      "libelle": "Mise en page…"
+    },
+    {
+      "id": "pageWidth",
+      "libelle": "Largeur de la page"
+    },
+    {
+      "id": "painter",
+      "libelle": "Reproduire la mise en forme"
+    },
+    {
+      "id": "paraDlg",
+      "libelle": "Paragraphe…"
+    },
+    {
+      "id": "paste",
+      "libelle": "Coller"
+    },
+    {
+      "id": "penseBete",
+      "libelle": "Pense-bête des démarches"
+    },
+    {
+      "id": "prevComment",
+      "libelle": "Commentaire précédent"
+    },
+    {
+      "id": "prevRev",
+      "libelle": "Modification précédente"
+    },
+    {
+      "id": "print",
+      "libelle": "Imprimer"
+    },
+    {
+      "id": "printMarkup",
+      "libelle": "Imprimer les commentaires et les marques"
+    },
+    {
+      "id": "protect",
+      "libelle": "Restreindre la modification"
+    },
+    {
+      "id": "quit",
+      "libelle": "Quitter Plume"
+    },
+    {
+      "id": "reading",
+      "libelle": "Mode Lecture"
+    },
+    {
+      "id": "readingRuler",
+      "libelle": "Règle de lecture"
+    },
+    {
+      "id": "redo",
+      "libelle": "Rétablir"
+    },
+    {
+      "id": "rejectAll",
+      "libelle": "Refuser toutes les modifications"
+    },
+    {
+      "id": "rejectBtn",
+      "libelle": "Refuser"
+    },
+    {
+      "id": "rejectCur",
+      "libelle": "Refuser et passer à la suivante"
+    },
+    {
+      "id": "replace",
+      "libelle": "Remplacer"
+    },
+    {
+      "id": "revView",
+      "libelle": "Affichage des marques"
+    },
+    {
+      "id": "right",
+      "libelle": "Aligner à droite"
+    },
+    {
+      "id": "rowAbove",
+      "libelle": "Insérer au-dessus"
+    },
+    {
+      "id": "rowBelow",
+      "libelle": "Insérer en dessous"
+    },
+    {
+      "id": "ruler",
+      "libelle": "Règle"
+    },
+    {
+      "id": "save",
+      "libelle": "Enregistrer"
+    },
+    {
+      "id": "saveAs",
+      "libelle": "Enregistrer sous…"
+    },
+    {
+      "id": "sectCont",
+      "libelle": "Saut de section (continu)"
+    },
+    {
+      "id": "sectEven",
+      "libelle": "Saut de section (page paire)"
+    },
+    {
+      "id": "sectNext",
+      "libelle": "Saut de section (page suivante)"
+    },
+    {
+      "id": "sectOdd",
+      "libelle": "Saut de section (page impaire)"
+    },
+    {
+      "id": "selectAll",
+      "libelle": "Sélectionner tout"
+    },
+    {
+      "id": "send",
+      "libelle": "Envoyer (PDF)"
+    },
+    {
+      "id": "shade",
+      "libelle": "Trame de fond"
+    },
+    {
+      "id": "shortcuts",
+      "libelle": "Raccourcis clavier"
+    },
+    {
+      "id": "showComments",
+      "libelle": "Afficher les commentaires"
+    },
+    {
+      "id": "shrink",
+      "libelle": "Réduire la taille de police"
+    },
+    {
+      "id": "size",
+      "libelle": "Taille"
+    },
+    {
+      "id": "speak",
+      "libelle": "Lis-moi ce texte"
+    },
+    {
+      "id": "spell",
+      "libelle": "Orthographe"
+    },
+    {
+      "id": "split",
+      "libelle": "Fractionner la cellule"
+    },
+    {
+      "id": "strike",
+      "libelle": "Barré"
+    },
+    {
+      "id": "sub",
+      "libelle": "Indice"
+    },
+    {
+      "id": "sup",
+      "libelle": "Exposant"
+    },
+    {
+      "id": "syllabes",
+      "libelle": "Syllabes colorées"
+    },
+    {
+      "id": "symbol",
+      "libelle": "Symbole"
+    },
+    {
+      "id": "table",
+      "libelle": "Tableau"
+    },
+    {
+      "id": "tBorders",
+      "libelle": "Bordures du tableau"
+    },
+    {
+      "id": "textbox",
+      "libelle": "Zone de texte"
+    },
+    {
+      "id": "tHeader",
+      "libelle": "Ligne d’en-tête répétée"
+    },
+    {
+      "id": "toc",
+      "libelle": "Table des matières"
+    },
+    {
+      "id": "track",
+      "libelle": "Suivi des modifications"
+    },
+    {
+      "id": "translateDoc",
+      "libelle": "Traduire le document"
+    },
+    {
+      "id": "underline",
+      "libelle": "Souligné"
+    },
+    {
+      "id": "undo",
+      "libelle": "Annuler"
+    },
+    {
+      "id": "userName",
+      "libelle": "Nom d’utilisateur…"
+    },
+    {
+      "id": "visite",
+      "libelle": "Visite guidée"
+    },
+    {
+      "id": "watermark",
+      "libelle": "Filigrane"
+    },
+    {
+      "id": "wordCount",
+      "libelle": "Statistiques"
+    },
+    {
+      "id": "zoom100",
+      "libelle": "Zoom 100 %"
+    }
+  ]
+}
