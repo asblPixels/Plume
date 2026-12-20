@@ -26,6 +26,7 @@
     "files": [
       "main.js",
       "local-translation.js",
+      "agent-channel.js",
       "dictation.js",
       "dictation-location.js",
       "dictation-vosk.py",
