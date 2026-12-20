@@ -8,6 +8,7 @@ const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio
 const { z } = require('zod');
 const { dossierReel } = require('./confinement');
 const { SORTIE } = require('./catalogue');
+const { appeler, dossierPlume } = require('./canal-client');
 
 function lireOptions(argv) {
   const options = {};
@@ -26,7 +27,7 @@ function lireOptions(argv) {
   return options;
 }
 
-function creerServeur({ lecture, ecriture }) {
+function creerServeur({ lecture, ecriture, plume = dossierPlume() }) {
   const commandes = JSON.parse(fs.readFileSync(SORTIE, 'utf8')).commandes;
   const serveur = new McpServer({ name: 'plume', version: '10.1.0' });
   serveur.registerTool('list_commands', {
@@ -36,6 +37,13 @@ function creerServeur({ lecture, ecriture }) {
     const q = (query || '').toLocaleLowerCase('fr');
     const liste = commandes.filter(c => !q || c.id.toLocaleLowerCase('fr').includes(q) || c.libelle.toLocaleLowerCase('fr').includes(q));
     return { content: [{ type: 'text', text: JSON.stringify(liste, null, 2) }] };
+  });
+  serveur.registerTool('run_command', {
+    description: 'Lance une commande de Plume ouverte (liste blanche du canal : wordCount, about).',
+    inputSchema: { id: z.string() }
+  }, async ({ id }) => {
+    try { return { content: [{ type: 'text', text: JSON.stringify(await appeler(plume, 'run', { id })) }] }; }
+    catch (e) { return { content: [{ type: 'text', text: e.message }], isError: true }; }
   });
   serveur.registerTool('agent_folders', {
     description: 'Dossiers où l’agent peut lire et écrire.',
