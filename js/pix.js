@@ -71,7 +71,7 @@ const Plum = (() => {
     };
     const encore = el('input', { type: 'checkbox', checked: localStorage.getItem(ACCUEIL) !== 'off' });
     const corps = el('div', {}, [
-      el('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '8px' } }, [visage(), el('p', { style: { margin: '0' } }, [t('Bienvenue ! Plum vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.')])]),
+      el('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '8px' } }, [visage(), el('p', { style: { margin: '0' } }, [t('Bienvenue ! Je suis Plum, la mascotte de Plume. Je vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.')])]),
       radios.taille, radios.theme, radios.langue,
       el('label', { style: { display: 'block', marginTop: '8px' } }, [encore, ' ', t('Afficher cet accueil à chaque démarrage')])
     ]);

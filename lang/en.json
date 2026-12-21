@@ -2359,7 +2359,6 @@
  "Assistant Plum": "Plum assistant",
  "Plum : quelques réglages conseillés, expliqués simplement. Vous pouvez le fermer à tout moment.": "Plum: a few recommended settings, explained simply. You can close it at any time.",
  "Bienvenue avec Plum": "Welcome to Plum",
- "Bienvenue ! Plum vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.": "Welcome! Plum suggests a few recommended settings. You can change everything later in File › Options.",
  "La plus compacte, adaptée à la plupart des écrans.": "The most compact, suitable for most screens.",
  "Plus facile à lire si vous voyez mal de près.": "Easier to read if you have trouble seeing close up.",
  "Couleurs": "Colours",
@@ -2374,5 +2373,8 @@
  "(recommandé)": "(recommended)",
  "Afficher cet accueil à chaque démarrage": "Show this welcome screen at each start",
  "Plus tard": "Later",
- "Appliquer mes choix": "Apply my choices"
+ "Appliquer mes choix": "Apply my choices",
+ "Bienvenue ! Je suis Plum, la mascotte de Plume. Je vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.": "Welcome! I am Plum, the mascot of Plume. I suggest a few recommended settings. You can change everything later in File › Options.",
+ "Je suis Plum, la mascotte de Plume. Pixel’s ASBL m’a imaginé pour accompagner vos documents avec bienveillance : je vous guide, je ne vous dérange pas.": "I am Plum, the mascot of Plume. Pixel’s ASBL created me to guide your documents kindly: I help you, I don’t get in your way.",
+ "Merci d’avoir choisi Plume ! Il est créé et maintenu par Pixel’s ASBL, une association locale de Boussu.": "Thank you for choosing Plume! It is created and maintained by Pixel’s ASBL, a local association from Boussu."
 }

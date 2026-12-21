@@ -149,6 +149,7 @@ const Backstage = {
     switch (id) {
       case 'home':
         main.append(el('h1', {}, [new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
+          el('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', margin: '4px 0 16px' } }, [el('img', { src: 'artwork/plum-merci.png', alt: 'Plum vous remercie', width: 110, height: 110, style: { borderRadius: '12px', objectFit: 'cover', flex: 'none' } }), el('p', { style: { margin: '0', color: 'var(--ui-fg-2)' } }, ['Merci d’avoir choisi Plume ! Il est créé et maintenu par Pixel’s ASBL, une association locale de Boussu.'])]),
           QueFaire.accueil(),   // V8-22 : « Que voulez-vous faire ? » et tâches courantes à un clic
           // trois gros boutons pour débuter ; le reste en dessous, plus discret
           el('div', { class: 'bs-actions bs-trois' }, [
@@ -269,7 +270,7 @@ const Backstage = {
           <div><img src="icons/plume-wordmark-${document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'}.svg" alt="Plume" height="34" style="display:block;margin-bottom:6px"><div style="color:var(--ui-fg-2)">Traitement de texte et atelier PDF de <b>Pixel's ASBL</b> — Boussu</div><div class="about-version"><b>Version ${htmlEsc(App.VERSION)}</b> · ${edition}</div></div></div>
           <p style="line-height:1.6">Contact : <a href="mailto:info@asblpixels.be">info@asblpixels.be</a> · <a href="https://asblpixels.be" target="_blank" rel="noopener">asblpixels.be</a> · <a href="https://facebook.com/asblpixels" target="_blank" rel="noopener">facebook.com/asblpixels</a> · Sources officielles : <a href="https://asblpixels.github.io/Plume/" target="_blank" rel="noopener">asblpixels.github.io/Plume</a> et <a href="https://github.com/asblPixels/Plume" target="_blank" rel="noopener">github.com/asblPixels/Plume</a></p>
 
-          <p style="line-height:1.6">Plume est un traitement de texte et un atelier PDF indépendants, gratuits, sans publicité ni compte obligatoire. Pixel’s ASBL aide chacun à devenir autonome dans ses démarches et ses documents.</p>
+          <div style="display:flex;gap:16px;align-items:center;margin:18px 0"><img src="artwork/plum.jpg" alt="Plum" width="120" height="120" style="border-radius:12px;flex:none"><p style="line-height:1.6;margin:0">Je suis Plum, la mascotte de Plume. Pixel’s ASBL m’a imaginé pour accompagner vos documents avec bienveillance : je vous guide, je ne vous dérange pas.</p></div><p style="line-height:1.6">Plume est un traitement de texte et un atelier PDF indépendants, gratuits, sans publicité ni compte obligatoire. Pixel’s ASBL aide chacun à devenir autonome dans ses démarches et ses documents.</p>
 
           <h2>Bien démarrer</h2>
           <ol style="line-height:1.7">
