@@ -18,7 +18,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
         pg = await b.new_page(viewport={'width': 1400, 'height': 700})
-        await pg.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1')")
+        await pg.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off')")
         await pg.goto(BASE + '/?new=1'); await pg.wait_for_function("document.querySelectorAll('#tabbar .tab[data-tab]').length>0")
         await pg.evaluate("App.closeBackstage && App.closeBackstage()")
         for w in (1400, 1100, 900, 760, 600, 420):

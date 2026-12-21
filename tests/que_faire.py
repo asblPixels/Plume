@@ -15,7 +15,7 @@ def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
-INIT = "Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');"
+INIT = "Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');"
 
 # requête tapée par un débutant → action attendue en premier (accueil)
 REQUETES = [

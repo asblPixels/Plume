@@ -24,7 +24,7 @@ def check(c, m):
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
 INIT = """Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1');
-localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');
+localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');
 window.__clics = []; window.__systeme = []; window.__ecrits = []; window.__fichier = null;
 document.addEventListener('click', e => { const c = e.isTrusted && e.target.closest && e.target.closest('button, a, [role=button], [role=tab], .mdl-card');
   if (c) window.__clics.push((c.innerText || c.title || c.getAttribute('aria-label') || c.className).trim().replace(/\\s+/g, ' ').slice(0, 40)); }, true);

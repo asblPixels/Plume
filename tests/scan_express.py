@@ -37,7 +37,7 @@ async def main():
         b = await p.chromium.launch(executable_path=CHROME)
         ctx = await b.new_context(bypass_csp=True, accept_downloads=True, viewport={'width': 1200, 'height': 1000})
         pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1')")
+        await pg.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off')")
         await pg.goto(BASE + '/'); await pg.wait_for_timeout(1200)
         await pg.evaluate(FAKE)
         await pg.evaluate("DocumentScanner.open()")

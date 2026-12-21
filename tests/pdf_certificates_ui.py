@@ -18,7 +18,7 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=shutil.which('chromium') or os.environ.get('CHROME', '/usr/bin/google-chrome'))
         page = await browser.new_page(bypass_csp=True)
-        await page.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1');")
+        await page.add_init_script("sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');")
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e)))
         await page.goto(os.environ.get('PLUME_URL','http://localhost:8765')+'/?new=1')

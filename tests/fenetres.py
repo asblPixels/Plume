@@ -17,7 +17,7 @@ def check(c, m):
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
 INIT = """Object.defineProperty(navigator,'webdriver',{get:()=>false}); sessionStorage.setItem('plume-splash','1');
-localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');
+localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');
 window.showOpenFilePicker = undefined; window.showSaveFilePicker = undefined; window.print = () => {};
 HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return HTMLElement.prototype.click.call(this); };"""
 

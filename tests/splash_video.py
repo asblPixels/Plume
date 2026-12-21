@@ -32,7 +32,7 @@ async def main():
 
         # Le vrai démarrage : pas de suppression artificielle du splash par le test.
         ctx = await browser.new_context(service_workers='block')
-        await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
+        await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');")
         page = await ctx.new_page()
         requests, errors = [], []
         page.on('request', lambda r: requests.append(r.url))

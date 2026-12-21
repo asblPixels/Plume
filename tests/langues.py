@@ -15,7 +15,7 @@ def check(c, m):
     global ok, fail
     print(('  ok   ' if c else '  ÉCHEC ') + m); ok += bool(c); fail += (not c)
 
-INIT = "sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');"
+INIT = "sessionStorage.setItem('plume-splash','1'); localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');"
 TEXTE = ['Accueil', 'Fichier Ouvrir Imprimer', 'Enregistrer', 'Bonjour, voici mon courrier.']
 # textes de l'interface restés en français après traduction (sources d'origine), dans une zone
 RESTES = """(root) => {
