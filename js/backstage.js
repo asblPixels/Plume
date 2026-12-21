@@ -149,7 +149,7 @@ const Backstage = {
     switch (id) {
       case 'home':
         main.append(el('h1', {}, [new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour']), el('p', { class: 'bs-sub' }, ['Que souhaitez-vous faire aujourd’hui ?']),
-          el('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', margin: '4px 0 16px' } }, [el('img', { src: 'artwork/plum-merci.png', alt: 'Plum vous remercie', width: 110, height: 110, style: { borderRadius: '12px', objectFit: 'cover', flex: 'none' } }), el('p', { style: { margin: '0', color: 'var(--ui-fg-2)' } }, ['Merci d’avoir choisi Plume ! Il est créé et maintenu par Pixel’s ASBL, une association locale de Boussu.'])]),
+          el('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', margin: '4px 0 16px' } }, [el('img', { src: 'artwork/plum-merci.png', alt: 'Plum', width: 110, height: 110, style: { borderRadius: '12px', objectFit: 'cover', flex: 'none' } }), el('p', { style: { margin: '0', color: 'var(--ui-fg-2)' } }, ['Merci d’avoir choisi Plume ! Il est créé et maintenu par Pixel’s ASBL, une association locale de Boussu.'])]),
           QueFaire.accueil(),   // V8-22 : « Que voulez-vous faire ? » et tâches courantes à un clic
           // trois gros boutons pour débuter ; le reste en dessous, plus discret
           el('div', { class: 'bs-actions bs-trois' }, [
