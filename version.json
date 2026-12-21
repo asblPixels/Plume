@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8435,
-   "sha256": "953cf807cbe015eed77b8af8f7a1259f9930af48e2a5cb0ebaf144661c07ac81"
+   "size": 8469,
+   "sha256": "a0d3a008994e4628005e23b6789fa18f805af98dddf206cde2e72a05f6f2ea09"
   },
   {
    "path": "manifest.webmanifest",
