@@ -27,7 +27,7 @@ const Plum = (() => {
   // Plum animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
   function visage() {
     animer();
-    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum.png', alt: 'Plum', class: 'pix-img', width: 144, height: 144 })]);
+    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum.jpg', alt: 'Plum', class: 'pix-img', width: 144, height: 144 })]);
   }
   let rang = 0, carte = null, minuteur = null;
   const actif = () => localStorage.getItem(CLE) === 'on';
