@@ -84,8 +84,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 47910,
-   "sha256": "77e48a9113360b7e6402024bdd45641c150b3bdfb2c872948193630a22923eb1"
+   "size": 47894,
+   "sha256": "87cdc0d41ea88fc1b048fe245e14314f832c783f8327416dd22535a456ad4792"
   },
   {
    "path": "js/carnet.js",
