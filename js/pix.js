@@ -20,14 +20,14 @@ const Plum = (() => {
       '@keyframes pix-salue{0%,100%{transform:perspective(600px) rotateY(-8deg) rotate(0)}50%{transform:perspective(600px) rotateY(8deg) rotate(-1deg)}}' +
       '@keyframes pix-cligne{0%,91%,100%{opacity:0}93%,95%{opacity:1}97%{opacity:0}}' +
       '.pix-corps{position:relative;display:inline-block;flex:none;width:144px;height:144px;transform-origin:50% 90%;animation:pix-salue 6s ease-in-out infinite}' +
-      '.pix-img{display:block;width:144px;height:144px;animation:pix-flotte 2.6s ease-in-out infinite}' +
+      '.pix-img{display:block;width:144px;height:144px;object-fit:contain;animation:pix-flotte 2.6s ease-in-out infinite}' +
       '@media (prefers-reduced-motion: reduce){.pix-corps,.pix-img{animation:none}}';
     document.head.append(st);
   }
   // Plum animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
   function visage() {
     animer();
-    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum.jpg', alt: 'Plum', class: 'pix-img', width: 144, height: 144 })]);
+    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum-reparation.png', alt: 'Plum', class: 'pix-img', width: 144, height: 144 })]);
   }
   let rang = 0, carte = null, minuteur = null;
   const actif = () => localStorage.getItem(CLE) === 'on';
