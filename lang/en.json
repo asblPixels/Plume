@@ -2341,5 +2341,10 @@
  "Votre adresse (rue, code postal, localité)": "Your address (street, postcode, town)",
  "Votre mutuelle (nom et adresse)": "Your health insurer (name and address)",
  "Vous ne trouvez pas un outil ? Tapez ce que vous voulez faire ici, par exemple « tableau » ou « marge » (Alt+Q).": "Can’t find a tool? Type what you want to do here, for example “table” or “margin” (Alt+Q).",
- "Word (document modifiable)…": "Word (editable document)…"
+ "Word (document modifiable)…": "Word (editable document)…",
+ "Dictée Android : la langue installée sur le téléphone est utilisée, avec un message clair si elle manque.": "Android dictation: the language installed on the phone is used, with a clear message if it is missing.",
+ "Environ 1 200 textes supplémentaires traduits en néerlandais, allemand et anglais.": "About 1,200 additional texts translated into Dutch, German and English.",
+ "Pilotage par agents (avancé, désactivé par défaut) : liste des commandes et dossiers autorisés.": "Agent control (advanced, off by default): list of commands and allowed folders.",
+ "Ruban : les noms de groupe ne chevauchent plus les boutons.": "Ribbon: group names no longer overlap the buttons.",
+ "Traduction du document en français, néerlandais, anglais ou allemand (Révision), et de la sélection au clic droit.": "Translate the document into French, Dutch, English or German (Review), and the selection via right-click."
 }

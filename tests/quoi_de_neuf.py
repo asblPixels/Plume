@@ -34,8 +34,8 @@ async def main():
         await pg.locator('#tabbar .tab[data-tab=aide]').click()
         await pg.click('#ribbon [data-cmd=nouveautes]')
         assert 'Nouveautés de Plume ' + ver in await pg.locator('.dlg').inner_text()
-        assert await pg.locator('.plume-news li').count() == 3
-        assert 'QR plus compact' in await pg.locator('.plume-news').inner_text()
+        assert await pg.locator('.plume-news li').count() == 5
+        assert 'Traduction du document' in await pg.locator('.plume-news').inner_text()
         assert not notes, notes
         assert not errors, errors
         await browser.close()

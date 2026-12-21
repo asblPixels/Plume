@@ -2341,5 +2341,10 @@
  "Votre adresse (rue, code postal, localité)": "Uw adres (straat, postcode, gemeente)",
  "Votre mutuelle (nom et adresse)": "Uw ziekenfonds (naam en adres)",
  "Vous ne trouvez pas un outil ? Tapez ce que vous voulez faire ici, par exemple « tableau » ou « marge » (Alt+Q).": "Vindt u een hulpmiddel niet? Typ hier wat u wilt doen, bijvoorbeeld „tabel“ of „marge“ (Alt+Q).",
- "Word (document modifiable)…": "Word (bewerkbaar document)…"
+ "Word (document modifiable)…": "Word (bewerkbaar document)…",
+ "Dictée Android : la langue installée sur le téléphone est utilisée, avec un message clair si elle manque.": "Spraakdicteren op Android: de op de telefoon geïnstalleerde taal wordt gebruikt, met een duidelijk bericht als ze ontbreekt.",
+ "Environ 1 200 textes supplémentaires traduits en néerlandais, allemand et anglais.": "Ongeveer 1 200 extra teksten vertaald naar het Nederlands, Duits en Engels.",
+ "Pilotage par agents (avancé, désactivé par défaut) : liste des commandes et dossiers autorisés.": "Sturen door agenten (geavanceerd, standaard uitgeschakeld): lijst met opdrachten en toegestane mappen.",
+ "Ruban : les noms de groupe ne chevauchent plus les boutons.": "Lint: de groepsnamen overlappen de knoppen niet meer.",
+ "Traduction du document en français, néerlandais, anglais ou allemand (Révision), et de la sélection au clic droit.": "Document vertalen naar Frans, Nederlands, Engels of Duits (Controleren), en de selectie via de rechtermuisknop."
 }
