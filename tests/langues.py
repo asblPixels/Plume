@@ -31,7 +31,7 @@ RESTES = """(root) => {
   return [...out];
 }"""
 # noms propres, formats, polices, adresses : identiques dans toutes les langues
-IDENTIQUES = {'Plume', 'PDF', 'Calibri', 'Document1', 'Mehdy Sghaiar', 'Stéphane Quain', "Pixel's ASBL", 'cm', 'pt', 'AaBbCc', 'null',
+IDENTIQUES = {'Plume', 'Plum', 'PDF', 'Calibri', 'Document1', 'Mehdy Sghaiar', 'Stéphane Quain', "Pixel's ASBL", 'cm', 'pt', 'AaBbCc', 'null',
               'asblpixels.be', 'asblpixels.github.io/Plume', 'github.com/asblPixels/Plume', 'facebook.com/asblpixels', 'info@asblpixels.be', '— Boussu', '21.0 × 29.7 cm',
               'PDF (.pdf)', 'Markdown (.md)', 'Word 2003 XML (.xml)', 'AbiWord (.abw, .zabw)', 'OpenOffice 1 (.sxw, .stw)', 'Word 97-2003 (.doc)'}
 
