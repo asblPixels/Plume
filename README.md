@@ -2,7 +2,7 @@
 
 <img src="icons/icon-512.png" width="104" alt="Logo Plume">
 
-# Plume 10.1
+# Plume 10.1.1
 
 **Écrivez. Dictez. Scannez. Modifiez vos PDF.**
 
@@ -145,7 +145,7 @@ L’objectif : accéder à l’essentiel en trois clics maximum, dans une interf
 <!-- nouveautes:debut (généré par outils/readme.js à partir de la version de Plume) -->
 ## Version actuelle
 
-**Plume 10.1.0** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
+**Plume 10.1.1** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
 
 ## Abonnement à venir
