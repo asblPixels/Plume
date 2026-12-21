@@ -17,18 +17,18 @@ const Pix = (() => {
     const st = document.createElement('style'); st.id = 'pix-style';
     st.textContent =
       '@keyframes pix-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}' +
-      '@keyframes pix-salue{0%,100%{transform:perspective(320px) rotateY(-14deg) rotate(0)}50%{transform:perspective(320px) rotateY(14deg) rotate(-2deg)}}' +
+      '@keyframes pix-salue{0%,100%{transform:perspective(600px) rotateY(-8deg) rotate(0)}50%{transform:perspective(600px) rotateY(8deg) rotate(-1deg)}}' +
       '@keyframes pix-cligne{0%,91%,100%{opacity:0}93%,95%{opacity:1}97%{opacity:0}}' +
-      '.pix-corps{position:relative;display:inline-block;flex:none;width:64px;height:64px;transform-origin:50% 90%;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.25));animation:pix-salue 6s ease-in-out infinite}' +
-      '.pix-img{display:block;width:64px;height:64px;animation:pix-flotte 2.6s ease-in-out infinite}' +
-      '.pix-oeil{position:absolute;left:16%;top:16%;width:56%;height:30%;background:#0c1d26;border-radius:4px;opacity:0;animation:pix-cligne 4.5s infinite}' +
+      '.pix-corps{position:relative;display:inline-block;flex:none;width:112px;height:112px;transform-origin:50% 90%;animation:pix-salue 6s ease-in-out infinite}' +
+      '.pix-img{display:block;width:112px;height:112px;animation:pix-flotte 2.6s ease-in-out infinite}' +
+      '.pix-oeil{position:absolute;left:26%;top:18%;width:40%;height:23%;background:#0c1d26;border-radius:4px;opacity:0;animation:pix-cligne 4.5s infinite}' +
       '@media (prefers-reduced-motion: reduce){.pix-corps,.pix-img,.pix-oeil{animation:none}}';
     document.head.append(st);
   }
   // Pix animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
   function visage() {
     animer();
-    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/pix.png', alt: 'Pix', class: 'pix-img', width: 64, height: 64 }), el('span', { class: 'pix-oeil', 'aria-hidden': 'true' })]);
+    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/pix.png', alt: 'Pix', class: 'pix-img', width: 112, height: 112 }), el('span', { class: 'pix-oeil', 'aria-hidden': 'true' })]);
   }
   let rang = 0, carte = null, minuteur = null;
   const actif = () => localStorage.getItem(CLE) === 'on';
