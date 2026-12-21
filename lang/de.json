@@ -2359,7 +2359,6 @@
  "Assistant Plum": "Plum-Assistent",
  "Plum : quelques réglages conseillés, expliqués simplement. Vous pouvez le fermer à tout moment.": "Plum: einige empfohlene Einstellungen, einfach erklärt. Sie können ihn jederzeit schließen.",
  "Bienvenue avec Plum": "Willkommen bei Plum",
- "Bienvenue ! Plum vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.": "Willkommen! Plum schlägt einige empfohlene Einstellungen vor. Sie können alles später unter Datei › Optionen ändern.",
  "La plus compacte, adaptée à la plupart des écrans.": "Am kompaktesten, für die meisten Bildschirme geeignet.",
  "Plus facile à lire si vous voyez mal de près.": "Leichter lesbar, wenn Sie aus der Nähe schlecht sehen.",
  "Couleurs": "Farben",
@@ -2374,5 +2373,8 @@
  "(recommandé)": "(empfohlen)",
  "Afficher cet accueil à chaque démarrage": "Diesen Willkommensbildschirm bei jedem Start anzeigen",
  "Plus tard": "Später",
- "Appliquer mes choix": "Meine Auswahl anwenden"
+ "Appliquer mes choix": "Meine Auswahl anwenden",
+ "Bienvenue ! Je suis Plum, la mascotte de Plume. Je vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.": "Willkommen! Ich bin Plum, das Maskottchen von Plume. Ich schlage einige empfohlene Einstellungen vor. Sie können alles später unter Datei › Optionen ändern.",
+ "Je suis Plum, la mascotte de Plume. Pixel’s ASBL m’a imaginé pour accompagner vos documents avec bienveillance : je vous guide, je ne vous dérange pas.": "Ich bin Plum, das Maskottchen von Plume. Pixel’s ASBL hat mich erdacht, um Ihre Dokumente liebevoll zu begleiten: Ich helfe Ihnen, ohne Sie zu stören.",
+ "Je suis Plum, la mascotte de Plume. Je suis là pour vous guider.": "Ich bin Plum, das Maskottchen von Plume. Ich bin da, um Sie zu begleiten."
 }

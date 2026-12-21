@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8435,
-   "sha256": "953cf807cbe015eed77b8af8f7a1259f9930af48e2a5cb0ebaf144661c07ac81"
+   "size": 8469,
+   "sha256": "a0d3a008994e4628005e23b6789fa18f805af98dddf206cde2e72a05f6f2ea09"
   },
   {
    "path": "manifest.webmanifest",
@@ -84,8 +84,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 47097,
-   "sha256": "6eb540fc49a267eb3b95e2352b5efe9238314653816a7bfa552e9c3f047852b9"
+   "size": 47830,
+   "sha256": "19ec9e1a54dafc28df6ea57de50b8156c0b2b9bc440c848560ad1025e1abf66c"
   },
   {
    "path": "js/carnet.js",
@@ -264,8 +264,8 @@
   },
   {
    "path": "js/pix.js",
-   "size": 6930,
-   "sha256": "c78a6656de54c164358757e8b7a019c3515cecf43498a3f2f7558259f9615641"
+   "size": 6964,
+   "sha256": "cc79bed36c6da894682c15590cb79c5091e205b081a98db58f0e9c2c3ea899ed"
   },
   {
    "path": "js/pratiques.js",
@@ -869,18 +869,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 217791,
-   "sha256": "6a284a7e91da592931cf20a9260fca297773e5a765e34e269fd75d7cce2ffa79"
+   "size": 218330,
+   "sha256": "5b9f1fa48435322eac4951c4521d922ced429fa892fd314bbdd3b9843d45e9b3"
   },
   {
    "path": "lang/en.json",
-   "size": 199705,
-   "sha256": "93248186ce8c708d50f46baa4e5024281660a05cc58193e6894e60d6089455a3"
+   "size": 200190,
+   "sha256": "b12e9ac91a1f61270ec925bcd2669091b12bc8cb556e877f13c4207f0d86860d"
   },
   {
    "path": "lang/nl.json",
-   "size": 212497,
-   "sha256": "a20c9e2da2db5d61e94f17b3c63c9f1ccbac6f1e0b99c964480813bec0e7f978"
+   "size": 213006,
+   "sha256": "46d87249c3a7025af12cbbd9e695747b3e49bf13c000ea2e838d8b57fb984270"
   }
  ]
 }
