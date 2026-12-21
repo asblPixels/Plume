@@ -176,7 +176,7 @@ function registerCommands() {
     ])]),
     buttons: [{ label: 'Fermer' }]
   }));
-  cmd('pix', 'Assistant Pix', 'sparkles', () => Pix.accueil());
+  cmd('pix', 'Assistant Plum', 'sparkles', () => Plum.accueil());
   cmd('about', 'À propos de Plume', 'info', () => App.openBackstage('about'));
   // Styles
   const ST = [['p', 'Normal'], ['h1', 'Titre 1', 'Ctrl+Alt+1'], ['h2', 'Titre 2', 'Ctrl+Alt+2'], ['h3', 'Titre 3', 'Ctrl+Alt+3'], ['h1.title', 'Titre'], ['p.subtitle', 'Sous-titre'], ['blockquote', 'Citation'], ['pre', 'Code']];

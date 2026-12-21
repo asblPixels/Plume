@@ -1,7 +1,7 @@
-/* Pix, la mascotte-assistante de Plume : une astuce à la fois, dans un coin de l'écran.
-   Désactivé par défaut : il ne s'affiche que si vous l'activez (Aide › Astuces de Pix). */
+/* Plum, la mascotte-assistante de Plume : une astuce à la fois, dans un coin de l'écran.
+   Désactivé par défaut : il ne s'affiche que si vous l'activez (Aide › Astuces de Plum). */
 'use strict';
-const Pix = (() => {
+const Plum = (() => {
   const CLE = 'plume-pix';
   const ASTUCES = [
     'Ctrl+B met le mot en gras, Ctrl+I en italique, Ctrl+Z annule la dernière action.',
@@ -11,7 +11,7 @@ const Pix = (() => {
     'Fichier › Enregistrer la copie allégée : un PDF assez léger pour un e-mail.',
     'Alt+Q ouvre la recherche : tapez ce que vous voulez faire, par exemple « marge ».'
   ];
-  // Animation douce de Pix (une seule fois, et désactivée si l'utilisateur réduit les animations)
+  // Animation douce de Plum (une seule fois, et désactivée si l'utilisateur réduit les animations)
   function animer() {
     if (document.getElementById('pix-style')) return;
     const st = document.createElement('style'); st.id = 'pix-style';
@@ -19,15 +19,15 @@ const Pix = (() => {
       '@keyframes pix-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}' +
       '@keyframes pix-salue{0%,100%{transform:perspective(600px) rotateY(-8deg) rotate(0)}50%{transform:perspective(600px) rotateY(8deg) rotate(-1deg)}}' +
       '@keyframes pix-cligne{0%,91%,100%{opacity:0}93%,95%{opacity:1}97%{opacity:0}}' +
-      '.pix-corps{position:relative;display:inline-block;flex:none;width:112px;height:112px;transform-origin:50% 90%;animation:pix-salue 6s ease-in-out infinite}' +
-      '.pix-img{display:block;width:112px;height:112px;animation:pix-flotte 2.6s ease-in-out infinite}' +
+      '.pix-corps{position:relative;display:inline-block;flex:none;width:144px;height:144px;transform-origin:50% 90%;animation:pix-salue 6s ease-in-out infinite}' +
+      '.pix-img{display:block;width:144px;height:144px;animation:pix-flotte 2.6s ease-in-out infinite}' +
       '@media (prefers-reduced-motion: reduce){.pix-corps,.pix-img{animation:none}}';
     document.head.append(st);
   }
-  // Pix animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
+  // Plum animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
   function visage() {
     animer();
-    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/pix.png', alt: 'Pix', class: 'pix-img', width: 112, height: 112 })]);
+    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum.png', alt: 'Plum', class: 'pix-img', width: 144, height: 144 })]);
   }
   let rang = 0, carte = null, minuteur = null;
   const actif = () => localStorage.getItem(CLE) === 'on';
@@ -40,7 +40,7 @@ const Pix = (() => {
     const t = s => (typeof Langue !== 'undefined' ? Langue.t(s) : s);
     const texte = el('p', { style: { margin: '0 0 10px', lineHeight: '1.4' } }, [t(ASTUCES[rang % ASTUCES.length])]);
     const suivante = el('button', { type: 'button', style: { marginRight: '8px' }, onclick: () => { rang++; montrer(); } }, [t('Astuce suivante')]);
-    const desactiver = el('button', { type: 'button', onclick: () => { localStorage.setItem(CLE, 'off'); fermer(); } }, [t('Désactiver Pix')]);
+    const desactiver = el('button', { type: 'button', onclick: () => { localStorage.setItem(CLE, 'off'); fermer(); } }, [t('Désactiver Plum')]);
     carte = el('div', { role: 'status', 'aria-live': 'polite', style: {
       position: 'fixed', right: '16px', bottom: '40px', zIndex: 9000, width: '320px', display: 'flex', gap: '12px',
       background: '#fff', color: '#1d2433', border: '1px solid #c9ced8', borderRadius: '10px',
@@ -71,11 +71,11 @@ const Pix = (() => {
     };
     const encore = el('input', { type: 'checkbox', checked: localStorage.getItem(ACCUEIL) !== 'off' });
     const corps = el('div', {}, [
-      el('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '8px' } }, [visage(), el('p', { style: { margin: '0' } }, [t('Bienvenue ! Pix vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.')])]),
+      el('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '8px' } }, [visage(), el('p', { style: { margin: '0' } }, [t('Bienvenue ! Plum vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.')])]),
       radios.taille, radios.theme, radios.langue,
       el('label', { style: { display: 'block', marginTop: '8px' } }, [encore, ' ', t('Afficher cet accueil à chaque démarrage')])
     ]);
-    await dialog({ title: t('Bienvenue avec Pix'), width: 560, body: corps, buttons: [
+    await dialog({ title: t('Bienvenue avec Plum'), width: 560, body: corps, buttons: [
       { label: t('Plus tard'), cancel: true, value: null },
       { label: t('Appliquer mes choix'), primary: true, value: 'ok', onClick: () => {
         const v = nom => corps.querySelector(`input[name="${nom}"]:checked`)?.value;
@@ -90,7 +90,7 @@ const Pix = (() => {
   function attendre() { if (document.querySelector('.dlg')) setTimeout(attendre, 1500); else accueil(); }
 
   return {
-    // Aide › Astuces de Pix : active ou désactive l'assistant
+    // Aide › Astuces de Plum : active ou désactive l'assistant
     basculer() {
       localStorage.setItem(CLE, actif() ? 'off' : 'on');
       if (actif()) montrer(); else fermer();
@@ -101,4 +101,4 @@ const Pix = (() => {
     astuces: ASTUCES
   };
 })();
-window.addEventListener('load', () => Pix.demarrer());
+window.addEventListener('load', () => Plum.demarrer());
