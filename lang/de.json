@@ -2341,5 +2341,10 @@
  "Votre adresse (rue, code postal, localité)": "Ihre Adresse (Straße, Postleitzahl, Ort)",
  "Votre mutuelle (nom et adresse)": "Ihre Krankenkasse (Name und Adresse)",
  "Vous ne trouvez pas un outil ? Tapez ce que vous voulez faire ici, par exemple « tableau » ou « marge » (Alt+Q).": "Sie finden ein Werkzeug nicht? Geben Sie hier ein, was Sie tun möchten, zum Beispiel „Tabelle“ oder „Rand“ (Alt+Q).",
- "Word (document modifiable)…": "Word (bearbeitbares Dokument)…"
+ "Word (document modifiable)…": "Word (bearbeitbares Dokument)…",
+ "Dictée Android : la langue installée sur le téléphone est utilisée, avec un message clair si elle manque.": "Android-Diktat: die auf dem Telefon installierte Sprache wird verwendet, mit einer klaren Meldung, falls sie fehlt.",
+ "Environ 1 200 textes supplémentaires traduits en néerlandais, allemand et anglais.": "Rund 1.200 zusätzliche Texte ins Niederländische, Deutsche und Englische übersetzt.",
+ "Pilotage par agents (avancé, désactivé par défaut) : liste des commandes et dossiers autorisés.": "Steuerung durch Agenten (fortgeschritten, standardmäßig aus): Befehlsliste und erlaubte Ordner.",
+ "Ruban : les noms de groupe ne chevauchent plus les boutons.": "Menüband: die Gruppennamen überlappen die Schaltflächen nicht mehr.",
+ "Traduction du document en français, néerlandais, anglais ou allemand (Révision), et de la sélection au clic droit.": "Dokument übersetzen ins Französische, Niederländische, Englische oder Deutsche (Überprüfen) sowie der Auswahl per Rechtsklick."
 }

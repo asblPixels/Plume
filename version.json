@@ -289,8 +289,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 52043,
-   "sha256": "5356410fe68f4dcbd5e71c73ac3c12362454e7c778207c5bcdd106b139fa0e57"
+   "size": 52408,
+   "sha256": "63dbbeb0d32cf338699548ea793c83385bdf088ed2482b5e3288a7309e4cdb3d"
   },
   {
    "path": "js/rtf.js",
@@ -819,8 +819,8 @@
   },
   {
    "path": "docs/notes-de-version/v10.1.0.md",
-   "size": 869,
-   "sha256": "fbb605b2db27e6a0c865a8d61af0a79b3e40957039c2615fc6be015e14f6cc5d"
+   "size": 1394,
+   "sha256": "fd29344d40fc0ac54bb8d7b9723532679e6b655eb3125ce92fd7139ce67cd3e5"
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
@@ -859,18 +859,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 213909,
-   "sha256": "191b8a551078cf9089591f8454d687ac4d8ba89a0866376b0834cbade46b990f"
+   "size": 214924,
+   "sha256": "6b8ee06fd710f77429820c27a7a42aa1457b339c740733bc092c2dd073ec4fe4"
   },
   {
    "path": "lang/en.json",
-   "size": 196159,
-   "sha256": "7d69457709d25af3cda677b0a837b3622c44d344f35bb3f097dbf4b3501c5e36"
+   "size": 197082,
+   "sha256": "4ae5c708867330366b82e630fbbc6d05e33e2d4a06fc20f12ae740a1ccd2107c"
   },
   {
    "path": "lang/nl.json",
-   "size": 208795,
-   "sha256": "0720637a61c6888139f071be20857800304bbaa884a018e46f74432f8d0e22d2"
+   "size": 209777,
+   "sha256": "6b7d4f91773332dbc3064c6d293053baae0324c1962316dfa551cfd962f61e58"
   }
  ]
 }

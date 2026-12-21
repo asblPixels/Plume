@@ -168,9 +168,11 @@ function registerCommands() {
   cmd('nouveautes', 'Nouveautés', 'sparkles', () => dialog({
     title: 'Nouveautés de Plume ' + App.VERSION, width: 640,
     body: el('div', { class: 'plume-news' }, [el('ul', {}, [
-      el('li', {}, ['Quatre habillages au choix dans Fichier › Options.']),
-      el('li', {}, ['Mode sombre : choix et boutons plus lisibles.']),
-      el('li', {}, ['Partage local : QR plus compact, agrandissable à la demande.'])
+      el('li', {}, ['Traduction du document en français, néerlandais, anglais ou allemand (Révision), et de la sélection au clic droit.']),
+      el('li', {}, ['Dictée Android : la langue installée sur le téléphone est utilisée, avec un message clair si elle manque.']),
+      el('li', {}, ['Environ 1 200 textes supplémentaires traduits en néerlandais, allemand et anglais.']),
+      el('li', {}, ['Ruban : les noms de groupe ne chevauchent plus les boutons.']),
+      el('li', {}, ['Pilotage par agents (avancé, désactivé par défaut) : liste des commandes et dossiers autorisés.'])
     ])]),
     buttons: [{ label: 'Fermer' }]
   }));
