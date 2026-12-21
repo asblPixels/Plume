@@ -84,8 +84,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 47876,
-   "sha256": "29553b53f10d6c11a29cfef3e651144244077d8dda4e12acf995f1570467e694"
+   "size": 47924,
+   "sha256": "75e97aeafa75010a5e2f326a02d4c19a4f7171e52383431e454cbe69af8d35e2"
   },
   {
    "path": "js/carnet.js",
@@ -869,18 +869,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 218330,
-   "sha256": "5b9f1fa48435322eac4951c4521d922ced429fa892fd314bbdd3b9843d45e9b3"
+   "size": 218437,
+   "sha256": "24f2b263189fe6a05d1d073f06e99ade253ca2ffe3dfe627ed128171cf69b56d"
   },
   {
    "path": "lang/en.json",
-   "size": 200190,
-   "sha256": "b12e9ac91a1f61270ec925bcd2669091b12bc8cb556e877f13c4207f0d86860d"
+   "size": 200290,
+   "sha256": "953715acf7ea48822299d89a6816812d2805dec3e6308b67ee4abdb06965ce1d"
   },
   {
    "path": "lang/nl.json",
-   "size": 213006,
-   "sha256": "46d87249c3a7025af12cbbd9e695747b3e49bf13c000ea2e838d8b57fb984270"
+   "size": 213113,
+   "sha256": "87d33de939cbbf4b99eb48958012cdc712cdac4a2bf3a7c650447535a5ece7f1"
   }
  ]
 }
