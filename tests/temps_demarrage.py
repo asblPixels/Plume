@@ -19,7 +19,7 @@ def check(c, m):
 
 async def mesure(b):
     ctx = await b.new_context(viewport={'width': 1366, 'height': 768})
-    await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
+    await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');")
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     cdp = await ctx.new_cdp_session(pg)

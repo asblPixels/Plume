@@ -99,7 +99,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
         ctx = await b.new_context(bypass_csp=True, viewport={'width': 1400, 'height': 900}, accept_downloads=True)
-        await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1');")
+        await ctx.add_init_script("localStorage.setItem('plume-guide-vu','1'); localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');")
         pg = await ctx.new_page(); pg.set_default_timeout(30000); errs = []
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
 

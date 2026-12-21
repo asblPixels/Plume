@@ -176,6 +176,7 @@ function registerCommands() {
     ])]),
     buttons: [{ label: 'Fermer' }]
   }));
+  cmd('pix', 'Assistant Plum', 'sparkles', () => Plum.accueil());
   cmd('about', 'À propos de Plume', 'info', () => App.openBackstage('about'));
   // Styles
   const ST = [['p', 'Normal'], ['h1', 'Titre 1', 'Ctrl+Alt+1'], ['h2', 'Titre 2', 'Ctrl+Alt+2'], ['h3', 'Titre 3', 'Ctrl+Alt+3'], ['h1.title', 'Titre'], ['p.subtitle', 'Sous-titre'], ['blockquote', 'Citation'], ['pre', 'Code']];
@@ -252,7 +253,7 @@ const Ribbon = {
         G('Zoom', [{ big: 'zoom100' }, { col: ['onePage', 'pageWidth'] }]),
         G('Apparence', [{ big: 'dark' }, { col: ['pageDark'] }])
       ]),
-      T('aide', 'Aide', [G('Aide', [{ big: 'visite' }, { big: 'guide' }, { big: 'shortcuts' }, { big: 'nouveautes' }, { big: 'about' }])]),
+      T('aide', 'Aide', [G('Aide', [{ big: 'visite' }, { big: 'guide' }, { big: 'shortcuts' }, { big: 'nouveautes' }, { big: 'pix' }, { big: 'about' }])]),
       T('tcreation', 'Création de tableau', [
         G('Options de style de tableau', [{ custom: 'tableLook' }]),
         G('Styles de tableau', [{ custom: 'tableStyles' }]),

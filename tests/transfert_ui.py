@@ -2,7 +2,7 @@
 import argparse, asyncio, os, shutil
 from playwright.async_api import async_playwright
 BASE=os.environ.get('PLUME_URL','http://localhost:8769').rstrip('/')
-INIT="sessionStorage.setItem('plume-splash','1');localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1');"
+INIT="sessionStorage.setItem('plume-splash','1');localStorage.setItem('plume-guide-vu','1');localStorage.setItem('plume-memoire-vu','1'); localStorage.setItem('plume-pix-accueil','off');"
 
 async def main(smoke):
  async with async_playwright() as p:
