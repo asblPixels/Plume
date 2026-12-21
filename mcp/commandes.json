@@ -361,6 +361,10 @@
       "libelle": "Pense-bête des démarches"
     },
     {
+      "id": "pix",
+      "libelle": "Assistant Plum"
+    },
+    {
       "id": "prevComment",
       "libelle": "Commentaire précédent"
     },
