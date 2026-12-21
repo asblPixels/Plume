@@ -21,14 +21,13 @@ const Pix = (() => {
       '@keyframes pix-cligne{0%,91%,100%{opacity:0}93%,95%{opacity:1}97%{opacity:0}}' +
       '.pix-corps{position:relative;display:inline-block;flex:none;width:112px;height:112px;transform-origin:50% 90%;animation:pix-salue 6s ease-in-out infinite}' +
       '.pix-img{display:block;width:112px;height:112px;animation:pix-flotte 2.6s ease-in-out infinite}' +
-      '.pix-oeil{position:absolute;left:26%;top:18%;width:40%;height:23%;background:#0c1d26;border-radius:4px;opacity:0;animation:pix-cligne 4.5s infinite}' +
-      '@media (prefers-reduced-motion: reduce){.pix-corps,.pix-img,.pix-oeil{animation:none}}';
+      '@media (prefers-reduced-motion: reduce){.pix-corps,.pix-img{animation:none}}';
     document.head.append(st);
   }
   // Pix animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
   function visage() {
     animer();
-    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/pix.png', alt: 'Pix', class: 'pix-img', width: 112, height: 112 }), el('span', { class: 'pix-oeil', 'aria-hidden': 'true' })]);
+    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/pix.png', alt: 'Pix', class: 'pix-img', width: 112, height: 112 })]);
   }
   let rang = 0, carte = null, minuteur = null;
   const actif = () => localStorage.getItem(CLE) === 'on';
