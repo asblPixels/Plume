@@ -67,14 +67,6 @@ Recadrage, redressement et reconnaissance du texte, directement dans Plume.
 
 ## Le détail
 
-<div align="center">
-
-| 💌 Vos vœux | 🎁 Vos listes | 🥂 Votre réveillon |
-|:---:|:---:|:---:|
-| Rédigez cartes et lettres de fin d’année, en un seul fichier. | Préparez courses, cadeaux et menus dans un document clair. | Dictez votre message à la voix, les mains encore dans la pâte. |
-
-</div>
-
 ## ✨ L’essentiel. Rien de plus, rien de moins.
 
 | ✍️ **4 outils** | 🌍 **4 langues** |
