@@ -32,15 +32,40 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 Merci d’avoir choisi Plume cette année. Bonne lecture, bonne écriture et joyeux Noël !
 
-## 🎅 La magie de Noël, dans vos documents
+## Un document. Tout ce qu’il faut.
 
-<div align="center">
+<p align="center"><b>Écrire. Dicter. Scanner. Modifier.</b><br>Une seule application, sans compte Plume.</p>
+
+---
+
+## Écrire, simplement.
+
+Vos fichiers Word s’ouvrent et s’enregistrent sans détour. Le DOCX est au cœur de Plume.
+
+## Le PDF, tel qu’il est.
+
+Ouvrez la mise en page d’origine et intervenez directement. Sans conversion obligatoire.
+
+## Dicter. Votre voix, votre texte.
+
+Une dictée locale sur les appareils compatibles, avec la ponctuation à la voix.
+
+## Scanner. En un geste.
+
+Recadrage, redressement et reconnaissance du texte, directement dans Plume.
+
+---
+
+## 🎅 Un Noël sans paperasse
 
 | 💌 Vos vœux | 🎁 Vos listes | 🥂 Votre réveillon |
 |:---:|:---:|:---:|
-| Rédigez cartes et lettres de fin d’année, en un seul fichier. | Préparez courses, cadeaux et menus dans un document clair. | Dictez votre message à la voix, les mains encore dans la pâte. |
+| Cartes et lettres de fin d’année, en un seul fichier. | Courses, cadeaux et menus dans un document clair. | Dictez votre message, les mains encore dans la pâte. |
 
-</div>
+<details>
+<summary><b>Voir tout le détail</b> : fonctions, formats et sources</summary>
+
+## Le détail
 
 ## ✨ L’essentiel. Rien de plus, rien de moins.
 
@@ -152,6 +177,8 @@ Photographiez un courrier, une facture, un formulaire ou une page de cours depui
 | **Vos fichiers** | Sauvegarde locale, récupération, copies de secours, mises à jour et partage volontaire par QR code sur le réseau local. |
 
 L’objectif : accéder à l’essentiel en trois clics maximum, dans une interface qui s’adapte à vous.
+
+</details>
 
 ## 📥 Téléchargez Plume, où que vous soyez
 
