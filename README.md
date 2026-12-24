@@ -18,6 +18,12 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 </div>
 
+## Joyeuses fêtes de fin d’année
+
+**L’équipe de Pixel’s ASBL vous souhaite de très belles fêtes, entourées de vos proches, et une excellente année 2027 : des documents bien écrits, des idées qui avancent et du temps libéré pour ce qui compte.**
+
+Merci d’avoir choisi Plume cette année. Bonne lecture, bonne écriture et joyeux Noël !
+
 ## L'essentiel, sans compromis
 
 | **4 outils** | **4 langues** |
@@ -169,6 +175,16 @@ Plume proposera un abonnement ultérieurement.
 ## Assistance
 
 [Guide de la dictée](docs/dictee-hors-ligne.md) · [Guide du scanner](docs/scanner.md) · [Guide PDF](docs/pdf-fidelite.md) · [Transfert local](docs/transfert-local.md) · [Assistance](https://github.com/asblPixels/Plume/issues)
+
+## Conçu avec l’IA, pour tout faciliter, sans rien prendre à personne
+
+Plume a été développé avec l’aide d’outils d’intelligence artificielle pour le code. Chaque modification est relue, testée et corrigée par l’équipe avant publication : l’IA accélère le travail, l’humain en reste responsable.
+
+L’objectif est simple : rendre la rédaction, la numérisation et la gestion des PDF plus faciles pour tous, sans préjudice pour personne.
+
+- **Pas de vol** : les idées venant d’autres projets sont réécrites de zéro ; aucun code propriétaire n’est copié.
+- **Pas de contrefaçon** : les marques citées restent la propriété de leurs titulaires, et Plume n’utilise ni leur nom ni leur logo.
+- **Transparence** : le code est sous licence MIT, et les dépendances sont inventoriées avec leur licence (SBOM).
 
 ## Votre confiance compte
 
