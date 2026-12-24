@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" role="img" aria-label="Plume : joyeuses fêtes de la part de Pixel’s ASBL">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f2a1e"/>
+      <stop offset="1" stop-color="#24543a"/>
+    </linearGradient>
+    <linearGradient id="or" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9a441"/>
+      <stop offset="1" stop-color="#f4d58d"/>
+    </linearGradient>
+    <style>
+      .flocon { fill:#ffffff; opacity:.85; animation: tombe 9s linear infinite; }
+      .f2 { animation-duration: 13s; animation-delay: -4s; }
+      .f3 { animation-duration: 17s; animation-delay: -9s; }
+      .etoile { fill:#f4d58d; animation: scintille 2.4s ease-in-out infinite; transform-origin: 500px 40px; }
+      .lumiere { animation: clignote 1.6s steps(2, jump-none) infinite; }
+      .l2 { animation-delay: -.5s; } .l3 { animation-delay: -1s; } .l4 { animation-delay: -1.5s; }
+      .titre { font: 700 46px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill:#fffdf7; }
+      .sous { font: 500 20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill:#f4d58d; }
+      @keyframes tombe { from { transform: translateY(-20px); } to { transform: translateY(280px); } }
+      @keyframes scintille { 0%,100% { transform: scale(1) rotate(0deg); opacity:1; } 50% { transform: scale(1.15) rotate(12deg); opacity:.75; } }
+      @keyframes clignote { 0% { opacity:1; } 50% { opacity:.25; } 100% { opacity:1; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+  <rect width="1000" height="260" rx="18" fill="url(#ciel)"/>
+  <g>
+    <circle class="flocon" cx="60" cy="10" r="3"/><circle class="flocon f2" cx="150" cy="30" r="2.5"/>
+    <circle class="flocon f3" cx="240" cy="5" r="3.5"/><circle class="flocon" cx="330" cy="20" r="2"/>
+    <circle class="flocon f2" cx="420" cy="0" r="3"/><circle class="flocon f3" cx="610" cy="12" r="2.5"/>
+    <circle class="flocon" cx="700" cy="4" r="3"/><circle class="flocon f2" cx="790" cy="25" r="2"/>
+    <circle class="flocon f3" cx="880" cy="8" r="3.5"/><circle class="flocon" cx="960" cy="18" r="2.5"/>
+    <circle class="flocon f2" cx="520" cy="6" r="2"/><circle class="flocon f3" cx="30" cy="50" r="2"/>
+  </g>
+  <g transform="translate(-330 0)">
+  <polygon class="etoile" points="500,8 506,24 523,24 509,34 514,50 500,40 486,50 491,34 477,24 494,24" fill="#f4d58d"/>
+  <g>
+    <polygon points="500,60 470,110 485,110 455,160 470,160 440,200 560,200 530,160 545,160 515,110 530,110" fill="#2f7d4b"/>
+    <rect x="492" y="200" width="16" height="22" fill="#7a4b26"/>
+    <circle class="lumiere" cx="480" cy="130" r="4" fill="#b3262e"/>
+    <circle class="lumiere l2" cx="520" cy="150" r="4" fill="#f4d58d"/>
+    <circle class="lumiere l3" cx="470" cy="180" r="4" fill="#ffffff"/>
+    <circle class="lumiere l4" cx="525" cy="178" r="4" fill="#b3262e"/>
+    <circle class="lumiere" cx="500" cy="100" r="4" fill="#f4d58d"/>
+  </g>
+  </g>
+  <text class="titre" x="620" y="110" text-anchor="middle">Plume</text>
+  <text class="sous" x="620" y="150" text-anchor="middle">Joyeuses fêtes de fin d’année</text>
+  <text class="sous" x="620" y="182" text-anchor="middle">Pixel’s ASBL vous souhaite une excellente année 2027</text>
+  <rect x="0" y="232" width="1000" height="6" fill="url(#or)"/>
+</svg>
