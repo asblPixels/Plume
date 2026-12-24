@@ -32,27 +32,26 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 Merci d’avoir choisi Plume cette année. Bonne lecture, bonne écriture et joyeux Noël !
 
-## Un document. Tout ce qu’il faut.
+## Un terrain connu.
 
-<p align="center"><b>Écrire. Dicter. Scanner. Modifier.</b><br>Une seule application, sans compte Plume.</p>
+Vous vous y retrouvez dès la première minute : un ruban clair, des menus à leur place, des raccourcis familiers. Plume s’utilise sans mode d’emploi.
 
----
+## Tous vos outils, à leur place.
 
-## Écrire, simplement.
+| Outil | Ce qu’il fait pour vous |
+|---|---|
+| ✍️ **Rédaction** | Écrivez et révisez vos fichiers Word (DOCX), sans détour. |
+| 📄 **Atelier PDF** | Modifiez, organisez, signez et convertissez, directement sur le PDF d’origine. |
+| 🎙️ **Dictée** | Votre voix devient texte, ponctuation comprise. |
+| 📷 **Scanner** | Recadrez, redressez et reconnaissez le texte d’une page. |
 
-Vos fichiers Word s’ouvrent et s’enregistrent sans détour. Le DOCX est au cœur de Plume.
+## L’essentiel, aéré.
 
-## Le PDF, tel qu’il est.
+**Sans compte.** **Hors ligne** pour la rédaction et le PDF. **Quatre langues** : français, néerlandais, anglais, allemand.
 
-Ouvrez la mise en page d’origine et intervenez directement. Sans conversion obligatoire.
+## Une ergonomie totale.
 
-## Dicter. Votre voix, votre texte.
-
-Une dictée locale sur les appareils compatibles, avec la ponctuation à la voix.
-
-## Scanner. En un geste.
-
-Recadrage, redressement et reconnaissance du texte, directement dans Plume.
+Scannez, corrigez, dictez, exportez : tout s’enchaîne dans une seule application. Pas de va-et-vient entre logiciels.
 
 ---
 
