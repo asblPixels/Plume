@@ -6,7 +6,7 @@
 
 **Écrivez. Dictez. Scannez. Modifiez vos PDF.**
 
-**Quatre outils essentiels. Une seule application.**
+**Quatre outils. Une seule application. Un Noël sans paperasse.**
 
 <img src="artwork/plume-banner.svg" width="1000" alt="Plume : rédaction, dictée, numérisation et PDF">
 
@@ -32,13 +32,23 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 Merci d’avoir choisi Plume cette année. Bonne lecture, bonne écriture et joyeux Noël !
 
-## L'essentiel, sans compromis
+## 🎅 La magie de Noël, dans vos documents
+
+<div align="center">
+
+| 💌 Vos vœux | 🎁 Vos listes | 🥂 Votre réveillon |
+|:---:|:---:|:---:|
+| Rédigez cartes et lettres de fin d’année, en un seul fichier. | Préparez courses, cadeaux et menus dans un document clair. | Dictez votre message à la voix, les mains encore dans la pâte. |
+
+</div>
+
+## ✨ L’essentiel. Rien de plus, rien de moins.
 
 | ✍️ **4 outils** | 🌍 **4 langues** |
 | :---: | :---: |
 | 📝 Rédaction · 📄 PDF · 📷 Scanner · 🎙️ Dictée | 🇫🇷 Français · 🇳🇱 Nederlands · 🇬🇧 English · 🇩🇪 Deutsch |
 
-## Pourquoi choisir Plume ?
+## 🎁 Pourquoi Plume ? Parce que vos documents méritent mieux.
 
 Un traitement de texte ne devrait pas vous obliger à acheter un éditeur PDF, ouvrir une application de numérisation ou transmettre votre voix à un service distant.
 
@@ -52,7 +62,7 @@ Un traitement de texte ne devrait pas vous obliger à acheter un éditeur PDF, o
 | **Votre voix vous appartient** | Reconnaissance vocale locale sur les plateformes compatibles, sans envoi audio pendant la dictée. |
 | **À votre manière** | Quatre habillages facultatifs, mode clair/sombre et accès rapide aux actions essentielles. |
 
-## Plume face aux autres solutions
+## 🔍 Plume face aux autres solutions
 
 | Votre besoin | **Plume** | Microsoft Word | LibreOffice | ONLYOFFICE Desktop | Google Docs | Adobe Acrobat |
 |---|---|---|---|---|---|---|
@@ -72,7 +82,7 @@ Comparatif des fonctions intégrées, pas un classement de performances. « — 
 
 Sources : [Word – dictée](https://support.microsoft.com/nl-nl/word/dictate-your-documents-in-word-for-the-web) · [Word – ouverture PDF](https://support.microsoft.com/en-us/word/opening-pdfs-in-word) · [LibreOffice Writer](https://help.libreoffice.org/latest/en-GB/text/swriter/main0503.html?DbPAR=WRITER) · [LibreOffice Draw](https://books.libreoffice.org/en/DG262/DG26201-IntroducingDraw.html) · [ONLYOFFICE](https://helpcenter.onlyoffice.com/desktop/getting-started) · [Google Docs – dictée](https://support.google.com/docs/answer/4492226?hl=fr) et [hors ligne](https://support.google.com/docs/answer/6388102?hl=fr) · [Adobe Acrobat](https://www.adobe.com/acrobat.html).
 
-## 1. Vos documents Word, votre liberté
+## 📝 1. Vos fichiers Word, en toute confiance
 
 Travaillez avec les documents de vos collègues, clients et administrations, y compris ceux créés sur Windows avec Microsoft Office. **DOCX est au cœur de Plume** : une application indépendante qui privilégie l’interopérabilité plutôt que l’enfermement dans un format propriétaire.
 
@@ -87,7 +97,7 @@ Travaillez avec les documents de vos collègues, clients et administrations, y c
 
 Plume privilégie la conservation du contenu et de la mise en page lors des échanges Word. Les documents complexes, polices absentes et objets propriétaires peuvent nécessiter un contrôle du rendu ; les macros VBA de rédaction prises en charge s’exécutent localement après aperçu et confirmation. Les macros avancées restent à exécuter dans Word. [Compatibilité Word](docs/compatibilite-word.md).
 
-## 2. Un atelier PDF intégré
+## 📄 2. Vos PDF, enfin simples
 
 <img src="docs/captures/pdf-annoter.png" width="900" alt="Plume : annotation et retouche PDF">
 
@@ -104,7 +114,7 @@ Contrairement à l’ouverture d’un PDF par conversion en document Word, Plume
 
 Pour retirer une donnée confidentielle, utilisez **Masquer** puis **Assainir** : une simple retouche visuelle ne supprime pas le texte sous-jacent. [Guide PDF](docs/pdf-fidelite.md).
 
-## 3. Votre voix devient votre document
+## 🎙️ 3. Votre voix devient votre document
 
 **Français · Nederlands · English · Deutsch**
 
@@ -117,7 +127,7 @@ Dictez vos courriers, rapports et notes directement dans Plume. Ajoutez la ponct
 
 [Dictée hors ligne](docs/dictee-hors-ligne.md) · [Dictée mobile](docs/dictee-mobile.md)
 
-## 4. Du papier au document numérique
+## 📷 4. Du papier au numérique, simplement
 
 <img src="docs/captures/scanner-document.png" width="900" alt="Scanner documentaire intégré à Plume">
 
@@ -131,7 +141,7 @@ Photographiez un courrier, une facture, un formulaire ou une page de cours depui
 
 **Moins de ressaisie, moins de manipulations, aucun envoi automatique de vos scans à Plume.** [Guide scanner](docs/scanner.md).
 
-## 5. Un logiciel pensé pour votre quotidien
+## 🏠 5. Pensé pour votre quotidien, et pour vos fêtes
 
 | | |
 |---|---|
@@ -143,7 +153,7 @@ Photographiez un courrier, une facture, un formulaire ou une page de cours depui
 
 L’objectif : accéder à l’essentiel en trois clics maximum, dans une interface qui s’adapte à vous.
 
-## Téléchargez Plume sur vos appareils
+## 📥 Téléchargez Plume, où que vous soyez
 
 | Plateforme | Formats de distribution |
 |---|---|
@@ -162,11 +172,11 @@ L’objectif : accéder à l’essentiel en trois clics maximum, dans une interf
 **Plume 10.1.1** · [Téléchargements et publications](https://github.com/asblPixels/Plume/releases)
 <!-- nouveautes:fin -->
 
-## Abonnement à venir
+## 💳 Abonnement à venir
 
 Plume proposera un abonnement ultérieurement.
 
-## Vos premiers pas
+## 🚀 Vos premiers pas, avant le réveillon
 
 1. Téléchargez Plume ou ouvrez la version Online.
 2. Créez un document, ouvrez un fichier Word ou importez un PDF.
@@ -202,7 +212,7 @@ L’utilisation locale ne nécessite pas de compte Plume. Les mises à jour, té
 
 Plume est indépendant de Microsoft, Adobe et des autres éditeurs cités. Les marques sont mentionnées à titre descriptif. Les conversions complexes doivent être contrôlées avant diffusion ; une signature visuelle n’est pas une signature électronique qualifiée et les contrôles PDF/A ou PDF/UA ne constituent pas une certification.
 
-## Une ambition signée Pixel’s
+## 🌟 Une ambition signée Pixel’s
 
 Plume est un projet indépendant et libre sous [licence MIT](LICENSE). Les marques citées appartiennent à leurs titulaires.
 
@@ -214,7 +224,7 @@ Merci à **M. Stéphane Quain** pour sa contribution à la conception graphique,
 
 <div align="center">
 
-### Votre prochain document commence ici.
+### 🎄 Votre prochain document commence sous le sapin.
 
 **Plume — La liberté de travailler, la simplicité en plus.**
 
