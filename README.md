@@ -18,7 +18,15 @@ Compatible Word · PDF intégré · Dictée hors ligne · Scanner · Sans compte
 
 </div>
 
-## Joyeuses fêtes de fin d’année
+## 🎄 Joyeuses fêtes de fin d’année ❄️
+
+<div align="center">
+
+<img src="artwork/plume-noel.svg" width="900" alt="Bannière animée : Plume, joyeuses fêtes de fin d’année, Pixel’s ASBL">
+
+🎁 ✨ 🕯️ 🔔 ⭐ 🎅 🦌 ❄️ ⭐ 🔔 🕯️ ✨ 🎁
+
+</div>
 
 **L’équipe de Pixel’s ASBL vous souhaite de très belles fêtes, entourées de vos proches, et une excellente année 2027 : des documents bien écrits, des idées qui avancent et du temps libéré pour ce qui compte.**
 
@@ -26,9 +34,9 @@ Merci d’avoir choisi Plume cette année. Bonne lecture, bonne écriture et joy
 
 ## L'essentiel, sans compromis
 
-| **4 outils** | **4 langues** |
+| ✍️ **4 outils** | 🌍 **4 langues** |
 | :---: | :---: |
-| Rédaction · PDF · Scanner · Dictée | Français · Nederlands · English · Deutsch |
+| 📝 Rédaction · 📄 PDF · 📷 Scanner · 🎙️ Dictée | 🇫🇷 Français · 🇳🇱 Nederlands · 🇬🇧 English · 🇩🇪 Deutsch |
 
 ## Pourquoi choisir Plume ?
 
@@ -176,7 +184,7 @@ Plume proposera un abonnement ultérieurement.
 
 [Guide de la dictée](docs/dictee-hors-ligne.md) · [Guide du scanner](docs/scanner.md) · [Guide PDF](docs/pdf-fidelite.md) · [Transfert local](docs/transfert-local.md) · [Assistance](https://github.com/asblPixels/Plume/issues)
 
-## Conçu avec l’IA, pour tout faciliter, sans rien prendre à personne
+## 🤖 Conçu avec l’IA, pour tout faciliter, sans rien prendre à personne
 
 Plume a été développé avec l’aide d’outils d’intelligence artificielle pour le code. Chaque modification est relue, testée et corrigée par l’équipe avant publication : l’IA accélère le travail, l’humain en reste responsable.
 
@@ -186,7 +194,7 @@ L’objectif est simple : rendre la rédaction, la numérisation et la gestion d
 - **Pas de contrefaçon** : les marques citées restent la propriété de leurs titulaires, et Plume n’utilise ni leur nom ni leur logo.
 - **Transparence** : le code est sous licence MIT, et les dépendances sont inventoriées avec leur licence (SBOM).
 
-## Votre confiance compte
+## 🔐 Votre confiance compte
 
 Vous restez responsable des droits nécessaires sur les documents que vous traitez. Plume ne revendique aucun droit de propriété sur vos créations. Le code est libre sous licence MIT, avec maintien des avis de copyright et de licence lors de sa redistribution. Le nom, le logo et l’identité visuelle de Plume ne sont pas concédés par cette licence.
 
