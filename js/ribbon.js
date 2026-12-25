@@ -168,11 +168,11 @@ function registerCommands() {
   cmd('nouveautes', 'Nouveautés', 'sparkles', () => dialog({
     title: 'Nouveautés de Plume ' + App.VERSION, width: 640,
     body: el('div', { class: 'plume-news' }, [el('ul', {}, [
-      el('li', {}, ['Traduction du document en français, néerlandais, anglais ou allemand (Révision), et de la sélection au clic droit.']),
-      el('li', {}, ['Dictée Android : la langue installée sur le téléphone est utilisée, avec un message clair si elle manque.']),
-      el('li', {}, ['Environ 1 200 textes supplémentaires traduits en néerlandais, allemand et anglais.']),
-      el('li', {}, ['Ruban : les noms de groupe ne chevauchent plus les boutons.']),
-      el('li', {}, ['Pilotage par agents (avancé, désactivé par défaut) : liste des commandes et dossiers autorisés.'])
+      el('li', {}, ['Numérotation Bates des PDF : tampon séquentiel ajouté localement, sans modifier le contenu.']),
+      el('li', {}, ['Contrôle d’impression : score indicatif de 0 à 100 avant impression, pour repérer les risques de mauvais rendu.']),
+      el('li', {}, ['Remplacement de texte dans les champs des formulaires PDF.']),
+      el('li', {}, ['Recherche d’un mot dans plusieurs PDF à la fois, avec le fichier et la page de chaque résultat.']),
+      el('li', {}, ['Mascotte renommée Pixel (au lieu de Plum) dans l’application et les traductions.'])
     ])]),
     buttons: [{ label: 'Fermer' }]
   }));

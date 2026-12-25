@@ -319,8 +319,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 52492,
-   "sha256": "3d89ff7c7988b56405159752c4cfa965342033c1b17944842295a4e270ccc778"
+   "size": 52471,
+   "sha256": "2e1967c3f0b23646cf47d0fab924b35273a86a786545e0b89b5cd1e03809b26b"
   },
   {
    "path": "js/rtf.js",
@@ -904,18 +904,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 218451,
-   "sha256": "9378ede4b3d0d8fef5f502ca5cc9f4928ccba28776a8c21b6425d30f5bb728a9"
+   "size": 219377,
+   "sha256": "28ed0e8b0884c6e9c4d4155bd09f9168c3aa7205b15d725c0355c95408b7dfc9"
   },
   {
    "path": "lang/en.json",
-   "size": 200304,
-   "sha256": "d0db8e461a4c12f8ab9bb509e3b9dda21aabd3c056db4faa38efc9661d644146"
+   "size": 201177,
+   "sha256": "ec34809890494eae1614891f87d4ebb5897504b50782c41c212fa6bf7d3afa75"
   },
   {
    "path": "lang/nl.json",
-   "size": 213127,
-   "sha256": "874c7923d1d14f2e347b040747b4983deea15ab6d170c60a71b4f9bd95267d10"
+   "size": 214054,
+   "sha256": "869530ba446e8cc1b6791f465eab703fcfdcbaf335761353fa589d5a24652f6c"
   }
  ]
 }
