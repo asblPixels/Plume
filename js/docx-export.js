@@ -578,10 +578,13 @@ const DocxExport = (() => {
             out += `<w:fldSimple w:instr="${xmlEsc(instr)}"><w:r>${rp}<w:t xml:space="preserve">${xmlEsc('«' + nom + '»')}</w:t></w:r></w:fldSimple>`;
             continue;
           }
-          if (n.classList.contains('pl-champ') && n.dataset.instr) { // champ Word conservé (date, auteur…)
+          if (n.classList.contains('pl-champ') && n.dataset.instr) { // champ Word conservé (date, auteur…) : résultat mis en forme
             flush();
             const rp = rPrXml(propsFor(n), b);
-            out += `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${xmlEsc(n.dataset.instr)} </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t xml:space="preserve">${xmlEsc(n.textContent)}</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
+            const saved = out; out = '';
+            walk(Array.from(n.childNodes)); flush();
+            const resultat = out; out = saved;
+            out += `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${xmlEsc(n.dataset.instr)} </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r>${resultat}<w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
             continue;
           }
           if (n.classList.contains('pl-fn')) {
@@ -599,6 +602,11 @@ const DocxExport = (() => {
             const saveOut = out; out = '';
             walk(Array.from(n.childNodes)); flush();
             out = saveOut + open + out + '</w:hyperlink>';
+            continue;
+          }
+          if (n.nodeType === 1 && n.classList.contains('pl-sym') && n.dataset.char) {
+            flush();
+            out += `<w:r>${rPrXml(propsFor(n), b)}<w:sym w:font="${xmlEsc(n.dataset.font || 'Symbol')}" w:char="${xmlEsc(n.dataset.char)}"/></w:r>`;
             continue;
           }
           if (n.contentEditable === 'false' && !n.classList.contains('pl-tab')) continue;

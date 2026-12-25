@@ -124,13 +124,13 @@
   },
   {
    "path": "js/docx-export.js",
-   "size": 78660,
-   "sha256": "9eb4dd841bbdc05f0906727821ccf63cb7a77b704f00ec80062d1cd2d5d957fd"
+   "size": 79055,
+   "sha256": "2ae75f6fc41095e350a93584337fdff02692fee48c802143192de03fffd75197"
   },
   {
    "path": "js/docx-import.js",
-   "size": 77039,
-   "sha256": "f72286ee8d34995423a4068ae84c4a2b0fd1b49ad071ae19fce722e360735b89"
+   "size": 77268,
+   "sha256": "f767f8f29b24da7293929ef11a681da432ad4a45f06b8865fc94fd8eb2b217a3"
   },
   {
    "path": "js/editor.js",

@@ -928,7 +928,7 @@ const DocxImport = (() => {
             const nm = c.nodeName;
             if (nm === 'w:fldChar') {
               const t = c.getAttribute('w:fldCharType');
-              if (t === 'begin') fields.push({ phase: 'instr', instr: '' });
+              if (t === 'begin') fields.push({ phase: 'instr', instr: '', rp });
               else if (t === 'separate') {
                 const f = fields[fields.length - 1];
                 if (f) {
@@ -937,11 +937,11 @@ const DocxImport = (() => {
                   const fs = fieldSpan(instr);
                   if (fs) { flush(); pushRaw(fs); f.skip = true; }
                   else if (/^HYPERLINK/.test(instr)) { flush(); f.href = hyperlinkFromInstr(instr); }
-                  else if (otherField(instr)) { flush(); f.skip = true; f.keep = instr; f.text = ''; }
+                  else if (otherField(instr)) { flush(); f.keep = instr; pushRaw(`<span class="pl-champ" contenteditable="false" data-instr="${xmlEsc(instr)}">`); }
                 }
               } else if (t === 'end') {
                 const f = fields.pop();
-                if (f && f.keep != null) pushRaw(keptField(f.keep, f.text));
+                if (f && f.keep != null) { flush(); pushRaw('</span>'); }
                 if (f && f.phase === 'instr') { // champ sans résultat
                   const fs = fieldSpan(f.instr.trim());
                   if (fs) pushRaw(fs);
@@ -951,7 +951,6 @@ const DocxImport = (() => {
               continue;
             }
             if (nm === 'w:instrText') { const f = fields[fields.length - 1]; if (f && f.phase === 'instr') f.instr += c.textContent; continue; }
-            if (nm === 'w:t' && !inInstr()) { const f = fields[fields.length - 1]; if (f && f.keep != null && f.phase === 'result') { f.text += c.textContent; continue; } }
             if (inInstr() || skipping()) continue;
             switch (nm) {
               case 'w:t': case 'w:delText': if (c.textContent) pushText(xmlEsc(c.textContent), rp); break;
@@ -963,9 +962,10 @@ const DocxImport = (() => {
               case 'w:tab': pushText('<span class="pl-tab">\t</span>', rp); break;
               case 'w:noBreakHyphen': pushText('‑', rp); break;
               case 'w:softHyphen': pushText('­', rp); break;
-              case 'w:sym': {
+              case 'w:sym': { // symbole de police (Symbol, Wingdings…) : police et code conservés pour l’export
                 const code = parseInt(c.getAttribute('w:char') || '0', 16);
-                pushText(xmlEsc(String.fromCharCode(code >= 0xF000 ? code - 0xF000 : code)), rp); break;
+                const font = c.getAttribute('w:font') || '';
+                pushText(`<span class="pl-sym" contenteditable="false" data-font="${xmlEsc(font)}" data-char="${xmlEsc((c.getAttribute('w:char') || '0').toUpperCase())}">${xmlEsc(String.fromCharCode(code))}</span>`, rp, true); break;
               }
               case 'w:br': case 'w:cr': {
                 const t = c.getAttribute('w:type');
@@ -1290,7 +1290,8 @@ const DocxImport = (() => {
       return `<span class="pl-field" contenteditable="false" data-field="${f}">${f === 'page' ? '1' : '1'}</span>`;
     }
     // Autres champs simples (date, auteur, titre…) : résultat affiché tel quel, code du champ conservé pour l'export Word
-    function otherField(instr) { return /^(DATE|TIME|CREATEDATE|SAVEDATE|PRINTDATE|AUTHOR|TITLE|SUBJECT|FILENAME|USERNAME|DOCPROPERTY|NUMWORDS)\b/i.test(instr); }
+    // Tout champ non reconnu (REF, PAGEREF, SEQ, TOC, citations…) est conservé tel quel : son instruction survit à l’export.
+    function otherField(instr) { return /\S/.test(instr) && !/^HYPERLINK\b/i.test(instr); }
     function keptField(instr, text) { return `<span class="pl-champ" contenteditable="false" data-instr="${xmlEsc(instr)}">${xmlEsc(text || '')}</span>`; }
     function hyperlinkFromInstr(instr) {
       const m = instr.match(/HYPERLINK\s+(?:\\l\s+)?"([^"]+)"/);
