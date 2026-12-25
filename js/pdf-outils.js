@@ -25,6 +25,8 @@
 
   /* ---------- Icônes ---------- */
   Object.assign(window.ICONS, {
+    'po-hash': '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+    'po-find': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     'po-unlock': '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
     'po-clip': '<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 7"/>',
     'po-share': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
@@ -1186,6 +1188,111 @@
     } catch (e) { fail(e, 'Vérification impossible'); }
     finally { P.busy(false); }
   }
+  async function cmdBates() {
+    await loadScript('js/pdf-bates.js');
+    const prefixe = inp('text', 'EXH-', 'ex. EXH-'); prefixe.maxLength = 32;
+    const depart = inp('number', '1'); depart.min = 0;
+    const chiffres = inp('number', '6'); chiffres.min = 1; chiffres.max = 12;
+    const position = sel([['bas-droite', 'Bas, à droite'], ['bas-centre', 'Bas, au centre'], ['bas-gauche', 'Bas, à gauche'], ['haut-droite', 'Haut, à droite']], 'bas-droite');
+    const pages = inp('text', '', 'toutes, ou 1-3, 5');
+    const taille = inp('number', '10'); taille.min = 5; taille.max = 72;
+    let opts;
+    const body = el('div', {}, [
+      fld('Préfixe', prefixe, 'Facultatif, 32 caractères maximum.'),
+      fld('Premier numéro', depart),
+      fld('Nombre de chiffres', chiffres),
+      fld('Position', position),
+      fld('Pages', pages, 'Vide : toutes les pages. Le numéro suit la position de la page.'),
+      advanced('taille de police', fld('Taille (pt)', taille))]);
+    if (!(await ask('Numérotation Bates', body, 'Numéroter', 520, () => {
+      try {
+        opts = { prefixe: prefixe.value, depart: Number(depart.value), chiffres: Number(chiffres.value), position: position.value, taille: Number(taille.value), pages: pages.value };
+        window.PdfBates.options(opts);
+      } catch (e) { P.toast(esc(e.message), 4000); return false; }
+    }))) return;
+    P.busy(true, 'Numérotation Bates…');
+    try {
+      const bytes = await window.PdfBates.stampBytes(await P.buildBytes(), opts, L());
+      await downloadBlob(blobOf(bytes), base() + '-bates.pdf');
+      ok('Copie numérotée téléchargée.');
+    } catch (e) { fail(e, 'Numérotation impossible'); }
+    finally { P.busy(false); }
+  }
+
+  async function cmdImpression() {
+    try {
+      if (S.bytes.byteLength > 128 * 1024 * 1024) throw new Error('PDF supérieur à 128 Mo.');
+      P.busy(true, 'Contrôle d’impression…');
+      if (!window.PdfImpression) await loadScript('js/pdf-impression.js');
+      const lib = L();
+      const doc = await lib.PDFDocument.load(await P.buildBytes(), { ignoreEncryption: true });
+      const r = window.PdfImpression.analyser(doc, lib);
+      P.busy(false);
+      const liste = el('ul', {}, r.controles.map(c => el('li', {}, [
+        (c.statut === 'ok' ? 'OK : ' : c.statut === 'alerte' ? 'À vérifier : ' : 'Problème : ') + c.nom + ' — ' + c.detail + (c.pages ? ' (p. ' + c.pages.join(', ') + ')' : '')
+      ])));
+      await dialog({ title: 'Contrôle d’impression', width: 560, body: el('div', {}, [
+        el('p', { style: 'font-size:28px;font-weight:600' }, [r.score + ' / 100']),
+        r.partiel ? note('Analyse partielle : résultat indicatif.', true) : '',
+        note('Score indicatif, sans rendu ni RIP : il ne garantit pas le rendu à l’impression.'),
+        liste]), buttons: [{ label: 'Fermer', primary: true }] });
+    } catch (e) { fail(e, 'Contrôle d’impression impossible'); }
+    finally { P.busy(false); }
+  }
+
+  async function cmdRemplacement() {
+    await loadScript('js/pdf-remplacement.js');
+    const terme = inp('text', '', 'Texte à remplacer');
+    const nouveau = inp('text', '', 'Nouveau texte');
+    const bilan = el('div', { style: 'margin-top:8px' });
+    const compter = async () => {
+      const pj = P.getPdfJsDoc(), pages = [];
+      for (let i = 1; i <= pj.numPages; i++) pages.push((await pageLines(pj, i - 1)).map(l => l.text).join('\n'));
+      const c = window.PdfRemplacement.compterOccurrences(pages, terme.value);
+      bilan.textContent = `${c.total} occurrence(s) trouvée(s) dans le texte des pages. Le texte des pages n’est pas modifié : seules les zones de formulaire le sont.`;
+    };
+    const appliquer = async () => {
+      const r = await window.PdfRemplacement.remplacerDansChamps(await P.buildBytes(), L(), terme.value, nouveau.value);
+      if (!r.champs.length) { ok('Aucun champ de formulaire à modifier.'); return; }
+      await downloadBlob(blobOf(r.bytes), base() + '-remplace.pdf');
+      ok(`${r.champs.length} champ(s) modifié(s) dans une copie.`);
+    };
+    const body = el('div', {}, [
+      fld('Texte à remplacer', terme),
+      fld('Nouveau texte', nouveau),
+      el('div', { style: 'display:flex;gap:8px' }, [el('button', { class: 'btn', onclick: () => compter().catch(e => fail(e, 'Comptage impossible')) }, ['Compter']), el('button', { class: 'btn', onclick: () => appliquer().catch(e => fail(e, 'Remplacement impossible')) }, ['Remplacer dans les champs'])]),
+      bilan,
+      note('Limite : le remplacement dans le texte des pages n’est pas disponible ; la copie ne contient que les champs de formulaire modifiés.', true)]);
+    await dialog({ title: 'Remplacer le texte', width: 560, body, buttons: [{ label: 'Fermer', primary: true }] });
+  }
+
+  async function cmdRechercheDossier() {
+    await loadScript('js/pdf-recherche-dossier.js');
+    const fichiers = el('input', { type: 'file', accept: 'application/pdf', multiple: true });
+    const terme = inp('text', '', 'Terme recherché');
+    const casse = chk('Respecter la casse'), mot = chk('Mot entier');
+    const sortie = el('div', { style: 'max-height:260px;overflow:auto;margin-top:8px' });
+    const lancer = async () => {
+      if (!fichiers.files.length || !terme.value) { P.toast('Choisissez des fichiers et un terme.', 3000); return; }
+      const lib = await Formats.loadPdfJs(); sortie.textContent = '';
+      const dossier = [...fichiers.files].map(f => ({ nom: f.name, pages: async () => {
+        const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+        const out = []; for (let i = 0; i < doc.numPages; i++) out.push((await pageLines(doc, i)).map(l => l.text).join('\n'));
+        return out;
+      } }));
+      const r = await window.PdfRechercheDossier.rechercherDansDossier(dossier, terme.value, { casse: casse.i.checked, motEntier: mot.i.checked });
+      r.resultats.forEach(x => sortie.append(el('div', { style: 'padding:4px 0' }, [`${x.fichier} · p. ${x.page} (${x.occurrences}) : ${x.extrait}`])));
+      r.signales.forEach(f => sortie.append(el('div', { style: 'color:#b45309;padding:4px 0' }, [`${f.fichier} : ${f.message}`])));
+      P.toast(`${r.total} occurrence(s) dans ${fichiers.files.length} fichier(s).`, 3000);
+    };
+    const body = el('div', {}, [fld('Fichiers PDF', fichiers), fld('Terme', terme), el('div', {}, [casse.row, mot.row]), el('button', { class: 'btn', onclick: () => lancer().catch(e => fail(e, 'Recherche impossible')) }, ['Rechercher']), sortie]);
+    await dialog({ title: 'Rechercher dans plusieurs PDF', width: 560, body, buttons: [{ label: 'Fermer', primary: true }] });
+  }
+
+  C('po.bates', 'Numérotation Bates', 'po-hash', 'Document', cmdBates, { short: 'Bates', order: 6 });
+  C('po.impression', 'Contrôle d’impression', 'po-shield', 'Document', cmdImpression, { short: 'Impression', order: 7 });
+  C('po.remplacement', 'Remplacer le texte', 'po-find', 'Document', cmdRemplacement, { short: 'Remplacer', order: 8 });
+  C('po.recherche-dossier', 'Rechercher dans plusieurs PDF', 'po-find', 'Document', cmdRechercheDossier, { short: 'Recherche multiple', order: 9 });
   C('po.accessibility', 'Accessibilité du PDF', 'po-shield', 'Document', cmdAccessibility, { short: 'Accessibilité', order: 5 });
   C('po.qpdf', 'Vérifier la structure du PDF', 'po-shield', 'Document', cmdQpdf, { short: 'Vérifier PDF', order: 4, hidden: !moteurStructure() });
   C('po.ocr', 'OCR (texte invisible)', 'po-scan', 'Reconnaissance', cmdOcr, { short: 'OCR', order: 0 });
