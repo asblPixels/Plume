@@ -70,3 +70,32 @@ test('format et parsePages restent purs', () => {
   assert.deepEqual(B.parsePages('1-2, 2', 3), [0, 1]);
   assert.deepEqual(B.parsePages('', 2), [0, 1]);
 });
+
+test('coordonnées affichées et brutes concordent pour chaque rotation', () => {
+  // un point affiché en bas à droite doit correspondre au même coin après rotation de la page
+  for (const rot of [0, 90, 180, 270]) {
+    const W = 400, H = 600;
+    const [vw, vh] = rot % 180 === 0 ? [W, H] : [H, W];
+    const brut = B.visuelVersBrut(vw - 28, 28, rot, W, H);
+    const back = { 0: (x, y) => [x, y], 90: (x, y) => [W - y, x], 180: (x, y) => [W - x, H - y], 270: (x, y) => [y, H - x] }[rot](brut.x, brut.y);
+    assert.deepEqual(back.map(Math.round), [vw - 28, 28], `rotation ${rot}`);
+  }
+});
+
+test('page pivotée : le tampon est placé et pivoté avec la page', async () => {
+  const d = await L.PDFDocument.create();
+  d.addPage([400, 600]).setRotation(L.degrees(90));
+  await B.stamp(d, { prefixe: 'EXH-', depart: 1, chiffres: 6 }, L);
+  const relu = await L.PDFDocument.load(await d.save());
+  const texte = pageText(relu, 0);
+  assert.match(texte, /EXH-000001/);
+  assert.match(texte, /Tm|cm/);
+});
+
+test('refuse un PDF signé sans le modifier', async () => {
+  const d = await L.PDFDocument.create();
+  d.addPage();
+  const sig = d.context.obj({ Type: 'Sig', ByteRange: [0, 10, 20, 30] });
+  d.context.register(sig);
+  await assert.rejects(B.stamp(d, { prefixe: 'X-', depart: 1, chiffres: 6 }, L), /signé/);
+});
