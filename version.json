@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "10.2.0",
+ "version": "10.2.1",
  "files": [
   {
    "path": "index.html",
    "size": 8511,
-   "sha256": "d578d03f9e767b7b6007d970dea58eb7c8e2b90102db91e77660350ec0d673df"
+   "sha256": "a6d6547b84e8c454f8c5e8e4841531924a7adbfff2db52573fcf0bed4165ad73"
   },
   {
    "path": "manifest.webmanifest",
@@ -80,7 +80,7 @@
   {
    "path": "js/app.js",
    "size": 95236,
-   "sha256": "9d319a19c1cf13335a8945fc2421e2a57dd9383f7a512f9b3535dafdea821fce"
+   "sha256": "26d2223c36c2c5f42b17253ef7f08d06045c61e9d30f3e58e51f594fd42a6ebd"
   },
   {
    "path": "js/backstage.js",
@@ -164,8 +164,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 65647,
-   "sha256": "3eec1a959c92e5f6298cd2e2897a9f6102c401ecb315f286643212d433ff5aa8"
+   "size": 66034,
+   "sha256": "6fb24f1a47a05dcec1672ba2bac75fb28ca20c37a980f7b9d63e4720e29c42c8"
   },
   {
    "path": "js/langue.js",
@@ -861,6 +861,11 @@
    "path": "docs/notes-de-version/v10.2.0.md",
    "size": 1151,
    "sha256": "ff704272abd2c3763fe1798aecef42dfcd56f609f34709ab9b566650d1653002"
+  },
+  {
+   "path": "docs/notes-de-version/v10.2.1.md",
+   "size": 755,
+   "sha256": "e4dd1488a78cddccdb6eccea1e4ca8771855a7b8fe3a6e671d69b1f4054c3c77"
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
