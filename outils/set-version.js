@@ -13,6 +13,13 @@ function setVersion(version, root = path.join(__dirname, '..')) {
   pkg.version = version; lock.version = version; lock.packages[''].version = version;
   fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + '\n');
   fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
+  // Android et iPhone : le nom des fichiers et le numéro affiché par le téléphone viennent d'ici
+  const mobilePath = path.join(root, 'mobile/package.json');
+  if (fs.existsSync(mobilePath)) {
+    const mobile = JSON.parse(fs.readFileSync(mobilePath, 'utf8'));
+    mobile.version = version;
+    fs.writeFileSync(mobilePath, JSON.stringify(mobile, null, 2) + '\n');
+  }
   const indexPath=path.join(root,'index.html');
   if (fs.existsSync(indexPath)) {
     const html=fs.readFileSync(indexPath,'utf8');
