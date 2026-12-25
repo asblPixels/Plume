@@ -407,6 +407,9 @@ Object.assign(TIPS_PDF, {
   'po.export': 'Enregistre le PDF en images, en texte ou en document Word.', 'po.img2pdf': 'Crée un PDF à partir de photos ou d’images.',
   'po.attach': 'Ajoute ou récupère des fichiers joints au PDF.', 'po.flatten': 'Fige les annotations dans la page.',
   'po.compare': 'Compare deux PDF et montre les différences.',
+  'po.bates': 'Crée une copie du PDF avec un numéro d’ordre sur chaque page (EXH-000001, EXH-000002…), utile pour un dossier de pièces.',
+  'po.impression': 'Repère ce qui peut poser problème à l’impression et donne un score indicatif. Le PDF n’est pas modifié.',
+  'po.recherche-dossier': 'Cherche un mot dans plusieurs PDF à la fois et indique le fichier et la page.',
   'po.translate': 'Traduit le texte du PDF (avec reconnaissance du texte si la page est scannée) et l’exporte en texte. Le PDF n’est pas modifié.',
   'po.transfer': 'Transfère un document entre deux appareils sur le même réseau, avec QR de connexion et consentement.', 'po.accessibility': 'Repère les déclarations de langue, titre, balisage et alternatives des figures. Ce précontrôle ne certifie pas la conformité PDF/UA.', 'po.qpdf': 'Contrôle la structure interne du PDF (application pour ordinateur) et signale les erreurs qui empêchent de l’ouvrir ailleurs.', 'po.share': 'Envoie le PDF à une autre application ou à une personne.',
   'forms.verify': 'Relit le PDF tel qu’il sera enregistré et vérifie que chaque champ existe, avec le bon type.'
