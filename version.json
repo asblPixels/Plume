@@ -218,6 +218,11 @@
    "sha256": "2ecada7d137433240ba9a71369b7c868d0fe726f9c3820f66788e8f3a5182fe4"
   },
   {
+   "path": "js/pdf-bates.js",
+   "size": 4121,
+   "sha256": "59c7796b4648e2c0a06eb28fb5e17e604248a7b2a3d015229e10df74af336e4b"
+  },
+  {
    "path": "js/pdf-certificate-worker.js",
    "size": 1051,
    "sha256": "00672680ae9806c18fb981c014fb250f9f82fe5a7c5552fdbd62b80e286cd9c8"
@@ -243,19 +248,34 @@
    "sha256": "276f22e9324ab6a0418bb2a6d11a130484749a8d6499c5501a8b8bc8013398c7"
   },
   {
+   "path": "js/pdf-impression.js",
+   "size": 11912,
+   "sha256": "481b32d04bc8eccaeac69bc471ad51266fdf5eac406e278622f581f475328e9a"
+  },
+  {
    "path": "js/pdf-ocr.js",
    "size": 2972,
    "sha256": "a6e27bfc6a7ea66b971ede068d11658a5e45218e1f7655d524649c875dd36c86"
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 108712,
-   "sha256": "58987048c1d15751a2a2d102dbdd9a3c39a3dffcc4db151a42b56669471d9e32"
+   "size": 116041,
+   "sha256": "0a3a8b9f5cd6f5fa04140d7d8ef603c9f9c7306ecde0550f9574f2970d423dfc"
   },
   {
    "path": "js/pdf-pages.js",
    "size": 72988,
    "sha256": "1a0234b4abb01c5b1b8bc285c8fc887ea96824a077cffd5139c902b0ee8954a2"
+  },
+  {
+   "path": "js/pdf-recherche-dossier.js",
+   "size": 4020,
+   "sha256": "caf938847e0dd33f1edcb0ee4f044c1c6f2f9a7ce03c8aeaa9fdf82f0863a80f"
+  },
+  {
+   "path": "js/pdf-remplacement.js",
+   "size": 4052,
+   "sha256": "755d700a96c751221330f8a2d21df808d74abfd1cd09b518dead5c2c139dfaa3"
   },
   {
    "path": "js/pense-bete.js",
@@ -829,8 +849,8 @@
   },
   {
    "path": "docs/notes-de-version/v10.1.1.md",
-   "size": 1394,
-   "sha256": "e6d498988d022f4f50d99bbcad7da035a10cbef13f798aa89d45ad88e4343ad0"
+   "size": 1852,
+   "sha256": "0c1263d77920b6ba537fbcd22032a950cb5ed8747d397fc1ec24e4c283c9e95f"
   },
   {
    "path": "docs/notes-de-version/v8.0.0.md",
