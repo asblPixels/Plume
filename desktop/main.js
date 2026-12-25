@@ -246,7 +246,6 @@ nativeIPC.handle('plume:update-check', async () => {
   return exe ? 'installateur' : r;
 });
 nativeIPC.handle('plume:update-restart', () => { app.relaunch(); app.exit(0); });
-const OPENABLE = /\.(docx|docm|dotx|dotm|doc|dot|odt|ott|fodt|rtf|pdf|html?|xhtml|md|markdown|txt|csv|wpd|wps|pages|sxw|stw|abw|zabw|lwp|hwp|wri|xml|epub|cwk|sdw|uot|602|gdoc)$/i;
 
 let win = null;
 // Fichiers reçus avant que la page soit prête : gardés jusqu'à ce qu'elle les réclame
@@ -261,7 +260,7 @@ let allowClose = false;
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'plume', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
-const filesFromArgv = argv => argv.slice(1).filter(a => OPENABLE.test(a) && fs.existsSync(a));
+const { filesFromArgv } = require('./launch-files');
 
 function sendFile(p) {
   try {
