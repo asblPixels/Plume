@@ -527,6 +527,8 @@ const Ed = {
     const jumps = [];
     units.forEach((u, i) => {
       const p = place[i], m = M[i];
+      // shortcut: une unité sans placement (mise en page de colonnes incohérente) est ignorée au lieu de faire échouer tout l’affichage, quand corriger : reprendre le calcul de placement pour ce cas
+      if (!p || !m) return;
       const natural = i === 0 ? m.top : prevPB + (m.top - prevMB);
       const delta = p.t - natural;
       if (Math.abs(delta) > 0.3) rules.push(`${u.sel}{margin-top:${this._marginFor(u.el, delta, m.top, er, z).toFixed(2)}px !important}`);
