@@ -697,28 +697,7 @@
     return true;
   };
   /** Polices non incorporées (pages, formulaires XObject, apparences d'annotations) : liste de noms */
-  function policesNonIncorporees(doc) {
-    const { PDFName, PDFDict, PDFArray, PDFRawStream } = L(), N = PDFName.of, ctx = doc.context, out = new Set(), vus = new Set();
-    const res = r => {
-      const d = ctx.lookupMaybe(r, PDFDict); if (!d || vus.has(d)) return; vus.add(d);
-      const fonts = d.lookupMaybe(N('Font'), PDFDict);
-      if (fonts) for (const [, v] of fonts.entries()) {
-        const f = ctx.lookupMaybe(v, PDFDict); if (!f) continue;
-        const st = f.lookup(N('Subtype'))?.toString(); if (st === '/Type3') continue;
-        let desc = f; if (st === '/Type0') { const df = f.lookupMaybe(N('DescendantFonts'), PDFArray); desc = df ? ctx.lookupMaybe(df.get(0), PDFDict) : null; }
-        const fd = desc && desc.lookupMaybe(N('FontDescriptor'), PDFDict);
-        if (!fd || !['FontFile', 'FontFile2', 'FontFile3'].some(k => fd.get(N(k)))) out.add((f.lookup(N('BaseFont'))?.toString() || '/?').slice(1).replace(/^[A-Z]{6}\+/, ''));
-      }
-      const xo = d.lookupMaybe(N('XObject'), PDFDict);
-      if (xo) for (const [, v] of xo.entries()) { const s = ctx.lookup(v); if (s instanceof PDFRawStream && s.dict.lookup(N('Subtype'))?.toString() === '/Form') res(s.dict.get(N('Resources'))); }
-    };
-    for (const pg of doc.getPages()) {
-      res(pg.node.get(N('Resources')));
-      const an = pg.node.lookupMaybe(N('Annots'), PDFArray);
-      if (an) for (let i = 0; i < an.size(); i++) { const a = ctx.lookupMaybe(an.get(i), PDFDict), ap = a && a.lookupMaybe(N('AP'), PDFDict), n = ap && ctx.lookup(ap.get(N('N'))); if (n instanceof PDFRawStream) res(n.dict.get(N('Resources'))); }
-    }
-    return [...out].sort();
-  }
+  function policesNonIncorporees(doc) { return window.PdfPolices.policesNonIncorporees(doc, L()).map(p => p.nom); }
   async function cmdPdfA() {
     if (!(await ask('PDF/A-1b (basique)', el('div', {}, [
       note('Ajoute les métadonnées <b>XMP</b> « PDF/A-1b » et un <b>profil de sortie sRGB</b>, et retire le chiffrement s’il y en avait.'),

@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8469,
-   "sha256": "a0d3a008994e4628005e23b6789fa18f805af98dddf206cde2e72a05f6f2ea09"
+   "size": 8511,
+   "sha256": "a3e36f93d4b55a74353fcd9a6e15c12faecc9c06d7f4fde0d58d8459c75f52b9"
   },
   {
    "path": "manifest.webmanifest",
@@ -249,8 +249,8 @@
   },
   {
    "path": "js/pdf-impression.js",
-   "size": 11912,
-   "sha256": "481b32d04bc8eccaeac69bc471ad51266fdf5eac406e278622f581f475328e9a"
+   "size": 11091,
+   "sha256": "5e53da710c145bd1a9cf3af3fe40f53ff516760deb7e449e3ec2d09ab17a24bd"
   },
   {
    "path": "js/pdf-ocr.js",
@@ -259,13 +259,18 @@
   },
   {
    "path": "js/pdf-outils.js",
-   "size": 116041,
-   "sha256": "0a3a8b9f5cd6f5fa04140d7d8ef603c9f9c7306ecde0550f9574f2970d423dfc"
+   "size": 114512,
+   "sha256": "481a57ae577ca8e7fee5002997c2ff400110bd3bd31fcc1cf3da521f857a8bbd"
   },
   {
    "path": "js/pdf-pages.js",
    "size": 72988,
    "sha256": "1a0234b4abb01c5b1b8bc285c8fc887ea96824a077cffd5139c902b0ee8954a2"
+  },
+  {
+   "path": "js/pdf-polices.js",
+   "size": 2721,
+   "sha256": "eb63256d2757c4cafb11dc624687915515a7b71fcc9cecdd9f8b078a6e4fc3cd"
   },
   {
    "path": "js/pdf-recherche-dossier.js",
