@@ -1,6 +1,7 @@
 /* Contrôle d'impression : score indicatif 0-100 à partir d'un document pdf-lib, sans rendu ni RIP. */
 'use strict';
 (function (root) {
+  const Polices = typeof module !== 'undefined' && module.exports ? require('./pdf-polices.js') : root.PdfPolices;
   // Pénalité maximale par contrôle : « erreur » la retire en entier, « alerte » à moitié.
   const PENALITES = { polices: 25, images: 20, metadonnees: 5, chiffrement: 30, dimensions: 10 };
   // Résolution effective : sous 150 ppi le rendu se dégrade, sous 72 ppi il est nettement flou.
@@ -39,28 +40,9 @@
     };
     const etat = { jetons: BUDGET_JETONS, epuise: false, pages: new Set() };
     const sortie = { polices: new Map(), images: [] };
-    const ressourcesVues = new Set(), formesVues = new Set();
-
-    // shortcut: copie locale de policesNonIncorporees (non exportée par pdf-outils.js), quand améliorer : l'exporter via P.outils et la réutiliser ici.
-    function scannerPolices(res, page) {
-      if (ressourcesVues.has(res)) return;
-      ressourcesVues.add(res);
-      const fonts = dict(res.get(N('Font')));
-      if (!fonts) return;
-      for (const [, v] of fonts.entries()) {
-        const f = dict(v);
-        if (!f) continue;
-        const st = f.get(N('Subtype'))?.toString();
-        if (st === '/Type3') continue;
-        const desc = st === '/Type0' ? dict(elements(f.get(N('DescendantFonts')))[0]) : f;
-        const fd = desc && dict(desc.get(N('FontDescriptor')));
-        const incorpore = !!fd && ['FontFile', 'FontFile2', 'FontFile3'].some(k => fd.get(N(k)) !== undefined);
-        if (incorpore) continue;
-        const nom = (f.get(N('BaseFont'))?.toString() || '/?').slice(1).replace(/^[A-Z]{6}\+/, '');
-        if (!sortie.polices.has(nom)) sortie.polices.set(nom, new Set());
-        sortie.polices.get(nom).add(page);
-      }
-    }
+    // polices non incorporées : source commune avec pdf-outils.js (pdf-polices.js)
+    for (const p of Polices.policesNonIncorporees(doc, L)) sortie.polices.set(p.nom, new Set(p.pages));
+    const formesVues = new Set();
 
     // Contenu décodé d'une page (Contents peut être un tableau) ou d'une forme (le flux lui-même) ; un flux illisible lève une erreur, rattrapée par l'appelant.
     const decoder = s => texte(decodePDFRawStream(s).decode());
@@ -74,7 +56,6 @@
     // Une seule passe par flux : pile d'opérandes, q/Q/cm pour la matrice, Do pour les images et formes.
     // shortcut: tokenisation par regex (chaînes retirées, images en ligne BI/ID et matrice /Matrix des formes ignorées), quand améliorer : PDF avec images en ligne ou formes transformées.
     function parcourir(src, res, ctm0, profondeur, page) {
-      scannerPolices(res, page);
       const sansChaines = src.replace(/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>/g, ' ');
       const pile = [], pileGraphe = [];
       let ctm = ctm0;
