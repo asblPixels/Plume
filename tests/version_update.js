@@ -13,7 +13,9 @@ try {
   const lock = {version:'4.0.1',packages:{'':{version:'4.0.1'},'node_modules/example':dep}};
   fs.writeFileSync(path.join(root,'desktop/package.json'),JSON.stringify(pkg));
   fs.writeFileSync(path.join(root,'desktop/package-lock.json'),JSON.stringify(lock));
+  fs.mkdirSync(path.join(root,'mobile')); fs.writeFileSync(path.join(root,'mobile/package.json'),JSON.stringify(pkg));
   setVersion('4.0.2',root);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'mobile/package.json'))),{...pkg,version:'4.0.2'});
   const output = JSON.parse(fs.readFileSync(path.join(root,'desktop/package-lock.json')));
   assert.equal(output.version,'4.0.2'); assert.equal(output.packages[''].version,'4.0.2');
   assert.deepEqual(output.packages['node_modules/example'],dep);
