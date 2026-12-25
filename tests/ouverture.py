@@ -185,6 +185,7 @@ async def main():
             takeLaunchFiles: async () => [{ name: 'notice.pdf', path: '/tmp/notice.pdf', data: Uint8Array.from(atob('%s'), c => c.charCodeAt(0)).buffer }],
             update: { state: async () => ({}), onReady: () => {}, restart: () => {} } };""" % pdf)
         check(await pg.evaluate("!!document.querySelector('.dlg') && document.querySelector('.dlg').innerText.includes('notice.pdf')") and not (await state(pg))['home'], 'PDF : le choix « Modifier / Convertir » s’affiche directement, sans accueil')
+        check(await pg.locator('#plumeSplash').count() == 0, 'PDF : le logo de démarrage ne cache pas la question')
         await pg.click('.dlg .btn:has-text("Modifier le PDF")'); await pg.wait_for_timeout(2000)
         check(await pg.evaluate("PdfEd.isOpen()") and not (await state(pg))['home'], 'PDF ouvert dans l’éditeur PDF')
         await ctx.close()

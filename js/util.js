@@ -131,6 +131,7 @@ function dialog({ title, body, buttons = [{ label: 'OK', primary: true, value: t
       }
     };
     document.addEventListener('keydown', onKey, true);
+    document.getElementById('plumeSplash')?.remove();   // au démarrage, le logo cacherait la question
     document.body.append(back);
     if (onOpen) onOpen(b);
     const first = b.querySelector('input,select,textarea');

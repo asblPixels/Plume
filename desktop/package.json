@@ -34,6 +34,7 @@
       "scan-save.js",
       "atomic-save.js",
       "security-policy.js",
+      "launch-files.js",
       "update-signature.js",
       "update-trust-key.js",
       "qpdf.js",
