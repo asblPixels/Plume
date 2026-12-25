@@ -47,6 +47,7 @@
    */
   async function stamp(doc, opts, L) {
     const o = options(opts);
+    if (estSigne(doc, L)) throw new Error('Un PDF signé ne peut pas être numéroté : l’ajout invaliderait sa signature.');
     const pages = doc.getPages();
     const indices = parsePages(o.pages, pages.length);
     // embedFont est asynchrone dans pdf-lib
@@ -58,23 +59,41 @@
     for (const i of indices) {
       const page = pages[i];
       const { width, height } = page.getSize();
+      const rotation = page.getRotation().angle % 360;
       const texte = format(o.prefixe, o.depart + i, o.chiffres);
       const largeur = font.widthOfTextAtSize(texte, o.taille);
-      const x = horizontal === 'gauche' ? MARGE : horizontal === 'centre' ? (width - largeur) / 2 : width - MARGE - largeur;
-      const y = vertical === 'haut' ? height - MARGE - o.taille : MARGE;
-      page.drawText(texte, { x, y, size: o.taille, font, color: L.rgb(0, 0, 0) });
+      // position visuelle : la page peut être pivotée, donc on place le texte dans le repère affiché
+      const [vw, vh] = rotation % 180 === 0 ? [width, height] : [height, width];
+      const x = horizontal === 'gauche' ? MARGE : horizontal === 'centre' ? (vw - largeur) / 2 : vw - MARGE - largeur;
+      const y = vertical === 'haut' ? vh - MARGE - o.taille : MARGE;
+      const brut = visuelVersBrut(x, y, rotation, width, height);
+      page.drawText(texte, { x: brut.x, y: brut.y, size: o.taille, font, color: L.rgb(0, 0, 0), rotate: L.degrees(rotation) });
     }
     return doc;
   }
 
-  // shortcut: un PDF signé serait invalidé par l'ajout, sans contrôle comme dans pdf-accessibility.js, à ajouter si besoin
+  /** Coordonnées affichées (origine en bas à gauche, page pivotée de `rotation` degrés horaires) vers coordonnées brutes du PDF. */
+  function visuelVersBrut(x, y, rotation, width, height) {
+    switch (rotation) {
+      case 90: return { x: y, y: width - x };
+      case 180: return { x: width - x, y: height - y };
+      case 270: return { x: height - y, y: x };
+      default: return { x, y };
+    }
+  }
+
+  function estSigne(doc, L) {
+    return doc.context.enumerateIndirectObjects().some(([, objet]) =>
+      objet instanceof L.PDFDict && (objet.has(L.PDFName.of('ByteRange')) || objet.get(L.PDFName.of('Type')) === L.PDFName.of('Sig')));
+  }
+
   async function stampBytes(bytes, opts, L) {
     const doc = await L.PDFDocument.load(bytes, { updateMetadata: false });
     await stamp(doc, opts, L);
     return doc.save();
   }
 
-  const api = { stamp, stampBytes, format, parsePages, options, POSITIONS };
+  const api = { stamp, stampBytes, format, parsePages, options, POSITIONS, visuelVersBrut };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PdfBates = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

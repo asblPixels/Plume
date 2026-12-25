@@ -219,8 +219,8 @@
   },
   {
    "path": "js/pdf-bates.js",
-   "size": 4121,
-   "sha256": "59c7796b4648e2c0a06eb28fb5e17e604248a7b2a3d015229e10df74af336e4b"
+   "size": 5136,
+   "sha256": "f5ad725d69f6304bcdb0c84639cea4b6cf1c19626a4004bd7a22dda0e6ac8ee3"
   },
   {
    "path": "js/pdf-certificate-worker.js",
