@@ -163,7 +163,7 @@ const TIPS_CMD = {
   syllabes: 'Colore une syllabe sur deux (bleu, rouge) pour aider à déchiffrer les mots. Affichage seulement.',
   visite: 'Présente Plume en quatre étapes, à l’écran : Fichier, le ruban, la recherche et l’aide.',
   nouveautes: 'Affiche ce qui a changé dans cette version de Plume.',
-  pix: 'Assistant Plum : quelques réglages conseillés, expliqués simplement. Vous pouvez le fermer à tout moment.',
+  pix: 'Assistant Pixel : quelques réglages conseillés, expliqués simplement. Vous pouvez le fermer à tout moment.',
   about: 'Affiche la version de Plume, ses auteurs et ses licences.',
   'style:p': 'Remet le paragraphe en texte normal.',
   'style:h1': 'Fait de ce paragraphe un titre principal (il apparaît dans la table des matières).',

@@ -1,7 +1,7 @@
-/* Plum, la mascotte-assistante de Plume : une astuce à la fois, dans un coin de l'écran.
-   Désactivé par défaut : il ne s'affiche que si vous l'activez (Aide › Astuces de Plum). */
+/* Pixel, la mascotte-assistante de Plume : une astuce à la fois, dans un coin de l'écran.
+   Désactivé par défaut : il ne s'affiche que si vous l'activez (Aide › Astuces de Pixel). */
 'use strict';
-const Plum = (() => {
+const Pixel = (() => {
   const CLE = 'plume-pix';
   const ASTUCES = [
     'Ctrl+B met le mot en gras, Ctrl+I en italique, Ctrl+Z annule la dernière action.',
@@ -11,7 +11,7 @@ const Plum = (() => {
     'Fichier › Enregistrer la copie allégée : un PDF assez léger pour un e-mail.',
     'Alt+Q ouvre la recherche : tapez ce que vous voulez faire, par exemple « marge ».'
   ];
-  // Animation douce de Plum (une seule fois, et désactivée si l'utilisateur réduit les animations)
+  // Animation douce de Pixel (une seule fois, et désactivée si l'utilisateur réduit les animations)
   function animer() {
     if (document.getElementById('pix-style')) return;
     const st = document.createElement('style'); st.id = 'pix-style';
@@ -24,10 +24,10 @@ const Plum = (() => {
       '@media (prefers-reduced-motion: reduce){.pix-corps,.pix-img{animation:none}}';
     document.head.append(st);
   }
-  // Plum animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
+  // Pixel animé (yeux-écran et balancement), réutilisé dans la carte et dans l'accueil
   function visage() {
     animer();
-    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum-reparation.png', alt: 'Plum', class: 'pix-img', width: 144, height: 144 })]);
+    return el('span', { class: 'pix-corps' }, [el('img', { src: 'artwork/plum-reparation.png', alt: 'Pixel', class: 'pix-img', width: 144, height: 144 })]);
   }
   let rang = 0, carte = null, minuteur = null;
   const actif = () => localStorage.getItem(CLE) === 'on';
@@ -40,7 +40,7 @@ const Plum = (() => {
     const t = s => (typeof Langue !== 'undefined' ? Langue.t(s) : s);
     const texte = el('p', { style: { margin: '0 0 10px', lineHeight: '1.4' } }, [t(ASTUCES[rang % ASTUCES.length])]);
     const suivante = el('button', { type: 'button', style: { marginRight: '8px' }, onclick: () => { rang++; montrer(); } }, [t('Astuce suivante')]);
-    const desactiver = el('button', { type: 'button', onclick: () => { localStorage.setItem(CLE, 'off'); fermer(); } }, [t('Désactiver Plum')]);
+    const desactiver = el('button', { type: 'button', onclick: () => { localStorage.setItem(CLE, 'off'); fermer(); } }, [t('Désactiver Pixel')]);
     carte = el('div', { role: 'status', 'aria-live': 'polite', style: {
       position: 'fixed', right: '16px', bottom: '40px', zIndex: 9000, width: '320px', display: 'flex', gap: '12px',
       background: '#fff', color: '#1d2433', border: '1px solid #c9ced8', borderRadius: '10px',
@@ -71,11 +71,11 @@ const Plum = (() => {
     };
     const encore = el('input', { type: 'checkbox', checked: localStorage.getItem(ACCUEIL) !== 'off' });
     const corps = el('div', {}, [
-      el('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '8px' } }, [visage(), el('p', { style: { margin: '0' } }, [t('Bienvenue ! Je suis Plum, la mascotte de Plume. Je vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.')])]),
+      el('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '8px' } }, [visage(), el('p', { style: { margin: '0' } }, [t('Bienvenue ! Je suis Pixel, la mascotte de Plume. Je vous propose quelques réglages conseillés. Vous pourrez tout changer plus tard dans Fichier › Options.')])]),
       radios.taille, radios.theme, radios.langue,
       el('label', { style: { display: 'block', marginTop: '8px' } }, [encore, ' ', t('Afficher cet accueil à chaque démarrage')])
     ]);
-    await dialog({ title: t('Bienvenue avec Plum'), width: 560, body: corps, buttons: [
+    await dialog({ title: t('Bienvenue avec Pixel'), width: 560, body: corps, buttons: [
       { label: t('Plus tard'), cancel: true, value: null },
       { label: t('Appliquer mes choix'), primary: true, value: 'ok', onClick: () => {
         const v = nom => corps.querySelector(`input[name="${nom}"]:checked`)?.value;
@@ -90,7 +90,7 @@ const Plum = (() => {
   function attendre() { if (document.querySelector('.dlg')) setTimeout(attendre, 1500); else accueil(); }
 
   return {
-    // Aide › Astuces de Plum : active ou désactive l'assistant
+    // Aide › Astuces de Pixel : active ou désactive l'assistant
     basculer() {
       localStorage.setItem(CLE, actif() ? 'off' : 'on');
       if (actif()) montrer(); else fermer();
@@ -101,4 +101,4 @@ const Plum = (() => {
     astuces: ASTUCES
   };
 })();
-window.addEventListener('load', () => Plum.demarrer());
+window.addEventListener('load', () => Pixel.demarrer());

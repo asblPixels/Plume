@@ -84,8 +84,8 @@
   },
   {
    "path": "js/backstage.js",
-   "size": 47894,
-   "sha256": "87cdc0d41ea88fc1b048fe245e14314f832c783f8327416dd22535a456ad4792"
+   "size": 47897,
+   "sha256": "5b82bd1cb17a58f9e74ba8fd3947f42aa49e81ebf7acf009984c67c815f433c7"
   },
   {
    "path": "js/carnet.js",
@@ -164,8 +164,8 @@
   },
   {
    "path": "js/infobulles.js",
-   "size": 65647,
-   "sha256": "3eec1a959c92e5f6298cd2e2897a9f6102c401ecb315f286643212d433ff5aa8"
+   "size": 65648,
+   "sha256": "1fc44e034a413b60dd12a1ff0115b6598e2541e82b9c301408df2b76396afdac"
   },
   {
    "path": "js/langue.js",
@@ -289,8 +289,8 @@
   },
   {
    "path": "js/pix.js",
-   "size": 6994,
-   "sha256": "9618547b1aa1d3e70ea7a1cf8279a734fc1bf350797574922a17d2aad9f765c6"
+   "size": 7005,
+   "sha256": "7da7086a9d335cc4056cbc03ca755928b1616858b98b28b2cc6eee3db909a6d0"
   },
   {
    "path": "js/pratiques.js",
@@ -319,8 +319,8 @@
   },
   {
    "path": "js/ribbon.js",
-   "size": 52490,
-   "sha256": "f144292a192ff7cbe27bd9a84ceb0070e356f1cf020902969866344457fdd611"
+   "size": 52492,
+   "sha256": "3d89ff7c7988b56405159752c4cfa965342033c1b17944842295a4e270ccc778"
   },
   {
    "path": "js/rtf.js",
@@ -899,18 +899,18 @@
   },
   {
    "path": "lang/de.json",
-   "size": 218437,
-   "sha256": "24f2b263189fe6a05d1d073f06e99ade253ca2ffe3dfe627ed128171cf69b56d"
+   "size": 218451,
+   "sha256": "9378ede4b3d0d8fef5f502ca5cc9f4928ccba28776a8c21b6425d30f5bb728a9"
   },
   {
    "path": "lang/en.json",
-   "size": 200290,
-   "sha256": "953715acf7ea48822299d89a6816812d2805dec3e6308b67ee4abdb06965ce1d"
+   "size": 200304,
+   "sha256": "d0db8e461a4c12f8ab9bb509e3b9dda21aabd3c056db4faa38efc9661d644146"
   },
   {
    "path": "lang/nl.json",
-   "size": 213113,
-   "sha256": "87d33de939cbbf4b99eb48958012cdc712cdac4a2bf3a7c650447535a5ece7f1"
+   "size": 213127,
+   "sha256": "874c7923d1d14f2e347b040747b4983deea15ab6d170c60a71b4f9bd95267d10"
   }
  ]
 }
