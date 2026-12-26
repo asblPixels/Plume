@@ -1,11 +1,11 @@
 {
  "app": "Plume",
- "version": "10.2.1",
+ "version": "10.2.2",
  "files": [
   {
    "path": "index.html",
    "size": 9150,
-   "sha256": "e9b029a293812ab05421f32f447c3658bb9e095fee8536c963c9325c897b2653"
+   "sha256": "1499c4484e14573ab3023778f6e458121e1cf544b47e60b352353da1252e452c"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,7 +95,7 @@
   {
    "path": "js/app.js",
    "size": 79088,
-   "sha256": "3543b2b75878ff53fcb415965f8f36d56c6c7efeb8704931ef27fa0d85ec3ca5"
+   "sha256": "f2a377b0bcdf601b3aae4acfe0d3377dfb56e180bfaa317cdb0c1520f5f1d8af"
   },
   {
    "path": "js/backstage.js",
@@ -938,6 +938,11 @@
    "sha256": "e4dd1488a78cddccdb6eccea1e4ca8771855a7b8fe3a6e671d69b1f4054c3c77"
   },
   {
+   "path": "docs/notes-de-version/v10.2.2.md",
+   "size": 777,
+   "sha256": "e13c2cd1348940ae101b727a9ffffc8e8ae86043959d0a0472b2f061ca5fb0e8"
+  },
+  {
    "path": "docs/notes-de-version/v8.0.0.md",
    "size": 3803,
    "sha256": "eaaf6fddef5442d3676db18d11b7427df59c0b2903c475b7c055c059b9ee5725"
@@ -986,6 +991,21 @@
    "path": "lang/nl.json",
    "size": 214054,
    "sha256": "869530ba446e8cc1b6791f465eab703fcfdcbaf335761353fa589d5a24652f6c"
+  },
+  {
+   "path": "artwork/plum-3d.png",
+   "size": 397445,
+   "sha256": "c0c03273356fa7a8dad381103b2e166b1b9288e036b2a2a7a5b58e2d198aa879"
+  },
+  {
+   "path": "artwork/plum-merci.png",
+   "size": 618091,
+   "sha256": "d9a339f9bebd585de7b47c8371d946cdabbf4f267066a922a0190be0c13a3a01"
+  },
+  {
+   "path": "artwork/plum-reparation.png",
+   "size": 719369,
+   "sha256": "3b060f6cf902e65513a64304a13869f86372d1f3f5ee50853b1c7d0eb672e335"
   }
  ]
 }

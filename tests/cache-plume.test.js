@@ -59,3 +59,13 @@ test('Inclure les modules de transfert dans la distribution hors ligne', () => {
     assert.ok(paths.has('js/' + name + '.js'), name);
   }
 });
+
+// Les applications installées et le mode hors ligne ne reçoivent que les fichiers du manifeste.
+test('Livrer toutes les images d’illustration utilisées par l’application', () => {
+  const root = path.join(__dirname, '..');
+  const livres = new Set(manifest.files.map(f => f.path));
+  const sources = [...livres].filter(p => /^(index\.html|(js|css)\/.*\.(js|css))$/.test(p));
+  const images = sources.flatMap(p => fs.readFileSync(path.join(root, p), 'utf8').match(/artwork\/[\w.-]+\.(?:png|jpe?g|svg|webp)/g) || []);
+  assert.ok(images.length);
+  assert.deepEqual([...new Set(images)].filter(p => !livres.has(p)), []);
+});
