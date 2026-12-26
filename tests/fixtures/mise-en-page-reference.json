@@ -1,0 +1,90 @@
+{
+ "champs.docx": {
+  "feuilles": 1,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "f3903abf32b0b98d"
+   }
+  ]
+ },
+ "entetes.docx": {
+  "feuilles": 2,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "0bd07a692a97aa08"
+   },
+   {
+    "hauteur": 1056,
+    "empreinte": "4a817e6de5492be5"
+   }
+  ]
+ },
+ "images.docx": {
+  "feuilles": 1,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "a40bbbc084d6899e"
+   }
+  ]
+ },
+ "listes.docx": {
+  "feuilles": 1,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "d44cde8e61615911"
+   }
+  ]
+ },
+ "rapport.docx": {
+  "feuilles": 2,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "70802bfae6e118f5"
+   },
+   {
+    "hauteur": 1056,
+    "empreinte": "c3ab0ce234059a88"
+   }
+  ]
+ },
+ "sections.docx": {
+  "feuilles": 3,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "f87e00830203bde6"
+   },
+   {
+    "hauteur": 816,
+    "empreinte": "c941272d471495f0"
+   },
+   {
+    "hauteur": 816,
+    "empreinte": "ce6d7761b323eb82"
+   }
+  ]
+ },
+ "styles.docx": {
+  "feuilles": 1,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "93ba337bb258f970"
+   }
+  ]
+ },
+ "tableaux.docx": {
+  "feuilles": 1,
+  "pages": [
+   {
+    "hauteur": 1056,
+    "empreinte": "c1b4e27785433f3c"
+   }
+  ]
+ }
+}
