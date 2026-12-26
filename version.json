@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8700,
-   "sha256": "3299280bc477bcf7c337bdf3986c513a7de16035fe1229b8bb1567de25c4ee50"
+   "size": 8744,
+   "sha256": "bbdc2ff133b6592d5ea720cb5044b3f276dbc6a3dae22ab6795a5c7fda97be4d"
   },
   {
    "path": "manifest.webmanifest",
@@ -138,6 +138,11 @@
    "sha256": "9e6f3f711deeb5b8ecd144729dfd1cc352779aa975c9cc617badf6fe8fc1190f"
   },
   {
+   "path": "js/editor-images.js",
+   "size": 2673,
+   "sha256": "7380b572ec84d3641ab2912c9b7b33452cf0fdf2cd3f672663866ccb6a38aed4"
+  },
+  {
    "path": "js/editor-insertions.js",
    "size": 4714,
    "sha256": "65e0d1486c99a714eac1022f9643d8092b94a6c100ff5aca0b35431340e0519d"
@@ -154,8 +159,8 @@
   },
   {
    "path": "js/editor.js",
-   "size": 83249,
-   "sha256": "ed495ed4934500a1f5cf75daf4866fc6f5baf25b7fae87e4fbadd24269381e72"
+   "size": 80760,
+   "sha256": "dcac9b3c4daee20acb605200b9f95c0482131efcf8fd720d408a2d804ce1fc15"
   },
   {
    "path": "js/embed-fonts.js",
