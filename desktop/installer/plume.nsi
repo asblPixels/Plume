@@ -51,7 +51,7 @@ VIAddVersionKey "LegalCopyright" "© 2026 ${COMPANY}"
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer Plume"
 
 !insertmacro MUI_PAGE_WELCOME
-!define MUI_COMPONENTSPAGE_TEXT_TOP "Plume fonctionne sans composant supplémentaire. Le contrôle PDF facultatif nécessite Microsoft Visual C++ 2015–2022 x64 sur votre ordinateur."
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Plume s’installe avec Word et l’application. Cochez les outils à ajouter ; vous pourrez en ajouter plus tard depuis Plume. Le contrôle PDF facultatif nécessite Microsoft Visual C++ 2015–2022 x64 sur votre ordinateur."
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -99,7 +99,7 @@ Section "Plume (obligatoire)" SecMain
   SetOutPath "$INSTDIR"
   ; Plume a pu être relancé depuis l'accueil de l'installation
   Call AttendreFermeturePlume
-  File /r /x qpdf "${SRC}${SEP}*.*"
+  File /r /x qpdf /x dictation "${SRC}${SEP}*.*"
   WriteUninstaller "$INSTDIR\Desinstaller Plume.exe"
 
   ; raccourcis
@@ -154,6 +154,14 @@ Section "Plume (obligatoire)" SecMain
   ; prévenir l'Explorateur que les associations ont changé
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
+
+!if /FileExists "${SRC}${SEP}resources${SEP}dictation${SEP}runtime${SEP}plume-speech.exe"
+; Module facultatif : dictée vocale hors ligne (moteur et langues fr, nl, en, de). Décochée, Plume fonctionne sans dictée locale.
+Section "Dictée vocale hors ligne (fr, nl, en, de)" SecDictee
+  SetOutPath "$INSTDIR\resources\dictation"
+  File /r "${SRC}${SEP}resources${SEP}dictation${SEP}*.*"
+SectionEnd
+!endif
 
 !if /FileExists "${SRC}${SEP}resources${SEP}qpdf${SEP}qpdf.exe"
 Section "Vérification approfondie des PDF (qpdf)" SecQpdf
