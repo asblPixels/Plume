@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 8882,
-   "sha256": "1b47c08c326f1bf5df86b0bc7d7c79868f90c92fbc7712be31ebe51694ce6203"
+   "size": 8921,
+   "sha256": "292885176aec96b72af3b7b983a7c30b125478dabe224d28017c6542d6838841"
   },
   {
    "path": "manifest.webmanifest",
@@ -174,8 +174,8 @@
   },
   {
    "path": "js/editor.js",
-   "size": 70445,
-   "sha256": "4fc5c6a40d3da6ea49deba5e6505cf7cadfb6c24bae2d661149a0fdc40a8e635"
+   "size": 64017,
+   "sha256": "3c5101a15a477133ce7bb0327379f2e56eeb38690a39d9f694c47b4c6ebbdaf4"
   },
   {
    "path": "js/embed-fonts.js",
@@ -366,6 +366,11 @@
    "path": "js/rtf.js",
    "size": 29469,
    "sha256": "85e2c200d1917fc348d39de4615a11a02096b4bf6524789bdd1b674b0c0c1999"
+  },
+  {
+   "path": "js/sanitize.js",
+   "size": 6428,
+   "sha256": "65909067a4cb56c0d06a308e5c3797b8e7ff42e4bf2914329a6ed43240e57073"
   },
   {
    "path": "js/scanner-image.js",
