@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 9106,
-   "sha256": "ab84b8b312e04a1590f4cfbb14c835b45eca9665151329464cc496f23269ba16"
+   "size": 9150,
+   "sha256": "e9b029a293812ab05421f32f447c3658bb9e095fee8536c963c9325c897b2653"
   },
   {
    "path": "manifest.webmanifest",
@@ -78,6 +78,11 @@
    "sha256": "b24bddcdcf31d52b04c8d22a2ac5fe45bd08d1b72fe66fbe08142381b99db283"
   },
   {
+   "path": "js/app-documents.js",
+   "size": 9445,
+   "sha256": "c14400f861b9c039fd13eda80f3139451a127f7bed39dceb853a5f1b7b30d158"
+  },
+  {
    "path": "js/app-fermeture.js",
    "size": 2214,
    "sha256": "0db895e6722d6cb71edc8f5d7c1ad1e4ebc0585bbe6c59e9ce5e7f61b1f9a50e"
@@ -89,8 +94,8 @@
   },
   {
    "path": "js/app.js",
-   "size": 88271,
-   "sha256": "0954e01c8007c78813fd6aa8bc507627c178706a6c2646eab75f85f90658bd5a"
+   "size": 79088,
+   "sha256": "3543b2b75878ff53fcb415965f8f36d56c6c7efeb8704931ef27fa0d85ec3ca5"
   },
   {
    "path": "js/backstage.js",
