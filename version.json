@@ -4,8 +4,8 @@
  "files": [
   {
    "path": "index.html",
-   "size": 9015,
-   "sha256": "d498563790791fb9fe8bb23f861026f6d2cefbfe1b58f2298626501c3075c46f"
+   "size": 9062,
+   "sha256": "3fbe139bf1e45bb7e3b16f5f15d0065161c84b727cd0147937764aee755e7dad"
   },
   {
    "path": "manifest.webmanifest",
@@ -78,9 +78,14 @@
    "sha256": "b24bddcdcf31d52b04c8d22a2ac5fe45bd08d1b72fe66fbe08142381b99db283"
   },
   {
+   "path": "js/app-mises-a-jour.js",
+   "size": 5288,
+   "sha256": "65826127de1b1171f8a995abe95eaacee352da38ff29cc2675f3a3bb1c6f696f"
+  },
+  {
    "path": "js/app.js",
-   "size": 95236,
-   "sha256": "26d2223c36c2c5f42b17253ef7f08d06045c61e9d30f3e58e51f594fd42a6ebd"
+   "size": 90277,
+   "sha256": "2d6d81df2c81920ef18862043bd3a211c31ca2d4524854dd68c529d89faf2ec9"
   },
   {
    "path": "js/backstage.js",
