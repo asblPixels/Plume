@@ -986,6 +986,21 @@
    "path": "lang/nl.json",
    "size": 214054,
    "sha256": "869530ba446e8cc1b6791f465eab703fcfdcbaf335761353fa589d5a24652f6c"
+  },
+  {
+   "path": "artwork/plum-3d.png",
+   "size": 397445,
+   "sha256": "c0c03273356fa7a8dad381103b2e166b1b9288e036b2a2a7a5b58e2d198aa879"
+  },
+  {
+   "path": "artwork/plum-merci.png",
+   "size": 618091,
+   "sha256": "d9a339f9bebd585de7b47c8371d946cdabbf4f267066a922a0190be0c13a3a01"
+  },
+  {
+   "path": "artwork/plum-reparation.png",
+   "size": 719369,
+   "sha256": "3b060f6cf902e65513a64304a13869f86372d1f3f5ee50853b1c7d0eb672e335"
   }
  ]
 }

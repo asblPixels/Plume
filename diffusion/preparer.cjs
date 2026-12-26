@@ -9,6 +9,7 @@ function allowed(name) {
   return /^(?:index\.html|manifest\.webmanifest|Plume_Introduction_FX\.mp4|LICENSE)$/.test(name) ||
     /^css\/.+\.css$/.test(name) || /^js\/.+\.(?:m?js|json)$/.test(name) ||
     /^lang\/.+\.json$/.test(name) || /^icons\/.+\.(?:png|svg|ico)$/.test(name) ||
+    /^artwork\/plum-[\w-]+\.png$/.test(name) ||
     /^docs\/.+\.(?:md|html|png|svg|webp)$/.test(name) ||
     /^vendor\/(?:.*\/)?(?:LICENSE|[\w.-]+\.(?:m?js|css|json|wasm|woff2?|ttf|txt|md|traineddata\.gz))$/.test(name);
 }
